@@ -1,0 +1,1540 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Creator Hub — Creator &amp; Business Workspaces</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --paper:#F7F7F2;
+        --surface:#FFFFFF;
+        --surface-2:#FBFBF7;
+        --ink:#16180F;
+        --muted:#5E6254;
+        --faint:#8A8E7E;
+        --hairline:#E3E2D8;
+        --hairline-2:#EFEFE6;
+        --accent:#B45309;
+        --accent-ink:#8F4207;
+        --accent-tint:#F7EBD9;
+        --brick:#9C3D2E;
+        --brick-tint:#F4E0DA;
+        --sage:#4C6134;
+        --sage-tint:#E7EBDA;
+        --sand:#7A5410;
+        --sand-tint:#F4E9CF;
+        --stone-tint:#ECEBE2;
+        --shadow:0 1px 2px rgba(22,24,15,.05),0 8px 24px -12px rgba(22,24,15,.12);
+        --shadow-lg:0 4px 8px rgba(22,24,15,.06),0 24px 48px -16px rgba(22,24,15,.22);
+        --radius:14px;
+        --radius-sm:10px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --paper:#16160F;
+          --surface:#201F17;
+          --surface-2:#26251B;
+          --ink:#EFEDE2;
+          --muted:#A9AC9C;
+          --faint:#7E8172;
+          --hairline:#37362A;
+          --hairline-2:#2C2B21;
+          --accent:#D98A2B;
+          --accent-ink:#E8A44A;
+          --accent-tint:#3A2C14;
+          --brick:#D98A7A;
+          --brick-tint:#3E241E;
+          --sage:#A9BE8A;
+          --sage-tint:#2C331F;
+          --sand:#D9B36A;
+          --sand-tint:#38300F;
+          --stone-tint:#2E2D23;
+          --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
+          --shadow-lg:0 4px 8px rgba(0,0,0,.35),0 24px 48px -16px rgba(0,0,0,.6);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--paper);color:var(--ink);
+        font-family:"Inter",system-ui,-apple-system,sans-serif;
+        font-size:15px;line-height:1.55;
+        -webkit-font-smoothing:antialiased;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{font-family:inherit}
+      button,select,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      h1,h2,h3,.serif{font-family:"Newsreader",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+      a{color:var(--accent-ink)}
+      ::selection{background:var(--accent-tint)}
+
+      .wrap{max-width:1060px;margin:0 auto;padding:0 20px 96px}
+
+      /* ---------- Top toolbar ---------- */
+      .toolbar{
+        display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+        padding:18px 0 14px;
+      }
+      .wordmark{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:700;letter-spacing:-.02em}
+      .wordmark span{color:var(--accent)}
+      .toolbar .spacer{flex:1}
+      .acct-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .acct-switch label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+      select,input[type="text"],input[type="number"],input[type="date"],input[type="password"],textarea{
+        background:var(--surface);color:var(--ink);
+        border:1px solid var(--hairline);border-radius:var(--radius-sm);
+        padding:8px 12px;font-size:14px;outline:none;
+        transition:border-color .15s ease, box-shadow .15s ease;
+      }
+      select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-tint)}
+      /* ---------- Tabs ---------- */
+      .tabbar{
+        position:sticky;top:0;z-index:40;background:var(--paper);
+        border-bottom:1px solid var(--hairline);
+        display:flex;gap:2px;padding:6px 0;
+      }
+      .tab{
+        flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:1px;
+        background:none;border:none;cursor:pointer;color:var(--muted);
+        padding:8px 2px 7px;border-radius:10px;font-size:13px;font-weight:600;
+        transition:color .15s ease, background .15s ease, transform .1s ease;
+        min-height:2.75rem;
+      }
+      .tab small{font-size:10px;font-weight:500;color:var(--faint);letter-spacing:.02em}
+      .tab:hover{color:var(--ink);background:var(--stone-tint)}
+      .tab:active{transform:scale(.97)}
+      .tab.active{color:var(--accent-ink)}
+      .tab.active small{color:var(--accent)}
+      .tab .dot{width:5px;height:5px;border-radius:50%;background:transparent;margin-top:2px}
+      .tab.active .dot{background:var(--accent)}
+      @media (min-width:720px){
+        .tab{flex-direction:row;justify-content:center;gap:8px;padding:10px 6px}
+        .tab small{display:none}
+        .tab .dot{display:none}
+      }
+
+      /* ---------- Views & motion ---------- */
+      .view{display:none;padding-top:26px}
+      .view.active{display:block;animation:viewIn .38s cubic-bezier(.22,1,.36,1) both}
+      @keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+      .reveal{animation:rise .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*55ms)}
+      @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+      @media (prefers-reduced-motion: reduce){
+        *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+        html{scroll-behavior:auto}
+      }
+
+      /* ---------- Headings ---------- */
+      .view-head{margin-bottom:22px}
+      .view-head h1{font-size:32px;margin:0 0 4px;line-height:1.15}
+      .view-head p{margin:0;color:var(--muted);max-width:62ch}
+      .section-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 6px;flex-wrap:wrap}
+      .section-head h2{font-size:21px;margin:0}
+      .section-head p{margin:0;color:var(--muted);font-size:13.5px;flex:1;min-width:200px}
+      .section-head:first-child{margin-top:6px}
+
+      /* ---------- Cards ---------- */
+      .card{
+        background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius);
+        box-shadow:var(--shadow);padding:20px;
+        transition:transform .18s ease, box-shadow .18s ease;
+      }
+      .card.hoverable:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+      .grid{display:grid;gap:14px}
+      .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+      .grid.cols-2{grid-template-columns:repeat(2,1fr)}
+      @media (max-width:760px){.grid.cols-3,.grid.cols-2{grid-template-columns:1fr}}
+
+      .stat-num{font-family:"Newsreader",Georgia,serif;font-size:38px;font-weight:700;line-height:1;color:var(--ink)}
+      .stat-num.accent{color:var(--accent)}
+      .stat-num.brick{color:var(--brick)}
+      .stat-label{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+      .stat-sub{font-size:13px;color:var(--muted);margin-top:6px}
+
+      /* ---------- Buttons ---------- */
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:7px;
+        border:1px solid var(--hairline);background:var(--surface);color:var(--ink);
+        border-radius:var(--radius-sm);padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;
+        transition:transform .12s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+        min-height:2.25rem;text-decoration:none;white-space:nowrap;
+      }
+      .btn:hover{border-color:var(--faint);box-shadow:var(--shadow)}
+      .btn:active{transform:scale(.97)}
+      .btn.primary{background:var(--accent);border-color:var(--accent);color:#FFF8EC}
+      .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+      .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+      .btn.ghost:hover{color:var(--ink);background:var(--stone-tint);box-shadow:none}
+      .btn.danger-ghost{border-color:transparent;background:transparent;color:var(--brick)}
+      .btn.danger-ghost:hover{background:var(--brick-tint);box-shadow:none}
+      .btn.small{padding:5px 11px;font-size:12.5px;min-height:2rem}
+      .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+      /* ---------- Pills ---------- */
+      .pill{
+        display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+        border-radius:999px;padding:3px 10px;white-space:nowrap;line-height:1.5;
+      }
+      .pill.paid{background:var(--sage-tint);color:var(--sage)}
+      .pill.soon,.pill.due{background:var(--sand-tint);color:var(--sand)}
+      .pill.overdue{background:var(--brick-tint);color:var(--brick)}
+      .pill.open,.pill.neutral{background:var(--stone-tint);color:var(--muted)}
+      .pill.accent{background:var(--accent-tint);color:var(--accent-ink)}
+
+      /* ---------- Rows / tables ---------- */
+      .rows{display:flex;flex-direction:column}
+      .row{
+        display:flex;gap:14px;align-items:flex-start;
+        padding:14px 4px;border-bottom:1px solid var(--hairline-2);
+      }
+      .row:last-child{border-bottom:none}
+      .row-main{flex:1;min-width:0}
+      .row-title{font-weight:600;font-size:14.5px}
+      .row-meta{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+      .row-side{text-align:right;flex-shrink:0}
+      .row-actions{display:flex;gap:2px;flex-shrink:0}
+      .icon-btn{
+        background:none;border:none;cursor:pointer;color:var(--faint);
+        width:2.25rem;height:2.25rem;border-radius:8px;font-size:15px;line-height:1;
+        display:inline-flex;align-items:center;justify-content:center;
+        transition:background .15s ease,color .15s ease,transform .1s ease;
+      }
+      .icon-btn:hover{background:var(--stone-tint);color:var(--ink)}
+      .icon-btn:active{transform:scale(.92)}
+      .icon-btn.del:hover{background:var(--brick-tint);color:var(--brick)}
+
+      .table-scroll{overflow-x:auto;margin:0 -20px;padding:0 20px}
+      table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:560px}
+      th{text-align:left;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--hairline);white-space:nowrap}
+      td{padding:10px;border-bottom:1px solid var(--hairline-2);vertical-align:top}
+      tr:last-child td{border-bottom:none}
+      td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+      .money{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+
+      .empty{
+        padding:26px 18px;text-align:center;color:var(--muted);font-size:14px;
+        border:1px dashed var(--hairline);border-radius:var(--radius-sm);background:var(--surface-2);
+      }
+      .empty strong{color:var(--ink);display:block;font-size:15px;margin-bottom:3px}
+
+      /* ---------- Attention list ---------- */
+      .attn{display:flex;gap:12px;padding:13px 4px;border-bottom:1px solid var(--hairline-2);align-items:flex-start}
+      .attn:last-child{border-bottom:none}
+      .attn-mark{
+        width:9px;height:9px;border-radius:50%;margin-top:7px;flex-shrink:0;background:var(--sand);
+      }
+      .attn.danger .attn-mark{background:var(--brick)}
+      .attn-body{flex:1;min-width:0}
+      .attn-title{font-weight:600;font-size:14.5px}
+      .attn-sub{font-size:13px;color:var(--muted)}
+      .all-clear{padding:20px;text-align:center;color:var(--sage);font-weight:600}
+
+      /* ---------- Example banner ---------- */
+      .example-banner{
+        display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+        background:var(--accent-tint);border:1px solid var(--hairline);
+        border-radius:var(--radius);padding:14px 18px;margin-top:18px;
+      }
+      .example-banner .tag{
+        font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--accent-ink);
+        border:1.5px solid var(--accent);border-radius:6px;padding:3px 8px;flex-shrink:0;
+      }
+      .example-banner p{margin:0;flex:1;min-width:220px;font-size:13.5px;color:var(--ink)}
+
+      /* ---------- Forms / modal ---------- */
+      .overlay{
+        position:fixed;inset:0;background:rgba(22,24,15,.45);z-index:80;
+        display:none;align-items:flex-end;justify-content:center;padding:0;
+        backdrop-filter:blur(2px);
+      }
+      .overlay.open{display:flex;animation:fadeIn .2s ease both}
+      @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+      .sheet{
+        background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow-y:auto;
+        border-radius:18px 18px 0 0;padding:24px 22px 28px;box-shadow:var(--shadow-lg);
+        animation:sheetUp .32s cubic-bezier(.22,1,.36,1) both;
+      }
+      @keyframes sheetUp{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+      @media (min-width:640px){
+        .overlay{align-items:center;padding:20px}
+        .sheet{border-radius:18px}
+      }
+      .sheet h3{font-size:22px;margin:0 0 4px}
+      .sheet .sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+      .field{margin-bottom:14px}
+      .field label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.02em}
+      .field input,.field select,.field textarea{width:100%}
+      .field textarea{min-height:84px;resize:vertical}
+      .field .hint{font-size:12px;color:var(--faint);margin-top:4px}
+      .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:480px){.field-row{grid-template-columns:1fr}}
+      .sheet-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+
+      /* ---------- Toast ---------- */
+      .toast{
+        position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+        background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;
+        font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;z-index:120;
+        transition:opacity .25s ease, transform .25s cubic-bezier(.22,1,.36,1);
+        box-shadow:var(--shadow-lg);max-width:calc(100vw - 32px);text-align:center;
+      }
+      .toast.show{opacity:1;transform:translate(-50%,0)}
+
+      /* ---------- Misc ---------- */
+      .kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--hairline-2);font-size:14px}
+      .kv:last-child{border-bottom:none}
+      .kv dt{color:var(--muted)}
+      .kv dd{margin:0;font-weight:600;text-align:right}
+      .check-list{list-style:none;margin:0;padding:0}
+      .check-list li{display:flex;gap:10px;padding:8px 0;font-size:14px;align-items:flex-start}
+      .check-list .mark{color:var(--accent);font-weight:700;flex-shrink:0}
+      .steps{counter-reset:step;margin:0;padding:0;list-style:none}
+      .steps li{display:flex;gap:12px;padding:7px 0;font-size:14px;align-items:flex-start}
+      .steps li::before{
+        counter-increment:step;content:counter(step);
+        width:22px;height:22px;border-radius:50%;background:var(--accent-tint);color:var(--accent-ink);
+        font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;
+      }
+      .divider{height:1px;background:var(--hairline);margin:26px 0;border:none}
+      .note{font-size:13px;color:var(--muted)}
+      .invoice-paper{
+        background:var(--surface-2);border:1px solid var(--hairline);border-radius:var(--radius-sm);
+        padding:20px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;
+        font-family:"Inter",sans-serif;line-height:1.65;
+      }
+      .seg{display:flex;gap:8px;flex-wrap:wrap}
+      .seg button{
+        border:1px solid var(--hairline);background:var(--surface);border-radius:999px;
+        padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);
+        transition:all .15s ease;min-height:2.25rem;
+      }
+      .seg button:hover{color:var(--ink);border-color:var(--faint)}
+      .seg button.on{background:var(--accent);border-color:var(--accent);color:#FFF8EC}
+      .kbd{font-size:11px;color:var(--faint)}
+      .footer-note{margin-top:44px;text-align:center;color:var(--faint);font-size:12.5px}
+      .week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+      @media (max-width:640px){.week-grid{grid-template-columns:repeat(2,1fr)}}
+      .week-grid .field{margin-bottom:0}
+
+      /* Deal table reflows to stacked cards on phones — no sideways scroll */
+      @media (max-width:680px){
+        .table-scroll{overflow:visible;margin:0;padding:0}
+        .deal-table{min-width:0;width:100%}
+        .deal-table thead{display:none}
+        .deal-table,.deal-table tbody,.deal-table tr,.deal-table td{display:block;width:100%}
+        .deal-table tr{padding:14px 0;border-bottom:1px solid var(--hairline-2)}
+        .deal-table tr:last-child{border-bottom:none}
+        .deal-table td{border-bottom:none;padding:3px 0;text-align:left !important}
+        .deal-table td[data-l]::before{
+          content:attr(data-l);display:block;font-size:11px;font-weight:600;
+          letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:2px;
+        }
+        .deal-table td.actions-cell{padding-top:10px}
+      }
+    /* Dual workspace: preserve original editorial palette and components. */
+.wrap{max-width:1280px;padding:0 28px 90px}.toolbar{padding:22px 0 18px;gap:16px}.wordmark{font-size:25px;line-height:1.1}.wordmark small{display:block;font:500 11px Inter,system-ui,sans-serif;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:5px}.workspace-toggle{display:flex;padding:4px;gap:3px;background:var(--stone-tint);border:1px solid var(--hairline);border-radius:11px}.workspace-toggle button{background:none;border:0;border-radius:8px;padding:7px 15px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:600}.workspace-toggle button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:var(--shadow)}.workspace-toggle button:focus-visible,.tab:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.workspace-note{display:flex;align-items:center;gap:12px;justify-content:space-between;border-top:1px solid var(--hairline);padding:10px 0;font-size:12px;color:var(--muted);flex-wrap:wrap}.workspace-note strong{color:var(--ink)}.tabbar[hidden],.acct-switch[hidden],.view[hidden],#exampleSlot[hidden]{display:none!important}.tabbar{gap:8px}.tab{white-space:nowrap}.tab.active{background:var(--accent-tint);color:var(--accent-ink)}.view-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}.view-head h1{font-size:36px}.view-head .eyebrow{font-size:11px;color:var(--accent-ink);letter-spacing:.10em;font-weight:700;text-transform:uppercase;margin-bottom:8px}.hero-panel{padding:26px;background:var(--ink);color:var(--paper);border-radius:var(--radius);display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}.hero-panel h2{font-size:28px;margin:0 0 5px;color:inherit}.hero-panel p{margin:0;opacity:.8;max-width:62ch;font-size:13px}.hero-panel .btn{background:var(--accent);color:#fff;border:0}.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stats4 .stat-num{font-size:32px}.stats4 .card{padding:18px}.section-head{align-items:center}.panel-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}.panel-grid .section-head{margin-top:0}.section-gap{margin-top:30px}.mini-title{font-weight:600;margin:0 0 6px;font-size:14px}.muted{color:var(--muted)}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.actions-end{justify-content:flex-end}.progress{height:6px;background:var(--stone-tint);overflow:hidden;border-radius:999px;margin:10px 0 5px}.progress>div{height:100%;background:var(--accent);border-radius:999px}.creator-avatar{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:50%;font-weight:700;color:var(--accent-ink);background:var(--accent-tint);font-size:14px}.creator-line{display:flex;gap:12px;align-items:center}.creator-line>div:last-child{min-width:0}.filterbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.filterbar input{flex:2;min-width:160px}.filterbar select{flex:1;min-width:110px}.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.catalog-grid .card{display:flex;flex-direction:column;gap:12px}.catalog-grid .actions{margin-top:auto}.package-price{font-family:Newsreader,Georgia,serif;font-size:27px;font-weight:600;color:var(--accent-ink)}.detail-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;font-size:13px}.detail-list div{padding:8px 0;border-bottom:1px solid var(--hairline-2);overflow-wrap:anywhere}.detail-list small{display:block;color:var(--muted);font-size:11px}.split-work{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(0,1.8fr);gap:16px;align-items:start}.deal-select{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--hairline-2);background:transparent;color:var(--ink);cursor:pointer;padding:15px 12px;border-radius:8px}.deal-select.active{background:var(--accent-tint)}.deal-select:last-child{border-bottom:0}.deal-select strong{display:block;font-size:14px}.deal-select small{color:var(--muted);font-size:12px}.timeline{padding:0;margin:0;list-style:none}.timeline li{position:relative;border-left:1px solid var(--hairline);padding:0 0 16px 16px;margin-left:5px}.timeline li:before{content:'';position:absolute;left:-4px;top:7px;background:var(--accent);width:7px;height:7px;border-radius:50%}.timeline li:last-child{border-left-color:transparent;padding-bottom:0}.timeline strong{font-size:13px}.timeline p{margin:2px 0;font-size:13px;overflow-wrap:anywhere}.timeline small{font-size:11px;color:var(--muted)}.stage-line{display:flex;gap:5px;margin:16px 0}.stage-line span{flex:1;background:var(--stone-tint);height:5px;border-radius:4px}.stage-line span.done{background:var(--accent)}.deal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}.deal-head h2{font-size:26px;margin:0}.deal-head p{margin:3px 0}.callout{padding:13px 15px;border:1px solid var(--hairline);border-radius:10px;background:var(--surface-2);margin:15px 0}.callout p{margin:4px 0;font-size:13px;color:var(--muted)}.notice{font-size:12px;color:var(--muted);padding:10px 0}.price-line{display:flex;justify-content:space-between;gap:10px;align-items:center}.profile-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.profile-fields>div{min-width:0}.mini-label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}.business-label{font-size:12px;color:var(--muted)}.storage-warning{color:var(--brick);font-size:12px}.right-stat{font-variant-numeric:tabular-nums;font-weight:600}.no-break{white-space:nowrap}.chart-line{display:flex;align-items:center;gap:12px;padding:8px 0}.chart-line>span:first-child{width:115px;overflow-wrap:anywhere;font-size:12px}.chart-line .progress{flex:1;margin:0}.chart-line .right-stat{width:75px;text-align:right;font-size:12px}.profile-card{display:flex;flex-wrap:wrap;align-items:center;gap:15px}.profile-card .creator-avatar{width:64px;height:64px;font-size:21px}.profile-card h2{margin:0;font-size:25px}.profile-card p{margin:2px 0}.field input[type=file]{max-width:100%}.review-star{color:var(--accent-ink);font-weight:600}.inline-notice{margin:10px 0;color:var(--muted);font-size:12px}.tight{margin:0}.sheet .field-row{grid-template-columns:repeat(2,minmax(0,1fr))}.table-scroll{margin:0 -20px}.split-work>.card{min-width:0}.row-title,.row-meta{overflow-wrap:anywhere}.card{min-width:0}.view{padding-top:25px}.section-head p{min-width:0}
+@media(max-width:950px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-grid{grid-template-columns:1fr}.wrap{padding:0 20px 72px}}
+@media(max-width:680px){.wrap{padding:0 14px 60px}.toolbar{gap:10px;padding:14px 0}.toolbar .spacer{display:none}.wordmark{width:100%;font-size:22px}.workspace-toggle{width:100%}.workspace-toggle button{flex:1}.acct-switch{width:100%}.tabbar{overflow-x:auto;gap:4px;scrollbar-width:thin}.tab{flex:0 0 auto;padding:8px 11px;font-size:12px;min-height:40px}.tab small,.tab .dot{display:none}.view-head h1{font-size:29px}.view{padding-top:18px}.split-work,.catalog-grid,.profile-fields{grid-template-columns:1fr}.stats4 .card{padding:14px}.stats4 .stat-num{font-size:27px}.card{padding:15px}.hero-panel{padding:19px}.hero-panel h2{font-size:25px}.section-head{gap:8px}.row{gap:8px;flex-wrap:wrap}.row-main{min-width:110px}.table-scroll{margin:0;padding:0}.sheet .field-row{grid-template-columns:1fr}.detail-list{gap:5px 10px}.workspace-note{font-size:11px}.filterbar>*{width:100%}.deal-head h2{font-size:22px}}
+
+</style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="toolbar">
+        <div class="wordmark">Creator Hub <span>Workspace</span><small>Professional content operations</small></div>
+        <div class="spacer"></div><div class="workspace-toggle" role="group" aria-label="Select workspace"><button type="button" data-role="creator" aria-pressed="true">Creator</button><button type="button" data-role="business" aria-pressed="false">Business</button></div>
+        <div class="acct-switch" id="acctSwitch">
+          <label for="acctSelect">Account</label>
+          <select id="acctSelect" aria-label="Active account"></select>
+          <button class="btn small" id="addAcctBtn" type="button">+ Account</button>
+        </div>
+      </header>
+
+      <div class="workspace-note"><span id="workspaceDescription"></span><strong id="workspaceIdentity"></strong><span>Interactive local demo · no server or live payments</span></div><div id="exampleSlot"></div>
+
+      <nav class="tabbar" id="creatorTabs" role="tablist" aria-label="Creator workspace views">
+        <button class="tab active" data-view="today" role="tab" type="button">Today<small>⌘1</small><span class="dot"></span></button>
+        <button class="tab" data-view="content" role="tab" type="button">Content Planner<small>⌘2</small><span class="dot"></span></button>
+        <button class="tab" data-view="deals" role="tab" type="button">Deals &amp; Money<small>⌘3</small><span class="dot"></span></button>
+        <button class="tab" data-view="c-services" role="tab" type="button">Services &amp; Profile</button>
+        <button class="tab" data-view="c-collaborations" role="tab" type="button">Collaborations</button>
+      </nav>
+      <nav class="tabbar" id="businessTabs" role="tablist" aria-label="Business workspace views" hidden>
+        <button class="tab" data-view="b-overview" role="tab" type="button">Today</button>
+        <button class="tab" data-view="b-campaigns" role="tab" type="button">Campaigns</button>
+        <button class="tab" data-view="b-creators" role="tab" type="button">Find Creators</button>
+        <button class="tab" data-view="b-collaborations" role="tab" type="button">Collaborations</button>
+        <button class="tab" data-view="b-spend" role="tab" type="button">Spend &amp; Rights</button>
+      </nav>
+      <main>
+        <section class="view active" id="view-today"></section>
+        <section class="view" id="view-content"></section>
+        <section class="view" id="view-deals"></section><section class="view" id="view-c-services"></section><section class="view" id="view-c-collaborations"></section><section class="view" id="view-b-overview"></section><section class="view" id="view-b-campaigns"></section><section class="view" id="view-b-creators"></section><section class="view" id="view-b-collaborations"></section><section class="view" id="view-b-spend"></section>
+      </main>
+
+      <p class="footer-note">Creator Hub workspace prototype · data stored in this browser only. The role switch is a demo, not an authentication or permission boundary. Creator backups are available in Today; business ledger export is in Spend &amp; Rights.</p>
+    </div>
+
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+      <div class="sheet" id="sheet"></div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       Creator Hub Dashboard — one unified planner.
+       All data lives in localStorage on this device. No server.
+       ============================================================ */
+    var LS_KEY = "creator-hub-dual-creator-v1";
+
+    /* ---------- small helpers ---------- */
+    function uid(){ return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8); }
+    function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+    function $(id){ return document.getElementById(id); }
+    function pad(n){ return (n<10?"0":"")+n; }
+    function toISO(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+    function todayISO(){ return toISO(new Date()); }
+    function addDays(iso, n){ if(!iso) return ""; var d = new Date(iso+"T12:00:00"); d.setDate(d.getDate()+n); return toISO(d); }
+    function daysFromToday(iso){ if(!iso) return null; var a = new Date(todayISO()+"T12:00:00"), b = new Date(iso+"T12:00:00"); return Math.round((b-a)/86400000); }
+    function fmtDate(iso){
+      if(!iso) return "—";
+      var d = new Date(iso+"T12:00:00");
+      return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+    }
+    function fmtMoney(n){
+      n = Number(n)||0;
+      return "$" + n.toLocaleString(undefined,{minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits:2});
+    }
+    function fmtNum(n){ return (Number(n)||0).toLocaleString(); }
+    function monthLabel(ym){
+      if(!ym) return "—";
+      var d = new Date(ym+"-15T12:00:00");
+      return d.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+    }
+    function currentMonth(){ var d = new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1); }
+    function relDays(iso){
+      var n = daysFromToday(iso);
+      if(n === null) return "";
+      if(n === 0) return "today";
+      if(n === 1) return "tomorrow";
+      if(n === -1) return "yesterday";
+      if(n > 1) return "in " + n + " days";
+      return Math.abs(n) + " days ago";
+    }
+
+    /* ---------- state ---------- */
+    var state = null;
+
+    function defaultState(){
+      return {
+        activeAccountId: null,
+        isExample: false,
+        accounts: [],
+        content: [],   // {id, accountId, title, platform, format, hook, status, due}
+        ideas: [],     // {id, accountId, idea, angle, format, status}
+        pipeline: [],  // {id, accountId, title, stage, due, brandDeal}
+        posted: [],    // {id, accountId, title, postedOn, platform, views}
+        templates: [], // {id, kind, name, body}
+        deals: [],     // {id, accountId, brand, type, deliverables, fee, invoiceDate, dueDate, usageEnd, exclusivityEnd, paid, notes}
+        rates: [],     // {id, brand, deliverable, fee, date}
+        income: [],    // {id, month, paid, owed}
+        metricsByAccount: {},
+        weekly: { weekOf:"", ytSubs:"", ytViews:"", ytVideos:"", igFollowers:"", igReach:"", ttFollowers:"", ttViews:"", notes:"" },
+        youtube: { key:"", channel:"", connected:false, name:"", subs:null, views:null, videos:null, lastFetch:"" },
+        settings: { name:"", business:"", email:"", payment:"", currencyNote:"" }
+      };
+    }
+
+    function exampleState(){
+      var s = defaultState();
+      s.isExample = true;
+      var a1 = uid(), a2 = uid();
+      s.accounts = [
+        { id:a1, name:"Maya Creates", niche:"UGC creator — skincare & home", handle:"@mayacreates" },
+        { id:a2, name:"Maya Cooks", niche:"YouTube — weeknight recipes", handle:"@mayacooks" }
+      ];
+      s.activeAccountId = a1;
+      var t = todayISO();
+      s.deals = [
+        { id:uid(), accountId:a1, brand:"Northwind Skincare", type:"UGC video + usage", deliverables:"2 UGC videos, 1 story set", fee:850, invoiceDate:addDays(t,-24), dueDate:addDays(t,-6), usageEnd:addDays(t,40), exclusivityEnd:addDays(t,10), paid:false, notes:"Net 30. Sent to Priya at Northwind." },
+        { id:uid(), accountId:a1, brand:"Trailhead Coffee", type:"Sponsored post", deliverables:"1 Reel + 3 stories", fee:600, invoiceDate:addDays(t,-12), dueDate:addDays(t,3), usageEnd:addDays(t,9), exclusivityEnd:"", paid:false, notes:"Usage renewal likely — ask before it lapses." },
+        { id:uid(), accountId:a2, brand:"Bluepeak Cookware", type:"YouTube integration", deliverables:"90-second integration in 1 video", fee:1200, invoiceDate:addDays(t,-3), dueDate:addDays(t,0), usageEnd:"", exclusivityEnd:addDays(t,60), paid:false, notes:"Video goes live Friday." },
+        { id:uid(), accountId:a1, brand:"Fern & Field Candles", type:"UGC video", deliverables:"3 UGC videos", fee:450, invoiceDate:addDays(t,-40), dueDate:addDays(t,-32), usageEnd:addDays(t,-20), exclusivityEnd:"", paid:true, notes:"Paid on " + fmtDate(addDays(t,-30)) + " — bank transfer." },
+        { id:uid(), accountId:a1, brand:"Northwind Skincare", type:"UGC video", deliverables:"1 UGC video", fee:400, invoiceDate:addDays(t,-70), dueDate:addDays(t,-62), usageEnd:addDays(t,-30), exclusivityEnd:"", paid:true, notes:"Paid on " + fmtDate(addDays(t,-58)) + ". First job with them — rate has grown since." }
+      ];
+      s.content = [
+        { id:uid(), accountId:a1, title:"Morning routine with the Northwind serum", platform:"TikTok", format:"UGC video", hook:"I stopped using five products. This replaced all of them.", status:"Scheduled", due:addDays(t,1) },
+        { id:uid(), accountId:a1, title:"Trailhead cold brew taste test", platform:"Instagram", format:"Reel", hook:"Rating coffee shop cold brew so you don't have to.", status:"Filming", due:addDays(t,3) },
+        { id:uid(), accountId:a2, title:"15-minute garlic butter pasta", platform:"YouTube", format:"Long video", hook:"One pan, fifteen minutes, zero fancy ingredients.", status:"Drafting", due:addDays(t,5) },
+        { id:uid(), accountId:a1, title:"Three candle scents for a small apartment", platform:"TikTok", format:"UGC video", hook:"Your apartment smells fine. It could smell like this.", status:"Idea", due:addDays(t,6) }
+      ];
+      s.ideas = [
+        { id:uid(), accountId:a1, idea:"“Things in my kitchen that just make sense” — creator edition", angle:"Relatable list format; every item is a future brand slot.", format:"Short video", status:"Ready to film" },
+        { id:uid(), accountId:a2, idea:"I cooked from my comments for a week", angle:"Audience literally wrote the brief — comments become the series.", format:"YouTube series", status:"Developing" },
+        { id:uid(), accountId:a1, idea:"Rating my own old sponsored posts, honestly", angle:"Self-aware and funny; brands in the video get free extra reach.", format:"Short video", status:"Parked" }
+      ];
+      s.pipeline = [
+        { id:uid(), accountId:a1, title:"Northwind serum — video 2 of 2", stage:"Edit", due:addDays(t,2), brandDeal:true },
+        { id:uid(), accountId:a2, title:"Bluepeak pan integration", stage:"Film", due:addDays(t,4), brandDeal:true },
+        { id:uid(), accountId:a1, title:"Apartment reset routine (organic)", stage:"Script", due:addDays(t,7), brandDeal:false }
+      ];
+      s.posted = [
+        { id:uid(), accountId:a1, title:"Northwind serum — video 1 of 2", postedOn:addDays(t,-4), platform:"TikTok", views:48200 },
+        { id:uid(), accountId:a2, title:"5-ingredient weeknight dinners", postedOn:addDays(t,-9), platform:"YouTube", views:21300 },
+        { id:uid(), accountId:a1, title:"Candle unboxing — Fern & Field", postedOn:addDays(t,-15), platform:"Instagram", views:12750 }
+      ];
+      s.templates = [
+        { id:uid(), kind:"Script", name:"UGC problem → fix script", body:"HOOK (0–3s): State the problem in one blunt line.\nAGITATE: Show the annoying moment everyone recognises.\nFIX: Introduce the product as the thing that ended it.\nPROOF: Show it working, close up, no filters.\nCTA: One line — where to get it, why now." },
+        { id:uid(), kind:"Caption", name:"Sponsored post caption", body:"[Personal opening line — what changed for me.]\n\n[Two honest sentences about the product. What I liked, what I'd tell a friend.]\n\n[Soft CTA: link in bio / code MAYA15]\n\n#ad #gifted [3–5 niche hashtags]" },
+        { id:uid(), kind:"Script", name:"60-second review structure", body:"0:00 — Verdict first: “Worth it, with one catch.”\n0:10 — What it is, in one sentence.\n0:25 — Three things I tested, shown not told.\n0:45 — The catch, said honestly.\n0:55 — Who should buy it, who should skip it." }
+      ];
+      s.rates = [
+        { id:uid(), brand:"Northwind Skincare", deliverable:"1 UGC video", fee:400, date:addDays(t,-70) },
+        { id:uid(), brand:"Northwind Skincare", deliverable:"2 UGC videos + usage", fee:850, date:addDays(t,-24) },
+        { id:uid(), brand:"Trailhead Coffee", deliverable:"1 Reel + stories", fee:600, date:addDays(t,-12) },
+        { id:uid(), brand:"Bluepeak Cookware", deliverable:"YouTube integration (90s)", fee:1200, date:addDays(t,-3) }
+      ];
+      s.income = [
+        { id:uid(), month:addDays(t,-32).slice(0,7), paid:2150, owed:0 },
+        { id:uid(), month:t.slice(0,7), paid:450, owed:2650 }
+      ];
+      s.weekly = { weekOf:t, ytSubs:"18400", ytViews:"96200", ytVideos:"128", igFollowers:"31200", igReach:"58400", ttFollowers:"47900", ttViews:"231000", notes:"Serum video outperformed — same hook style again next week." };
+      s.settings = { name:"Maya Rivera", business:"Maya Creates LLC", email:"", payment:"Bank transfer — details on request", currencyNote:"" };
+      return s;
+    }
+
+    function stashMetrics(){if(!state.metricsByAccount)state.metricsByAccount={};if(state.activeAccountId)state.metricsByAccount[state.activeAccountId]={weekly:state.weekly,youtube:state.youtube};}
+    function restoreMetrics(){var m=(state.metricsByAccount||{})[state.activeAccountId];state.weekly=m?m.weekly:defaultState().weekly;state.youtube=m?m.youtube:defaultState().youtube;}
+    function save(){ try { stashMetrics(); localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e){ if(typeof toast==="function")toast("Storage unavailable — changes remain in memory."); } }
+    function load(){
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if(raw){ state = JSON.parse(raw); return; }
+      } catch(e){}
+      state = exampleState();
+      save();
+    }
+
+    /* ---------- accounts ---------- */
+    function activeAccount(){ return state.accounts.find(function(a){ return a.id === state.activeAccountId; }) || state.accounts[0] || null; }
+    function accountName(id){ var a = state.accounts.find(function(x){ return x.id === id; }); return a ? a.name : "—"; }
+    function forAccount(list){ return list.filter(function(x){ return !state.activeAccountId || x.accountId === state.activeAccountId; }); }
+
+    /* ---------- deal status engine ---------- */
+    function dealStatus(d){
+      if(d.paid) return { key:"paid", label:"Paid", cls:"paid", daysLate:0 };
+      var diff = daysFromToday(d.dueDate);
+      if(diff === null) return { key:"open", label:"Open", cls:"open", daysLate:0 };
+      if(diff < 0) return { key:"overdue", label:"Overdue", cls:"overdue", daysLate:-diff };
+      if(diff === 0) return { key:"due", label:"Due today", cls:"due", daysLate:0 };
+      if(diff <= 7) return { key:"soon", label:"Due soon", cls:"soon", daysLate:0 };
+      return { key:"open", label:"Open", cls:"open", daysLate:0 };
+    }
+    function attentionItems(){
+      var items = [];
+      forAccount(state.deals).forEach(function(d){
+        var st = dealStatus(d);
+        var B = esc(d.brand);
+        if(st.key === "overdue") items.push({ danger:true, title: B + " — " + fmtMoney(d.fee) + " overdue", sub: st.daysLate + (st.daysLate===1?" day":" days") + " late · invoice due " + fmtDate(d.dueDate) + " · " + esc(d.deliverables), view:"deals" });
+        else if(st.key === "due") items.push({ danger:true, title: B + " — " + fmtMoney(d.fee) + " due today", sub: "Invoice due " + fmtDate(d.dueDate) + " · " + esc(d.deliverables), view:"deals" });
+        else if(st.key === "soon") items.push({ danger:false, title: B + " — " + fmtMoney(d.fee) + " due " + relDays(d.dueDate), sub: "Invoice due " + fmtDate(d.dueDate) + " · " + esc(d.deliverables), view:"deals" });
+        var u = daysFromToday(d.usageEnd);
+        if(u !== null && u >= 0 && u <= 14) items.push({ danger:false, title: "Usage rights end soon — " + B, sub: "Ends " + fmtDate(d.usageEnd) + " (" + relDays(d.usageEnd) + "). Renewal needed if the brand wants to keep running it.", view:"deals" });
+        var x = daysFromToday(d.exclusivityEnd);
+        if(x !== null && x >= 0 && x <= 14) items.push({ danger:false, title: "Exclusivity ending — " + B, sub: "Ends " + fmtDate(d.exclusivityEnd) + " (" + relDays(d.exclusivityEnd) + "). Free for competing work after this date.", view:"deals" });
+        if(!d.paid){
+          var past = state.rates.filter(function(r){ return r.brand.trim().toLowerCase() === d.brand.trim().toLowerCase(); });
+          var best = past.reduce(function(m,r){ return Math.max(m, Number(r.fee)||0); }, 0);
+          if(best > 0 && Number(d.fee) < best) items.push({ danger:true, title: "Below past rate — " + B, sub: "This deal is " + fmtMoney(d.fee) + ", but this brand has paid " + fmtMoney(best) + " before. Worth a conversation before you sign.", view:"deals" });
+        }
+      });
+      items.sort(function(a,b){ return (b.danger?1:0) - (a.danger?1:0); });
+      return items;
+    }
+    function moneyTotals(){
+      var paid = 0, owed = 0;
+      forAccount(state.deals).forEach(function(d){ if(d.paid) paid += Number(d.fee)||0; else owed += Number(d.fee)||0; });
+      return { paid:paid, owed:owed };
+    }
+    function thisWeekContent(){
+      return forAccount(state.content).filter(function(c){
+        var n = daysFromToday(c.due);
+        return n !== null && n >= -1 && n <= 7 && c.status !== "Posted";
+      }).sort(function(a,b){ return (a.due||"9999") < (b.due||"9999") ? -1 : 1; });
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ---------- toast ---------- */
+    var toastTimer = null;
+    function toast(msg){
+      var el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+    }
+
+    /* ---------- modal sheet ---------- */
+    function openSheet(html){
+      $("sheet").innerHTML = html;
+      $("overlay").classList.add("open");
+    }
+    function closeSheet(){ $("overlay").classList.remove("open"); }
+    $("overlay").addEventListener("click", function(e){ if(e.target === $("overlay")) closeSheet(); });
+    document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeSheet(); });
+
+    /* Generic CRUD form. fields: [{key,label,type,options,value,hint,placeholder,half}]
+       type: text | number | date | select | textarea | checkbox | month */
+    function openForm(title, sub, fields, submitLabel, onSubmit){
+      var html = "<h3>" + esc(title) + "</h3>" + (sub ? '<p class="sub">' + esc(sub) + "</p>" : "") + '<form id="crudForm" novalidate>';
+      var openRow = false;
+      fields.forEach(function(f){
+        if(f.half && !openRow){ html += '<div class="field-row">'; openRow = true; }
+        else if(!f.half && openRow){ html += "</div>"; openRow = false; }
+        html += '<div class="field"><label for="f-' + f.key + '">' + esc(f.label) + "</label>";
+        var v = f.value == null ? "" : f.value;
+        if(f.type === "select"){
+          html += '<select id="f-' + f.key + '" name="' + f.key + '">';
+          (f.options||[]).forEach(function(o){
+            var ov = typeof o === "object" ? o.value : o, ol = typeof o === "object" ? o.label : o;
+            html += '<option value="' + esc(ov) + '"' + (String(ov)===String(v) ? " selected" : "") + ">" + esc(ol) + "</option>";
+          });
+          html += "</select>";
+        } else if(f.type === "textarea"){
+          html += '<textarea id="f-' + f.key + '" name="' + f.key + '" placeholder="' + esc(f.placeholder||"") + '">' + esc(v) + "</textarea>";
+        } else if(f.type === "checkbox"){
+          html += '<select id="f-' + f.key + '" name="' + f.key + '"><option value="no"' + (!v ? " selected" : "") + '>No</option><option value="yes"' + (v ? " selected" : "") + ">Yes</option></select>";
+        } else {
+          html += '<input id="f-' + f.key + '" name="' + f.key + '" type="' + f.type + '" value="' + esc(v) + '"' + (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "") + (f.step ? ' step="' + f.step + '"' : "") + (f.min != null ? ' min="' + f.min + '"' : "") + " />";
+        }
+        if(f.hint) html += '<div class="hint">' + esc(f.hint) + "</div>";
+        html += "</div>";
+        if(f.half && openRow){ /* row closes on next non-half or end */ }
+      });
+      if(openRow) html += "</div>";
+      html += '<div class="sheet-actions"><button type="button" class="btn" id="formCancel">Cancel</button>' +
+              '<button type="submit" class="btn primary">' + esc(submitLabel || "Save") + "</button></div></form>";
+      openSheet(html);
+      $("formCancel").addEventListener("click", closeSheet);
+      var first = $("crudForm").querySelector("input,select,textarea");
+      if(first) setTimeout(function(){ first.focus(); }, 60);
+      $("crudForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var data = {};
+        fields.forEach(function(f){
+          var el = $("f-" + f.key);
+          if(!el) return;
+          if(f.type === "number") data[f.key] = el.value === "" ? "" : Number(el.value);
+          else if(f.type === "checkbox") data[f.key] = el.value === "yes";
+          else data[f.key] = el.value.trim();
+        });
+        onSubmit(data);
+      });
+    }
+
+    function openConfirm(title, body, confirmLabel, onYes){
+      openSheet(
+        "<h3>" + esc(title) + "</h3><p class=\"sub\">" + esc(body) + "</p>" +
+        '<div class="sheet-actions"><button type="button" class="btn" id="cfNo">Cancel</button>' +
+        '<button type="button" class="btn primary" id="cfYes">' + esc(confirmLabel) + "</button></div>"
+      );
+      $("cfNo").addEventListener("click", closeSheet);
+      $("cfYes").addEventListener("click", function(){ closeSheet(); onYes(); });
+    }
+
+    /* ---------- view switching ---------- */
+    var VIEWS = ["today","content","deals"];
+    var currentView = "today";
+    function showView(name){
+      if(typeof role!=="undefined" && !(role==="creator"?creatorViews:businessViews).includes(name)) return;
+      currentView = name;
+      document.querySelectorAll(".tab").forEach(function(t){ var on=t.dataset.view===name; t.classList.toggle("active",on); t.setAttribute("aria-selected",String(on)); });
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
+      render();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    }
+    document.querySelectorAll(".tab").forEach(function(t){
+      t.addEventListener("click", function(){ showView(t.dataset.view); });
+    });
+    document.addEventListener("keydown", function(e){
+      if((e.metaKey || e.ctrlKey) && ["1","2","3"].indexOf(e.key) >= 0){
+        if($("overlay").classList.contains("open")) return;
+        e.preventDefault();
+        showView((typeof role!=="undefined" && role==="business"?businessViews:VIEWS)[Number(e.key)-1]);
+      }
+    });
+
+    /* ---------- count-up ---------- */
+    function countUp(el, target, money){
+      if(!el) return;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if(reduce){ el.textContent = money ? fmtMoney(target) : fmtNum(target); return; }
+      var start = null, dur = 320;
+      function step(ts){
+        if(!start) start = ts;
+        var p = Math.min(1, (ts - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var val = Math.round(target * eased);
+        el.textContent = money ? fmtMoney(val) : fmtNum(val);
+        if(p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    /* ---------- account switcher ---------- */
+    function renderChrome(){
+      var sel = $("acctSelect");
+      sel.innerHTML = state.accounts.map(function(a){
+        return '<option value="' + a.id + '"' + (a.id === state.activeAccountId ? " selected" : "") + ">" + esc(a.name) + "</option>";
+      }).join("");
+      $("addAcctBtn").disabled = state.accounts.length >= 15;
+      $("addAcctBtn").textContent = state.accounts.length >= 15 ? "Account limit reached" : "+ Account";
+      var slot = $("exampleSlot");
+      if(state.isExample){
+        slot.innerHTML =
+          '<div class="example-banner reveal"><span class="tag">EXAMPLE</span>' +
+          "<p><strong>This dashboard is filled with example data</strong> — Maya, Northwind Skincare and every figure are fictional, here so you can see how everything works. Clear it and start with your own accounts whenever you're ready.</p>" +
+          '<button class="btn small" id="clearExampleBtn" type="button">Clear example data</button></div>';
+        $("clearExampleBtn").addEventListener("click", function(){
+          openConfirm("Clear all example data?", "All local creator and business demo records will be removed. You'll start with one blank account of your own. This can't be undone — export a backup first if you want to keep it.", "Clear everything", function(){
+            state = defaultState(); resetWorkspace();
+            var a = { id:uid(), name:"My first account", niche:"", handle:"" };
+            state.accounts = [a];
+            state.activeAccountId = a.id;
+            save(); renderChrome(); render();
+            toast("Example data cleared — this is your dashboard now.");
+          });
+        });
+      } else {
+        slot.innerHTML = "";
+      }
+    }
+    $("acctSelect").addEventListener("change", function(){
+      stashMetrics(); state.activeAccountId = this.value; restoreMetrics();
+      save(); render();
+      var a = activeAccount();
+      toast("Now viewing " + (a ? a.name : "your account") + ".");
+    });
+    $("addAcctBtn").addEventListener("click", function(){
+      if(state.accounts.length >= 15){ toast("You've reached the 15-account limit."); return; }
+      openForm("Add an account", "Each account is one creator profile — a channel, page or persona — with its own niche. Trackers show the account you pick above.", [
+        { key:"name", label:"Account name", type:"text", placeholder:"e.g. Maya Creates" },
+        { key:"handle", label:"Handle (optional)", type:"text", placeholder:"@mayacreates" },
+        { key:"niche", label:"Niche", type:"text", placeholder:"e.g. UGC — skincare & home" }
+      ], "Add account", function(data){
+        if(!data.name){ toast("Give the account a name first."); return; }
+        var a = { id:uid(), name:data.name, handle:data.handle, niche:data.niche };
+        state.accounts.push(a);
+        stashMetrics(); state.activeAccountId = a.id; restoreMetrics();
+        save(); closeSheet(); renderChrome(); render();
+        toast("Account added.");
+      });
+    });
+
+    function accountOptions(){
+      return state.accounts.map(function(a){ return { value:a.id, label:a.name }; });
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       TODAY
+       ============================================================ */
+    function renderToday(){
+      var el = $("view-today");
+      var a = activeAccount();
+      var totals = moneyTotals();
+      var items = attentionItems();
+      var week = thisWeekContent();
+      var d = new Date();
+      var dateLine = d.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
+      var overdueCount = forAccount(state.deals).filter(function(x){ return dealStatus(x).key === "overdue"; }).length;
+
+      var html = "";
+      html += '<div class="view-head reveal" style="--i:0"><h1>' + esc(a ? a.name : "Today") + "</h1>" +
+        "<p>" + esc(dateLine) + (a && a.niche ? " · " + esc(a.niche) : "") + (a && a.handle ? " · " + esc(a.handle) : "") + "</p></div>";
+
+      /* money strip */
+      html += '<div class="grid cols-3">';
+      html += '<div class="card hoverable reveal" style="--i:1"><div class="stat-label">Money in (paid)</div><div class="stat-num accent" id="statPaid"></div><div class="stat-sub">Across ' + forAccount(state.deals).filter(function(x){return x.paid;}).length + ' paid deals on this account.</div></div>';
+      html += '<div class="card hoverable reveal" style="--i:2"><div class="stat-label">Still owed to you</div><div class="stat-num' + (overdueCount ? " brick" : "") + '" id="statOwed"></div><div class="stat-sub">' + (overdueCount ? overdueCount + (overdueCount===1?" deal is":" deals are") + " overdue — chase those first." : "Open invoices not yet paid.") + "</div></div>";
+      html += '<div class="card hoverable reveal" style="--i:3"><div class="stat-label">Needs attention</div><div class="stat-num" id="statAttn"></div><div class="stat-sub">Overdue money, deadlines and rights windows below.</div></div>';
+      html += "</div>";
+
+      /* attention */
+      html += '<div class="section-head reveal" style="--i:2"><h2>Needs attention</h2><p>Worked out from your deals every time you open the dashboard — nothing here is typed in twice.</p>' +
+        '<button class="btn small" data-goto="deals" type="button">Open Deals &amp; Money</button></div>';
+      html += '<div class="card reveal" style="--i:3">';
+      if(items.length === 0){
+        html += '<div class="all-clear">All clear — no overdue invoices, no deadlines inside 7 days, no rights windows closing.</div>';
+      } else {
+        items.forEach(function(it){
+          html += '<div class="attn' + (it.danger ? " danger" : "") + '"><span class="attn-mark"></span><div class="attn-body"><div class="attn-title">' + it.title + '</div><div class="attn-sub">' + it.sub + "</div></div></div>";
+        });
+      }
+      html += "</div>";
+
+      /* this week content */
+      html += '<div class="section-head reveal" style="--i:3"><h2>This week\u2019s content</h2><p>Due in the next 7 days on this account.</p>' +
+        '<button class="btn small" data-goto="content" type="button">Open Content Planner</button></div>';
+      html += '<div class="card reveal" style="--i:4">';
+      if(week.length === 0){
+        html += '<div class="empty"><strong>Nothing due this week</strong>Add a post in the Content Planner and it will show up here.</div>';
+      } else {
+        html += '<div class="rows">';
+        week.forEach(function(c){
+          var n = daysFromToday(c.due);
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + esc(c.title) + '</div><div class="row-meta">' + esc(c.platform) + " · " + esc(c.format) + (c.hook ? " · “" + esc(c.hook) + "”" : "") + '</div></div>' +
+            '<div class="row-side"><span class="pill ' + (n < 0 ? "overdue" : n === 0 ? "due" : "neutral") + '">' + (n < 0 ? Math.abs(n) + "d late" : n === 0 ? "Due today" : "Due " + fmtDate(c.due)) + '</span><div class="row-meta">' + esc(c.status) + "</div></div></div>";
+        });
+        html += "</div>";
+      }
+      html += "</div>";
+
+      /* weekly numbers */
+      var w = state.weekly;
+      html += '<div class="section-head reveal" style="--i:4"><h2>Weekly numbers</h2><p>Your weekly review, in one place. YouTube can fill itself in from the connection card below; Instagram and TikTok numbers are pasted by hand — two minutes a week.</p>' +
+        '<button class="btn small" id="saveWeeklyBtn" type="button">Save numbers</button></div>';
+      html += '<div class="card reveal" style="--i:5"><div class="week-grid">' +
+        wkField("ytSubs","YouTube subscribers", w.ytSubs) +
+        wkField("ytViews","YouTube views (week)", w.ytViews) +
+        wkField("ytVideos","YouTube videos total", w.ytVideos) +
+        wkField("igFollowers","Instagram followers", w.igFollowers) +
+        wkField("igReach","Instagram reach (week)", w.igReach) +
+        wkField("ttFollowers","TikTok followers", w.ttFollowers) +
+        wkField("ttViews","TikTok views (week)", w.ttViews) +
+        wkField("weekOf","Week of", w.weekOf || todayISO(), "date") +
+        "</div>" +
+        '<div class="field" style="margin-top:14px;margin-bottom:0"><label for="wk-notes">What worked this week?</label><textarea id="wk-notes" placeholder="One or two lines on what landed this week.">' + esc(w.notes) + "</textarea></div>" +
+        "</div>";
+
+      /* your data & connections */
+      var yt = state.youtube;
+      html += '<div class="section-head reveal" style="--i:5"><h2>Your data &amp; connections</h2><p>Your YouTube connection and your backups, in one place. Everything below is stored in this browser only.</p></div>';
+      html += '<div class="card reveal" style="--i:6">';
+      html += '<div class="stat-label">Connect YouTube</div>';
+      html += '<p class="note" style="margin:0 0 14px">Optional. Paste your own free YouTube Data API key and this dashboard can read your channel\u2019s public numbers itself.</p>';
+      if(yt.connected){
+        html += '<div class="kv"><dt>Channel</dt><dd>' + esc(yt.name || yt.channel) + "</dd></div>" +
+          '<div class="kv"><dt>Subscribers</dt><dd>' + fmtNum(yt.subs) + "</dd></div>" +
+          '<div class="kv"><dt>Total views</dt><dd>' + fmtNum(yt.views) + "</dd></div>" +
+          '<div class="kv"><dt>Videos</dt><dd>' + fmtNum(yt.videos) + "</dd></div>" +
+          '<div class="kv"><dt>Last fetched</dt><dd>' + esc(yt.lastFetch || "—") + "</dd></div>" +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn primary" id="ytRefresh" type="button">Refresh numbers</button>' +
+          '<button class="btn" id="ytFill" type="button">Fill this week\u2019s numbers</button>' +
+          '<button class="btn danger-ghost" id="ytDisconnect" type="button">Disconnect</button></div>' +
+          '<p class="note" style="margin:14px 0 0">\u201CFill this week\u2019s numbers\u201D copies the subscriber and total video counts into Weekly numbers. Weekly views remain manual.</p>';
+      } else {
+        html += '<div class="field"><label for="yt-key">YouTube Data API key</label><input id="yt-key" type="password" autocomplete="off" placeholder="AIza…" value="' + esc(yt.key) + '" /><div class="hint">Stored only in this browser, on this device. It is never sent anywhere except Google\u2019s own API when you tap Test connection.</div></div>' +
+          '<div class="field"><label for="yt-channel">Channel handle or channel ID</label><input id="yt-channel" type="text" placeholder="@YourHandle or UCxxxxxxxxxxxx" value="' + esc(yt.channel) + '" /></div>' +
+          '<button class="btn primary" id="ytTest" type="button">Test connection</button>' +
+          '<div id="ytResult" style="margin-top:14px"></div>' +
+          '<hr class="divider" />' +
+          '<div class="stat-label">How to get a free key (5 minutes)</div>' +
+          '<ol class="steps"><li><span>Go to the <strong>Google Cloud Console</strong> and create a free project.</span></li>' +
+          '<li><span>In \u201CAPIs &amp; Services\u201D, enable <strong>YouTube Data API v3</strong>.</span></li>' +
+          '<li><span>Create an <strong>API key</strong> under Credentials and copy it here.</span></li>' +
+          '<li><span>The free quota is <strong>10,000 units a day</strong> — this dashboard uses about 1 unit per fetch.</span></li></ol>';
+      }
+      html += '<p class="note" style="margin:16px 0 0"><strong>Instagram and TikTok have no key connection</strong> — there is no equivalent free key for them. Their numbers are pasted by hand into the Weekly numbers above: two minutes a week.</p>';
+      html += '<hr class="divider" />';
+      html += '<div class="stat-label">Your data</div>';
+      html += '<p class="note" style="margin:0 0 12px">Export a backup before switching devices or browsers. Importing replaces everything currently in the dashboard with the backup file\u2019s contents. Clearing removes everything and starts you with one blank account.</p>';
+      html += '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
+        '<button class="btn primary" id="exportBtn" type="button">Export backup (JSON)</button>' +
+        '<button class="btn" id="importBtn" type="button">Import backup</button>' +
+        '<input type="file" id="importFile" accept="application/json,.json" style="display:none" />' +
+        '<button class="btn" id="restoreExampleBtn" type="button">Restore example data</button>' +
+        '<button class="btn danger-ghost" id="clearAllBtn" type="button">Clear all data</button></div>';
+      html += "</div>";
+
+      el.innerHTML = html;
+      countUp($("statPaid"), totals.paid, true);
+      countUp($("statOwed"), totals.owed, true);
+      countUp($("statAttn"), items.length, false);
+      el.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ showView(b.dataset.goto); }); });
+      $("saveWeeklyBtn").addEventListener("click", function(){
+        ["ytSubs","ytViews","ytVideos","igFollowers","igReach","ttFollowers","ttViews","weekOf"].forEach(function(k){
+          state.weekly[k] = $("wk-" + k).value.trim();
+        });
+        state.weekly.notes = $("wk-notes").value.trim();
+        save();
+        toast("Weekly numbers saved.");
+      });
+
+      /* YouTube wiring (Your data & connections card) */
+      if(state.youtube.connected){
+        $("ytRefresh").addEventListener("click", function(){ fetchYouTube(true); });
+        $("ytFill").addEventListener("click", function(){
+          state.weekly.ytSubs = String(state.youtube.subs == null ? "" : state.youtube.subs);
+          /* Public lifetime views are not weekly views. Keep manually entered weekly total. */
+          state.weekly.ytVideos = String(state.youtube.videos == null ? "" : state.youtube.videos);
+          state.weekly.weekOf = todayISO();
+          save(); render();
+          toast("This week's YouTube numbers are filled in above.");
+        });
+        $("ytDisconnect").addEventListener("click", function(){
+          state.youtube = { key:"", channel:"", connected:false, name:"", subs:null, views:null, videos:null, lastFetch:"" };
+          save(); render();
+          toast("YouTube disconnected — the key is cleared from this browser.");
+        });
+      } else {
+        $("ytTest").addEventListener("click", function(){ fetchYouTube(false); });
+      }
+
+      /* data controls (Your data & connections card) */
+      $("exportBtn").addEventListener("click", function(){
+        var backup=JSON.parse(JSON.stringify(state)); backup.youtube.key="";backup.youtube.connected=false;Object.values(backup.metricsByAccount||{}).forEach(function(m){if(m.youtube){m.youtube.key="";m.youtube.connected=false;}});downloadFile(JSON.stringify(backup, null, 2), "creator-hub-backup-" + todayISO() + ".json", "application/json");
+        toast("Backup downloaded — keep it somewhere safe.");
+      });
+      $("importBtn").addEventListener("click", function(){ $("importFile").click(); });
+      $("importFile").addEventListener("change", function(){
+        var f = this.files && this.files[0];
+        if(!f) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          try {
+            var data = JSON.parse(reader.result);
+            if(!data || !Array.isArray(data.accounts) || !Array.isArray(data.deals)) throw new Error("bad shape"); ["accounts","deals","content","ideas","pipeline","posted","templates","rates","income"].forEach(function(k){if(data[k]!==undefined&&(!Array.isArray(data[k])||data[k].some(function(x){return !x||typeof x.id!=="string"||!/^[a-zA-Z0-9_-]+$/.test(x.id)})))throw new Error("invalid entries");});
+            var base = defaultState();
+            Object.keys(base).forEach(function(k){ if(data[k] !== undefined) base[k] = data[k]; });
+            base.deals=base.deals.filter(function(d){return !d.sharedId;}); if(!base.youtube||typeof base.youtube!=="object")base.youtube=defaultState().youtube; base.youtube.key="";base.youtube.connected=false; base.metricsByAccount={}; state = base;
+            if(!state.accounts.length){ var a = { id:uid(), name:"My first account", niche:"", handle:"" }; state.accounts=[a]; state.activeAccountId=a.id; }
+            if(!state.accounts.some(function(x){ return x.id === state.activeAccountId; })) state.activeAccountId = state.accounts[0].id;
+            save(); renderChrome(); render();
+            toast("Backup imported — welcome back.");
+          } catch(e){
+            toast("That file doesn't look like a Creator Hub backup.");
+          }
+        };
+        reader.readAsText(f);
+        this.value = "";
+      });
+      $("restoreExampleBtn").addEventListener("click", function(){
+        openConfirm("Restore the example data?", "Your current creator and business workspace records will be replaced by fictional examples (Maya Creates and friends). Export a backup first if you want to keep your real data.", "Restore examples", function(){
+          state = exampleState(); workspace=demoWorkspace(); selectedDeal=""; persistWorkspace();
+          save(); renderChrome(); showView("today");
+          toast("Example data restored.");
+        });
+      });
+      $("clearAllBtn").addEventListener("click", function(){
+        openConfirm("Clear all data?", "All local creator and business workspace records will be removed. You'll start with one blank account. This can't be undone.", "Clear everything", function(){
+          state = defaultState(); resetWorkspace();
+          var a = { id:uid(), name:"My first account", niche:"", handle:"" };
+          state.accounts = [a];
+          state.activeAccountId = a.id;
+          save(); renderChrome(); showView("today");
+          toast("All data cleared — a fresh start.");
+        });
+      });
+    }
+    function wkField(key, label, value, type){
+      return '<div class="field"><label for="wk-' + key + '">' + label + '</label><input id="wk-' + key + '" type="' + (type || "number") + '" inputmode="numeric" value="' + esc(value) + '" /></div>';
+    }
+
+    /* ============================================================
+       CONTENT PLANNER
+       ============================================================ */
+    var CONTENT_STATUSES = ["Idea","Drafting","Filming","Edit","Scheduled","Posted"];
+    var IDEA_STATUSES = ["New","Developing","Ready to film","Parked","Used"];
+    var PIPELINE_STAGES = ["Idea","Script","Film","Edit","Review","Scheduled","Live"];
+
+    function rowActions(editId, delId){
+      return '<div class="row-actions"><button class="icon-btn" data-edit="' + esc(editId) + '" type="button" title="Edit" aria-label="Edit">✎</button>' +
+             '<button class="icon-btn del" data-del="' + esc(delId) + '" type="button" title="Delete" aria-label="Delete">×</button></div>';
+    }
+    function bindRowActions(container, list, editFn, noun){
+      container.querySelectorAll("[data-edit]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var item = list.find(function(x){ return x.id === b.dataset.edit; });
+          if(item) editFn(item);
+        });
+      });
+      container.querySelectorAll("[data-del]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var item = list.find(function(x){ return x.id === b.dataset.del; });
+          if(!item) return;
+          openConfirm("Delete this " + noun + "?", "It will be removed from this dashboard. Export a backup from Today if you might want it back.", "Delete", function(){
+            var idx = list.indexOf(item);
+            if(idx >= 0) list.splice(idx, 1);
+            save(); render();
+            toast("Deleted.");
+          });
+        });
+      });
+    }
+
+    function renderContent(){
+      var el = $("view-content");
+      var a = activeAccount();
+      var content = forAccount(state.content).slice().sort(function(x,y){ return (x.due||"9999") < (y.due||"9999") ? -1 : 1; });
+      var ideas = forAccount(state.ideas);
+      var pipe = forAccount(state.pipeline).slice().sort(function(x,y){ return (x.due||"9999") < (y.due||"9999") ? -1 : 1; });
+      var posted = forAccount(state.posted).slice().sort(function(x,y){ return (x.postedOn||"") > (y.postedOn||"") ? -1 : 1; });
+
+      var html = '<div class="view-head reveal" style="--i:0"><h1>Content Planner</h1><p>Calendar, ideas, pipeline and posted log for ' + esc(a ? a.name : "this account") + '. Works for any niche — the formats are yours to name.</p></div>';
+
+      /* calendar */
+      html += '<div class="section-head reveal" style="--i:1"><h2>Content calendar</h2><p>What is going out, where, and when.</p><button class="btn primary small" id="addContentBtn" type="button">+ Add post</button></div>';
+      html += '<div class="card reveal" style="--i:1">';
+      if(content.length === 0) html += '<div class="empty"><strong>No posts planned yet</strong>Add your first post — title, platform, due date, done.</div>';
+      else {
+        html += '<div class="rows">';
+        content.forEach(function(c){
+          var n = daysFromToday(c.due);
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + esc(c.title) + '</div><div class="row-meta">' + esc(c.platform) + " · " + esc(c.format) + " · " + esc(accountName(c.accountId)) + (c.hook ? '<br>Hook: “' + esc(c.hook) + '”' : "") + '</div></div>' +
+            '<div class="row-side"><span class="pill ' + (c.status === "Posted" ? "paid" : n !== null && n < 0 && c.status !== "Posted" ? "overdue" : "neutral") + '">' + esc(c.status) + '</span><div class="row-meta">' + (c.due ? fmtDate(c.due) + " · " + relDays(c.due) : "No date") + "</div></div>" +
+            rowActions(c.id, c.id) + "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div>";
+
+      /* idea bank */
+      html += '<div class="section-head reveal" style="--i:2"><h2>Idea Bank</h2><p>Ideas with the angle — why this one works — so future-you remembers the point.</p><button class="btn primary small" id="addIdeaBtn" type="button">+ Add idea</button></div>';
+      html += '<div class="card reveal" style="--i:2">';
+      if(ideas.length === 0) html += '<div class="empty"><strong>Idea bank is empty</strong>Capture ideas while they are fresh — even a rough line beats a forgotten one.</div>';
+      else {
+        html += '<div class="rows">';
+        ideas.forEach(function(i){
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + esc(i.idea) + '</div><div class="row-meta">' + (i.angle ? "Angle: " + esc(i.angle) + "<br>" : "") + esc(i.format) + '</div></div>' +
+            '<div class="row-side"><span class="pill neutral">' + esc(i.status) + "</span></div>" + rowActions(i.id, i.id) + "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div>";
+
+      /* pipeline */
+      html += '<div class="section-head reveal" style="--i:3"><h2>Content pipeline</h2><p>Everything in production right now, and the stage it is stuck at.</p><button class="btn primary small" id="addPipeBtn" type="button">+ Add to pipeline</button></div>';
+      html += '<div class="card reveal" style="--i:3">';
+      if(pipe.length === 0) html += '<div class="empty"><strong>Pipeline is empty</strong>Add the piece you are making right now and move it stage by stage.</div>';
+      else {
+        html += '<div class="rows">';
+        pipe.forEach(function(p){
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + esc(p.title) + '</div><div class="row-meta">Due ' + (p.due ? fmtDate(p.due) + " (" + relDays(p.due) + ")" : "—") + (p.brandDeal ? ' · <span class="pill accent">Brand deal</span>' : "") + '</div></div>' +
+            '<div class="row-side"><span class="pill soon">' + esc(p.stage) + "</span></div>" + rowActions(p.id, p.id) + "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div>";
+
+      /* posted log */
+      html += '<div class="section-head reveal" style="--i:4"><h2>Posted log</h2><p>What went out and how it did. Views are pasted in by hand — two minutes a week keeps this honest.</p><button class="btn primary small" id="addPostedBtn" type="button">+ Log a post</button></div>';
+      html += '<div class="card reveal" style="--i:4">';
+      if(posted.length === 0) html += '<div class="empty"><strong>Nothing logged yet</strong>When a post goes live, log it here with its views so patterns show up over time.</div>';
+      else {
+        html += '<div class="rows">';
+        posted.forEach(function(p){
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + esc(p.title) + '</div><div class="row-meta">' + esc(p.platform) + " · posted " + fmtDate(p.postedOn) + '</div></div>' +
+            '<div class="row-side"><div class="money">' + fmtNum(p.views) + ' views</div></div>' + rowActions(p.id, p.id) + "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div>";
+
+      /* templates */
+      html += '<div class="section-head reveal" style="--i:5"><h2>Script &amp; caption templates</h2><p>Your reusable structures. Edit them until they sound like you.</p><button class="btn primary small" id="addTplBtn" type="button">+ Add template</button></div>';
+      html += '<div class="grid cols-2 reveal" style="--i:5" id="tplGrid">';
+      if(state.templates.length === 0) html += '<div class="empty"><strong>No templates yet</strong>Save the script or caption shape you reuse most.</div>';
+      state.templates.forEach(function(t){
+        html += '<div class="card hoverable"><div style="display:flex;gap:10px;align-items:flex-start"><div class="row-main"><span class="pill accent">' + esc(t.kind) + '</span><div class="row-title" style="margin-top:8px">' + esc(t.name) + '</div></div>' + rowActions(t.id, t.id) + '</div>' +
+          '<p class="note" style="white-space:pre-wrap;margin:10px 0 14px">' + esc(t.body) + '</p>' +
+          '<button class="btn small" data-copy-tpl="' + t.id + '" type="button">Copy template</button></div>';
+      });
+      html += "</div>";
+
+      el.innerHTML = html;
+
+      /* wire buttons */
+      $("addContentBtn").addEventListener("click", function(){ contentForm(null); });
+      $("addIdeaBtn").addEventListener("click", function(){ ideaForm(null); });
+      $("addPipeBtn").addEventListener("click", function(){ pipeForm(null); });
+      $("addPostedBtn").addEventListener("click", function(){ postedForm(null); });
+      $("addTplBtn").addEventListener("click", function(){ tplForm(null); });
+      bindRowActions(el, state.content, contentForm, "post");
+      bindRowActions(el, state.ideas, ideaForm, "idea");
+      bindRowActions(el, state.pipeline, pipeForm, "pipeline item");
+      bindRowActions(el, state.posted, postedForm, "log entry");
+      bindRowActions(el, state.templates, tplForm, "template");
+      el.querySelectorAll("[data-copy-tpl]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var t = state.templates.find(function(x){ return x.id === b.dataset.copyTpl; });
+          if(t) copyText(t.body, "Template copied — paste it anywhere.");
+        });
+      });
+    }
+
+    function contentForm(item){
+      openForm(item ? "Edit post" : "Add a post", "One row in your calendar. The hook line is the first line your audience hears or reads.", [
+        { key:"title", label:"Post or video", type:"text", placeholder:"e.g. Morning routine with the new serum", half:false },
+        { key:"platform", label:"Platform", type:"text", placeholder:"TikTok, YouTube, Instagram…", half:true },
+        { key:"format", label:"Format", type:"text", placeholder:"UGC video, Reel, Long video…", half:true },
+        { key:"accountId", label:"Account", type:"select", options:accountOptions(), value:item ? item.accountId : state.activeAccountId, half:true },
+        { key:"due", label:"Due / publish date", type:"date", value:item ? item.due : todayISO(), half:true },
+        { key:"hook", label:"Hook — first line", type:"text", placeholder:"The line that stops the scroll" },
+        { key:"status", label:"Status", type:"select", options:CONTENT_STATUSES, value:item ? item.status : "Idea" }
+      ], item ? "Save changes" : "Add post", function(data){
+        if(!data.title){ toast("Give the post a title first."); return; }
+        if(item){ Object.assign(item, data); }
+        else state.content.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast(item ? "Post updated." : "Post added to the calendar.");
+      });
+    }
+    function ideaForm(item){
+      openForm(item ? "Edit idea" : "Add an idea", "The angle matters as much as the idea — write down why it works.", [
+        { key:"idea", label:"Idea", type:"text", placeholder:"e.g. I cooked from my comments for a week" },
+        { key:"angle", label:"Angle — why it works", type:"textarea", placeholder:"What makes this one land with your audience?" },
+        { key:"format", label:"Format", type:"text", placeholder:"Short video, YouTube series, post…", half:true },
+        { key:"status", label:"Status", type:"select", options:IDEA_STATUSES, value:item ? item.status : "New", half:true },
+        { key:"accountId", label:"Account", type:"select", options:accountOptions(), value:item ? item.accountId : state.activeAccountId }
+      ], item ? "Save changes" : "Add idea", function(data){
+        if(!data.idea){ toast("Write the idea first."); return; }
+        data.accountId = data.accountId || state.activeAccountId;
+        if(item){ Object.assign(item, data); } else state.ideas.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast(item ? "Idea updated." : "Idea banked.");
+      });
+    }
+    function pipeForm(item){
+      openForm(item ? "Edit pipeline item" : "Add to pipeline", "Move the stage as the work moves — this is your production board.", [
+        { key:"title", label:"Post or video", type:"text", placeholder:"What are you making?" },
+        { key:"stage", label:"Stage", type:"select", options:PIPELINE_STAGES, value:item ? item.stage : "Script", half:true },
+        { key:"due", label:"Due", type:"date", value:item ? item.due : addDays(todayISO(), 3), half:true },
+        { key:"brandDeal", label:"Brand deal?", type:"checkbox", value:item ? item.brandDeal : false, half:true },
+        { key:"accountId", label:"Account", type:"select", options:accountOptions(), value:item ? item.accountId : state.activeAccountId, half:true }
+      ], item ? "Save changes" : "Add to pipeline", function(data){
+        if(!data.title){ toast("Give it a title first."); return; }
+        if(item){ Object.assign(item, data); } else state.pipeline.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast(item ? "Pipeline updated." : "Added to the pipeline.");
+      });
+    }
+    function postedForm(item){
+      openForm(item ? "Edit log entry" : "Log a posted piece", "Paste the view count in from the app — it takes seconds and builds your track record.", [
+        { key:"title", label:"Post or video", type:"text", placeholder:"What went live?" },
+        { key:"postedOn", label:"Posted on", type:"date", value:item ? item.postedOn : todayISO(), half:true },
+        { key:"platform", label:"Platform", type:"text", placeholder:"TikTok, YouTube…", half:true },
+        { key:"views", label:"Views (pasted in)", type:"number", min:0, value:item ? item.views : "", placeholder:"e.g. 48200", half:true },
+        { key:"accountId", label:"Account", type:"select", options:accountOptions(), value:item ? item.accountId : state.activeAccountId, half:true }
+      ], item ? "Save changes" : "Log it", function(data){
+        if(!data.title){ toast("Give it a title first."); return; }
+        data.views = Number(data.views) || 0;
+        if(item){ Object.assign(item, data); } else state.posted.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast(item ? "Log updated." : "Logged.");
+      });
+    }
+    function tplForm(item){
+      openForm(item ? "Edit template" : "Add a template", "A structure you reuse — scripts, captions, hooks, outreach.", [
+        { key:"kind", label:"Kind", type:"select", options:["Script","Caption","Hook","Outreach","Other"], value:item ? item.kind : "Script", half:true },
+        { key:"name", label:"Name", type:"text", placeholder:"e.g. 60-second review structure", half:true },
+        { key:"body", label:"Template text", type:"textarea", placeholder:"Write the structure with [brackets] where details change." }
+      ], item ? "Save changes" : "Add template", function(data){
+        if(!data.name || !data.body){ toast("A template needs a name and some text."); return; }
+        if(item){ Object.assign(item, data); } else state.templates.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast(item ? "Template updated." : "Template saved.");
+      });
+    }
+
+    function copyText(text, msg){
+      function done(){ toast(msg || "Copied."); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+      } else { fallbackCopy(text); done(); }
+    }
+    function fallbackCopy(text){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       DEALS & MONEY
+       ============================================================ */
+    function renderDeals(){
+      var el = $("view-deals");
+      var a = activeAccount();
+      var deals = forAccount(state.deals).slice().sort(function(x,y){
+        var rank = function(d){ var s = dealStatus(d).key; return s==="overdue"?0 : s==="due"?1 : s==="soon"?2 : s==="open"?3 : 4; };
+        var r = rank(x) - rank(y);
+        if(r !== 0) return r;
+        return (x.dueDate||"9999") < (y.dueDate||"9999") ? -1 : 1;
+      });
+      var items = attentionItems();
+      var totals = moneyTotals();
+
+      var html = '<div class="view-head reveal" style="--i:0"><h1>Deals &amp; Money</h1><p>Every brand deal, what it pays, when it is due, and when your usage and exclusivity windows close — for ' + esc(a ? a.name : "this account") + '.</p></div>';
+
+      /* checklist */
+      html += '<div class="section-head reveal" style="--i:1"><h2>Needs-attention checklist</h2><p>Overdue deals, deals due soon, rights windows closing, and offers below a brand\u2019s past rate.</p></div>';
+      html += '<div class="card reveal" style="--i:1">';
+      if(items.length === 0) html += '<div class="all-clear">Nothing needs attention — you are on top of it.</div>';
+      else {
+        items.forEach(function(it){
+          html += '<div class="attn' + (it.danger ? " danger" : "") + '"><span class="attn-mark"></span><div class="attn-body"><div class="attn-title">' + it.title + '</div><div class="attn-sub">' + it.sub + "</div></div></div>";
+        });
+      }
+      html += "</div>";
+
+      /* deal tracker */
+      html += '<div class="section-head reveal" style="--i:2"><h2>Deal tracker</h2><p>Status works itself out from the invoice due date: Paid when the money has arrived, Due soon inside 7 days, Due on the day, Overdue after it — with days late counted for you.</p><button class="btn primary small" id="addDealBtn" type="button">+ Add deal</button></div>';
+      html += '<div class="card reveal" style="--i:2">';
+      if(deals.length === 0) html += '<div class="empty"><strong>No deals yet</strong>Add your first deal and the tracker will watch its dates for you.</div>';
+      else {
+        html += '<div class="table-scroll"><table class="deal-table"><thead><tr><th>Brand</th><th>Deliverables</th><th class="num">Fee</th><th>Invoice due</th><th>Usage ends</th><th>Exclusivity ends</th><th>Status</th><th></th></tr></thead><tbody>';
+        deals.forEach(function(d){
+          var st = dealStatus(d);
+          html += "<tr><td><strong>" + esc(d.brand) + "</strong><div class=\"note\">" + esc(d.type) + "</div></td>" +
+            '<td data-l="Deliverables">' + esc(d.deliverables) + (d.notes ? '<div class="note">' + esc(d.notes) + "</div>" : "") + "</td>" +
+            '<td class="num money" data-l="Fee">' + fmtMoney(d.fee) + "</td>" +
+            '<td data-l="Invoice due">' + fmtDate(d.dueDate) + (st.key === "overdue" ? '<div class="note" style="color:var(--brick);font-weight:600">' + st.daysLate + (st.daysLate===1?" day":" days") + " late</div>" : "") + "</td>" +
+            '<td data-l="Usage ends">' + fmtDate(d.usageEnd) + '</td><td data-l="Exclusivity ends">' + fmtDate(d.exclusivityEnd) + "</td>" +
+            '<td data-l="Status"><span class="pill ' + st.cls + '">' + st.label + "</span></td>" +
+            '<td class="actions-cell" style="white-space:nowrap">' + (d.sharedId ? '<span class="note">Synced collaboration</span>' : ((d.paid ? "" : '<button class="btn small" data-paid="' + d.id + '" type="button">Mark paid</button> ') + rowActions(d.id, d.id))) + "</td></tr>";
+        });
+        html += "</tbody></table></div>";
+        html += '<p class="note" style="margin:14px 0 0">Money in so far: <strong>' + fmtMoney(totals.paid) + "</strong> · Still owed: <strong>" + fmtMoney(totals.owed) + "</strong>. When money arrives, use \u201CMark paid\u201D — the paid date is written into the deal\u2019s notes for your records.</p>";
+      }
+      html += "</div>";
+
+      /* rate memory + income side by side */
+      html += '<div class="grid cols-2" style="margin-top:34px">';
+      html += '<div><div class="section-head" style="margin-top:0"><h2>Rate memory</h2><button class="btn primary small" id="addRateBtn" type="button">+ Add rate</button></div>' +
+        '<p class="note" style="margin:0 0 10px">What each brand paid last time, per deliverable — so you never accept less than last time without noticing.</p><div class="card">';
+      var rates = state.rates.slice().sort(function(x,y){ return (x.date||"") > (y.date||"") ? -1 : 1; });
+      if(rates.length === 0) html += '<div class="empty"><strong>No rates remembered yet</strong>Log what a brand paid and it is here next time they email.</div>';
+      else {
+        html += '<div class="rows">';
+        rates.forEach(function(r){
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + esc(r.brand) + '</div><div class="row-meta">' + esc(r.deliverable) + " · " + fmtDate(r.date) + '</div></div><div class="row-side"><span class="money">' + fmtMoney(r.fee) + "</span></div>" + rowActions(r.id, r.id) + "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div></div>";
+
+      html += '<div><div class="section-head" style="margin-top:0"><h2>Income by month</h2><button class="btn primary small" id="addIncomeBtn" type="button">+ Add month</button></div>' +
+        '<p class="note" style="margin:0 0 10px">The simple version: what actually landed each month, and what is still owed.</p><div class="card">';
+      var inc = state.income.slice().sort(function(x,y){ return x.month > y.month ? -1 : 1; });
+      if(inc.length === 0) html += '<div class="empty"><strong>No income logged yet</strong>Add a month to start the picture.</div>';
+      else {
+        html += '<div class="rows">';
+        inc.forEach(function(m){
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + monthLabel(m.month) + '</div><div class="row-meta">Still owed: ' + fmtMoney(m.owed) + '</div></div><div class="row-side"><span class="money" style="color:var(--accent)">' + fmtMoney(m.paid) + " paid</span></div>" + rowActions(m.id, m.id) + "</div>";
+        });
+        html += "</div>";
+      }
+      html += "</div></div></div>";
+
+      /* rate calculator */
+      html += '<div class="section-head reveal" style="--i:3"><h2>Quote builder</h2><p>Use your own base production fee, then add licensing and exclusivity. This is an estimate, not a market rate.</p></div>';
+      html += '<div class="card reveal" style="--i:3"><div class="field-row">' +
+        '<div class="field"><label for="rc-views">Base fee per deliverable ($)</label><input id="rc-views" type="number" min="0" step="0.01" value="250" /></div>' +
+        '<div class="field"><label for="rc-deliverables">Deliverables in this deal</label><input id="rc-deliverables" type="number" min="1" value="1" /></div></div>' +
+        '<div class="field-row">' +
+        '<div class="field"><label for="rc-usage">Months of paid usage the brand wants</label><input id="rc-usage" type="number" min="0" value="0" /></div>' +
+        '<div class="field"><label for="rc-excl">Months of exclusivity</label><input id="rc-excl" type="number" min="0" value="0" /></div></div>' +
+        '<button class="btn primary" id="rcCalc" type="button">Calculate a suggested range</button>' +
+        '<div id="rcOut" style="margin-top:16px"></div>' +
+        '<p class="note" style="margin:12px 0 0">Illustrative adjustable quote: your base production fee × deliverables; example usage surcharge 30% per month, example exclusivity surcharge 25% per month. Negotiate actual terms; these are not industry standards.</p></div>';
+
+      /* invoice builder */
+      html += '<div class="section-head reveal" style="--i:4"><h2>Invoice builder</h2><p>Pick a deal, get a clean invoice you can copy or download and send.</p></div>';
+      html += '<div class="card reveal" style="--i:4"><div class="field-row">' +
+        '<div class="field"><label for="inv-deal">Deal</label><select id="inv-deal">' +
+          (deals.length ? deals.map(function(d){ return '<option value="' + d.id + '">' + esc(d.brand) + " — " + esc(d.deliverables) + " (" + fmtMoney(d.fee) + ")</option>"; }).join("") : '<option value="">No deals yet</option>') +
+        '</select></div>' +
+        '<div class="field"><label for="inv-num">Invoice number</label><input id="inv-num" type="text" value="INV-' + new Date().getFullYear() + '-001" /></div></div>' +
+        '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="invBuild" type="button">Build invoice</button>' +
+        '<button class="btn" id="invCopy" type="button" disabled>Copy invoice</button>' +
+        '<button class="btn" id="invDownload" type="button" disabled>Download .txt</button></div>' +
+        '<div id="invOut" style="margin-top:16px"></div></div>';
+
+      el.innerHTML = html;
+
+      $("addDealBtn").addEventListener("click", function(){ dealForm(null); });
+      $("addRateBtn").addEventListener("click", function(){ rateForm(null); });
+      $("addIncomeBtn").addEventListener("click", function(){ incomeForm(null); });
+      bindRowActions(el, state.deals, dealForm, "deal");
+      bindRowActions(el, state.rates, rateForm, "rate");
+      bindRowActions(el, state.income, incomeForm, "income month");
+      el.querySelectorAll("[data-paid]").forEach(function(b){
+        b.addEventListener("click", function(){
+          var d = state.deals.find(function(x){ return x.id === b.dataset.paid; });
+          if(!d) return;
+          d.paid = true;
+          var stamp = "Paid on " + fmtDate(todayISO()) + ".";
+          d.notes = d.notes ? (d.notes.replace(/\s*Paid on [^.]*\./g,"").trim() + " " + stamp) : stamp;
+          save(); render();
+          toast(fmtMoney(d.fee) + " from " + d.brand + " marked paid.");
+        });
+      });
+
+      $("rcCalc").addEventListener("click", function(){
+        var views = Number($("rc-views").value) || 0;
+        var deliv = Math.max(1, Number($("rc-deliverables").value) || 1);
+        var usage = Math.max(0, Number($("rc-usage").value) || 0);
+        var excl = Math.max(0, Number($("rc-excl").value) || 0);
+        var base = Math.max(0,views) * deliv;
+        var usageFee = base * 0.30 * usage;
+        var exclFee = base * 0.25 * excl;
+        var total = base + usageFee + exclFee;
+        var lo = Math.round(total * 0.9 / 5) * 5, hi = Math.round(total * 1.2 / 5) * 5;
+        $("rcOut").innerHTML =
+          '<div class="kv"><dt>Base (' + deliv + " deliverable" + (deliv>1?"s":"") + ")</dt><dd>" + fmtMoney(Math.round(base)) + "</dd></div>" +
+          '<div class="kv"><dt>Usage (' + usage + " mo)</dt><dd>" + fmtMoney(Math.round(usageFee)) + "</dd></div>" +
+          '<div class="kv"><dt>Exclusivity (' + excl + " mo)</dt><dd>" + fmtMoney(Math.round(exclFee)) + "</dd></div>" +
+          '<div class="kv"><dt>Suggested quote range</dt><dd style="color:var(--accent);font-size:17px">' + fmtMoney(lo) + " – " + fmtMoney(hi) + "</dd></div>";
+      });
+
+      var lastInvoice = "";
+      $("invBuild").addEventListener("click", function(){
+        var d = state.deals.find(function(x){ return x.id === $("inv-deal").value; });
+        if(!d){ toast("Add a deal first, then build its invoice."); return; }
+        var s = state.settings;
+        var lines = [];
+        lines.push("INVOICE " + $("inv-num").value.trim());
+        lines.push("");
+        lines.push("From: " + (s.name || "Your name") + (s.business ? " · " + s.business : ""));
+        if(s.email) lines.push("Email: " + s.email);
+        lines.push("To: " + d.brand);
+        lines.push("Invoice date: " + fmtDate(d.invoiceDate || todayISO()));
+        lines.push("Due date: " + fmtDate(d.dueDate));
+        lines.push("");
+        lines.push("Description: " + d.deliverables + " (" + d.type + ")");
+        lines.push("Amount due: " + fmtMoney(d.fee));
+        if(d.usageEnd) lines.push("Usage rights included until: " + fmtDate(d.usageEnd));
+        if(d.exclusivityEnd) lines.push("Exclusivity until: " + fmtDate(d.exclusivityEnd));
+        lines.push("");
+        lines.push("Payment: " + (s.payment || "Bank transfer — details on request"));
+        lines.push("");
+        lines.push("Thank you — please quote the invoice number with your payment.");
+        lastInvoice = lines.join("\n");
+        $("invOut").innerHTML = '<div class="invoice-paper">' + esc(lastInvoice) + "</div>";
+        $("invCopy").disabled = false;
+        $("invDownload").disabled = false;
+      });
+      $("invCopy").addEventListener("click", function(){ if(lastInvoice) copyText(lastInvoice, "Invoice copied — paste it into an email."); });
+      $("invDownload").addEventListener("click", function(){
+        if(!lastInvoice) return;
+        downloadFile(lastInvoice, ($("inv-num").value.trim() || "invoice") + ".txt", "text/plain");
+        toast("Invoice downloaded.");
+      });
+    }
+
+    function dealForm(item){
+      openForm(item ? "Edit deal" : "Add a deal", "Status (Paid / Due soon / Due / Overdue) is worked out from the invoice due date — you never set it by hand.", [
+        { key:"brand", label:"Brand", type:"text", value:item ? item.brand : "", placeholder:"e.g. Northwind Skincare" },
+        { key:"type", label:"Deal type", type:"text", value:item ? item.type : "", placeholder:"UGC video, Sponsored post, YouTube integration…", half:true },
+        { key:"accountId", label:"Account", type:"select", options:accountOptions(), value:item ? item.accountId : state.activeAccountId, half:true },
+        { key:"deliverables", label:"Deliverables", type:"text", value:item ? item.deliverables : "", placeholder:"e.g. 2 UGC videos, 1 story set" },
+        { key:"fee", label:"Agreed fee ($)", type:"number", min:0, step:"0.01", value:item ? item.fee : "", placeholder:"850", half:true },
+        { key:"paid", label:"Already paid?", type:"checkbox", value:item ? item.paid : false, half:true },
+        { key:"invoiceDate", label:"Invoice date", type:"date", value:item ? item.invoiceDate : todayISO(), half:true },
+        { key:"dueDate", label:"Invoice due date", type:"date", value:item ? item.dueDate : addDays(todayISO(), 30), half:true },
+        { key:"usageEnd", label:"Usage-rights end (optional)", type:"date", value:item ? item.usageEnd : "", half:true },
+        { key:"exclusivityEnd", label:"Exclusivity end (optional)", type:"date", value:item ? item.exclusivityEnd : "", half:true },
+        { key:"notes", label:"Notes", type:"textarea", placeholder:"Terms, contacts, anything to remember. When the money arrives, the paid date is recorded here.", value:item ? item.notes : "" }
+      ], item ? "Save changes" : "Add deal", function(data){
+        if(!data.brand){ toast("The deal needs a brand name."); return; }
+        if(!Number.isFinite(data.fee)||data.fee<0){toast("Enter a valid nonnegative fee.");return;}
+        if(item){ Object.assign(item, data); } else state.deals.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast(item ? "Deal updated." : "Deal added — the tracker is watching its dates.");
+      });
+    }
+    function rateForm(item){
+      openForm(item ? "Edit rate" : "Add to rate memory", "What a brand paid, for what, and when. Future deals below this rate get flagged on Today.", [
+        { key:"brand", label:"Brand", type:"text", value:item ? item.brand : "", placeholder:"Brand name" },
+        { key:"deliverable", label:"Deliverable", type:"text", value:item ? item.deliverable : "", placeholder:"e.g. 1 UGC video", half:true },
+        { key:"fee", label:"Fee paid ($)", type:"number", min:0, step:"0.01", value:item ? item.fee : "", half:true },
+        { key:"date", label:"Date", type:"date", value:item ? item.date : todayISO() }
+      ], item ? "Save changes" : "Remember this rate", function(data){
+        if(!data.brand){ toast("The rate needs a brand name."); return; }
+        if(!Number.isFinite(data.fee)||data.fee<0){toast("Enter a valid nonnegative fee.");return;}
+        if(item){ Object.assign(item, data); } else state.rates.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast("Rate remembered.");
+      });
+    }
+    function incomeForm(item){
+      openForm(item ? "Edit month" : "Add an income month", "What actually landed, and what is still owed, for one month.", [
+        { key:"month", label:"Month", type:"month", value:item ? item.month : currentMonth() },
+        { key:"paid", label:"Paid income ($)", type:"number", min:0, step:"0.01", value:item ? item.paid : "", half:true },
+        { key:"owed", label:"Still owed ($)", type:"number", min:0, step:"0.01", value:item ? item.owed : "", half:true }
+      ], item ? "Save changes" : "Add month", function(data){
+        if(!data.month){ toast("Pick a month first."); return; }
+        data.paid = Number(data.paid) || 0;
+        data.owed = Number(data.owed) || 0;
+        if(item){ Object.assign(item, data); } else state.income.push(Object.assign({ id:uid() }, data));
+        save(); closeSheet(); render();
+        toast("Income updated.");
+      });
+    }
+
+    function downloadFile(text, filename, mime){
+      var blob = new Blob([text], { type:(mime || "text/plain") + ";charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var aEl = document.createElement("a");
+      aEl.href = url; aEl.download = filename;
+      document.body.appendChild(aEl); aEl.click();
+      document.body.removeChild(aEl);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    }
+</script>
+
+    <script>
+    "use strict";
+    /* ============================================================
+       DATA & YOUTUBE — controls live in the
+       “Your data & connections” card on Today.
+       ============================================================ */
+
+    /* ---------- YouTube Data API v3 (from the browser, your own key) ---------- */
+    function fetchYouTube(isRefresh){
+      var key, channel; var accountAtStart=state.activeAccountId;
+      if(isRefresh){ key = state.youtube.key; channel = state.youtube.channel; }
+      else {
+        key = $("yt-key").value.trim();
+        channel = $("yt-channel").value.trim();
+        var out = $("ytResult");
+        if(!key || !channel){ out.innerHTML = '<p class="note" style="color:var(--brick)">Paste both your API key and your channel handle or ID first.</p>'; return; }
+        out.innerHTML = '<p class="note">Talking to YouTube…</p>';
+      }
+      var param;
+      if(/^UC[\w-]{10,}$/.test(channel)) param = "id=" + encodeURIComponent(channel);
+      else param = "forHandle=" + encodeURIComponent(channel.charAt(0) === "@" ? channel : "@" + channel);
+      var url = "https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&" + param + "&key=" + encodeURIComponent(key);
+      fetch(url).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); }).then(function(res){
+        if(state.activeAccountId!==accountAtStart || role!=="creator")return;
+        var j = res.j;
+        if(!res.ok || !j.items || !j.items.length){
+          var msg = (j && j.error && j.error.message) ? j.error.message : "Channel not found — check the handle or ID.";
+          if(!isRefresh && $("ytResult")) $("ytResult").innerHTML = '<p class="note" style="color:var(--brick)">Could not connect: ' + esc(msg) + "</p>";
+          else toast("Refresh failed: " + msg);
+          return;
+        }
+        var ch = j.items[0];
+        state.youtube = {
+          key:key, channel:channel, connected:true,
+          name: ch.snippet ? ch.snippet.title : channel,
+          subs: ch.statistics && ch.statistics.subscriberCount != null ? Number(ch.statistics.subscriberCount) : null,
+          views: ch.statistics ? Number(ch.statistics.viewCount) : null,
+          videos: ch.statistics ? Number(ch.statistics.videoCount) : null,
+          lastFetch: new Date().toLocaleString()
+        };
+        save(); render();
+        toast("YouTube connected — numbers fetched.");
+      }).catch(function(){
+        if(!isRefresh && $("ytResult")) $("ytResult").innerHTML = '<p class="note" style="color:var(--brick)">Network error — check your connection and try again.</p>';
+        else toast("Refresh failed — network error.");
+      });
+    }
+
+    /* ---------- render dispatcher & boot ---------- */
+/* Creator Hub integrated workspace prototype — separate from original storage. */
+var role='creator', workspace=null, WS_KEY='creator-hub-dual-workspace-v1', selectedDeal='', directoryFilter={q:'',niche:'All niches',availability:'Any availability',max:''};
+var FLOW=['Requested','Accepted','In production','Submitted','Revision requested','Approved','Payment reported','Completed'];
+var businessViews=['b-overview','b-campaigns','b-creators','b-collaborations','b-spend'];
+var creatorViews=['today','content','deals','c-services','c-collaborations'];
+function freshWorkspace(){return {brand:'Fern & Field',campaigns:[],profiles:{},shortlist:[],deals:[],isExample:false};}
+function demoWorkspace(){var w=freshWorkspace(), a=state.accounts[0];w.isExample=true;
+ w.profiles[a.id]={name:a.name,niche:'Beauty & lifestyle',kind:'UGC Creator',languages:'English',location:'United States',availability:'Available',next:todayISO(),capacity:8,bio:'Product demonstrations and authentic lifestyle content for consumer brands.',public:true,services:[{id:uid(),name:'Single UGC video',scope:'1 edited 15–30 second video',price:250,days:5,revisions:1,usage:'Organic only'},{id:uid(),name:'UGC content bundle',scope:'3 edited videos + alternate hooks',price:650,days:10,revisions:2,usage:'30 days paid usage'}]};
+ if(state.accounts[1]){var b=state.accounts[1];w.profiles[b.id]={name:b.name,niche:'Food & cooking',kind:'Both',languages:'English',location:'United States',availability:'Limited',next:addDays(todayISO(),5),capacity:4,bio:'Recipe demonstrations, kitchen product reviews and long-form creator content.',public:true,services:[{id:uid(),name:'Recipe demonstration',scope:'1 edited recipe video with product integration',price:400,days:7,revisions:1,usage:'Organic only'}]};}
+ w.campaigns=[{id:uid(),name:'Winter skincare launch',niche:'Beauty & lifestyle',budget:2400,deadline:addDays(todayISO(),21),scope:'6 product demo videos, 15–30 seconds',usage:'30 days paid usage',status:'Open'},{id:uid(),name:'Home reset collection',niche:'Home & lifestyle',budget:1800,deadline:addDays(todayISO(),30),scope:'4 unboxing and lifestyle videos',usage:'Organic only',status:'Draft'}];
+ var d={id:uid(),campaignId:w.campaigns[0].id,accountId:a.id,creator:a.name,brand:w.brand,title:'Winter skincare · first delivery',scope:'2 edited product demos',fee:500,deadline:addDays(todayISO(),7),payDate:addDays(todayISO(),21),usage:'30 days paid usage',usageEnd:addDays(todayISO(),45),exclusivityEnd:'',revisions:2,stage:'Submitted',drafts:[{version:1,name:'winter-skincare-v1.mp4',note:'First cut, ready for review. Demo filename only.',date:todayISO()}],events:[],reviews:{}}; event(d,'Business','Requested','Offer sent for two product videos.');event(d,'Creator','Accepted','Scope and pricing accepted.');event(d,'Creator','Submitted','Version 1 submitted.');w.deals.push(d);return w;}
+function event(d,who,title,note){d.events.push({who:who,title:title,note:note||'',date:new Date().toISOString()});}
+function persistWorkspace(){try{localStorage.setItem(WS_KEY,JSON.stringify(workspace));return true;}catch(e){toast('Storage unavailable — changes are only in memory.');return false;}}
+function loadWorkspace(){try{var r=JSON.parse(localStorage.getItem(WS_KEY)||'null');if(r&&Array.isArray(r.deals)&&Array.isArray(r.campaigns)&&r.profiles&&Array.isArray(r.shortlist)){workspace=r;return;}}catch(e){}workspace=state.isExample?demoWorkspace():freshWorkspace();persistWorkspace();}
+function money(x){return fmtMoney(Number(x)||0)}
+function sum(items,key){return items.reduce(function(n,d){return n+(Number(d[key])||0)},0)}
+function button(label,action,id,primary){return '<button type="button" class="btn small'+(primary?' primary':'')+'" data-act="'+esc(action)+'" data-key="'+esc(id||'')+'">'+esc(label)+'</button>'}
+function titleBlock(kicker,title,sub,action){return '<div class="view-head"><div><div class="eyebrow">'+esc(kicker)+'</div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div><div class="actions">'+(action||'')+'</div></div>'}
+function section(title,sub,action){return '<div class="section-head"><h2>'+esc(title)+'</h2><p>'+esc(sub||'')+'</p>'+(action||'')+'</div>'}
+function stat(label,value,desc){return '<div class="card"><div class="stat-label">'+esc(label)+'</div><div class="stat-num accent">'+esc(value)+'</div><div class="stat-sub">'+esc(desc)+'</div></div>'}
+function empty(title,sub){return '<div class="empty"><strong>'+esc(title)+'</strong>'+esc(sub)+'</div>'}
+function pill(stage){var cls=stage==='Completed'||stage==='Approved'||stage==='Open'?'paid':stage==='Revision requested'||stage==='Declined'?'overdue':stage==='Submitted'||stage==='Payment reported'||stage==='Requested'?'soon':'neutral';return '<span class="pill '+cls+'">'+esc(stage)+'</span>'}
+function initials(name){return String(name||'CH').split(/\s+/).filter(Boolean).slice(0,2).map(function(n){return n[0].toUpperCase()}).join('')}
+function avatar(name){return '<div class="creator-avatar" aria-hidden="true">'+esc(initials(name))+'</div>'}
+function profileFor(id){var a=state.accounts.find(function(x){return x.id===id});return workspace.profiles[id]||{name:a?a.name:'Creator',niche:a?a.niche:'',kind:'UGC Creator',languages:'English',location:'',availability:'Not set',next:'',capacity:0,bio:'',public:false,services:[]}}
+function editableProfile(){var id=state.activeAccountId;if(!workspace.profiles[id])workspace.profiles[id]=profileFor(id);return workspace.profiles[id]}
+function ownDeals(){return workspace.deals.filter(function(d){return d.accountId===state.activeAccountId})}
+function currentDeals(){return role==='creator'?ownDeals():workspace.deals}
+function findDeal(id){return currentDeals().find(function(d){return d.id===id})}
+function campaign(id){return workspace.campaigns.find(function(c){return c.id===id})}
+function booked(c){return sum(workspace.deals.filter(function(d){return d.campaignId===c.id&&!['Requested','Declined'].includes(d.stage)}),'fee')}
+function updateWorkspaceChrome(){var creator=role==='creator';document.querySelectorAll('[data-role]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.role===role))});$('creatorTabs').hidden=!creator;$('businessTabs').hidden=creator;$('acctSwitch').hidden=!creator;$('exampleSlot').hidden=!creator;$('workspaceDescription').textContent=creator?'Creator workspace · your private planner and collaborations':'Business workspace · campaigns, hiring and spend';$('workspaceIdentity').textContent=creator?(activeAccount()?activeAccount().name:'Creator'):workspace.brand+(workspace.isExample?' · example workspace':'');}
+function switchRole(next){if(next===role)return;closeSheet();role=next;selectedDeal='';updateWorkspaceChrome();showView(role==='creator'?'today':'b-overview');}
+function renderServices(){var p=profileFor(state.activeAccountId), html=titleBlock('Creator workspace','Services & profile','Publish your offer and availability for businesses to discover.',button('Edit profile','profile','',true));
+ html+='<div class="card profile-card">'+avatar(p.name)+'<div style="flex:1"><h2>'+esc(p.name)+'</h2><p class="muted">'+esc(p.kind)+' · '+esc(p.niche||'Niche not set')+'</p><p class="note">'+esc(p.bio||'Add a short description of your work.')+'</p></div>'+pill(p.public?'Published':'Private')+'</div>';
+ html+='<div class="card section-gap profile-fields"><div><div class="mini-label">Availability</div><strong>'+esc(p.availability)+'</strong><div class="note">Next available: '+fmtDate(p.next)+'</div></div><div><div class="mini-label">Production capacity</div><strong>'+esc(String(p.capacity||0))+' deliverables / month</strong><div class="note">Self-reported</div></div><div><div class="mini-label">Location & language</div><strong>'+esc(p.location||'Not set')+'</strong><div class="note">'+esc(p.languages)+'</div></div></div>';
+ html+=section('Service packages','Define scope, turnaround and included licensing.',button('Add service','service','',true));
+ html+=p.services.length?'<div class="catalog-grid">'+p.services.map(function(s){return '<div class="card"><div class="mini-label">Creator service</div><h2 class="tight" style="font-size:22px">'+esc(s.name)+'</h2><div class="package-price">'+money(s.price)+'</div><p class="note tight">'+esc(s.scope)+'</p><div class="detail-list"><div><small>Delivery</small>'+esc(s.days)+' days</div><div><small>Revisions</small>'+esc(s.revisions)+'</div><div style="grid-column:1/-1"><small>Usage</small>'+esc(s.usage)+'</div></div><div class="actions">'+button('Edit','service',s.id)+button('Remove','remove-service',s.id)+'</div></div>'}).join('')+'</div>':empty('No services yet','Add a package that businesses can request.');
+ html+=section('Social proof','Private metrics stay in Today; only explicitly published profile fields are shown to businesses.');html+='<div class="card"><div class="row"><div class="row-main"><strong>Instagram, TikTok & YouTube</strong><div class="row-meta">Manual weekly metrics and optional YouTube public channel data are in your existing planner.</div></div>'+button('Weekly numbers','goto','today')+'</div><div class="note">No identity or follower verification is implied. Live OAuth integrations require a backend.</div></div>';
+ var reviews=ownDeals().filter(function(d){return d.reviews&&d.reviews.business});html+=section('Collaboration reviews','Reviews recorded after completed deals.');html+='<div class="card">'+(reviews.length?reviews.map(function(d){var r=d.reviews.business;return '<div class="row"><div class="row-main"><strong>'+esc(d.brand)+'</strong><div class="row-meta">'+esc(r.note)+'</div></div><span class="review-star">'+r.rating+'/5</span></div>'}).join(''):empty('No reviews yet','Complete a collaboration to receive feedback.'))+'</div>';$('view-c-services').innerHTML=html;}
+function profileForm(){var p=editableProfile();openForm('Edit public profile','Only these profile details are shared in the business directory. Private planner data is not displayed.',[
+ {key:'name',label:'Display name',type:'text',value:p.name},{key:'niche',label:'Niche',type:'text',value:p.niche,half:true},{key:'kind',label:'Creator type',type:'select',options:['UGC Creator','Influencer','Both'],value:p.kind,half:true},{key:'bio',label:'About your work',type:'textarea',value:p.bio},{key:'location',label:'Location',type:'text',value:p.location,half:true},{key:'languages',label:'Languages',type:'text',value:p.languages,half:true},{key:'availability',label:'Availability',type:'select',options:['Available','Limited','Fully booked','Not set'],value:p.availability,half:true},{key:'next',label:'Next available',type:'date',value:p.next,half:true},{key:'capacity',label:'Monthly capacity (deliverables)',type:'number',min:0,value:p.capacity},{key:'public',label:'Publish profile to directory?',type:'checkbox',value:p.public}], 'Save profile',function(x){if(!x.name||!x.niche||!Number.isInteger(Number(x.capacity))||Number(x.capacity)<0){toast('Enter name, niche and a valid monthly capacity.');return;}Object.assign(p,x);persistWorkspace();closeSheet();render();toast('Profile saved.');});}
+function serviceForm(id){var p=editableProfile(),s=p.services.find(function(x){return x.id===id})||{};openForm(id?'Edit service':'Add service','Service prices are indicative until both sides accept a deal.',[{key:'name',label:'Service name',type:'text',value:s.name},{key:'scope',label:'Deliverables and scope',type:'textarea',value:s.scope},{key:'price',label:'Price ($)',type:'number',min:1,step:'0.01',value:s.price,half:true},{key:'days',label:'Delivery in days',type:'number',min:1,value:s.days,half:true},{key:'revisions',label:'Included revisions',type:'number',min:0,value:s.revisions==null?1:s.revisions,half:true},{key:'usage',label:'Usage included',type:'select',options:['Organic only','30 days paid usage','90 days paid usage','Custom negotiation'],value:s.usage||'Organic only',half:true}],'Save service',function(x){if(!x.name||!x.scope||!Number.isFinite(x.price)||x.price<=0||!Number.isInteger(x.days)||x.days<1||!Number.isInteger(x.revisions)||x.revisions<0){toast('Enter valid scope, price, delivery days and revisions.');return;}if(id)Object.assign(s,x);else p.services.push(Object.assign({id:uid()},x));persistWorkspace();closeSheet();render();toast('Service saved.');});}
+function overview(){var ds=workspace.deals, active=ds.filter(function(d){return !['Completed','Declined','Requested'].includes(d.stage)}), pending=ds.filter(function(d){return d.stage==='Submitted'}), committed=ds.filter(function(d){return !['Declined','Requested'].includes(d.stage)}), paid=ds.filter(function(d){return d.stage==='Completed'});var budget=sum(workspace.campaigns,'budget');var html=titleBlock('Business workspace','Today','A clear picture of every active campaign and creator collaboration.',button('New campaign','campaign','',true));
+ html+='<div class="hero-panel"><div><div class="mini-label" style="color:inherit;opacity:.7">'+esc(workspace.brand)+'</div><h2>Turn creator relationships into results.</h2><p>Post a brief, request a service, review content and track agreed spend — in one workspace.</p></div>'+button('Find creators','goto','b-creators',true)+'</div>';
+ html+='<div class="stats4 section-gap">'+stat('Open campaigns',String(workspace.campaigns.filter(function(c){return c.status==='Open'}).length),'Accepting requests')+stat('Active collaborations',String(active.length),'Accepted, not completed')+stat('Awaiting review',String(pending.length),'Drafts ready for feedback')+stat('Committed spend',money(sum(committed,'fee')),'Confirmed agreements')+'</div>';
+ html+='<div class="panel-grid section-gap"><div>'+section('Needs attention','Actionable items, not another dashboard.')+'<div class="card">'+(ds.filter(function(d){return ['Submitted','Approved','Payment reported','Requested'].includes(d.stage)||(!['Completed','Declined'].includes(d.stage)&&daysFromToday(d.deadline)<0)}).map(function(d){return '<div class="row"><div class="row-main"><strong>'+esc(d.title)+'</strong><div class="row-meta">'+esc(d.creator)+' · '+esc(d.stage)+' · due '+fmtDate(d.deadline)+'</div></div>'+button('Open','deal',d.id)+'</div>'}).join('')||empty('All clear','New offers and approvals will appear here.'))+'</div></div><div>'+section('Campaign budget','All campaigns, including drafts.')+'<div class="card"><div class="stat-label">Planned budget</div><div class="stat-num">'+money(budget)+'</div><div class="kv"><dt>Committed</dt><dd>'+money(sum(committed,'fee'))+'</dd></div><div class="kv"><dt>Confirmed paid</dt><dd>'+money(sum(paid,'fee'))+'</dd></div><div class="note">Manual confirmation; no funds are processed.</div><div class="actions" style="margin-top:12px">'+button('View spend','goto','b-spend')+'</div></div></div></div>';
+ html+=section('Campaigns','Progress against allocated budgets.',button('View all','goto','b-campaigns'));html+='<div class="card">'+(workspace.campaigns.map(function(c){return '<div class="row"><div class="row-main"><strong>'+esc(c.name)+'</strong><div class="row-meta">'+esc(c.niche)+' · '+fmtDate(c.deadline)+'</div><div class="progress"><div style="width:'+Math.min(100,booked(c)/Math.max(1,c.budget)*100)+'%"></div></div><div class="note">'+money(booked(c))+' / '+money(c.budget)+'</div></div>'+pill(c.status)+'</div>'}).join('')||empty('No campaigns yet','Create your first campaign.'))+'</div>';$('view-b-overview').innerHTML=html;}
+function renderCampaigns(){var html=titleBlock('Business workspace','Campaigns','Manage briefs, budgets and creator requests.',button('New campaign','campaign','',true));html+=workspace.campaigns.length?workspace.campaigns.map(function(c){var ds=workspace.deals.filter(function(d){return d.campaignId===c.id});return '<div class="card" style="margin-bottom:12px"><div class="deal-head"><div><h2>'+esc(c.name)+'</h2><p class="note">'+esc(c.niche)+' · '+fmtDate(c.deadline)+'</p></div>'+pill(c.status)+'</div><p>'+esc(c.scope)+'</p><div class="detail-list"><div><small>Allocated budget</small>'+money(c.budget)+'</div><div><small>Committed spend</small>'+money(booked(c))+'</div><div><small>Usage</small>'+esc(c.usage)+'</div><div><small>Collaborations</small>'+ds.length+'</div></div><div class="actions" style="margin-top:15px">'+button('Edit brief','campaign',c.id)+button(c.status==='Open'?'Close campaign':'Open campaign','campaign-status',c.id)+button('Find creators','goto','b-creators',true)+'</div></div>'}).join(''):empty('No campaigns yet','Create a brief to start your next collaboration.');$('view-b-campaigns').innerHTML=html;}
+function campaignForm(id){var c=campaign(id)||{};openForm(id?'Edit campaign':'New campaign','Create a brief with clear deliverables and usage requirements.',[{key:'name',label:'Campaign name',type:'text',value:c.name},{key:'niche',label:'Niche',type:'text',value:c.niche,half:true},{key:'budget',label:'Total budget ($)',type:'number',min:1,step:'0.01',value:c.budget,half:true},{key:'scope',label:'Scope & deliverables',type:'textarea',value:c.scope},{key:'deadline',label:'Delivery deadline',type:'date',value:c.deadline||addDays(todayISO(),14),half:true},{key:'usage',label:'Usage rights',type:'select',options:['Organic only','30 days paid usage','90 days paid usage','Custom negotiation'],value:c.usage||'Organic only',half:true},{key:'status',label:'Status',type:'select',options:['Draft','Open','Closed'],value:c.status||'Draft'}],'Save campaign',function(x){if(!x.name||!x.niche||!x.scope||!x.deadline||!Number.isFinite(x.budget)||x.budget<=0){toast('Complete the campaign name, budget, scope and deadline.');return;}if(id&&x.budget<booked(c)){toast('Budget cannot be below already committed fees.');return;}if(id)Object.assign(c,x);else workspace.campaigns.unshift(Object.assign({id:uid()},x));persistWorkspace();closeSheet();render();toast('Campaign saved.');});}
+function directory(){var list=state.accounts.map(function(a){return {id:a.id,p:profileFor(a.id)}}).filter(function(a){return a.p.public});var q=directoryFilter.q.toLowerCase();var niches=Array.from(new Set(list.map(function(a){return a.p.niche})));var html=titleBlock('Business workspace','Find creators','Explore published creator profiles, shortlist talent and request services.');html+='<div class="card"><div class="filterbar"><input id="dirQ" type="text" placeholder="Search name, niche, service or language" value="'+esc(directoryFilter.q)+'"><select id="dirNiche" aria-label="Niche">'+['All niches'].concat(niches).map(function(n){return '<option'+(n===directoryFilter.niche?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select><select id="dirAvail" aria-label="Availability">'+['Any availability','Available','Limited','Fully booked','Not set'].map(function(n){return '<option'+(n===directoryFilter.availability?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select><input id="dirMax" type="number" min="0" placeholder="Max package $" value="'+esc(directoryFilter.max)+'" aria-label="Maximum package price">'+button('Apply filters','filter','',true)+button('Reset','reset-filter')+'</div><p class="note tight">'+list.length+' published profile'+(list.length!==1?'s':'')+' · '+workspace.shortlist.length+' saved · only locally published demo profiles</p></div>';
+ list=list.filter(function(x){var p=x.p;return (!q||[p.name,p.niche,p.languages,p.kind,p.bio,p.services.map(function(s){return s.name}).join(' ')].join(' ').toLowerCase().includes(q))&&(directoryFilter.niche==='All niches'||p.niche===directoryFilter.niche)&&(directoryFilter.availability==='Any availability'||p.availability===directoryFilter.availability)&&(!directoryFilter.max||p.services.some(function(s){return s.price<=Number(directoryFilter.max)}))});
+ html+=section('Creator directory',list.length+' matching profiles');html+=list.length?'<div class="catalog-grid">'+list.map(function(x){var p=x.p;return '<div class="card"><div class="creator-line">'+avatar(p.name)+'<div><strong>'+esc(p.name)+'</strong><div class="note">'+esc(p.kind)+' · '+esc(p.niche)+'</div></div></div><div class="note">'+esc(p.location)+' · '+esc(p.languages)+'</div>'+pill(p.availability)+'<p class="note tight">'+esc(p.bio)+'</p><div class="detail-list"><div><small>Monthly capacity</small>'+esc(p.capacity)+'</div><div><small>Next available</small>'+fmtDate(p.next)+'</div></div>'+p.services.filter(function(s){return !directoryFilter.max||s.price<=Number(directoryFilter.max)}).map(function(s){return '<div class="callout"><div class="price-line"><strong>'+esc(s.name)+'</strong><span class="right-stat">'+money(s.price)+'</span></div><p>'+esc(s.scope)+' · '+s.days+' days · '+s.revisions+' revisions</p>'+button('Request service','request',x.id+'|'+s.id,true)+'</div>'}).join('')+'<div class="actions">'+button(workspace.shortlist.includes(x.id)?'Remove from shortlist':'Save to shortlist','shortlist',x.id)+'</div></div>'}).join('')+'</div>':empty('No matching creators','Adjust filters or switch to Creator and publish a profile.');$('view-b-creators').innerHTML=html;}
+function requestForm(id){var parts=id.split('|'),p=profileFor(parts[0]),s=p.services.find(function(x){return x.id===parts[1]});if(!p.public||!s){toast('This service is no longer published.');return;}var cs=workspace.campaigns.filter(function(c){return c.status==='Open'});openForm('Request '+s.name,'Send a specific offer to '+p.name+'. This is a demo agreement request, not a payment.',[{key:'campaignId',label:'Campaign',type:'select',options:[{value:'',label:'Direct collaboration'}].concat(cs.map(function(c){return {value:c.id,label:c.name}}))},{key:'title',label:'Deal title',type:'text',value:s.name},{key:'scope',label:'Deliverables',type:'textarea',value:s.scope},{key:'fee',label:'Proposed fee ($)',type:'number',min:1,step:'0.01',value:s.price,half:true},{key:'revisions',label:'Included revisions',type:'number',min:0,value:s.revisions,half:true},{key:'deadline',label:'Delivery deadline',type:'date',value:addDays(todayISO(),s.days),half:true},{key:'payDate',label:'Payment due date',type:'date',value:addDays(todayISO(),s.days+14),half:true},{key:'usage',label:'Usage terms',type:'text',value:s.usage},{key:'usageEnd',label:'Usage expiration (optional)',type:'date',half:true},{key:'exclusivityEnd',label:'Exclusivity expiration (optional)',type:'date',half:true}],'Send request',function(x){if(!x.title||!x.scope||!x.usage||!Number.isFinite(x.fee)||x.fee<=0||!Number.isInteger(x.revisions)||x.revisions<0||!x.deadline||!x.payDate||x.payDate<x.deadline||x.deadline<todayISO()){toast('Check the scope, fee, revision count and dates.');return;}var c=campaign(x.campaignId);if(c&&(c.status!=='Open'||booked(c)+x.fee>c.budget)){toast('Campaign is closed or the offer exceeds remaining budget.');return;}var d=Object.assign({id:uid(),accountId:parts[0],creator:p.name,brand:workspace.brand,stage:'Requested',drafts:[],events:[],reviews:{}},x);event(d,'Business','Requested','Service offer sent to creator.');workspace.deals.unshift(d);persistWorkspace();closeSheet();selectedDeal=d.id;showView('b-collaborations');toast('Request sent in this local demo.');});}
+function renderCollaborations(){var ds=currentDeals();if(!ds.some(function(d){return d.id===selectedDeal}))selectedDeal=ds[0]?ds[0].id:'';var d=findDeal(selectedDeal);var html=titleBlock(role==='creator'?'Creator workspace':'Business workspace','Collaborations','One shared record from offer to delivery, approval and payment confirmation.');if(!d){$(role==='creator'?'view-c-collaborations':'view-b-collaborations').innerHTML=html+empty('No collaborations yet',role==='creator'?'Publish a service so a business can send you a request.':'Find creators and request a service.');return;}
+ html+='<div class="split-work"><div class="card" style="padding:8px"><div class="mini-label" style="padding:10px">All collaborations · '+ds.length+'</div>'+ds.map(function(x){return '<button class="deal-select '+(x.id===selectedDeal?'active':'')+'" data-act="select-deal" data-key="'+esc(x.id)+'"><strong>'+esc(x.title)+'</strong><small>'+esc(role==='creator'?x.brand:x.creator)+' · '+money(x.fee)+'</small><div style="margin-top:5px">'+pill(x.stage)+'</div></button>'}).join('')+'</div><div class="card"><div class="deal-head"><div><h2>'+esc(d.title)+'</h2><p class="note">'+esc(d.creator)+' × '+esc(d.brand)+'</p></div>'+pill(d.stage)+'</div><div class="stage-line" aria-label="Collaboration progress">'+[0,1,2,3,4,5].map(function(n){var rank={Requested:0,Accepted:1,'In production':2,Submitted:3,'Revision requested':2,Approved:4,'Payment reported':5,Completed:6,Declined:-1}[d.stage];return '<span class="'+(n<rank?'done':'')+'"></span>'}).join('')+'</div><div class="detail-list"><div><small>Agreed / offered fee</small><strong>'+money(d.fee)+'</strong></div><div><small>Delivery deadline</small>'+fmtDate(d.deadline)+'</div><div><small>Payment due</small>'+fmtDate(d.payDate)+'</div><div><small>Included revisions</small>'+esc(d.revisions)+'</div><div><small>Usage terms</small>'+esc(d.usage)+'</div><div><small>Usage expires</small>'+fmtDate(d.usageEnd)+'</div><div><small>Exclusivity expires</small>'+fmtDate(d.exclusivityEnd)+'</div><div><small>Campaign</small>'+esc(campaign(d.campaignId)?campaign(d.campaignId).name:'Direct collaboration')+'</div></div><div class="callout"><strong>Deliverables</strong><p>'+esc(d.scope)+'</p></div>';
+ var act='';if(role==='creator'){if(d.stage==='Requested')act=button('Accept offer','transition',d.id+'|Accepted',true)+button('Decline','transition',d.id+'|Declined');if(d.stage==='Accepted')act=button('Start production','transition',d.id+'|In production',true);if(['Accepted','In production','Revision requested'].includes(d.stage))act+=button('Submit draft','draft',d.id,true);if(d.stage==='Payment reported')act=button('Confirm receipt','transition',d.id+'|Completed',true);if(!['Requested','Declined'].includes(d.stage))act+=button('Sync to private deal tracker','sync',d.id);}
+ else{if(d.stage==='Requested')act=button('Withdraw request','transition',d.id+'|Declined');if(d.stage==='Submitted')act=button('Approve content','transition',d.id+'|Approved',true)+button('Request revision','revision',d.id);if(d.stage==='Approved')act=button('Report payment sent','transition',d.id+'|Payment reported',true);}
+ if(d.stage==='Completed'&&!d.reviews[role])act+=button('Leave review','review',d.id,true);html+='<div class="actions">'+act+'</div><p class="inline-notice">Demo only: this does not create a legally binding contract, upload media or transfer money.</p>';
+ html+=section('Draft versions','Filename and notes only; actual files are not uploaded.');html+=d.drafts.length?d.drafts.slice().reverse().map(function(v){return '<div class="row"><div class="row-main"><strong>V'+esc(v.version)+' · '+esc(v.name)+'</strong><div class="row-meta">'+esc(v.note)+'</div></div><span class="note">'+fmtDate(v.date)+'</span></div>'}).join(''):empty('No drafts','Submitted versions will appear here.');
+ html+=section('Activity history','Every action is recorded with its role and time.');html+='<ol class="timeline">'+d.events.slice().reverse().map(function(e){return '<li><strong>'+esc(e.title)+' · '+esc(e.who)+'</strong><p>'+esc(e.note)+'</p><small>'+esc(new Date(e.date).toLocaleString())+'</small></li>'}).join('')+'</ol>';
+ if(d.stage==='Completed'){html+=section('Reviews','Collaboration-specific feedback.');html+=['business','creator'].map(function(r){var x=d.reviews[r];return '<div class="row"><div class="row-main"><strong>'+esc(r==='business'?'Business review':'Creator review')+'</strong><div class="row-meta">'+esc(x?x.note:'Not submitted')+'</div></div>'+(x?'<span class="review-star">'+esc(x.rating)+'/5</span>':'')+'</div>'}).join('');}html+='</div></div>';$(role==='creator'?'view-c-collaborations':'view-b-collaborations').innerHTML=html;}
+function syncDeal(d,quiet){if(!state.accounts.some(function(a){return a.id===d.accountId})||['Requested','Declined'].includes(d.stage))return;var record=state.deals.find(function(x){return x.sharedId===d.id});var data={sharedId:d.id,accountId:d.accountId,brand:d.brand,type:'Creator Hub collaboration',deliverables:d.scope,fee:d.fee,invoiceDate:d.acceptedDate||todayISO(),dueDate:d.payDate,usageEnd:d.usageEnd||'',exclusivityEnd:d.exclusivityEnd||'',paid:d.stage==='Completed',notes:'Linked collaboration: '+d.title+' · '+d.stage};if(record)Object.assign(record,data);else state.deals.push(Object.assign({id:uid()},data));save();if(!quiet)toast('Private tracker synced without duplicating the deal.');}
+function transition(id,next){var d=findDeal(id);if(!d)return;var allowed=role==='creator'?{Requested:['Accepted','Declined'],Accepted:['In production'],'Payment reported':['Completed']}:{Requested:['Declined'],Submitted:['Approved'],Approved:['Payment reported']};if(!(allowed[d.stage]||[]).includes(next)){toast('This transition is not available.');return;}if(next==='Accepted'){var c=campaign(d.campaignId);if(c&&(c.status!=='Open'||booked(c)+d.fee>c.budget)){toast('Campaign closed or budget exceeded; ask the business for a new offer.');return;}}openConfirm(next==='Completed'?'Confirm payment received?':next==='Accepted'?'Accept this offer?':next==='Payment reported'?'Report external payment?':next==='Declined'?'Close this request?':next+'?',next==='Completed'?'Only confirm if you received the money outside Creator Hub.':next==='Payment reported'?'This only records your report; no payment is initiated.':next==='Accepted'?'Confirm the scope, fee, dates and usage terms shown. This is a local demo, not a legal signature.':'This updates the shared local collaboration record.',next,function(){d.stage=next;if(next==='Accepted')d.acceptedDate=todayISO();event(d,role==='creator'?'Creator':'Business',next,next==='Completed'?'Receipt confirmed by creator.':next==='Payment reported'?'Business reports external payment sent.':'');persistWorkspace();if(!['Requested','Declined'].includes(d.stage))syncDeal(d,true);render();toast('Collaboration updated.');});}
+function draftForm(id){var d=findDeal(id);if(role!=='creator'||!d||!['Accepted','In production','Revision requested'].includes(d.stage))return;openForm('Submit draft','Record a draft filename and feedback context. No file is uploaded.',[{key:'name',label:'Draft filename or reference',type:'text',placeholder:'product-demo-v2.mp4'},{key:'note',label:'Delivery notes',type:'textarea'}],'Submit version',function(x){if(!x.name){toast('Enter a filename or reference.');return;}d.drafts.push({version:d.drafts.length+1,name:x.name,note:x.note,date:todayISO()});d.stage='Submitted';event(d,'Creator','Submitted','Version '+d.drafts.length+' · '+x.name);persistWorkspace();syncDeal(d,true);closeSheet();render();toast('Draft reference submitted.');});}
+function revisionForm(id){var d=findDeal(id);if(role!=='business'||!d||d.stage!=='Submitted')return;var used=d.events.filter(function(e){return e.title==='Revision requested'}).length;if(used>=d.revisions){toast('Included revisions exhausted. Agree on additional scope before proceeding.');return;}openForm('Request revision','Included revisions used: '+used+' / '+d.revisions,[{key:'note',label:'Specific changes needed',type:'textarea'}],'Send feedback',function(x){if(!x.note){toast('Describe the requested changes.');return;}d.stage='Revision requested';event(d,'Business','Revision requested',x.note);persistWorkspace();syncDeal(d,true);closeSheet();render();toast('Feedback sent.');});}
+function reviewForm(id){var d=findDeal(id);if(!d||d.stage!=='Completed'||d.reviews[role])return;openForm('Leave collaboration review','Only one review per party for this completed collaboration.',[{key:'rating',label:'Rating',type:'select',options:['5','4','3','2','1'],value:'5'},{key:'note',label:'Feedback',type:'textarea'}],'Publish review',function(x){if(!x.note){toast('Enter feedback.');return;}d.reviews[role]={rating:Number(x.rating),note:x.note};event(d,role==='creator'?'Creator':'Business','Review submitted',x.rating+'/5');persistWorkspace();closeSheet();render();toast('Review saved.');});}
+function businessSettings(){openForm('Business details','Change the display name for future requests; existing agreements retain their recorded parties.',[{key:'brand',label:'Business name',type:'text',value:workspace.brand}],'Save business',function(x){if(!x.brand){toast('Enter a business name.');return;}workspace.brand=x.brand;persistWorkspace();closeSheet();render();toast('Business details updated.');});}
+function renderSpend(){var ds=workspace.deals, committed=ds.filter(function(d){return !['Requested','Declined'].includes(d.stage)}), paid=committed.filter(function(d){return d.stage==='Completed'}), reported=committed.filter(function(d){return d.stage==='Payment reported'}), approved=committed.filter(function(d){return d.stage==='Approved'});var html=titleBlock('Business workspace','Spend & rights','Track commitments, manually reported payments and license expirations.',button('Export CSV','export-spend','',true));html+='<div class="stats4">'+stat('Committed',money(sum(committed,'fee')),'All accepted deals')+stat('Confirmed paid',money(sum(paid,'fee')),'Creator confirmed receipt')+stat('Reported sent',money(sum(reported,'fee')),'Awaiting creator confirmation')+stat('Approved unpaid',money(sum(approved,'fee')),'Ready for external payment')+'</div>';
+ html+=section('Budget by campaign','Accepted commitments versus planned budget.');html+='<div class="card">'+(workspace.campaigns.map(function(c){return '<div class="chart-line"><span>'+esc(c.name)+'</span><div class="progress"><div style="width:'+Math.min(100,booked(c)/Math.max(1,c.budget)*100)+'%"></div></div><span class="right-stat">'+money(booked(c))+'</span></div><div class="note" style="margin-left:127px">Budget '+money(c.budget)+' · remaining '+money(c.budget-booked(c))+'</div>'}).join('')||empty('No budgets','Create a campaign.'))+'</div>';
+ html+=section('Payment ledger','Records are local, not bank transactions.');html+='<div class="card">'+(committed.map(function(d){return '<div class="row"><div class="row-main"><strong>'+esc(d.title)+'</strong><div class="row-meta">'+esc(d.creator)+' · due '+fmtDate(d.payDate)+'</div></div><div class="row-side"><span class="money">'+money(d.fee)+'</span><div>'+pill(d.stage)+'</div></div>'+button('Open','deal',d.id)+'</div>'}).join('')||empty('No commitments','Accept a creator agreement first.'))+'</div>';
+ html+=section('Usage and exclusivity','Agreed expiration dates, not a legal rights verification.');html+='<div class="card">'+(committed.filter(function(d){return d.usageEnd||d.exclusivityEnd}).map(function(d){return '<div class="row"><div class="row-main"><strong>'+esc(d.title)+'</strong><div class="row-meta">Usage: '+fmtDate(d.usageEnd)+' · exclusivity: '+fmtDate(d.exclusivityEnd)+'</div></div>'+button('Open terms','deal',d.id)+'</div>'}).join('')||empty('No dated rights','Add explicit expiration dates in an offer.'))+'</div>';$('view-b-spend').innerHTML=html;}
+function csvCell(v){var s=String(v==null?'':v);if(/^[\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
+function exportSpend(){var rows=[['Deal','Creator','Campaign','Fee USD','Stage','Due date','Usage end','Exclusivity end']];workspace.deals.forEach(function(d){rows.push([d.title,d.creator,campaign(d.campaignId)?campaign(d.campaignId).name:'Direct',d.fee,d.stage,d.payDate,d.usageEnd,d.exclusivityEnd])});downloadFile(rows.map(function(r){return r.map(csvCell).join(',')}).join('\r\n'),'creator-hub-business-ledger.csv','text/csv');}
+function renderDual(){updateWorkspaceChrome();if(currentView==='c-services')renderServices();else if(currentView==='c-collaborations'||currentView==='b-collaborations')renderCollaborations();else if(currentView==='b-overview')overview();else if(currentView==='b-campaigns')renderCampaigns();else if(currentView==='b-creators')directory();else if(currentView==='b-spend')renderSpend();else if(currentView==='today')renderToday();else if(currentView==='content')renderContent();else if(currentView==='deals')renderDeals();}
+function handleWorkspaceAction(a,id){if(a==='goto'){showView(id);return;}if(a==='deal'){selectedDeal=id;showView(role==='creator'?'c-collaborations':'b-collaborations');return;}if(a==='select-deal'){selectedDeal=id;render();return;}if(a==='transition'){var p=id.split('|');transition(p[0],p[1]);return;}if(a==='review'){reviewForm(id);return;}if(role==='creator'){if(a==='profile')profileForm();else if(a==='service')serviceForm(id);else if(a==='remove-service'){openConfirm('Remove service?','Existing accepted deals keep their agreed terms.','Remove',function(){var p=editableProfile();p.services=p.services.filter(function(s){return s.id!==id});persistWorkspace();render();});}else if(a==='draft')draftForm(id);else if(a==='sync'){var d=findDeal(id);if(d){syncDeal(d);render();}}}else{if(a==='business-settings')businessSettings();else if(a==='campaign')campaignForm(id);else if(a==='campaign-status'){var c=campaign(id);if(c){c.status=c.status==='Open'?'Closed':'Open';persistWorkspace();render();}}else if(a==='request')requestForm(id);else if(a==='shortlist'){if(workspace.shortlist.includes(id))workspace.shortlist=workspace.shortlist.filter(function(x){return x!==id});else workspace.shortlist.push(id);persistWorkspace();render();}else if(a==='filter'){directoryFilter={q:$('dirQ').value.trim(),niche:$('dirNiche').value,availability:$('dirAvail').value,max:$('dirMax').value};render();}else if(a==='reset-filter'){directoryFilter={q:'',niche:'All niches',availability:'Any availability',max:''};render();}else if(a==='revision')revisionForm(id);else if(a==='export-spend')exportSpend();}}
+function resetWorkspace(){workspace=freshWorkspace();selectedDeal='';persistWorkspace();}
+function bootDual(){loadWorkspace();document.querySelectorAll('[data-role]').forEach(function(b){b.addEventListener('click',function(){switchRole(b.dataset.role)})});document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b)handleWorkspaceAction(b.dataset.act,b.dataset.key||'')});updateWorkspaceChrome();}
+
+    function render(){renderDual();}
+    load();
+    if(!state.accounts.length){
+      var a0 = { id:uid(), name:"My first account", niche:"", handle:"" };
+      state.accounts = [a0]; state.activeAccountId = a0.id; save();
+    }
+    if(!state.activeAccountId || !state.accounts.some(function(x){ return x.id === state.activeAccountId; })) state.activeAccountId = state.accounts[0].id;
+    bootDual();
+    renderChrome();
+    showView("today");
+    </script>
+  </body>
+</html>
