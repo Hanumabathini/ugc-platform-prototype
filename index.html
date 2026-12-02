@@ -146,7 +146,7 @@ section.page-section{padding:16px 0 32px}
 .phead .who{flex:1;min-width:0}
 .pname{font-weight:700;font-size:14px;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pname .deg{font-weight:400;color:var(--muted);font-size:12px}
-.pheadline{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pheadline{font-size:12px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pmeta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:3px}
 .pmeta svg{width:14px;height:14px;fill:var(--muted)}
 .pbody{font-size:14px;color:var(--ink);line-height:1.45;margin:8px 0 4px;white-space:pre-line;word-wrap:break-word}
@@ -267,7 +267,8 @@ section.page-section{padding:16px 0 32px}
 .udot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
 .threadpane{display:flex;flex-direction:column;min-height:0;min-width:0}
 .threadhead{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
-.threadmsgs{flex:1;overflow:auto;padding:14px 16px}
+.threadmsgs{flex:1;overflow:auto;padding:14px 16px;min-height:0}
+.chips,.locknote,.msgcomposer,.threadhead{flex-shrink:0}
 .dateline{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin:10px 0}
 .dateline:before,.dateline:after{content:"";flex:1;height:1px;background:var(--line)}
 .tmsg{display:flex;gap:8px;margin-bottom:14px}
@@ -353,6 +354,66 @@ section.page-section{padding:16px 0 32px}
 .roleToggle button{border:0;background:transparent;padding:5px 12px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted)}
 .roleToggle button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
+/* ---------- refinement layer: premium polish ---------- */
+:root{--shadow-lg:0 0 0 1px rgba(0,0,0,.03),0 10px 28px rgba(0,0,0,.11);--ease:cubic-bezier(.2,.7,.25,1)}
+::selection{background:var(--accent-wash)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
+header.topnav{transition:box-shadow .22s ease}
+header.topnav.scrolled{box-shadow:0 4px 16px rgba(0,0,0,.11)}
+.navitem{transition:color .15s ease}
+.logosq{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(0,66,130,.35)}
+.searchin{transition:width .28s var(--ease),box-shadow .15s ease}
+@media(min-width:900px){.searchin:focus-within{width:348px}}
+.btn{transition:background .15s ease,box-shadow .15s ease,transform .08s ease}
+.btn:active{transform:scale(.98)}
+.actbtn,.cact,.minirow,.newsrow,.puzzrow,.convo,.dockrow,.sugcard{transition:background .15s ease}
+.camp,.creator,.sugcard,.featcard{transition:box-shadow .22s var(--ease),border-color .22s var(--ease)}
+.camp:hover,.creator:hover,.sugcard:hover,.featcard:hover{box-shadow:var(--shadow-lg)}
+.procover::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.17) 50%,transparent 58%);pointer-events:none}
+.overlay{background:rgba(9,20,34,.56);backdrop-filter:blur(3px)}
+.modal{box-shadow:0 24px 64px rgba(0,0,0,.38)}
+.pill svg.lk{width:12px;height:12px;fill:currentColor;flex-shrink:0}
+.locknote svg.lk{width:14px;height:14px;fill:currentColor;vertical-align:-2px;margin-right:2px}
+.lockbar svg.lk{width:16px;height:16px;fill:#fff;flex-shrink:0}
+.convos,.threadmsgs,.messages,.docklist{scrollbar-width:thin;scrollbar-color:#C9C7C4 transparent}
+.convos::-webkit-scrollbar,.threadmsgs::-webkit-scrollbar,.messages::-webkit-scrollbar,.docklist::-webkit-scrollbar{width:6px}
+.convos::-webkit-scrollbar-thumb,.threadmsgs::-webkit-scrollbar-thumb,.messages::-webkit-scrollbar-thumb,.docklist::-webkit-scrollbar-thumb{background:#C9C7C4;border-radius:3px}
+#offerBox,#dealChat{scroll-margin-top:68px}
+.post{transition:box-shadow .22s var(--ease)}
+.post:hover{box-shadow:var(--shadow-lg)}
+.startpost{transition:background .15s ease,border-color .15s ease}
+.startpost:hover{border-color:var(--ink2)}
+.ftab{transition:background .15s ease,color .15s ease,border-color .15s ease}
+.fpill{transition:background .15s ease,color .15s ease}
+.minirow{border-radius:6px}
+/* ---------- resources dropdown ---------- */
+.resdrop{right:16px;width:348px;max-width:94vw;padding:6px 0 10px}
+.resrow{display:flex;gap:11px;padding:8px 16px;color:var(--ink);align-items:flex-start}
+.resrow:hover{background:var(--hover);text-decoration:none}
+.resrow svg{width:21px;height:21px;fill:var(--accent);flex-shrink:0;margin-top:1px}
+.resrow b{font-size:14px;display:block;line-height:1.3}
+.resrow .rs{font-size:12px;color:var(--muted);display:block;margin-top:1px}
+/* ---------- floating messaging dock ---------- */
+.dock{position:fixed;right:16px;bottom:0;width:302px;max-width:94vw;background:#fff;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -2px 26px rgba(0,0,0,.17),0 0 0 1px rgba(0,0,0,.02);z-index:80;overflow:hidden}
+.dockhead{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;user-select:none;transition:background .15s ease}
+.dockhead:hover{background:var(--hover)}
+.dockstack{display:flex;align-items:center}
+.dockstack .avatar{width:26px;height:26px;font-size:9px;border:2px solid #fff;margin-left:-7px}
+.dockstack .avatar:first-child{margin-left:0}
+.dockbdg{background:#CB112D;color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.dockbody{display:none;border-top:1px solid var(--line)}
+.dock.open .dockbody{display:block;animation:pop .18s ease both}
+.docklist{max-height:308px;overflow:auto}
+.dockrow{display:flex;gap:9px;align-items:center;padding:8px 12px;cursor:pointer}
+.dockrow:hover{background:var(--hover)}
+.dockava{position:relative;flex-shrink:0;display:inline-flex}
+.onl{position:absolute;right:-1px;bottom:1px;width:11px;height:11px;border-radius:50%;background:#31A24C;border:2px solid #fff;z-index:2}
+.onl.lg{width:13px;height:13px}
+.dockfoot{display:block;width:100%;text-align:center;padding:10px;font-weight:600;font-size:14px;color:var(--accent);border-top:1px solid var(--line);background:#fff}
+.dockfoot:hover{background:var(--accent-wash)}
+#dockChev{transition:transform .22s ease}
+.dock.open #dockChev{transform:rotate(180deg)}
+@media(max-width:760px){.dock{display:none}}
 /* ---------- responsive ---------- */
 @media(max-width:1080px){
  .homegrid{grid-template-columns:225px minmax(0,1fr)}
@@ -388,6 +449,9 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
  .actbtn{font-size:13px;padding:8px 2px;gap:4px;min-width:0}
  .actbtn svg{width:18px;height:18px}
  .msgpanel .threadpane{display:none}
+ .threadhead{gap:6px;padding:10px 12px}
+ .threadhead .iconbtn[title="Star conversation"]{display:none}
+ .threadhead>div .small{display:none}
  .msgpanel.showthread .threadpane{display:flex;height:calc(100vh - 170px)}
  .msgpanel.showthread .convolist{display:none}
  .backbtn{display:inline-flex}
@@ -396,6 +460,9 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
  .pmedia img{height:240px}
  .profava{width:110px;height:110px;font-size:38px;margin-top:-55px}
  .profcover{height:130px}
+ .minibar{top:auto;bottom:0;box-shadow:0 -2px 10px rgba(0,0,0,.14);transform:translateY(130%)}
+ .minibar.show{transform:none}
+ .minibar .mbrow .btn.ghost,.minibar .mbrow .btn.greyo,.minibar .mbrow .iconbtn{display:none}
  .modal textarea{font-size:17px;min-height:180px}
 }
 @media(max-width:430px){.suggrid{grid-template-columns:1fr}}
@@ -427,6 +494,7 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
  <button class="navitem" id="meBtn" data-nav="profile" aria-haspopup="true"><span class="meava" style="background:#0A66C2">YO</span><span style="display:flex;align-items:center;gap:1px">Me <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24"><path d="M8 9l4 4 4-4z"/></svg></span></button>
  <div class="navdiv"></div>
  <button class="navitem" id="bizBtn" aria-haspopup="true"><svg class="ic" viewBox="0 0 24 24"><circle cx="4" cy="4" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="4" r="2"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="20" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="20" cy="20" r="2"/></svg><span style="display:flex;align-items:center;gap:1px">For Brands <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24"><path d="M8 9l4 4 4-4z"/></svg></span></button>
+ <button class="navitem" id="resBtn" aria-haspopup="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm0 14H8V4h12v12z"/></svg><span style="display:flex;align-items:center;gap:1px">Resources <svg style="width:14px;height:14px;fill:currentColor" viewBox="0 0 24 24"><path d="M8 9l4 4 4-4z"/></svg></span></button>
 </nav>
 <div class="dropdown menudrop" id="meDrop">
  <div class="mhead"><span class="avatar" style="width:56px;height:56px;background:#0A66C2;font-size:20px">YO</span><div><div style="font-weight:700;font-size:16px">You (Demo Brand Manager)<span class="propill">PRO</span></div><div class="small muted">Brand Partnerships · Fern &amp; Field · Creator Hub Pro</div></div></div>
@@ -457,6 +525,16 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
   </div>
  </div>
 </div>
+<div class="dropdown resdrop" id="resDrop">
+ <div class="sd-head">Learn &amp; grow</div>
+ <a class="resrow" href="#/feed" onclick="closeDrops();toast('Creator Academy — short lessons on hooks, rates and renewals')"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm6 4h-4v-2h4v2zm0-4h-4v-2h4v2zm0-4H7V7h10v2z"/></svg><span style="flex:1"><b>Creator Academy</b><span class="rs">Short lessons on hooks, rates and renewals</span></span></a>
+ <a class="resrow" href="#/calc" onclick="closeDrops()"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM7.5 18a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 7.5 18zm0-5a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 7.5 13zm0-5A1.5 1.5 0 1 1 9 6.5 1.5 1.5 0 0 1 7.5 8zm5 10a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm0-5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm0-5a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 12.5 8zm5 10a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm0-5a1.5 1.5 0 1 1 1.5-1.5 1.5 1.5 0 0 1-1.5 1.5zm0-5a1.5 1.5 0 1 1 1.5-1.5A1.5 1.5 0 0 1 16.5 8z"/></svg><span style="flex:1"><b>Rate benchmarks</b><span class="rs">What each niche pays — open the rate calculator</span></span></a>
+ <a class="resrow" href="#/workspace" onclick="closeDrops()"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg><span style="flex:1"><b>Usage-rights guide</b><span class="rs">30 / 90 / 180 / 365-day windows, explained in the ledger</span></span></a>
+ <a class="resrow" href="#/brief" onclick="closeDrops()"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg><span style="flex:1"><b>Write a brief that converts</b><span class="rs">Hooks, shot lists and banned claims — the guided builder</span></span></a>
+ <div class="sd-head" style="margin-top:6px">Support</div>
+ <a class="resrow" href="#/notifications" onclick="closeDrops()"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92A3.4 3.4 0 0 0 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26A2 2 0 1 0 10 9H8a4 4 0 1 1 8 0c0 .88-.36 1.68-.93 2.25z"/></svg><span style="flex:1"><b>Help Center</b><span class="rs">Handshakes, unlocks, billing and account help</span></span></a>
+ <a class="resrow" href="#/feed" onclick="closeDrops();toast('Community guidelines: masked contact until a Handshake, honest rates, no perpetual buyouts by default')"><svg viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 1 3-3 3 3 0 0 1-3 3zM8 11a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm8 2c2.67 0 5 1.34 5 3v2H11v-2c0-1.66 2.33-3 5-3zM8 13c2.67 0 5 1.34 5 3v2H3v-2c0-1.66 2.33-3 5-3z"/></svg><span style="flex:1"><b>Community guidelines</b><span class="rs">How the content market stays fair for both sides</span></span></a>
+</div>
 </div></header>
 <main class="li-wrap" id="app">
 
@@ -478,6 +556,8 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
    <div style="display:flex;gap:8px;align-items:flex-start"><span class="propill" style="margin:2px 0 0">PRO</span><div><b>Give 2 months of Pro free</b><div class="small muted">Gift Pro to a creator you work with.</div><button class="btn greyo small" style="margin-top:8px" onclick="toast('Referral link copied — share it with a creator')">Refer a friend</button></div></div>
   </div>
   <div class="card minicard">
+   <div class="minirow" onclick="location.hash='#/network'"><span>Connections<span class="small muted" style="display:block;font-weight:400">Grow your network</span></span><span class="cnt num">256</span></div>
+   <div style="border-top:1px solid var(--line);margin:4px 0"></div>
    <div class="minirow" onclick="location.hash='#/profile'"><span>Profile viewers</span><span class="cnt num" id="pvCount">47</span></div>
    <div class="minirow" onclick="location.hash='#/profile'"><span>Post impressions</span><span class="cnt num">1,208</span></div>
    <a href="#/profile" style="font-weight:600;font-size:14px;display:block;padding:4px">View all analytics</a>
@@ -525,6 +605,12 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
    <div class="puzzrow"><span class="puzic" style="background:#2E7D5B">Aa</span><div style="flex:1"><div class="pn" style="font-weight:700;font-size:14px">Caption sprint</div><div class="small muted">195 creators joined</div></div><span class="muted">›</span></div>
    <div class="puzzrow extra-puzz" style="display:none"><span class="puzic" style="background:#0A66C2">$</span><div style="flex:1"><div class="pn" style="font-weight:700;font-size:14px">Rate-card refresh</div><div class="small muted">143 creators joined</div></div><span class="muted">›</span></div>
    <button class="showall" onclick="togglePuzz(this)">Show more <svg class="ic sm" viewBox="0 0 24 24" style="fill:currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg></button>
+  </div>
+  <div class="card railcard" style="text-align:center">
+   <div class="small muted">You · Fern &amp; Field</div>
+   <div style="display:flex;justify-content:center;gap:16px;align-items:center;margin:12px 0 4px"><span class="avatar" style="width:68px;height:68px;background:#0A66C2;font-size:23px">YO</span><span class="logosq" style="width:68px;height:68px;border-radius:14px;font-size:25px">CH</span></div>
+   <p style="margin:8px 0 12px;font-size:14px;line-height:1.45">See which brands viewed your profile, and which posts they saved, with <b>Creator Hub Pro</b>.</p>
+   <a class="btn ghost small" href="#/pricing" style="justify-content:center">Try Pro</a>
   </div>
   <div class="footlinks">
    <a href="#/feed">About</a><a href="#/feed">Accessibility</a><a href="#/notifications">Help Center</a><a href="#/messaging">Send Feedback</a><br>
@@ -600,12 +686,12 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
    <button class="iconbtn backbtn" onclick="backToConvos()" aria-label="Back to conversations"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
    <span class="avatar" id="thAvatar" style="width:40px;height:40px;background:#2F5233">TO</span>
    <div style="flex:1;min-width:0"><div style="font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="thName">Tara O.</div><div class="small" style="color:var(--ok);display:flex;align-items:center;gap:5px;white-space:nowrap"><span class="dot"></span> Active now</div></div>
-   <span class="pill amber" id="thLockPill">🔒 Contact locked</span>
+   <span class="pill amber" id="thLockPill"><svg class="lk" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg> Contact locked</span>
    <button class="iconbtn" title="Star conversation" onclick="toast('Conversation starred')"><svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
    <button class="iconbtn" title="More options" onclick="toast('Thread options — demo')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
   <div class="threadmsgs" id="threadMsgs"></div>
-  <div class="locknote" id="threadLockNote">🔒 Contact details stay masked in this thread until the Digital Handshake is signed by both sides.</div>
+  <div class="locknote" id="threadLockNote"><svg class="lk" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg>Contact details stay masked in this thread until the Digital Handshake is signed by both sides.</div>
   <div class="chips">
    <button class="chip" onclick="chipSend('Sounds good — sending the offer now.')">Sounds good</button>
    <button class="chip" onclick="chipSend('Can you hit the deadline if product ships in 3 days?')">Ask about deadline</button>
@@ -764,12 +850,12 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
 </div>
 <div style="display:flex;flex-direction:column;gap:12px">
 <div class="card chatbox" id="dealChat">
-<div class="chathead"><div class="avatar" id="chatAvatar" style="background:#0A66C2">F</div><div style="flex:1;min-width:0"><b id="chatTitle">Fern &amp; Field × Tara O.</b><div class="small muted" id="chatSub">Entryway drop zone • $180/video • Paid ads 90 days</div></div><span class="pill green" id="chatLockPill">🔒 Locked</span></div>
-<div class="lockbar" id="lockBar"><span>🔒</span><span><b>Contact locked.</b> <span id="lockDetail">Brand: not signed · Creator: not signed</span></span></div>
+<div class="chathead"><div class="avatar" id="chatAvatar" style="background:#0A66C2">F</div><div style="flex:1;min-width:0"><b id="chatTitle">Fern &amp; Field × Tara O.</b><div class="small muted" id="chatSub">Entryway drop zone • $180/video • Paid ads 90 days</div></div><span class="pill green" id="chatLockPill"><svg class="lk" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg> Locked</span></div>
+<div class="lockbar" id="lockBar"><span><svg class="lk" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg></span><span><b id="lockTitle">Contact locked.</b> <span id="lockDetail">Brand: not signed · Creator: not signed</span></span></div>
 <div class="messages" id="messages"></div>
 <div id="flagNote" class="small" style="display:none;padding:0 12px;color:var(--brick);font-weight:600"></div>
 <div class="chatinput"><input id="chatInput" placeholder="Write a message…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn small" onclick="sendMsg()">Send</button></div>
-<div style="padding:0 12px 12px"><button class="btn" style="width:100%;justify-content:center" onclick="document.getElementById('offerBox').scrollIntoView({behavior:'smooth'})">Send Digital Handshake Agreement → Unlock Direct Contact</button></div>
+<div style="padding:0 12px 12px"><button class="btn" id="hsCta" style="width:100%;justify-content:center" onclick="document.getElementById('offerBox').scrollIntoView({behavior:'smooth'})">Send Digital Handshake Agreement → Unlock Direct Contact</button></div>
 </div>
 <div class="card" id="offerBox" style="padding:16px">
 <h3>Digital Handshake — structured offer</h3>
@@ -784,7 +870,7 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
 <label>Category exclusivity</label><select id="offExcl" onchange="calcOffer()"><option value="0">None</option><option value="0.2">Same category — 30 days (+20%)</option><option value="0.4">Same category — 90 days (+40%)</option></select>
 <div style="background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px"><div style="display:flex;justify-content:space-between"><span class="muted">Total agreed fee</span><b class="num" id="offTotal">$540</b></div><div style="display:flex;justify-content:space-between" class="small muted"><span>Usage days</span><span class="num" id="offDays">90</span></div><div style="display:flex;justify-content:space-between" class="small muted"><span>Renewal price (next window)</span><span class="num" id="offRenew">$135</span></div><div style="display:flex;justify-content:space-between" class="small muted"><span>Revisions included</span><span>2 rounds</span></div></div>
 <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn dark" id="signBrandBtn" onclick="signOffer('brand')">Sign as Brand</button><button class="btn ghost" id="signCreatorBtn" onclick="signOffer('creator')">Sign as Creator</button></div>
-<div id="unlockBox" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:var(--ok-bg);border:1px solid var(--ok)"><b style="color:var(--ok)">✓ Contact unlocked — both sides signed</b><div class="small" id="unlockDetail" style="margin-top:6px"></div></div>
+<div id="unlockBox" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:var(--ok-bg);border:1px solid var(--ok)"></div>
 <p class="small muted" id="offerMsg" style="margin:8px 0 0"></p>
 </div>
 </div>
@@ -880,9 +966,25 @@ footer.sitefoot{padding:22px 0 30px;color:var(--muted);font-size:12px}
   </div>
  </div>
 </div>
+<!-- ================= FLOATING MESSAGING DOCK ================= -->
+<div class="dock" id="msgDock">
+ <div class="dockhead" onclick="toggleDock()" role="button" aria-label="Toggle messaging panel">
+  <span class="dockstack"><span class="avatar" style="background:linear-gradient(135deg,#84A98C,#2F5233)">TO</span><span class="avatar" style="background:linear-gradient(135deg,#E8B4A0,#B45309)">JF</span><span class="avatar" style="background:linear-gradient(135deg,#64748B,#0F172A)">DP</span></span>
+  <b style="font-size:14px">Messaging</b><span class="dockbdg" id="dockBadge">3</span>
+  <span style="margin-left:auto;display:flex;gap:2px;align-items:center">
+   <button class="iconbtn" title="New message" onclick="event.stopPropagation();location.hash='#/messaging';toast('Pick a conversation, or message a creator from the directory')"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button>
+   <svg id="dockChev" style="width:20px;height:20px;fill:var(--muted)" viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+  </span>
+ </div>
+ <div class="dockbody">
+  <div class="docklist" id="dockList"></div>
+  <button class="dockfoot" onclick="location.hash='#/messaging'">See all in Messaging</button>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 <script>
 const DURATION_DAYS={'30 days':30,'90 days':90,'6 months':180,'12 months':365};
+const LOCK_IC='<svg class="lk" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg>';
 function durationDays(l){return DURATION_DAYS[l]}
 let role='brand';
 function setRole(r){role=r;document.getElementById('roleBrand').classList.toggle('on',r==='brand');document.getElementById('roleCreator').classList.toggle('on',r==='creator');toast(r==='brand'?'Brand view — you post, shortlist and sign first':'Creator view — you apply, chat and counter-sign');}
@@ -932,7 +1034,7 @@ function renderCreators(){const q=(document.getElementById('cSearch').value||'')
  let list=CREATORS.filter(c=>(!q||(c.name+c.niches.join(' ')+c.bio).toLowerCase().includes(q))&&(!n||c.niches.includes(n))&&c.rate<=max);
  if(sort==='rateAsc')list.sort((a,b)=>a.rate-b.rate);if(sort==='views')list.sort((a,b)=>parseInt(b.views)-parseInt(a.views));if(sort==='fast')list.sort((a,b)=>a.turn-b.turn);
  document.getElementById('creatorCount').textContent=list.length+' creators · contact masked';
- document.getElementById('creatorGrid').innerHTML=list.map(c=>'<article class="card creator"><div class="cover" style="background:'+c.grad+'"><span>'+c.clips[0]+'</span></div><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">'+c.name+'</h3><span class="pill blue">✓ Verified</span></div><p style="margin:6px 0">'+c.niches.map(x=>'<span class="pill">'+x+'</span>').join(' ')+'</p><p class="small muted" style="margin:2px 0"><b style="color:var(--ink)">$'+c.rate+'</b>/video · '+c.turn+' days · '+c.views+' median views · '+c.onTime+'% on-time · responds '+c.resp+'</p><p class="small">'+c.bio+'</p><p class="small muted">'+c.clips.map(x=>'• '+x).join('<br>')+'</p><p><span class="pill amber">🔒 Contact hidden until Handshake</span></p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small dark" onclick="messageCreator(\''+c.id+'\')">Message</button><button class="btn small ghost" onclick="offerCreator(\''+c.id+'\')">Make offer</button><button class="btn small ghost" onclick="applyAsCreator(\''+c.id+'\')">Apply (as creator)</button></div></article>').join('')||'<p>No creators match those filters.</p>'}
+ document.getElementById('creatorGrid').innerHTML=list.map(c=>'<article class="card creator"><div class="cover" style="background:'+c.grad+'"><span>'+c.clips[0]+'</span></div><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">'+c.name+'</h3><span class="pill blue">✓ Verified</span></div><p style="margin:6px 0">'+c.niches.map(x=>'<span class="pill">'+x+'</span>').join(' ')+'</p><p class="small muted" style="margin:2px 0"><b style="color:var(--ink)">$'+c.rate+'</b>/video · '+c.turn+' days · '+c.views+' median views · '+c.onTime+'% on-time · responds '+c.resp+'</p><p class="small">'+c.bio+'</p><p class="small muted">'+c.clips.map(x=>'• '+x).join('<br>')+'</p><p><span class="pill amber">'+LOCK_IC+' Contact hidden until Handshake</span></p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small dark" onclick="messageCreator(\''+c.id+'\')">Message</button><button class="btn small ghost" onclick="offerCreator(\''+c.id+'\')">Make offer</button><button class="btn small ghost" onclick="applyAsCreator(\''+c.id+'\')">Apply (as creator)</button></div></article>').join('')||'<p>No creators match those filters.</p>'}
 function findCampForCreator(cid){return CAMPAIGNS.find(c=>c.creatorId===cid)||CAMPAIGNS[0]}
 function messageCreator(cid){const camp=findCampForCreator(cid);selectedCamp=camp;offer={brandSigned:false,creatorSigned:false};syncOfferOptions();location.hash='#/campaigns';setTimeout(()=>{renderFeed();document.getElementById('dealChat').scrollIntoView({behavior:'smooth'})},60);toast('Thread opened — contact is masked until handshake')}
 function offerCreator(cid){messageCreator(cid);setTimeout(()=>document.getElementById('offerBox').scrollIntoView({behavior:'smooth'}),350)}
@@ -940,12 +1042,17 @@ function applyAsCreator(cid){toast('Applied — moved to Shortlisted in Workspac
 /* ============ OFFER / HANDSHAKE ============ */
 function syncOfferOptions(){document.getElementById('offCreator').innerHTML=CREATORS.map(c=>'<option value="'+c.id+'"'+(c.id===selectedCamp.creatorId?' selected':'')+'>'+c.name+' — $'+c.rate+'/video</option>').join('');document.getElementById('offCampaign').innerHTML=CAMPAIGNS.map(c=>'<option value="'+c.id+'"'+(c.id===selectedCamp.id?' selected':'')+'>'+c.title+'</option>').join('');const c=CREATORS.find(x=>x.id===selectedCamp.creatorId);document.getElementById('offFee').value=c.rate;calcOffer();updateLock()}
 function syncOffer(){const cid=document.getElementById('offCreator').value;const campId=document.getElementById('offCampaign').value;selectedCamp=CAMPAIGNS.find(c=>c.id===campId);selectedCamp.creatorId=cid;const c=CREATORS.find(x=>x.id===cid);document.getElementById('offFee').value=c.rate;offer={brandSigned:false,creatorSigned:false};calcOffer();updateLock();renderFeed()}
-function calcOffer(){const count=+document.getElementById('offCount').value;const fee=+document.getElementById('offFee').value||0;const usage=document.getElementById('offUsage').value;const excl=+document.getElementById('offExcl').value;const days=durationDays(usage);const base=count*fee;const total=Math.round(base*(1+excl));document.getElementById('offTotal').textContent='$'+total.toLocaleString();document.getElementById('offDays').textContent=days;document.getElementById('offRenew').textContent='$'+Math.round(fee*0.25)}
+function calcOffer(){const count=+document.getElementById('offCount').value;const fee=+document.getElementById('offFee').value||0;const usage=document.getElementById('offUsage').value;const excl=+document.getElementById('offExcl').value;const days=durationDays(usage);const base=count*fee;const total=Math.round(base*(1+excl));document.getElementById('offTotal').textContent='$'+total.toLocaleString();document.getElementById('offDays').textContent=days;document.getElementById('offRenew').textContent='$'+Math.round(total*0.25)}
 function signOffer(side){if(side==='brand')offer.brandSigned=true;else offer.creatorSigned=true;const c=CREATORS.find(x=>x.id===document.getElementById('offCreator').value);updateLock();
- if(offer.brandSigned&&offer.creatorSigned){document.getElementById('offerMsg').textContent='';document.getElementById('unlockBox').style.display='block';document.getElementById('unlockDetail').innerHTML='<b>'+c.full+'</b> · '+c.email+' · '+c.li+' · Payment: direct bank / PayPal (creator preference on file)<br><span class="muted">Signed just now · Fee '+document.getElementById('offTotal').textContent+' · Usage '+document.getElementById('offUsage').value+' · Pay: '+document.getElementById('offPay').value+'</span>';getThread().push({who:'system',text:'Digital Handshake complete — contact unlocked in this thread: '+c.email});document.getElementById('statGmv').textContent='$'+(24850+ (+document.getElementById('offTotal').textContent.replace(/[$,]/g,''))).toLocaleString();PIPE[3].push({t:selectedCamp.title,c:c.name,f:document.getElementById('offTotal').textContent});LEDGER.unshift({who:c.name+' × '+selectedCamp.brand,days:durationDays(document.getElementById('offUsage').value),left:durationDays(document.getElementById('offUsage').value),renew:+document.getElementById('offRenew').textContent.replace(/[$,]/g,'')});renderPipe();toast('Handshake complete — contact unlocked')}
+ if(offer.brandSigned&&offer.creatorSigned){document.getElementById('offerMsg').textContent='';const ub=document.getElementById('unlockBox');ub.style.display='block';ub.innerHTML='<b style="color:var(--ok)">✓ Contact unlocked — both sides signed</b><div class="small" style="margin-top:6px"><b>'+c.full+'</b> · '+c.email+' · '+c.li+' · Payment: direct bank / PayPal (creator preference on file)<br><span class="muted">Signed just now · Fee '+document.getElementById('offTotal').textContent+' · Usage '+document.getElementById('offUsage').value+' · Pay: '+document.getElementById('offPay').value+'</span></div>';getThread().push({who:'system',text:'Digital Handshake complete — contact unlocked in this thread: '+c.email});document.getElementById('statGmv').textContent='$'+(24850+ (+document.getElementById('offTotal').textContent.replace(/[$,]/g,''))).toLocaleString();PIPE[3].push({t:selectedCamp.title,c:c.name,f:document.getElementById('offTotal').textContent});LEDGER.unshift({who:c.name+' × '+selectedCamp.brand,days:durationDays(document.getElementById('offUsage').value),left:durationDays(document.getElementById('offUsage').value),renew:+document.getElementById('offRenew').textContent.replace(/[$,]/g,'')});renderPipe();toast('Handshake complete — contact unlocked')}
  else{document.getElementById('offerMsg').textContent=(side==='brand'?'Brand signed. Waiting on creator signature.':'Creator signed. Waiting on brand signature.')}
  renderMessages();}
-function updateLock(){const both=offer.brandSigned&&offer.creatorSigned;document.getElementById('chatLockPill').textContent=both?'✓ Unlocked':'🔒 Locked';document.getElementById('chatLockPill').className='pill '+(both?'green':'amber');document.getElementById('lockDetail').textContent='Brand: '+(offer.brandSigned?'signed ✓':'not signed')+' · Creator: '+(offer.creatorSigned?'signed ✓':'not signed');document.getElementById('signBrandBtn').disabled=offer.brandSigned;document.getElementById('signCreatorBtn').disabled=offer.creatorSigned;if(!both)document.getElementById('unlockBox').style.display='none'}
+function updateLock(){const both=offer.brandSigned&&offer.creatorSigned;document.getElementById('chatLockPill').innerHTML=both?'✓ Unlocked':LOCK_IC+' Locked';document.getElementById('chatLockPill').className='pill '+(both?'green':'amber');document.getElementById('lockDetail').textContent='Brand: '+(offer.brandSigned?'signed ✓':'not signed')+' · Creator: '+(offer.creatorSigned?'signed ✓':'not signed');document.getElementById('signBrandBtn').disabled=offer.brandSigned;document.getElementById('signCreatorBtn').disabled=offer.creatorSigned;if(!both){const ub2=document.getElementById('unlockBox');ub2.style.display='none';ub2.innerHTML=''}
+ const lt=document.getElementById('lockTitle');const bar=document.getElementById('lockBar');const cta=document.getElementById('hsCta');
+ if(lt)lt.textContent=both?'Contact unlocked.':'Contact locked.';
+ if(bar)bar.style.background=both?'var(--ok)':'';
+ if(both)document.getElementById('flagNote').style.display='none';
+ if(cta)cta.textContent=both?'✓ Handshake complete — contact unlocked':'Send Digital Handshake Agreement → Unlock Direct Contact'}
 /* ============ BRIEF ============ */
 function validateBrief(b){const e={};if(!b.brandName)e.brandName='Brand name is required.';if(!b.campaignTitle)e.campaignTitle='Campaign title is required.';if(!b.niche)e.niche='Choose a niche.';if(!b.deliverables)e.deliverables='Describe the deliverables.';if(!b.hook)e.hook='Give the opening hook.';if(!b.format)e.format='Choose a format.';if(!b.payDate)e.payDate='Choose a payment date.';if(!b.budgetRange)e.budgetRange='Budget range is required.';if(!b.usageDuration)e.usageDuration='Choose a usage window.';else if(durationDays(b.usageDuration)===undefined)e.usageDuration='Must be 30 days, 90 days, 6 months or 12 months.';if(!b.deadline)e.deadline='A deadline is required.';if(!b.email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email))e.email='A valid contact email is required.';return e}
 function readBrief(){const g=id=>document.getElementById('b-'+id).value.trim();return{brandName:g('brand'),campaignTitle:g('title'),niche:document.getElementById('b-niche').value,deliverables:g('deliverables'),hook:g('hook'),format:document.getElementById('b-format').value,budgetRange:g('budget'),usageDuration:document.getElementById('b-duration').value,payDate:document.getElementById('b-paydate').value,deadline:g('deadline'),email:g('email')}}
@@ -973,8 +1080,17 @@ function dealAction(j){const d=PIPE[3][j];if(!d)return;
  renderPipe();renderDone();toast('Approved — $'+amt.toLocaleString()+' marked paid direct to '+d.c)}
 function addRenewalDemo(){PIPE[4].push({t:'Kettle follow-up — NorthPeak',c:'Dev P.',f:'Renew at $75'});renderPipe();toast('Renewal due added — usage expires in 7 days')}
 /* ============ CALC ============ */
-function calcRate(){const base=+document.getElementById('calcBase').value||0;const n=+document.getElementById('calcCount').value||1;const days=+document.getElementById('calcUsage').value;const uMult={30:0,90:.25,180:.5,365:1}[days];const excl=+document.getElementById('calcExcl').value;const spark=document.getElementById('calcSpark').checked?.3:0;const raw=document.getElementById('calcRaw').checked?75:0;const rush=document.getElementById('calcRush').checked?.25:0;const sub=base*n;const adds=sub*(uMult+excl+spark+rush);const total=Math.round(sub+adds+raw);
- document.getElementById('calcOut').innerHTML='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Base '+n+' × $'+base+'</span><b class="num">$'+sub.toLocaleString()+'</b></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Usage '+days+'d + exclusivity + extras</span><b class="num">$'+Math.round(adds).toLocaleString()+'</b></div>'+(raw?'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Raw footage</span><b class="num">$75</b></div>':'')+'<div style="display:flex;justify-content:space-between;padding:10px 0;font-size:18px"><span>Total</span><b class="num">$'+total.toLocaleString()+'</b></div><p class="small muted">Per video: $'+Math.round(total/n)+' · Renewal for another '+days+'d ≈ $'+Math.round(base*.25)+'/video</p>';return total}
+function calcRate(){const base=+document.getElementById('calcBase').value||0;const n=+document.getElementById('calcCount').value||1;const days=+document.getElementById('calcUsage').value;const uMult={30:0,90:.25,180:.5,365:1}[days];const excl=+document.getElementById('calcExcl').value;const sparkOn=document.getElementById('calcSpark').checked;const rawOn=document.getElementById('calcRaw').checked;const rushOn=document.getElementById('calcRush').checked;const sub=base*n;
+ const row=(label,amt)=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>'+label+'</span><b class="num">$'+Math.round(amt).toLocaleString()+'</b></div>';
+ let h=row('Base '+n+' × $'+base,sub);
+ if(uMult)h+=row('Paid usage '+days+' days (+'+Math.round(uMult*100)+'%)',sub*uMult);
+ if(excl)h+=row('Category exclusivity (+'+Math.round(excl*100)+'%)',sub*excl);
+ if(sparkOn)h+=row('Spark / Partnership Ads (+30%)',sub*.3);
+ if(rushOn)h+=row('Rush 48h (+25%)',sub*.25);
+ if(rawOn)h+=row('Raw footage files (flat)',75);
+ const total=Math.round(sub+sub*(uMult+excl)+(sparkOn?sub*.3:0)+(rushOn?sub*.25:0)+(rawOn?75:0));
+ h+='<div style="display:flex;justify-content:space-between;padding:10px 0;font-size:18px"><span>Total</span><b class="num">$'+total.toLocaleString()+'</b></div><p class="small muted">Per video: $'+Math.round(total/n)+' · Renewal for another '+days+'d ≈ $'+Math.round(base*.25)+'/video</p>';
+ document.getElementById('calcOut').innerHTML=h;return total}
 function useCalcInOffer(){document.getElementById('offFee').value=document.getElementById('calcBase').value;document.getElementById('offCount').value=Math.min(5,+document.getElementById('calcCount').value||3);const d=+document.getElementById('calcUsage').value;document.getElementById('offUsage').value=d===30?'30 days':d===90?'90 days':d===180?'6 months':'12 months';calcOffer();location.hash='#/campaigns';setTimeout(()=>document.getElementById('offerBox').scrollIntoView({behavior:'smooth'}),80)}
 /* ============ PLANS ============ */
 let planState={brand:'single',creator:'free',cycle:'monthly'};
@@ -1079,7 +1195,8 @@ function postHTML(p){
  if(p.ctx)h+='<div class="ctx"><span>'+esc(p.ctx)+'</span><span class="x"><button class="iconbtn" title="More actions" onclick="toast(\'Post actions — demo\')">'+SVG_DOTS+'</button><button class="iconbtn" title="Hide this post" onclick="hidePost(\''+p.id+'\')">'+SVG_X+'</button></span></div>';
  h+='<div class="phead"><span class="avatar'+(a.sq?' sq':'')+'" style="width:48px;height:48px;background:'+a.bg+';font-size:17px">'+a.initials+'</span><div class="who"><span class="pname">'+a.name+badgeHTML(a.badge)+(a.deg?' <span class="deg">'+a.deg+'</span>':'')+'</span><div class="pheadline">'+a.headline+'</div><div class="pmeta">'+p.time+' • '+SVG_GLOBE+'</div></div>';
  if(!p.mine)h+='<button class="btn ghost small" id="fol-'+p.id+'" onclick="followPost(\''+p.id+'\')">'+(p.following?'✓ Following':'+ Follow')+'</button>';
- h+='<button class="iconbtn" title="More actions" onclick="toast(\'Post actions — demo\')">'+SVG_DOTS+'</button><button class="iconbtn" title="Hide this post" onclick="hidePost(\''+p.id+'\')">'+SVG_X+'</button></div>';
+ if(!p.ctx)h+='<button class="iconbtn" title="More actions" onclick="toast(\'Post actions — demo\')">'+SVG_DOTS+'</button><button class="iconbtn" title="Hide this post" onclick="hidePost(\''+p.id+'\')">'+SVG_X+'</button>';
+ h+='</div>';
  h+='<div class="pbody" id="body-'+p.id+'">'+fmtText(shown)+(long?' …':'')+'</div>';
  if(long)h+='<button class="morelink" onclick="expandPost(\''+p.id+'\',this)">… more</button>';
  if(p.media)h+='<div class="pmedia"><img src="'+p.media+'" alt="'+esc(p.mediaAlt||'')+'"></div>';
@@ -1144,9 +1261,10 @@ function submitPost(){const v=document.getElementById('composerText').value.trim
 function closeDrops(){document.querySelectorAll('.dropdown.open,.searchdrop.open,.sortmenu.open').forEach(d=>d.classList.remove('open'))}
 document.getElementById('meBtn').addEventListener('click',function(e){e.stopPropagation();const d=document.getElementById('meDrop');const was=d.classList.contains('open');closeDrops();if(!was)d.classList.add('open')});
 document.getElementById('bizBtn').addEventListener('click',function(e){e.stopPropagation();const d=document.getElementById('bizDrop');const was=d.classList.contains('open');closeDrops();if(!was)d.classList.add('open')});
+document.getElementById('resBtn').addEventListener('click',function(e){e.stopPropagation();const d=document.getElementById('resDrop');const was=d.classList.contains('open');closeDrops();if(!was)d.classList.add('open')});
 document.getElementById('searchInput').addEventListener('focus',function(){document.getElementById('searchDrop').classList.add('open')});
 document.getElementById('searchInput').addEventListener('keydown',function(e){if(e.key==='Enter'){closeDrops();location.hash='#/campaigns';toast('Search results — showing the campaign feed')}});
-document.addEventListener('click',function(e){if(!e.target.closest('.searchbox')&&!e.target.closest('.dropdown')&&!e.target.closest('#meBtn')&&!e.target.closest('#bizBtn')&&!e.target.closest('.sortby'))closeDrops()});
+document.addEventListener('click',function(e){if(!e.target.closest('.searchbox')&&!e.target.closest('.dropdown')&&!e.target.closest('#meBtn')&&!e.target.closest('#bizBtn')&&!e.target.closest('#resBtn')&&!e.target.closest('.sortby'))closeDrops()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrops();closeComposer()}});
 document.getElementById('composerOverlay').addEventListener('click',function(e){if(e.target===this)closeComposer()});
 /* ---------- network ---------- */
@@ -1211,7 +1329,7 @@ function renderConvos(){
   if(msgFilter==='inmail')return c.cat==='inmail';
   if(msgFilter==='spam')return c.cat==='spam';
   return true});
- document.getElementById('convoList').innerHTML=list.length?list.map(c=>'<div class="convo'+(c.id===selConvo?' sel':'')+(c.unread?' unread':'')+'" onclick="openThread(\''+c.id+'\')"><span class="avatar" style="width:48px;height:48px;background:'+c.bg+'">'+c.initials+'</span><div style="flex:1;min-width:0"><div class="cn">'+c.name+(c.unread?'<span class="udot"></span>':'')+'</div><div class="cp">'+esc(convoPreview(c))+'</div></div><span class="ct2">'+c.time+'</span></div>').join(''):'<p class="muted small" style="padding:16px">No conversations in this filter.</p>';
+ document.getElementById('convoList').innerHTML=list.length?list.map(c=>'<div class="convo'+(c.id===selConvo?' sel':'')+(c.unread?' unread':'')+'" onclick="openThread(\''+c.id+'\')"><span class="dockava"><span class="avatar" style="width:48px;height:48px;background:'+c.bg+'">'+c.initials+'</span>'+(ONLINE[c.id]?'<span class="onl lg"></span>':'')+'</span><div style="flex:1;min-width:0"><div class="cn">'+c.name+(c.unread?'<span class="udot"></span>':'')+'</div><div class="cp">'+esc(convoPreview(c))+'</div></div><span class="ct2">'+c.time+'</span></div>').join(''):'<p class="muted small" style="padding:16px">No conversations in this filter.</p>';
  updateBadges();
 }
 function setMsgFilter(f,btn){msgFilter=f;document.querySelectorAll('#msgFilters .fpill').forEach(b=>b.classList.toggle('on',b===btn));renderConvos()}
@@ -1222,7 +1340,7 @@ function renderThread(){
  document.getElementById('thName').textContent=c.name;
  const av=document.getElementById('thAvatar');av.textContent=c.initials;av.style.background=c.bg;
  const pill=document.getElementById('thLockPill');
- if(c.locked){pill.textContent='🔒 Contact locked';pill.className='pill amber'}else{pill.textContent='✓ Contact unlocked';pill.className='pill green'}
+ if(c.locked){pill.innerHTML=LOCK_IC+' Contact locked';pill.className='pill amber'}else{pill.textContent='✓ Contact unlocked';pill.className='pill green'}
  document.getElementById('threadLockNote').style.display=c.locked?'block':'none';
  document.getElementById('threadMsgs').innerHTML='<div class="dateline">Today</div>'+c.msgs.map(m=>'<div class="tmsg"><span class="avatar" style="width:40px;height:40px;background:'+(m.from==='me'?'#0A66C2':c.bg)+'">'+(m.from==='me'?'YO':c.initials)+'</span><div class="tb"><div class="th"><b>'+m.name+'</b> <span>· '+m.time+'</span></div><div class="tx">'+esc(m.text)+'</div></div></div>').join('');
  const box=document.getElementById('threadMsgs');box.scrollTop=box.scrollHeight;
@@ -1260,12 +1378,24 @@ function updateBadges(){
  if(mb){mb.textContent=mu;mb.style.display=mu?'flex':'none'}
  const nu=NOTIFS.filter(n=>n.unread).length;const nb=document.getElementById('notifBadge');
  if(nb){nb.textContent=nu;nb.style.display=nu?'flex':'none'}
+ if(typeof renderDock==='function')renderDock();
 }
 function toggleAbout(btn){const m=document.getElementById('aboutMore');const open=m.style.display!=='none';m.style.display=open?'none':'inline';btn.textContent=open?'…see more':'see less'}
 function toggleFollowBtn(btn){const on=btn.textContent.indexOf('Following')>-1;btn.textContent=on?'+ Follow':'✓ Following';btn.className=on?'btn greyo small':'btn ghost small';toast(on?'Unfollowed':'Following — updates will appear in your feed')}
 function toggleConnectBtn(btn){const on=btn.textContent==='Pending';btn.textContent=on?'Connect':'Pending';toast(on?'Invitation withdrawn':'Invitation sent')}
-function miniBarUpdate(){const mb=document.getElementById('miniBar');if(!mb)return;mb.classList.toggle('show',currentPage==='profile'&&window.scrollY>430)}
+function miniBarUpdate(){const mb=document.getElementById('miniBar');if(mb)mb.classList.toggle('show',currentPage==='profile'&&window.scrollY>430);const hd=document.querySelector('header.topnav');if(hd)hd.classList.toggle('scrolled',window.scrollY>8)}
 window.addEventListener('scroll',miniBarUpdate,{passive:true});
+/* ---------- floating messaging dock ---------- */
+const ONLINE={tara:1,jules:1,maya:1,dev:1};
+let dockOpen=false;
+function toggleDock(){dockOpen=!dockOpen;document.getElementById('msgDock').classList.toggle('open',dockOpen)}
+function renderDock(){
+ const el=document.getElementById('dockList');if(!el)return;
+ el.innerHTML=CONVOS.filter(c=>c.cat!=='spam').map(c=>'<div class="dockrow" onclick="dockOpenThread(\''+c.id+'\')"><span class="dockava"><span class="avatar" style="width:40px;height:40px;background:'+c.bg+'">'+c.initials+'</span>'+(ONLINE[c.id]?'<span class="onl"></span>':'')+'</span><div style="flex:1;min-width:0"><div style="font-weight:'+(c.unread?'800':'600')+';font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+c.name+'</div><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(convoPreview(c))+'</div></div>'+(c.unread?'<span class="udot"></span>':'')+'<span class="small muted" style="flex-shrink:0">'+c.time+'</span></div>').join('');
+ const db=document.getElementById('dockBadge');const mu=CONVOS.filter(c=>c.unread).length;
+ if(db){db.textContent=mu;db.style.display=mu?'inline-flex':'none'}
+}
+function dockOpenThread(id){location.hash='#/messaging';setTimeout(()=>openThread(id),70)}
 /* ---------- router ---------- */
 const PAGES=['feed','network','campaigns','creators','brief','workspace','calc','pricing','messaging','notifications','profile'];
 let currentPage=null;
@@ -1274,9 +1404,12 @@ function route(){let raw=(location.hash||'').replace(/^#\/?/,'');let target=PAGE
  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.getAttribute('data-nav')===target));
  closeDrops();
  if(target!==currentPage)window.scrollTo(0,0);
- currentPage=target;miniBarUpdate()}
+ if(target==='messaging'){const sc=CONVOS.find(x=>x.id===selConvo);if(sc&&sc.unread){sc.unread=false;renderConvos()}}
+ currentPage=target;const dk=document.getElementById('msgDock');if(dk)dk.style.display=target==='messaging'?'none':'';miniBarUpdate()}
 window.addEventListener('hashchange',route);
 /* ---------- init ---------- */
+document.querySelectorAll('.newsrow').forEach(r=>r.addEventListener('click',()=>toast('Creator Hub News — full story opens in the news reader (demo)')));
+document.querySelectorAll('.puzzrow').forEach(r=>r.addEventListener('click',()=>toast('Creator challenge — brief and leaderboard open in the challenge hub (demo)')));
 syncOfferOptions();renderFeed();renderCreators();renderPipe();renderApps();renderPlans();renderDone();calcRate();calcOffer();updateComplete();
-renderPosts();renderNetwork();renderConvos();renderThread();renderNotifs();updateBadges();route();
+renderPosts();renderNetwork();renderConvos();renderThread();renderNotifs();updateBadges();renderDock();route();
 </script></body></html>
