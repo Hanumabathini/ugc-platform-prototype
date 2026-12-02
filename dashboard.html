@@ -340,12 +340,22 @@
 @media(max-width:950px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}.panel-grid{grid-template-columns:1fr}.wrap{padding:0 20px 72px}}
 @media(max-width:680px){.wrap{padding:0 14px 60px}.toolbar{gap:10px;padding:14px 0}.toolbar .spacer{display:none}.wordmark{width:100%;font-size:22px}.workspace-toggle{width:100%}.workspace-toggle button{flex:1}.acct-switch{width:100%}.tabbar{overflow-x:auto;gap:4px;scrollbar-width:thin}.tab{flex:0 0 auto;padding:8px 11px;font-size:12px;min-height:40px}.tab small,.tab .dot{display:none}.view-head h1{font-size:29px}.view{padding-top:18px}.split-work,.catalog-grid,.profile-fields{grid-template-columns:1fr}.stats4 .card{padding:14px}.stats4 .stat-num{font-size:27px}.card{padding:15px}.hero-panel{padding:19px}.hero-panel h2{font-size:25px}.section-head{gap:8px}.row{gap:8px;flex-wrap:wrap}.row-main{min-width:110px}.table-scroll{margin:0;padding:0}.sheet .field-row{grid-template-columns:1fr}.detail-list{gap:5px 10px}.workspace-note{font-size:11px}.filterbar>*{width:100%}.deal-head h2{font-size:22px}}
 
+
+/* Role-first operations, V3 — retain the existing workspace tokens. */
+.ops-intro{margin:0 0 24px}.ops-intro h2{font-size:24px;margin:0 0 4px}.ops-intro p{margin:0;color:var(--muted)}
+.ops-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.ops-section{margin:22px 0}.ops-section .section-head{margin-top:0}
+.ops-queue{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px}
+.ops-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--hairline-2)}.ops-row:last-child{border:0}.ops-row>div:first-child{flex:1;min-width:0}.ops-row strong{display:block;overflow-wrap:anywhere}.ops-row .note{margin-top:3px}.ops-row .btn{flex-shrink:0}.ops-urgent{color:var(--brick)}
+.ops-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.ops-metrics .stat-num{font-size:30px}.ops-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ops-header h2{margin:0;font-size:21px}
+.ops-lead-list .row{align-items:center}.ops-performance .row{align-items:center}.ops-disclosure{font-size:12px;color:var(--muted);margin:8px 0 0}
+@media(max-width:700px){.ops-queue{grid-template-columns:1fr}.ops-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.ops-row{align-items:flex-start;flex-wrap:wrap}.ops-intro h2{font-size:22px}.ops-metrics .stat-num{font-size:25px}}
+
 </style>
   </head>
   <body>
     <div class="wrap">
       <header class="toolbar">
-        <div class="wordmark">Creator Hub <span>Workspace</span><small>Professional content operations</small></div>
+        <div class="wordmark">Creator Hub <span>Workspace</span><small>Creator & business operations</small></div>
         <div class="spacer"></div><div class="workspace-toggle" role="group" aria-label="Select workspace"><button type="button" data-role="creator" aria-pressed="true">Creator</button><button type="button" data-role="business" aria-pressed="false">Business</button></div>
         <div class="acct-switch" id="acctSwitch">
           <label for="acctSelect">Account</label>
@@ -357,17 +367,17 @@
       <div class="workspace-note"><span id="workspaceDescription"></span><strong id="workspaceIdentity"></strong><span>Interactive local demo · no server or live payments</span></div><div id="exampleSlot"></div>
 
       <nav class="tabbar" id="creatorTabs" role="tablist" aria-label="Creator workspace views">
-        <button class="tab active" data-view="today" role="tab" type="button">Today<small>⌘1</small><span class="dot"></span></button>
+        <button class="tab active" data-view="today" role="tab" type="button">My day<small>⌘1</small><span class="dot"></span></button>
         <button class="tab" data-view="content" role="tab" type="button">Content Planner<small>⌘2</small><span class="dot"></span></button>
         <button class="tab" data-view="deals" role="tab" type="button">Deals &amp; Money<small>⌘3</small><span class="dot"></span></button>
         <button class="tab" data-view="c-services" role="tab" type="button">Services &amp; Profile</button>
-        <button class="tab" data-view="c-collaborations" role="tab" type="button">Collaborations</button>
+        <button class="tab" data-view="c-collaborations" role="tab" type="button">Client work</button>
       </nav>
       <nav class="tabbar" id="businessTabs" role="tablist" aria-label="Business workspace views" hidden>
-        <button class="tab" data-view="b-overview" role="tab" type="button">Today</button>
+        <button class="tab" data-view="b-overview" role="tab" type="button">Command center</button>
         <button class="tab" data-view="b-campaigns" role="tab" type="button">Campaigns</button>
         <button class="tab" data-view="b-creators" role="tab" type="button">Find Creators</button>
-        <button class="tab" data-view="b-collaborations" role="tab" type="button">Collaborations</button>
+        <button class="tab" data-view="b-collaborations" role="tab" type="button">Review & delivery</button>
         <button class="tab" data-view="b-spend" role="tab" type="button">Spend &amp; Rights</button>
       </nav>
       <main>
@@ -1524,6 +1534,62 @@ function renderDual(){updateWorkspaceChrome();if(currentView==='c-services')rend
 function handleWorkspaceAction(a,id){if(a==='goto'){showView(id);return;}if(a==='deal'){selectedDeal=id;showView(role==='creator'?'c-collaborations':'b-collaborations');return;}if(a==='select-deal'){selectedDeal=id;render();return;}if(a==='transition'){var p=id.split('|');transition(p[0],p[1]);return;}if(a==='review'){reviewForm(id);return;}if(role==='creator'){if(a==='profile')profileForm();else if(a==='service')serviceForm(id);else if(a==='remove-service'){openConfirm('Remove service?','Existing accepted deals keep their agreed terms.','Remove',function(){var p=editableProfile();p.services=p.services.filter(function(s){return s.id!==id});persistWorkspace();render();});}else if(a==='draft')draftForm(id);else if(a==='sync'){var d=findDeal(id);if(d){syncDeal(d);render();}}}else{if(a==='business-settings')businessSettings();else if(a==='campaign')campaignForm(id);else if(a==='campaign-status'){var c=campaign(id);if(c){c.status=c.status==='Open'?'Closed':'Open';persistWorkspace();render();}}else if(a==='request')requestForm(id);else if(a==='shortlist'){if(workspace.shortlist.includes(id))workspace.shortlist=workspace.shortlist.filter(function(x){return x!==id});else workspace.shortlist.push(id);persistWorkspace();render();}else if(a==='filter'){directoryFilter={q:$('dirQ').value.trim(),niche:$('dirNiche').value,availability:$('dirAvail').value,max:$('dirMax').value};render();}else if(a==='reset-filter'){directoryFilter={q:'',niche:'All niches',availability:'Any availability',max:''};render();}else if(a==='revision')revisionForm(id);else if(a==='export-spend')exportSpend();}}
 function resetWorkspace(){workspace=freshWorkspace();selectedDeal='';persistWorkspace();}
 function bootDual(){loadWorkspace();document.querySelectorAll('[data-role]').forEach(function(b){b.addEventListener('click',function(){switchRole(b.dataset.role)})});document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b)handleWorkspaceAction(b.dataset.act,b.dataset.key||'')});updateWorkspaceChrome();}
+
+
+/* V3: role-specific daily decisions. Existing planner and deal state are retained. */
+function v3Leads(){return Array.isArray(state.outreach)?state.outreach:[]}
+function v3OwnLeads(){return v3Leads().filter(function(l){return l.accountId===state.activeAccountId})}
+function v3OpenLead(l){return !['Won','Closed'].includes(l.status)}
+function v3Due(date){var n=daysFromToday(date);return n!==null&&n<=0}
+function v3Date(date){return date?fmtDate(date):'No date set'}
+function v3Row(title,sub,action,urgent){return '<div class="ops-row"><div><strong'+(urgent?' class="ops-urgent"':'')+'>'+esc(title)+'</strong><div class="note">'+esc(sub)+'</div></div>'+action+'</div>'}
+function v3Queue(ds,isCreator){var rows=[];ds.forEach(function(d){
+ var action='',label='',due=d.deadline,rank=4;
+ if(isCreator){
+  if(d.stage==='Requested'){label='Decide on offer';action='Review terms';rank=1}
+  else if(d.stage==='Revision requested'){label='Revision requested';action='View feedback';rank=0}
+  else if(['Accepted','In production'].includes(d.stage)){label='Deliver content';action='Open work';rank=2}
+  else if(d.stage==='Payment reported'){label='Confirm actual receipt';action='Check payment';rank=1;due=d.payDate}
+  else return;
+ }else{
+  if(d.stage==='Submitted'){label='Draft needs approval';action='Review draft';rank=0}
+  else if(d.stage==='Approved'){label='Approved — payment due';action='View payment';rank=1;due=d.payDate}
+  else if(d.stage==='Requested'){label='Awaiting creator response';action='Review request';rank=3}
+  else if(['Accepted','In production','Revision requested'].includes(d.stage)&&v3Due(d.deadline)){label='Delivery due or late';action='Check progress';rank=1}
+  else return;
+ }
+ var n=daysFromToday(due);rows.push({rank:rank,days:n===null?9999:n,html:v3Row(label+' · '+d.title,(isCreator?d.brand:d.creator)+' · '+money(d.fee)+' · '+v3Date(due),button(action,'deal',d.id),n!==null&&n<0)});
+ });return rows.sort(function(a,b){return a.rank-b.rank||a.days-b.days})}
+function v3CreatorHome(){
+ var leads=v3OwnLeads(),open=leads.filter(v3OpenLead),follow=open.filter(function(l){return v3Due(l.follow)}),ds=ownDeals(),q=v3Queue(ds,true);
+ var unpaid=forAccount(state.deals).filter(function(d){return !d.paid&&v3Due(d.dueDate)});var active=ds.filter(function(d){return ['Accepted','In production','Revision requested','Submitted'].includes(d.stage)});
+ var html='<div class="ops-intro"><div class="eyebrow">Your creator business</div><h2>Win work. Deliver on time. Get paid.</h2><p>See what needs your attention before opening your content and money trackers.</p><div class="ops-actions">'+button('Find paid deals','v3-market','',true)+button('Log a brand lead','v3-lead')+button('Manage services','goto','c-services')+button('Plan content','goto','content')+'</div></div>';
+ html+='<div class="ops-queue"><div class="card"><div class="ops-header"><h2>Your next actions</h2><span class="note">'+(q.length+unpaid.length+follow.length)+' items</span></div>';
+ html+=q.map(function(x){return x.html}).join('');
+ html+=unpaid.map(function(d){return v3Row('Collect '+money(d.fee),d.brand+' · due '+v3Date(d.dueDate),button('Open money tracker','goto','deals'),daysFromToday(d.dueDate)<0)}).join('');
+ html+=follow.map(function(l){return v3Row('Follow up · '+l.brand,l.status+' · '+v3Date(l.follow),button('Update lead','v3-lead',l.id),daysFromToday(l.follow)<0)}).join('');
+ if(!q.length&&!unpaid.length&&!follow.length)html+=empty('You are caught up','Find paid opportunities or plan your next piece of content.');
+ html+='</div><div class="card"><div class="ops-header"><h2>Your workload</h2></div><div class="kv"><dt>Active deliveries</dt><dd>'+active.length+'</dd></div><div class="kv"><dt>Open brand leads</dt><dd>'+open.length+'</dd></div><div class="kv"><dt>Proposed lead value</dt><dd>'+money(sum(open,'value'))+'</dd></div><div class="kv"><dt>Awaiting brand review</dt><dd>'+ds.filter(function(d){return d.stage==='Submitted'}).length+'</dd></div><div class="ops-actions">'+button('View collaborations','goto','c-collaborations')+'</div><p class="ops-disclosure">Lead value is potential revenue, not earned money.</p></div></div>';
+ html+='<div class="ops-section ops-lead-list"><div class="section-head"><h2>Brand outreach</h2><p>Your private pipeline for brands you pitch outside Creator Hub.</p>'+button('Add lead','v3-lead','',true)+'</div><div class="card">';
+ html+=leads.length?leads.map(function(l){return v3Row(l.brand,l.status+' · '+money(l.value)+' · follow-up '+v3Date(l.follow)+(l.note?' · '+l.note:''),button('Edit','v3-lead',l.id)+button('Remove','v3-remove-lead',l.id),v3OpenLead(l)&&v3Due(l.follow))}).join(''):empty('No outreach logged','Save a brand, proposed fee and follow-up date to keep opportunities moving.');
+ return html+'</div></div>';
+}
+function v3LeadForm(id){if(role!=='creator')return;var old=v3OwnLeads().find(function(l){return l.id===id});if(id&&!old)return;var l=old||{};openForm(old?'Update brand lead':'Log brand lead','Private account-scoped outreach, not a marketplace application.',[{key:'brand',label:'Brand or agency',type:'text',value:l.brand},{key:'status',label:'Stage',type:'select',options:['To pitch','Pitched','Replied','Negotiating','Won','Closed'],value:l.status||'To pitch'},{key:'value',label:'Potential fee ($)',type:'number',min:0,step:'0.01',value:l.value||0,half:true},{key:'follow',label:'Follow-up date',type:'date',value:l.follow||todayISO(),half:true},{key:'note',label:'Next step / notes',type:'textarea',value:l.note}],'Save lead',function(x){if(!x.brand||!Number.isFinite(x.value)||x.value<0){toast('Enter a brand and a valid fee.');return;}if(!Array.isArray(state.outreach))state.outreach=[];if(old)Object.assign(old,x);else state.outreach.unshift(Object.assign({id:uid(),accountId:state.activeAccountId},x));save();closeSheet();render();toast('Lead saved.');});}
+function v3Result(d){return d.performance&&typeof d.performance==='object'?d.performance:null}
+function v3Eligible(d){return ['Approved','Payment reported','Completed'].includes(d.stage)}
+function v3BusinessHome(){var ds=workspace.deals,q=v3Queue(ds,false),eligible=ds.filter(v3Eligible),measured=eligible.filter(function(d){return !!v3Result(d)}),paid=ds.filter(function(d){return d.stage==='Completed'}),active=ds.filter(function(d){return !['Requested','Declined','Completed'].includes(d.stage)});
+ var html='<div class="ops-intro"><div class="eyebrow">Your content operations</div><h2>Hire reliably. Ship content. Measure results.</h2><p>Prioritize decisions that move campaigns forward, then review costs and usable assets.</p><div class="ops-actions">'+button('Create campaign','campaign','',true)+button('Find creators','goto','b-creators')+button('Review deliverables','goto','b-collaborations')+'</div></div>';
+ html+='<div class="ops-queue"><div class="card"><div class="ops-header"><h2>Decisions waiting on you</h2><span class="note">'+q.length+' items</span></div>'+(q.map(function(x){return x.html}).join('')||empty('No pending decisions','Launch a campaign or invite a creator.'))+'</div><div class="card"><div class="ops-header"><h2>Delivery health</h2></div><div class="kv"><dt>Active collaborations</dt><dd>'+active.length+'</dd></div><div class="kv"><dt>Ready for review</dt><dd>'+ds.filter(function(d){return d.stage==='Submitted'}).length+'</dd></div><div class="kv"><dt>Approved collaborations</dt><dd>'+eligible.length+'</dd></div><div class="kv"><dt>Confirmed payments</dt><dd>'+money(sum(paid,'fee'))+'</dd></div><div class="ops-actions">'+button('Open spend & rights','goto','b-spend')+'</div></div></div>';
+ var totalAssets=0,contentFees=0,adSpend=0,attributedRevenue=0;
+ measured.forEach(function(d){var p=v3Result(d);totalAssets+=p.assets;contentFees+=d.fee;adSpend+=p.spend;attributedRevenue+=p.revenue});
+ html+='<div class="ops-section ops-performance"><div class="section-head"><h2>Creative performance</h2><p>Manually record actual assets and measured ad results after approval. No estimated metrics.</p></div><div class="ops-metrics">'+stat('Usable assets',String(totalAssets),measured.length+' measured collaborations')+stat('Creator cost / asset',totalAssets?money(contentFees/totalAssets):'—','Measured collaborations only')+stat('Reported ROAS',adSpend?(attributedRevenue/adSpend).toFixed(2)+'×':'—','Reported ad revenue / ad spend')+'</div><div class="card">';
+ html+=eligible.length?eligible.map(function(d){var p=v3Result(d);return v3Row(d.title,d.creator+' · '+(p?p.assets+' usable assets · '+money(p.spend)+' ad spend · '+(p.spend?(p.revenue/p.spend).toFixed(2)+'× ROAS':'No ad spend')+' · '+p.period:'Results not recorded'),button(p?'Edit results':'Log results','v3-result',d.id),false)}).join(''):empty('No approved work yet','Once an approved collaboration exists, record performance here.');
+ return html+'</div><p class="ops-disclosure">Manual, unverified metrics. Enter non-overlapping attributed results to avoid double counting. Creator fees are not included in ad ROAS.</p></div>';
+}
+function v3ResultForm(id){if(role!=='business')return;var d=findDeal(id);if(!d||!v3Eligible(d))return;var p=v3Result(d)||{};openForm('Record creative results','Use actual platform reports for this collaboration, not estimates.',[{key:'assets',label:'Usable approved assets',type:'number',min:0,step:'1',value:p.assets||0},{key:'spend',label:'Attributed ad spend ($)',type:'number',min:0,step:'0.01',value:p.spend||0,half:true},{key:'revenue',label:'Attributed ad revenue ($)',type:'number',min:0,step:'0.01',value:p.revenue||0,half:true},{key:'period',label:'Reporting period / source',type:'text',value:p.period,placeholder:'Nov 1–30 · Meta Ads Manager'}],'Save results',function(x){if(!x.period||!Number.isInteger(x.assets)||x.assets<0||!Number.isFinite(x.spend)||x.spend<0||!Number.isFinite(x.revenue)||x.revenue<0){toast('Enter valid non-negative metrics and a reporting period.');return;}d.performance=x;persistWorkspace();closeSheet();render();toast('Manual results saved.');});}
+var v3BaseRender=renderDual,v3BaseAction=handleWorkspaceAction;
+renderDual=function(){v3BaseRender();if(currentView==='today'&&role==='creator')$('view-today').insertAdjacentHTML('afterbegin',v3CreatorHome());else if(currentView==='b-overview'&&role==='business')$('view-b-overview').insertAdjacentHTML('afterbegin',v3BusinessHome());};
+handleWorkspaceAction=function(a,id){if(a==='v3-market'&&role==='creator'){location.href='./index.html#/campaigns';return;}if(a==='v3-lead'&&role==='creator'){v3LeadForm(id);return;}if(a==='v3-remove-lead'&&role==='creator'){var l=v3OwnLeads().find(function(x){return x.id===id});if(l)openConfirm('Remove lead?','This only removes your private outreach record.','Remove',function(){state.outreach=v3Leads().filter(function(x){return x.id!==id||x.accountId!==l.accountId});save();render();});return;}if(a==='v3-result'&&role==='business'){v3ResultForm(id);return;}v3BaseAction(a,id);};
 
     function render(){renderDual();}
     load();
