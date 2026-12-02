@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creator Hub — Prototype (Demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--bg-soft:#F8FAFC;--bg-panel:#F1F5F9;--card:#fff;--ink:#0B1220;--ink2:#1E293B;--muted:#64748B;--faint:#94A3B8;--line:#E2E8F0;--line2:#CBD5E1;--accent:#0A66C2;--accent-deep:#004182;--accent-wash:#E8F0FE;--ok:#067647;--ok-bg:#ECFDF3;--warn:#B54708;--warn-bg:#FFFAEB;--brick:#B42318;--brick-bg:#FEF3F2;--gold:#B54708;--shadow:0 1px 3px rgba(15,23,42,.08);--r:8px;--r-lg:12px}
+[data-theme="dark"]{color-scheme:dark;--bg:#0B0F14;--bg-soft:#0F172A;--bg-panel:#1E293B;--card:#111827;--ink:#F8FAFC;--ink2:#E2E8F0;--muted:#94A3B8;--faint:#64748B;--line:#1E293B;--line2:#334155;--accent:#2A8FE6;--accent-deep:#7AB8F5;--accent-wash:#172E4A;--ok:#32D583;--ok-bg:#052E1F;--warn:#FDBA74;--warn-bg:#2E1F0A;--brick:#F97066;--brick-bg:#2E1210;--shadow:0 1px 3px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg-soft);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5}
+a{color:var(--accent);text-decoration:none}button{font:inherit;cursor:pointer}
+h1{font-size:28px;letter-spacing:-.03em;line-height:1.05;margin:0}h2{font-size:20px;letter-spacing:-.02em;margin:0}h3{font-size:15px;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar{max-width:1240px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;gap:16px}
+.logo{font-weight:900;letter-spacing:-.03em;font-size:18px;color:var(--ink)}.logo span{color:var(--accent)}
+nav{display:flex;gap:2px;overflow:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav a{padding:7px 10px;border-radius:999px;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}nav a.active{background:var(--ink);color:var(--bg)}nav a:hover{color:var(--ink)}
+.btn{background:var(--accent);color:#fff;border:1px solid var(--accent);padding:9px 14px;border-radius:999px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}.btn:hover{background:var(--accent-deep)}.btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--line2)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.small{padding:6px 10px;font-size:12px}.btn:disabled{opacity:.45;cursor:not-allowed}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:11px;font-weight:700;color:var(--ink2)}.pill.blue{background:var(--accent-wash);color:var(--accent-deep);border-color:transparent}.pill.green{background:var(--ok-bg);color:var(--ok);border-color:transparent}.pill.amber{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.dot{width:7px;height:7px;border-radius:50%;background:#12B76A;display:inline-block;box-shadow:0 0 0 3px #ECFDF3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.muted{color:var(--muted)}.small{font-size:12px}.num{font-variant-numeric:tabular-nums}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:13px}input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-wash);border-color:var(--accent)}
+label{font-size:12px;font-weight:700;color:var(--ink2);display:block;margin:12px 0 4px}
+.err{color:var(--brick);font-size:12px;font-weight:600;display:none;margin-top:4px}.err.show{display:block}input.invalid,select.invalid,textarea.invalid{border-color:var(--brick);background:var(--brick-bg)}
+.page-section{display:none}.page-section.active{display:block;animation:in .25s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+section.page-section{padding:18px 0 28px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input,.toolbar select{width:auto;min-width:140px}
+.dealroom{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:16px;align-items:start}
+.feed{display:flex;flex-direction:column;gap:10px}
+.camp{padding:14px;cursor:pointer}.camp.selected{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-wash)}.camp:hover{border-color:var(--line2)}
+.avatar{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex-shrink:0}
+.chatbox{display:flex;flex-direction:column;height:520px}.chathead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.messages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg-soft)}
+.msg{max-width:82%;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.45}.msg.brand{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}.msg.creator{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}.msg.system{align-self:center;background:var(--warn-bg);color:var(--warn);font-size:12px;font-weight:600;max-width:95%;text-align:center}
+.chatinput{padding:10px;border-top:1px solid var(--line);display:flex;gap:8px}.chatinput input{flex:1}
+.lockbar{margin:10px;padding:10px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12px;display:flex;gap:8px;align-items:flex-start}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.creator{padding:14px}.cover{height:86px;border-radius:8px;margin-bottom:10px;display:flex;align-items:flex-end;padding:8px;color:#fff;font-weight:700;font-size:12px;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:start}.col{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:180px}.col h4{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}.deal{padding:10px;margin-bottom:8px}.deal p{margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:14px}.stat b{font-size:24px;letter-spacing:-.03em;display:block}
+.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.table th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.kpirow{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12px;font-weight:600}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;z-index:50;display:none;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.roleToggle{display:flex;background:var(--bg-panel);border-radius:999px;padding:3px}.roleToggle button{border:0;background:transparent;padding:6px 10px;border-radius:999px;font-weight:700;font-size:12px;color:var(--muted)}.roleToggle button.on{background:var(--bg);color:var(--ink);box-shadow:var(--shadow)}
+footer{border-top:1px solid var(--line);background:var(--bg);padding:18px 0;color:var(--muted);font-size:12px}
+@media(max-width:900px){.dealroom{grid-template-columns:1fr}.pipe{grid-template-columns:1fr}.grid3,.grid2,.stats{grid-template-columns:1fr}.chatbox{height:480px}.topbar{height:auto;padding-top:10px;padding-bottom:10px;flex-wrap:wrap;row-gap:8px}nav{flex:1 1 100%;flex-wrap:wrap;overflow:visible}nav a{padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div style="background:#0B1220;color:#fff;text-align:center;font:600 12px/1.4 Inter,system-ui,sans-serif;padding:8px 12px;letter-spacing:.02em">PROTOTYPE — Demo only. All people, brands, rates, and contacts are fictional.</div>
+<header><div class="topbar"><a class="logo" href="#/home">Creator<span>Hub</span></a>
+<nav><a href="#/home" data-nav="home">Deal Room</a><a href="#/creators" data-nav="creators">Creators</a><a href="#/brief" data-nav="brief">Post brief</a><a href="#/workspace" data-nav="workspace">Workspace</a><a href="#/calc" data-nav="calc">Rate calculator</a><a href="#/pricing" data-nav="pricing">Plans</a></nav>
+<div style="margin-left:auto;display:flex;gap:8px;align-items:center"><div class="roleToggle" role="group" aria-label="Role"><button id="roleBrand" class="on" onclick="setRole('brand')">Brand view</button><button id="roleCreator" onclick="setRole('creator')">Creator view</button></div><button class="btn ghost small" id="themeBtn" onclick="toggleTheme()">Dark</button></div>
+</div></header>
+<main class="wrap" id="app">
+
+<!-- DEAL ROOM / HOME -->
+<section id="home" class="page-section">
+<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end;margin:6px 0 14px"><div><p class="small" style="margin:0;color:var(--accent);font-weight:800;letter-spacing:.06em">LIVE CAMPAIGN FEED • <span id="liveCount">6</span> OPEN</p><h1>Deal Room</h1><p class="muted" style="margin:4px 0 0">Pick a campaign, chat, send the offer, sign — done.</p></div><a class="btn dark" href="#/brief">+ Post a campaign</a></div>
+<div class="stats" style="margin-bottom:12px"><div class="card stat"><span class="muted small">Active ads running</span><b class="num" id="statAds">18</b><span class="small muted">signed deliverables in usage</span></div><div class="card stat"><span class="muted small">Deal volume (GMV)</span><b class="num" id="statGmv">$24,850</b><span class="small muted">across signed deals</span></div><div class="card stat"><span class="muted small">Applications → signed</span><b class="num">31%</b><span class="small muted">avg 2.4 days to handshake</span></div><div class="card stat"><span class="muted small">Median creator pay</span><b class="num">$195</b><span class="small muted">per signed video, all niches</span></div></div>
+<div class="dealroom">
+<div>
+<div class="toolbar" style="margin-bottom:10px"><input id="feedSearch" placeholder="Search brand, title, niche…" oninput="renderFeed()" style="flex:1;min-width:180px"><select id="feedNiche" onchange="renderFeed()"><option value="">All niches</option><option>Skincare &amp; beauty</option><option>Home &amp; lifestyle</option><option>Tech &amp; gadgets</option><option>Food &amp; drink</option><option>Fitness &amp; wellness</option></select><select id="feedUsage" onchange="renderFeed()"><option value="">Any usage</option><option>30 days</option><option>90 days</option><option>6 months</option><option>12 months</option></select></div>
+<div class="feed" id="feedList"></div>
+<div class="card" style="padding:14px;margin-top:12px"><h3>Your campaigns</h3><p class="muted small">Campaigns you post appear here instantly and in the feed above.</p><div id="myCamps"></div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="card chatbox" id="dealChat">
+<div class="chathead"><div class="avatar" id="chatAvatar" style="background:#0A66C2">F</div><div style="flex:1;min-width:0"><b id="chatTitle">Fern &amp; Field × Tara O.</b><div class="small muted" id="chatSub">Entryway drop zone • $180/video • Paid ads 90 days</div></div><span class="pill green" id="chatLockPill">🔒 Locked</span></div>
+<div class="lockbar" id="lockBar"><span>🔒</span><span><b>Contact locked.</b> <span id="lockDetail">Brand: not signed · Creator: not signed</span></span></div>
+<div class="messages" id="messages"></div>
+<div id="flagNote" class="small" style="display:none;padding:0 12px;color:var(--brick);font-weight:600"></div>
+<div class="chatinput"><input id="chatInput" placeholder="Write a message…" onkeydown="if(event.key==='Enter')sendMsg()"><button class="btn small" onclick="sendMsg()">Send</button></div>
+<div style="padding:0 12px 12px"><button class="btn" style="width:100%;justify-content:center" onclick="document.getElementById('offerBox').scrollIntoView({behavior:'smooth'})">Send Digital Handshake Agreement → Unlock Direct Contact</button></div>
+</div>
+<div class="card" id="offerBox" style="padding:16px">
+<h3>Digital Handshake — structured offer</h3>
+<div class="grid2">
+<div><label>Creator</label><select id="offCreator" onchange="syncOffer()"></select></div>
+<div><label>Campaign</label><select id="offCampaign" onchange="syncOffer()"></select></div>
+</div>
+<label>Deliverables</label><select id="offCount" onchange="calcOffer()"><option value="1">1 video</option><option value="2">2 videos</option><option value="3" selected>3 videos</option><option value="5">5 videos</option></select>
+<label>Agreed fee per video ($)</label><input id="offFee" type="number" value="180" oninput="calcOffer()">
+<label>Paid usage window</label><select id="offUsage" onchange="calcOffer()"><option>30 days</option><option selected>90 days</option><option>6 months</option><option>12 months</option></select>
+<label>Payment terms</label><select id="offPay"><option>Paid on approval</option><option selected>7 days after approval</option><option>15 days after approval (Net-15)</option><option>30 days after approval (Net-30)</option></select>
+<label>Category exclusivity</label><select id="offExcl" onchange="calcOffer()"><option value="0">None</option><option value="0.2">Same category — 30 days (+20%)</option><option value="0.4">Same category — 90 days (+40%)</option></select>
+<div style="background:var(--bg-soft);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px"><div style="display:flex;justify-content:space-between"><span class="muted">Total agreed fee</span><b class="num" id="offTotal">$540</b></div><div style="display:flex;justify-content:space-between" class="small muted"><span>Usage days</span><span class="num" id="offDays">90</span></div><div style="display:flex;justify-content:space-between" class="small muted"><span>Renewal price (next window)</span><span class="num" id="offRenew">$135</span></div><div style="display:flex;justify-content:space-between" class="small muted"><span>Revisions included</span><span>2 rounds</span></div></div>
+<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn dark" id="signBrandBtn" onclick="signOffer('brand')">Sign as Brand</button><button class="btn ghost" id="signCreatorBtn" onclick="signOffer('creator')">Sign as Creator</button></div>
+<div id="unlockBox" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:var(--ok-bg);border:1px solid var(--ok)"><b style="color:var(--ok)">✓ Contact unlocked — both sides signed</b><div class="small" id="unlockDetail" style="margin-top:6px"></div></div>
+<p class="small muted" id="offerMsg" style="margin:8px 0 0"></p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CREATORS -->
+<section id="creators" class="page-section">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px"><div><h1>Creators</h1><p class="muted" style="margin:4px 0 0">Rates, turnaround and past work — message or make an offer right from the card.</p></div><span class="pill blue" id="creatorCount"></span></div>
+<div class="toolbar card" style="padding:10px;margin-bottom:12px"><input id="cSearch" placeholder="Search name, niche, style…" oninput="renderCreators()" style="flex:1"><select id="cNiche" onchange="renderCreators()"><option value="">All niches</option><option>skincare</option><option>beauty</option><option>home</option><option>lifestyle</option><option>tech</option><option>gadgets</option><option>food</option><option>fitness</option></select><select id="cMaxRate" onchange="renderCreators()"><option value="9999">Any rate</option><option value="180">Up to $180</option><option value="220">Up to $220</option><option value="250">Up to $250</option><option value="300">Up to $300</option></select><select id="cSort" onchange="renderCreators()"><option value="fit">Best fit</option><option value="rateAsc">Rate: low → high</option><option value="views">Median views</option><option value="fast">Fastest turnaround</option></select></div>
+<div class="grid3" id="creatorGrid"></div>
+</section>
+
+<!-- BRIEF -->
+<section id="brief" class="page-section">
+<h1>Post a campaign</h1><p class="muted">Publish and it's live in the feed and your workspace.</p>
+<div class="card" style="padding:18px;margin-top:14px;max-width:860px">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Campaign brief</b><span class="pill">$49–99 / post · live 30 days · monthly cap $299</span></div>
+<label>Brand name *</label><input id="b-brand" placeholder="Fern &amp; Field"><div class="err" id="b-err-brand"></div>
+<label>Campaign title *</label><input id="b-title" placeholder="Entryway drop zone — 3 vertical videos"><div class="err" id="b-err-title"></div>
+<label>Niche *</label><select id="b-niche"><option value="">Choose…</option><option>Skincare &amp; beauty</option><option>Home &amp; lifestyle</option><option>Tech &amp; gadgets</option><option>Food &amp; drink</option><option>Fashion</option><option>Fitness &amp; wellness</option><option>Other</option></select><div class="err" id="b-err-niche"></div>
+<label>Deliverables *</label><textarea id="b-deliverables" rows="2" placeholder="3 vertical videos (30–60s), 1 hook variation each, captions burned in"></textarea><div class="err" id="b-err-deliverables"></div>
+<label>Opening hook *</label><input id="b-hook" placeholder="First 3 seconds — e.g. “I stopped buying storage boxes after this”"><div class="err" id="b-err-hook"></div>
+<label>Shot list</label><textarea id="b-shots" rows="2" placeholder="Shot 1: before · Shot 2: in use · Shot 3: after, same angle"></textarea>
+<label>Banned claims</label><input id="b-banned" placeholder="No medical claims, no “guaranteed”, no competitor names">
+<label>Format *</label><select id="b-format"><option value="">Choose…</option><option>Vertical 9:16 — edited, captions burned in</option><option>Vertical 9:16 — raw + edited</option><option>Vertical 9:16 — raw footage only</option></select><div class="err" id="b-err-format"></div>
+<label>Product shipping</label><input id="b-shipping" placeholder="Ships in 3 days — deadline includes shipping">
+<div class="grid2"><div><label>Budget per video *</label><input id="b-budget" placeholder="$150–250 per video"><div class="err" id="b-err-budget"></div></div><div><label>Usage window *</label><select id="b-duration"><option value="">Choose…</option><option>30 days</option><option>90 days</option><option>6 months</option><option>12 months</option></select><div class="err" id="b-err-duration"></div></div></div>
+<div class="grid2"><div><label>Payment date *</label><select id="b-paydate"><option value="">Choose…</option><option>Paid on approval</option><option>7 days after approval</option><option>15 days after approval (Net-15)</option><option>30 days after approval (Net-30)</option></select><div class="err" id="b-err-paydate"></div></div><div><label>Deadline *</label><input id="b-deadline" placeholder="2026-12-20 or 14 days"><div class="err" id="b-err-deadline"></div></div></div>
+<label>Contact email * <span class="muted" style="font-weight:400">(stays hidden from creators until a handshake with you)</span></label><input id="b-email" type="email" placeholder="you@brand.test"><div class="err" id="b-err-email"></div>
+<p class="small" style="margin-top:14px">Completeness: <b class="num" id="b-complete">0%</b></p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" onclick="postBrief()">Publish to live feed →</button><button class="btn ghost" onclick="fillExample()">Fill with example</button></div>
+<p class="small" id="b-msg" style="margin-top:10px"></p>
+</div>
+</section>
+
+<!-- WORKSPACE -->
+<section id="workspace" class="page-section">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end"><div><h1>Workspace</h1><p class="muted" style="margin:4px 0 0">Applications, pipeline, roster and usage rights — move deals with the arrows.</p></div><button class="btn ghost small" onclick="addRenewalDemo()">+ Add renewal due</button></div>
+<div class="kpirow" style="margin:12px 0"><span>● <span id="wsActive">3</span> active campaigns</span><span>● <span id="wsRenew">1</span> renewal due</span><span>● On-time pay (Fern &amp; Field): 100% · median 4 days · 12 campaigns</span></div>
+<div class="card" style="padding:16px;margin-bottom:12px"><h3>Applications inbox</h3><div id="appsList"></div></div>
+<div class="pipe" id="pipeBoard"></div>
+<div class="card" style="padding:16px;margin-top:12px"><h3>Completed &amp; paid</h3><div id="doneList"></div></div>
+<div class="grid2" style="margin-top:12px">
+<div class="card" style="padding:16px"><h3>Roster — rehire in one click</h3><div id="rosterList"></div></div>
+<div class="card" style="padding:16px"><h3>Usage-rights ledger</h3><div id="ledgerList"></div><p class="small muted">Renew extends the window at the price from the original offer.</p></div>
+</div>
+</section>
+
+<!-- CALCULATOR -->
+<section id="calc" class="page-section">
+<h1>Rate calculator</h1><p class="muted">Base rate + usage window + exclusivity + extras. Send the result straight into an offer.</p>
+<div class="grid2" style="margin-top:14px;align-items:start">
+<div class="card" style="padding:18px">
+<label>Base rate per video ($)</label><input id="calcBase" type="number" value="200" oninput="calcRate()">
+<label>Number of videos</label><input id="calcCount" type="number" value="3" min="1" oninput="calcRate()">
+<label>Paid usage window</label><select id="calcUsage" onchange="calcRate()"><option value="30">30 days — included</option><option value="90" selected>90 days — +25%</option><option value="180">6 months (180d) — +50%</option><option value="365">12 months (365d) — +100%</option></select>
+<label>Category exclusivity</label><select id="calcExcl" onchange="calcRate()"><option value="0">None</option><option value="0.2">30 days — +20%</option><option value="0.4">90 days — +40%</option></select>
+<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="calcSpark" style="width:auto" onchange="calcRate()"> Spark / Partnership Ads (post from creator handle) +30%</label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="calcRaw" style="width:auto" onchange="calcRate()"> Raw footage files +$75 flat</label>
+<label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="calcRush" style="width:auto" onchange="calcRate()"> Rush (48h) +25%</label>
+</div>
+<div class="card" style="padding:18px;position:sticky;top:72px"><h3>Breakdown</h3><div id="calcOut" style="margin-top:10px"></div><button class="btn" style="margin-top:14px;width:100%;justify-content:center" onclick="useCalcInOffer()">Use this in an offer →</button></div>
+</div>
+</section>
+
+<!-- PLANS & BILLING -->
+<section id="pricing" class="page-section">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px"><div><h1>Plans &amp; billing</h1><p class="muted" style="margin:4px 0 0">Switch plans, toggle billing, manage your creator subscription — changes apply instantly.</p></div>
+<div class="roleToggle" role="group" aria-label="Billing cycle"><button id="cycleMonthly" class="on" onclick="setCycle('monthly')">Monthly</button><button id="cycleAnnual" onclick="setCycle('annual')">Annual · save 20%</button></div></div>
+<h2 style="margin:6px 0 10px">Brand plans</h2>
+<div class="grid3" id="brandPlans"></div>
+<h2 style="margin:22px 0 10px">Creator plans</h2>
+<div class="grid2" id="creatorPlans" style="align-items:start"></div>
+<h2 style="margin:22px 0 10px">Billing summary</h2>
+<div class="card" style="padding:16px"><div id="billSummary"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn ghost small" onclick="toast('Card update link sent to your billing email')">Update card</button><button class="btn ghost small" onclick="downloadInvoice()">Download last invoice</button><button class="btn ghost small" onclick="toast('Billing history: Nov 2026 — $149.00 · Oct 2026 — $149.00 · Sep 2026 — $79.00')">View history</button></div></div>
+</section>
+</main>
+<footer><div class="wrap">Creator Hub — post a campaign, hire a creator, sign, pay direct.</div></footer>
+<div class="toast" id="toast"></div>
+<script>
+const DURATION_DAYS={'30 days':30,'90 days':90,'6 months':180,'12 months':365};
+function durationDays(l){return DURATION_DAYS[l]}
+let role='brand';
+function setRole(r){role=r;document.getElementById('roleBrand').classList.toggle('on',r==='brand');document.getElementById('roleCreator').classList.toggle('on',r==='creator');toast(r==='brand'?'Brand view — you post, shortlist and sign first':'Creator view — you apply, chat and counter-sign');}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function toggleTheme(){const h=document.documentElement;const d=h.getAttribute('data-theme')==='dark';h.setAttribute('data-theme',d?'light':'dark');document.getElementById('themeBtn').textContent=d?'Dark':'Light'}
+/* DATA */
+const CREATORS=[
+{id:'jules',name:'Jules F.',full:'Jules Ferreira',email:'jules@julescreates.test',li:'linkedin.com/in/julesferreira',niches:['skincare','beauty'],rate:250,turn:5,views:'62k',onTime:98,resp:'~3 hrs',bio:'Natural-light skincare routines — 3-sec hook, one product, one result. Captions burned in.',grad:'linear-gradient(135deg,#E8B4A0,#B45309)',clips:['Morning serum routine','7-day retinol check-in','SPF layering, no white cast']},
+{id:'tara',name:'Tara O.',full:'Tara Okafor',email:'hello@taraokafor.test',li:'linkedin.com/in/taraokafor',niches:['home','lifestyle'],rate:180,turn:4,views:'41k',onTime:100,resp:'~2 hrs',bio:'Quiet, tidy home videos — shelf resets, desk setups, small-space storage. Warm voiceover.',grad:'linear-gradient(135deg,#84A98C,#2F5233)',clips:['Calm morning shelf reset','Entryway drop zone','Five-minute desk tidy']},
+{id:'dev',name:'Dev P.',full:'Dev Patel',email:'dev@devreviews.test',li:'linkedin.com/in/devpatel',niches:['tech','gadgets'],rate:300,turn:7,views:'88k',onTime:96,resp:'~5 hrs',bio:'Straight-talking gadget reviews — unboxings and honest week-later follow-ups. Tabletop 4K.',grad:'linear-gradient(135deg,#64748B,#0F172A)',clips:['Unboxing: what is in the box','One week with the travel kettle','Desk lamp brightness test']},
+{id:'maya',name:'Maya R.',full:'Maya Ruiz',email:'maya@mayaruiz.test',li:'linkedin.com/in/mayaruiz',niches:['fitness','lifestyle'],rate:200,turn:3,views:'54k',onTime:99,resp:'~1 hr',bio:'Home-workout and recovery gear — real sessions, no studio. Films at 6am light.',grad:'linear-gradient(135deg,#0A66C2,#004182)',clips:['5am routine, real time','Resistance bands that last','Recovery gun, 2-week test']},
+{id:'luis',name:'Luis G.',full:'Luis Gomez',email:'luis@luiscooks.test',li:'linkedin.com/in/luisgomez',niches:['food'],rate:150,turn:4,views:'37k',onTime:97,resp:'~4 hrs',bio:'90-second weeknight meals — overhead + face-cam, ingredients on screen.',grad:'linear-gradient(135deg,#D97706,#92400E)',clips:['15-min miso noodles','Pantry reset under $40','Air fryer, honest take']},
+{id:'priya',name:'Priya K.',full:'Priya Kapoor',email:'priya@priyakapoor.test',li:'linkedin.com/in/priyakapoor',niches:['skincare','beauty'],rate:220,turn:6,views:'71k',onTime:98,resp:'~2 hrs',bio:'Sensitive-skin testing diaries — day 1 / day 7 / day 30 structure brands reuse for ads.',grad:'linear-gradient(135deg,#C08497,#6D2E46)',clips:['30 days with one serum','What broke me out','Dermatologist questions']},
+{id:'sam',name:'Sam T.',full:'Sam Turner',email:'sam@samturner.test',li:'linkedin.com/in/samturner',niches:['tech','gadgets'],rate:195,turn:5,views:'48k',onTime:95,resp:'~6 hrs',bio:'App walkthroughs and SaaS explainers — screen + face, tight scripts, fast cuts.',grad:'linear-gradient(135deg,#334155,#0A66C2)',clips:['I tried 3 habit apps','Onboarding in 30 seconds','Widget setup, no fluff']},
+{id:'nora',name:'Nora L.',full:'Nora Lindqvist',email:'nora@noralindqvist.test',li:'linkedin.com/in/noralindqvist',niches:['home','fitness'],rate:210,turn:5,views:'59k',onTime:100,resp:'~3 hrs',bio:'Small-apartment systems — storage, routines, calm before/afters in natural light.',grad:'linear-gradient(135deg,#5B8C5A,#1B4332)',clips:['12m² studio, full reset','Morning corner routine','Baskets vs boxes test']}
+];
+let CAMPAIGNS=[
+{id:'c1',brand:'Fern & Field',verified:true,title:'Entryway drop zone — 3 vertical videos',niche:'Home & lifestyle',budget:'$180/video',usage:'90 days',apps:14,deliverables:'3 videos · hook variants · captions',creatorId:'tara'},
+{id:'c2',brand:'GlowLab',verified:true,title:'Vitamin C serum — 30-day diary, 3 cuts',niche:'Skincare & beauty',budget:'$250/video',usage:'90 days',apps:27,deliverables:'3 videos · day 1/7/30',creatorId:'jules'},
+{id:'c3',brand:'NorthPeak',verified:true,title:'Travel kettle unboxing + week-later follow-up',niche:'Tech & gadgets',budget:'$300/video',usage:'30 days',apps:9,deliverables:'2 videos · tabletop 4K',creatorId:'dev'},
+{id:'c4',brand:'FormFit',verified:false,title:'Home workout bands — real 5am sessions',niche:'Fitness & wellness',budget:'$200/video',usage:'6 months',apps:19,deliverables:'3 videos · raw + edited',creatorId:'maya'},
+{id:'c5',brand:'Saffron & Co',verified:true,title:'15-minute weeknight meals — 4 recipes',niche:'Food & drink',budget:'$150/video',usage:'90 days',apps:22,deliverables:'4 videos · overhead',creatorId:'luis'},
+{id:'c6',brand:'Habitual (SaaS)',verified:true,title:'Habit app onboarding in 30 seconds',niche:'Tech & gadgets',budget:'$195/video',usage:'12 months',apps:31,deliverables:'2 videos · screen + face',creatorId:'sam'}
+];
+let selectedCamp=CAMPAIGNS[0];
+let threads={}; let offer={brandSigned:false,creatorSigned:false};
+function threadKey(){return selectedCamp.id+'-'+selectedCamp.creatorId}
+function getThread(){const k=threadKey();if(!threads[k]){const c=CREATORS.find(x=>x.id===selectedCamp.creatorId);threads[k]=[{who:'creator',text:'Hi — I film in natural light and can hit your deadline. My '+c.niches[0]+' samples are on my masked profile. Happy to follow your shot list exactly.'},{who:'brand',text:'Perfect. Hook in the first 3 seconds, before/after same angle. If the offer works we will sign today.'},{who:'system',text:'Agreement not signed yet — contact details are blocked in this thread.'}]}return threads[k]}
+/* FEED */
+function renderFeed(){const q=(document.getElementById('feedSearch').value||'').toLowerCase();const n=document.getElementById('feedNiche').value;const u=document.getElementById('feedUsage').value;
+ const list=CAMPAIGNS.filter(c=>(!q||(c.brand+c.title+c.niche).toLowerCase().includes(q))&&(!n||c.niche===n)&&(!u||c.usage===u));
+ document.getElementById('liveCount').textContent=list.length;
+ document.getElementById('feedList').innerHTML=list.length?list.map(c=>'<article class="card camp '+(c.id===selectedCamp.id?'selected':'')+'" onclick="selectCamp(\''+c.id+'\')"><div style="display:flex;gap:10px"><div class="avatar" style="background:var(--ink)">'+c.brand.charAt(0)+'</div><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><b>'+c.brand+'</b>'+(c.verified?'<span class="pill blue">✓ Verified Agency</span>':'<span class="pill">Unverified</span>')+'<span class="pill green"><span class="dot"></span> Actively Hiring</span></div><h3 style="margin:4px 0">'+c.title+'</h3><div class="kpirow"><span>'+c.niche+'</span><span>'+c.budget+'</span><span>Paid usage: '+c.usage+' ('+durationDays(c.usage)+'d)</span><span>'+c.apps+' applicants</span><span>'+c.deliverables+'</span></div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" onclick="event.stopPropagation();applyToCamp(\''+c.id+'\')">Apply</button><button class="btn small ghost" onclick="event.stopPropagation();selectCamp(\''+c.id+'\')">Open deal room</button></div></div></div></article>').join(''):'<div class="card" style="padding:16px">No campaigns match — clear a filter or post the brief yourself.</div>';
+ document.getElementById('myCamps').innerHTML=CAMPAIGNS.filter(c=>c.mine).map(c=>'<p style="margin:6px 0"><b>'+c.title+'</b> <span class="pill green">Live</span><br><span class="small muted">'+c.brand+' · '+c.budget+' · usage '+c.usage+' · '+c.apps+' applicants</span></p>').join('')||'<p class="small muted" style="margin:6px 0">None yet — post one and it appears here.</p>';
+ syncChatHead();renderMessages();}
+function selectCamp(id){selectedCamp=CAMPAIGNS.find(c=>c.id===id);offer={brandSigned:false,creatorSigned:false};syncOfferOptions();renderFeed();updateLock();}
+function syncChatHead(){const c=CREATORS.find(x=>x.id===selectedCamp.creatorId);document.getElementById('chatTitle').textContent=selectedCamp.brand+' × '+c.name;document.getElementById('chatSub').textContent=selectedCamp.title+' • '+selectedCamp.budget+' • Paid ads '+selectedCamp.usage;document.getElementById('chatAvatar').textContent=selectedCamp.brand.charAt(0)}
+function renderMessages(){document.getElementById('messages').innerHTML=getThread().map(m=>'<div class="msg '+m.who+'">'+m.text.replace(/</g,'&lt;')+'</div>').join('');const box=document.getElementById('messages');box.scrollTop=box.scrollHeight}
+function sendMsg(){const inp=document.getElementById('chatInput');const v=inp.value.trim();if(!v)return;const note=document.getElementById('flagNote');
+ const leak=/[\w.+-]+@[\w-]+\.[\w.]+/.test(v)||/(\+?\d[\d\s\-()]{7,}\d)/.test(v)||/@\w{2,}/.test(v)||/https?:\/\//i.test(v)||/www\./i.test(v);
+ const unlocked=offer.brandSigned&&offer.creatorSigned;
+ if(leak&&!unlocked){note.style.display='block';note.textContent='⚠ Blocked by the leak filter: contact details, handles and links are held until both sides sign. The message was not sent.';getThread().push({who:'system',text:'A message containing contact details was blocked by the filter.'});renderMessages();return}
+ note.style.display='none';getThread().push({who:role,text:v});inp.value='';renderMessages();}
+/* CREATORS */
+function renderCreators(){const q=(document.getElementById('cSearch').value||'').toLowerCase();const n=document.getElementById('cNiche').value;const max=+document.getElementById('cMaxRate').value;const sort=document.getElementById('cSort').value;
+ let list=CREATORS.filter(c=>(!q||(c.name+c.niches.join(' ')+c.bio).toLowerCase().includes(q))&&(!n||c.niches.includes(n))&&c.rate<=max);
+ if(sort==='rateAsc')list.sort((a,b)=>a.rate-b.rate);if(sort==='views')list.sort((a,b)=>parseInt(b.views)-parseInt(a.views));if(sort==='fast')list.sort((a,b)=>a.turn-b.turn);
+ document.getElementById('creatorCount').textContent=list.length+' creators · contact masked';
+ document.getElementById('creatorGrid').innerHTML=list.map(c=>'<article class="card creator"><div class="cover" style="background:'+c.grad+'"><span>'+c.clips[0]+'</span></div><div style="display:flex;justify-content:space-between;align-items:center"><h3>'+c.name+'</h3><span class="pill blue">✓ Verified</span></div><p style="margin:6px 0">'+c.niches.map(x=>'<span class="pill">'+x+'</span>').join(' ')+'</p><p class="small muted" style="margin:2px 0"><b style="color:var(--ink)">$'+c.rate+'</b>/video · '+c.turn+' days · '+c.views+' median views · '+c.onTime+'% on-time · responds '+c.resp+'</p><p class="small">'+c.bio+'</p><p class="small muted">'+c.clips.map(x=>'• '+x).join('<br>')+'</p><p><span class="pill amber">🔒 Contact hidden until Handshake</span></p><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small dark" onclick="messageCreator(\''+c.id+'\')">Message</button><button class="btn small ghost" onclick="offerCreator(\''+c.id+'\')">Make offer</button><button class="btn small ghost" onclick="applyAsCreator(\''+c.id+'\')">Apply (as creator)</button></div></article>').join('')||'<p>No creators match those filters.</p>'}
+function findCampForCreator(cid){return CAMPAIGNS.find(c=>c.creatorId===cid)||CAMPAIGNS[0]}
+function messageCreator(cid){const camp=findCampForCreator(cid);selectedCamp=camp;offer={brandSigned:false,creatorSigned:false};syncOfferOptions();location.hash='#/home';setTimeout(()=>{renderFeed();document.getElementById('dealChat').scrollIntoView({behavior:'smooth'})},60);toast('Thread opened — contact is masked until handshake')}
+function offerCreator(cid){messageCreator(cid);setTimeout(()=>document.getElementById('offerBox').scrollIntoView({behavior:'smooth'}),350)}
+function applyAsCreator(cid){toast('Applied — moved to Shortlisted in Workspace');PIPE[1].push({t:selectedCamp.title,c:CREATORS.find(x=>x.id===cid).name,f:'$'+CREATORS.find(x=>x.id===cid).rate});renderPipe()}
+/* OFFER */
+function syncOfferOptions(){document.getElementById('offCreator').innerHTML=CREATORS.map(c=>'<option value="'+c.id+'"'+(c.id===selectedCamp.creatorId?' selected':'')+'>'+c.name+' — $'+c.rate+'/video</option>').join('');document.getElementById('offCampaign').innerHTML=CAMPAIGNS.map(c=>'<option value="'+c.id+'"'+(c.id===selectedCamp.id?' selected':'')+'>'+c.title+'</option>').join('');const c=CREATORS.find(x=>x.id===selectedCamp.creatorId);document.getElementById('offFee').value=c.rate;calcOffer();updateLock()}
+function syncOffer(){const cid=document.getElementById('offCreator').value;const campId=document.getElementById('offCampaign').value;selectedCamp=CAMPAIGNS.find(c=>c.id===campId);selectedCamp.creatorId=cid;const c=CREATORS.find(x=>x.id===cid);document.getElementById('offFee').value=c.rate;offer={brandSigned:false,creatorSigned:false};calcOffer();updateLock();renderFeed()}
+function calcOffer(){const count=+document.getElementById('offCount').value;const fee=+document.getElementById('offFee').value||0;const usage=document.getElementById('offUsage').value;const excl=+document.getElementById('offExcl').value;const days=durationDays(usage);const base=count*fee;const total=Math.round(base*(1+excl));document.getElementById('offTotal').textContent='$'+total.toLocaleString();document.getElementById('offDays').textContent=days;document.getElementById('offRenew').textContent='$'+Math.round(fee*0.25)}
+function signOffer(side){if(side==='brand')offer.brandSigned=true;else offer.creatorSigned=true;const c=CREATORS.find(x=>x.id===document.getElementById('offCreator').value);updateLock();
+ if(offer.brandSigned&&offer.creatorSigned){document.getElementById('unlockBox').style.display='block';document.getElementById('unlockDetail').innerHTML='<b>'+c.full+'</b> · '+c.email+' · '+c.li+' · Payment: direct bank / PayPal (creator preference on file)<br><span class="muted">Signed just now · Fee '+document.getElementById('offTotal').textContent+' · Usage '+document.getElementById('offUsage').value+' · Pay: '+document.getElementById('offPay').value+'</span>';getThread().push({who:'system',text:'Digital Handshake complete — contact unlocked in this thread: '+c.email});document.getElementById('statGmv').textContent='$'+(24850+ (+document.getElementById('offTotal').textContent.replace(/[$,]/g,''))).toLocaleString();PIPE[3].push({t:selectedCamp.title,c:c.name,f:document.getElementById('offTotal').textContent});LEDGER.unshift({who:c.name+' × '+selectedCamp.brand,days:durationDays(document.getElementById('offUsage').value),left:durationDays(document.getElementById('offUsage').value),renew:+document.getElementById('offRenew').textContent.replace(/[$,]/g,'')});renderPipe();toast('Handshake complete — contact unlocked')}
+ else{document.getElementById('offerMsg').textContent=(side==='brand'?'Brand signed. Waiting on creator signature.':'Creator signed. Waiting on brand signature.')}
+ renderMessages();}
+function updateLock(){const both=offer.brandSigned&&offer.creatorSigned;document.getElementById('chatLockPill').textContent=both?'✓ Unlocked':'🔒 Locked';document.getElementById('chatLockPill').className='pill '+(both?'green':'amber');document.getElementById('lockDetail').textContent='Brand: '+(offer.brandSigned?'signed ✓':'not signed')+' · Creator: '+(offer.creatorSigned?'signed ✓':'not signed');document.getElementById('signBrandBtn').disabled=offer.brandSigned;document.getElementById('signCreatorBtn').disabled=offer.creatorSigned;if(!both)document.getElementById('unlockBox').style.display='none'}
+/* BRIEF */
+function validateBrief(b){const e={};if(!b.brandName)e.brandName='Brand name is required.';if(!b.campaignTitle)e.campaignTitle='Campaign title is required.';if(!b.niche)e.niche='Choose a niche.';if(!b.deliverables)e.deliverables='Describe the deliverables.';if(!b.hook)e.hook='Give the opening hook.';if(!b.format)e.format='Choose a format.';if(!b.payDate)e.payDate='Choose a payment date.';if(!b.budgetRange)e.budgetRange='Budget range is required.';if(!b.usageDuration)e.usageDuration='Choose a usage window.';else if(durationDays(b.usageDuration)===undefined)e.usageDuration='Must be 30 days, 90 days, 6 months or 12 months.';if(!b.deadline)e.deadline='A deadline is required.';if(!b.email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(b.email))e.email='A valid contact email is required.';return e}
+function readBrief(){const g=id=>document.getElementById('b-'+id).value.trim();return{brandName:g('brand'),campaignTitle:g('title'),niche:document.getElementById('b-niche').value,deliverables:g('deliverables'),hook:g('hook'),format:document.getElementById('b-format').value,budgetRange:g('budget'),usageDuration:document.getElementById('b-duration').value,payDate:document.getElementById('b-paydate').value,deadline:g('deadline'),email:g('email')}}
+function showBriefErrors(e){const map={brandName:'brand',campaignTitle:'title',niche:'niche',deliverables:'deliverables',hook:'hook',format:'format',budgetRange:'budget',usageDuration:'duration',payDate:'paydate',deadline:'deadline',email:'email'};let ok=true;Object.keys(map).forEach(k=>{const el=document.getElementById('b-'+map[k]);const er=document.getElementById('b-err-'+map[k]);if(el)el.classList.toggle('invalid',!!e[k]);if(er){er.textContent=e[k]||'';er.classList.toggle('show',!!e[k])}if(e[k])ok=false});return ok}
+function updateComplete(){const b=readBrief();const f=[b.brandName,b.campaignTitle,b.niche,b.deliverables,b.hook,b.format,b.budgetRange,b.usageDuration,b.payDate,b.deadline,b.email];document.getElementById('b-complete').textContent=Math.round(f.filter(Boolean).length/f.length*100)+'%' }
+['brand','title','niche','deliverables','hook','shots','banned','format','shipping','budget','duration','paydate','deadline','email'].forEach(id=>{const el=document.getElementById('b-'+id);if(el){el.addEventListener('input',updateComplete);el.addEventListener('change',updateComplete)}});
+function fillExample(){const set=(id,v)=>document.getElementById('b-'+id).value=v;set('brand','Fern & Field');set('title','Kitchen shelves reset — 3 vertical videos');set('niche','Home & lifestyle');set('deliverables','3 vertical videos (30–60s), 1 hook variation each, captions burned in');set('hook','I stopped buying storage boxes after this');set('shots','Shot 1: shelves before · Shot 2: reset in progress · Shot 3: after, same angle');set('banned','No medical claims, no guaranteed');set('format','Vertical 9:16 — edited, captions burned in');set('shipping','Ships in 3 days');set('budget','$180 per video');set('duration','90 days');set('paydate','7 days after approval');set('deadline','2026-12-20');set('email','ops@fernandfield.example');updateComplete()}
+function postBrief(){const b=readBrief();const e=validateBrief(b);if(!showBriefErrors(e)){document.getElementById('b-msg').textContent='Fix the highlighted fields — every field marked * is needed to price the work.';return}
+ const camp={id:'c'+Date.now(),brand:b.brandName,verified:false,title:b.campaignTitle,niche:b.niche,budget:b.budgetRange,usage:b.usageDuration,apps:0,deliverables:b.deliverables,creatorId:'tara',mine:true};CAMPAIGNS.unshift(camp);selectedCamp=camp;PIPE[0].push({t:camp.title,c:'Awaiting applicants',f:camp.budget});document.getElementById('b-msg').innerHTML='✓ Published — live in the Deal Room feed now.';toast('Campaign published to live feed');renderFeed();renderPipe();setTimeout(()=>location.hash='#/home',500)}
+/* PIPELINE */
+let PIPE=[[{t:'Serum diary — GlowLab',c:'Jules F.',f:'$750'},{t:'Habit app onboarding',c:'Sam T.',f:'$390'}],[{t:'Entryway drop zone',c:'Tara O.',f:'$540'}],[{t:'Travel kettle follow-up',c:'Dev P.',f:'$600'}],[{t:'Shelf reset — Fern & Field',c:'Tara O.',f:'$540 · usage day 83/90'}],[{t:'Serum launch (window ended)',c:'Priya K.',f:'Renew at $55'}]];
+const STAGES=['Applied','Shortlisted','Agreement sent','Active campaign','Renewal due'];
+function renderPipe(){document.getElementById('pipeBoard').innerHTML=STAGES.map((s,i)=>'<div class="col"><h4>'+s+' · '+PIPE[i].length+'</h4>'+PIPE[i].map((d,j)=>'<div class="card deal"><b class="small">'+d.t+'</b><p class="small muted">'+d.c+' · '+d.f+'</p><div style="display:flex;gap:4px;flex-wrap:wrap">'+(i>0?'<button class="btn ghost small" onclick="moveDeal('+i+','+j+',-1)">←</button>':'')+(i===3?'<button class="btn small" onclick="dealAction('+j+')">'+(d.step===1?'Approve &amp; pay ✓':'Submit deliverable')+'</button>':'')+(i<4?'<button class="btn small dark" onclick="moveDeal('+i+','+j+',1)">Move →</button>':'<button class="btn small" onclick="toast(\'Renewal offer sent at the agreed price\')">Renew</button>')+'</div></div>').join('')+'</div>').join('');
+ document.getElementById('rosterList').innerHTML=CREATORS.slice(0,4).map(c=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>'+c.name+'</b> <span class="muted small">'+c.niches.join(', ')+' · $'+c.rate+' · '+c.onTime+'% on-time</span></span><button class="btn small ghost" onclick="offerCreator(\''+c.id+'\')">Rehire</button></div>').join('');
+ renderLedger()}
+function moveDeal(col,idx,dir){const item=PIPE[col].splice(idx,1)[0];PIPE[col+dir].push(item);renderPipe();toast('Moved to '+STAGES[col+dir])}
+/* DELIVERABLE → APPROVE → PAID */
+let DONE=[{t:'SPF layering, no white cast',c:'Jules F.',f:'$250 paid direct · Dec 1'}];
+function renderDone(){const el=document.getElementById('doneList');if(!el)return;el.innerHTML=DONE.length?DONE.map(d=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>'+d.t+'</b> <span class="muted small">'+d.c+'</span></span><span class="pill green">✓ '+d.f+'</span></div>').join(''):'<p class="small muted" style="margin:6px 0">Nothing completed yet — approve a submitted deliverable in Active campaign and it lands here.</p>'}
+function dealAction(j){const d=PIPE[3][j];if(!d)return;
+ if(d.step!==1){d.step=1;if(!/in review/.test(d.f))d.f=d.f+' · video in review';renderPipe();toast('Deliverable submitted by '+d.c+' — ready for brand review');return}
+ const m=(d.f.match(/\$([\d,]+)/)||[])[1];const amt=m?parseInt(m.replace(/,/g,'')):0;PIPE[3].splice(j,1);DONE.unshift({t:d.t,c:d.c,f:'$'+amt.toLocaleString()+' paid direct · just now'});
+ const gmv=document.getElementById('statGmv');if(gmv&&amt)gmv.textContent='$'+(parseInt(gmv.textContent.replace(/[$,]/g,''))+amt).toLocaleString();
+ const ads=document.getElementById('statAds');if(ads)ads.textContent=parseInt(ads.textContent)+1;
+ renderPipe();renderDone();toast('Approved — $'+amt.toLocaleString()+' marked paid direct to '+d.c)}
+function addRenewalDemo(){PIPE[4].push({t:'Kettle follow-up — NorthPeak',c:'Dev P.',f:'Renew at $75'});renderPipe();toast('Renewal due added — usage expires in 7 days')}
+/* CALC */
+function calcRate(){const base=+document.getElementById('calcBase').value||0;const n=+document.getElementById('calcCount').value||1;const days=+document.getElementById('calcUsage').value;const uMult={30:0,90:.25,180:.5,365:1}[days];const excl=+document.getElementById('calcExcl').value;const spark=document.getElementById('calcSpark').checked?.3:0;const raw=document.getElementById('calcRaw').checked?75:0;const rush=document.getElementById('calcRush').checked?.25:0;const sub=base*n;const adds=sub*(uMult+excl+spark+rush);const total=Math.round(sub+adds+raw);
+ document.getElementById('calcOut').innerHTML='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Base '+n+' × $'+base+'</span><b class="num">$'+sub.toLocaleString()+'</b></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Usage '+days+'d + exclusivity + extras</span><b class="num">$'+Math.round(adds).toLocaleString()+'</b></div>'+(raw?'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Raw footage</span><b class="num">$75</b></div>':'')+'<div style="display:flex;justify-content:space-between;padding:10px 0;font-size:18px"><span>Total</span><b class="num">$'+total.toLocaleString()+'</b></div><p class="small muted">Per video: $'+Math.round(total/n)+' · Renewal for another '+days+'d ≈ $'+Math.round(base*.25)+'/video</p>';return total}
+function useCalcInOffer(){document.getElementById('offFee').value=document.getElementById('calcBase').value;document.getElementById('offCount').value=Math.min(5,+document.getElementById('calcCount').value||3);const d=+document.getElementById('calcUsage').value;document.getElementById('offUsage').value=d===30?'30 days':d===90?'90 days':d===180?'6 months':'12 months';calcOffer();location.hash='#/home';setTimeout(()=>document.getElementById('offerBox').scrollIntoView({behavior:'smooth'}),80)}
+/* PLANS */
+let planState={brand:'single',creator:'free',cycle:'monthly'};
+const BRAND_PLANS=[
+{id:'post',name:'Pay per post',monthly:null,annual:null,per:'per post',feats:['1 live campaign at a time','Live 30 days per post','Gated chat + Digital Handshake','0% commission — pay creators direct']},
+{id:'single',name:'Single Campaign',monthly:149,annual:119,per:'/mo',feats:['Unlimited posts for 1 brand','Monthly post cap $299 value included','Roster rehire + usage ledger','Renewal alerts 30 / 14 / 7 days']},
+{id:'agency',name:'Agency Seat',monthly:299,annual:239,per:'/mo',feats:['Up to 20 brands in one workspace','Shared pipeline + team seats','Cross-brand creator roster','Priority shortlists'] }];
+const CREATOR_PLANS=[
+{id:'free',name:'Creator Free',monthly:0,annual:0,per:'',feats:['Browse all campaigns','First application free','Masked profile + portfolio clips']},
+{id:'pro',name:'Creator Pro',monthly:24,annual:19,per:'/mo',feats:['Unlimited applications','Featured badge on your card','Multi-niche profile links','Renewal alerts on your deals']}];
+function planPrice(p){if(p.monthly===null)return'$79';const v=planState.cycle==='annual'?p.annual:p.monthly;return'$'+v}
+function setCycle(c){planState.cycle=c;document.getElementById('cycleMonthly').classList.toggle('on',c==='monthly');document.getElementById('cycleAnnual').classList.toggle('on',c==='annual');renderPlans();toast(c==='annual'?'Annual billing — prices drop 20%':'Monthly billing')}
+function selectPlan(kind,id){planState[kind]=id;renderPlans();const all=kind==='brand'?BRAND_PLANS:CREATOR_PLANS;toast('Plan switched to '+all.find(p=>p.id===id).name)}
+function renderPlans(){
+ document.getElementById('brandPlans').innerHTML=BRAND_PLANS.map(p=>{const cur=planState.brand===p.id;return'<div class="card" style="padding:16px;'+(cur?'border-color:var(--accent)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center"><h3>'+p.name+'</h3>'+(cur?'<span class="pill blue">Current plan</span>':'')+'</div><p style="margin:8px 0"><b style="font-size:22px">'+planPrice(p)+'</b> <span class="muted small">'+(p.monthly===null?'per post':p.per+(planState.cycle==='annual'&&p.monthly?' · billed annually':''))+'</span></p><ul style="margin:0 0 12px;padding-left:18px" class="small">'+p.feats.map(f=>'<li style="margin:3px 0">'+f+'</li>').join('')+'</ul><button class="btn '+(cur?'ghost':'dark')+'" style="width:100%;justify-content:center" '+(cur?'disabled':'')+' onclick="selectPlan(\'brand\',\''+p.id+'\')">'+(cur?'Current plan':'Switch to '+p.name)+'</button></div>'}).join('');
+ document.getElementById('creatorPlans').innerHTML=CREATOR_PLANS.map(p=>{const cur=planState.creator===p.id;return'<div class="card" style="padding:16px;'+(cur?'border-color:var(--accent)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center"><h3>'+p.name+'</h3>'+(cur?'<span class="pill blue">Current plan</span>':'')+'</div><p style="margin:8px 0"><b style="font-size:22px">'+planPrice(p)+'</b> <span class="muted small">'+(p.monthly===0?'forever':p.per+(planState.cycle==='annual'&&p.monthly?' · billed annually':''))+'</span></p><ul style="margin:0 0 12px;padding-left:18px" class="small">'+p.feats.map(f=>'<li style="margin:3px 0">'+f+'</li>').join('')+'</ul><button class="btn '+(cur?'ghost':'dark')+'" style="width:100%;justify-content:center" '+(cur?'disabled':'')+' onclick="selectPlan(\'creator\',\''+p.id+'\')">'+(cur?'Current plan':(p.id==='pro'?'Upgrade to Pro':'Switch to Free'))+'</button></div>'}).join('');
+ const bp=BRAND_PLANS.find(p=>p.id===planState.brand);const cp=CREATOR_PLANS.find(p=>p.id===planState.creator);
+ const bAmt=bp.monthly===null?79:(planState.cycle==='annual'?bp.annual:bp.monthly);const cAmt=cp.monthly===0?0:(planState.cycle==='annual'?cp.annual:cp.monthly);
+ const posts=CAMPAIGNS.filter(c=>c.mine).length+1;
+ document.getElementById('billSummary').innerHTML='<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Brand plan</span><b>'+bp.name+' — '+(bp.monthly===null?'$79/post':'$'+bAmt+'/mo')+'</b></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Creator plan</span><b>'+cp.name+(cAmt?' — $'+cAmt+'/mo':'')+'</b></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Billing cycle</span><b>'+(planState.cycle==='annual'?'Annual':'Monthly')+'</b></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Campaign posts this month</span><b class="num">'+posts+' · $'+(posts*79)+' of $299 cap</b></div><div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>Card on file</span><b>Visa •••• 4242</b></div><div style="display:flex;justify-content:space-between;padding:10px 0 2px;font-size:16px"><span>Next invoice · Jan 1, 2027</span><b class="num">$'+(bAmt+cAmt)+'</b></div>';
+}
+function downloadInvoice(){const bp=BRAND_PLANS.find(p=>p.id===planState.brand);const txt='Creator Hub — Invoice\nDate: Dec 1, 2026\nPlan: '+bp.name+'\nAmount paid: $149.00\nCard: Visa **** 4242\nStatus: Paid';const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);a.download='creatorhub-invoice-dec2026.txt';a.click();toast('Invoice downloaded')}
+/* APPLICATIONS */
+let APPLICATIONS=[
+{id:'a1',campId:'c2',creatorId:'priya',note:'I run day 1 / 7 / 30 testing diaries — a natural fit for a 30-day serum story.',ask:220,status:'New'},
+{id:'a2',campId:'c1',creatorId:'nora',note:'Small-space storage is my whole channel. I can shoot the entryway reset this week.',ask:210,status:'New'},
+{id:'a3',campId:'c4',creatorId:'sam',note:'I film gear and app content — happy to deliver raw + edited for the bands launch.',ask:195,status:'New'}];
+function renderApps(){const el=document.getElementById('appsList');if(!el)return;el.innerHTML=APPLICATIONS.length?APPLICATIONS.map((a,i)=>{const c=CREATORS.find(x=>x.id===a.creatorId);const camp=CAMPAIGNS.find(x=>x.id===a.campId);const pill=a.status==='New'?'<span class="pill blue">New</span>':a.status==='Shortlisted'?'<span class="pill green">Shortlisted</span>':'<span class="pill">Declined</span>';return'<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><span><b>'+c.name+'</b> <span class="muted small">→ '+(camp?camp.title:a.campId)+' · asks $'+a.ask+'/video</span></span>'+pill+'</div><p class="small" style="margin:4px 0">“'+a.note+'”</p>'+(a.status!=='Declined'?'<div style="display:flex;gap:6px;flex-wrap:wrap">'+(a.status==='New'?'<button class="btn small dark" onclick="appShortlist('+i+')">Shortlist</button>':'')+'<button class="btn small ghost" onclick="appMessage('+i+')">Message</button><button class="btn small ghost" onclick="appDecline('+i+')">Decline</button></div>':'')+'</div>'}).join(''):'<p class="small muted">No applications yet — they land here the moment a creator applies.</p>'}
+function appShortlist(i){const a=APPLICATIONS[i];a.status='Shortlisted';const c=CREATORS.find(x=>x.id===a.creatorId);const camp=CAMPAIGNS.find(x=>x.id===a.campId);PIPE[1].push({t:camp?camp.title:'Campaign',c:c.name,f:'$'+a.ask});renderPipe();renderApps();toast(c.name+' shortlisted — find the deal in the pipeline')}
+function appMessage(i){const a=APPLICATIONS[i];const camp=CAMPAIGNS.find(x=>x.id===a.campId);if(!camp)return;camp.creatorId=a.creatorId;selectedCamp=camp;offer={brandSigned:false,creatorSigned:false};syncOfferOptions();location.hash='#/home';setTimeout(()=>{renderFeed();document.getElementById('dealChat').scrollIntoView({behavior:'smooth'})},60);toast('Thread opened with '+CREATORS.find(x=>x.id===a.creatorId).name)}
+function appDecline(i){APPLICATIONS[i].status='Declined';renderApps();toast('Application declined')}
+function applyToCamp(campId){const camp=CAMPAIGNS.find(c=>c.id===campId);if(!camp)return;const cand=CREATORS.find(c=>c.id!==camp.creatorId&&!APPLICATIONS.some(a=>a.campId===campId&&a.creatorId===c.id));if(!cand){toast('Every creator has already applied to this one');return}APPLICATIONS.unshift({id:'a'+Date.now(),campId:campId,creatorId:cand.id,note:'Applying from the live feed — my portfolio clips and rate are on my card.',ask:cand.rate,status:'New'});camp.apps++;renderFeed();renderApps();toast('Application sent by '+cand.name+' — review it in Workspace')}
+/* LEDGER */
+let LEDGER=[
+{who:'Tara O. × Fern & Field',days:90,left:7,renew:135},
+{who:'Jules F. × GlowLab',days:90,left:34,renew:0},
+{who:'Sam T. × Habitual',days:365,left:291,renew:0}];
+function renderLedger(){const el=document.getElementById('ledgerList');if(!el)return;el.innerHTML=LEDGER.map((l,i)=>'<p class="small" style="margin:6px 0">• <b>'+l.who+'</b> — '+l.days+' days, expires in <b>'+l.left+' days</b>'+(l.renew?' · renewal $'+l.renew+' <button class="btn small" onclick="renewLedger('+i+')">Renew</button>':'')+'</p>').join('')}
+function renewLedger(i){const l=LEDGER[i];l.left+=l.days;renderLedger();toast('Renewed — '+l.who+' extended another '+l.days+' days')}
+/* ROUTER */
+const PAGES={home:['home'],creators:['creators'],how:['workspace'],pricing:['pricing'],workspace:['workspace'],brief:['brief'],calc:['calc']};
+const SECTION_PAGE={};Object.keys(PAGES).forEach(p=>PAGES[p].forEach(s=>SECTION_PAGE[s]=p));
+let currentPage=null;
+function route(){let raw=(location.hash||'').replace(/^#\/?/,'');let target='home',scrollTo=null;if(!raw)target='home';else if(PAGES[raw])target=raw;else if(SECTION_PAGE[raw]){target=SECTION_PAGE[raw];scrollTo=raw}else target='home';
+ document.querySelectorAll('#app > section').forEach(sec=>{sec.classList.toggle('active',sec.id===target||PAGES[target].includes(sec.id)&&sec.id===target)}); 
+ /* simpler: only exact id active, except how->workspace alias */
+ document.querySelectorAll('#app > section').forEach(sec=>sec.classList.toggle('active',sec.id===target||(target==='how'&&sec.id==='workspace')));
+ document.querySelectorAll('nav a[data-nav]').forEach(a=>a.classList.toggle('active',a.getAttribute('data-nav')===target));if(target!==currentPage)window.scrollTo(0,0);currentPage=target}
+window.addEventListener('hashchange',route);
+/* INIT */
+syncOfferOptions();renderFeed();renderCreators();renderPipe();renderApps();renderPlans();renderDone();calcRate();calcOffer();updateComplete();route();
+</script></body></html>
