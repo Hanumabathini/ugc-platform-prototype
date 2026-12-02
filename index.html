@@ -688,17 +688,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 
 <!-- ================= HOME FEED ================= -->
 <section id="feed" class="page-section">
- <div class="board-head">
-  <div>
-   <p class="eyebrow"><span class="dot"></span> Live campaign board · <span id="boardCount">6</span> open briefs</p>
-   <h1>Brands are hiring creators now</h1>
-   <p class="sub">Every brief shows its budget, usage window and payment terms up front. Apply in one click — terms are locked with a Digital Handshake before any contact is shared.</p>
-  </div>
-  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-   <a class="btn dark" href="#/brief">+ Post a brief</a>
-  </div>
- </div>
- <div class="boardgrid" id="boardGrid"></div>
+ <div class="board-head"><div><h1>Home</h1><p class="sub">Stay connected with the creator community.</p></div></div>
 
  <div class="home-cols">
   <div>
@@ -711,14 +701,13 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
      <button class="sw-act" onclick="openComposer()"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg> Add video</button>
      <button class="sw-act" onclick="openComposer()"><svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 10.5A1.5 1.5 0 1 1 10 9a1.5 1.5 0 0 1-1.5 1.5zM5 18l3.5-5 2.5 3 3.5-5L19 18H5z"/></svg> Add photos</button>
      <button class="sw-act" onclick="openComposer()"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> Write an update</button>
-     <a class="sw-act" href="#/brief" style="text-decoration:none"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-8 14H7v-2h4v2zm0-4H7v-2h4v2zm6 4h-4v-2h4v2zm0-4h-4v-2h4v2zm0-4H7V7h10v2z"/></svg> Turn it into a brief</a>
+     
     </div>
    </div>
 
-   <div class="sec-head"><h2>Creators ready to hire</h2><span class="hint">Rates and turnaround, shown up front</span><a href="#/creators">Browse all creators →</a></div>
-   <div id="creatorFeed"></div>
+   
 
-   <div class="sec-head"><h2>From the community</h2><span class="hint">Wins, breakdowns and rate talk</span></div>
+   <div class="sec-head"><h2>Community feed</h2><span class="hint">Work, ideas, updates and conversations</span></div>
    <div class="feedtabs">
     <button class="ftab on" id="tabForYou" onclick="setFeedTab('foryou')">For you</button>
     <button class="ftab" id="tabNetwork" onclick="setFeedTab('network')">Network</button>
@@ -730,33 +719,10 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
   </div>
 
   <aside class="side-stack">
-   <div class="card pipe-card">
-    <div style="display:flex;align-items:baseline;gap:8px"><h3>Your deal pipeline</h3><a href="#/workspace" style="margin-left:auto;font-weight:600;font-size:13px">Open Deals →</a></div>
-    <p class="small muted" style="margin:4px 0 6px">Every deal you are running, by stage.</p>
-    <div id="homePipe"></div>
-    <div class="renew-alert" id="homeRenew"></div>
-   </div>
-   <div class="card" style="padding:18px">
-    <h3 class="serif" style="font-size:20px;font-weight:600">This week</h3>
-    <div style="margin-top:8px">
-     <div class="mini-stat"><span class="muted">Profile viewers</span><b id="pvCount">47</b></div>
-     <div class="mini-stat"><span class="muted">Post impressions</span><b>1,208</b></div>
-     <div class="mini-stat"><span class="muted">Connections</span><b>256</b></div>
-     <div class="mini-stat"><span class="muted">On-time pay record</span><b>100%</b></div>
-    </div>
-    <a href="#/profile" style="font-weight:600;font-size:13.5px;display:inline-block;margin-top:10px">View all analytics →</a>
-   </div>
-   <div class="card" style="padding:18px">
-    <h3 class="serif" style="font-size:20px;font-weight:600">How a deal works</h3>
-    <ol style="margin:10px 0 4px;padding-left:19px;font-size:13.5px;color:var(--ink2);line-height:1.65">
-     <li>Apply to a brief, or invite a creator to yours.</li>
-     <li>Chat stays gated — no emails or handles leak.</li>
-     <li>Both sides sign the <b>Digital Handshake</b>.</li>
-     <li>Contact unlocks; the brand pays the creator directly.</li>
-    </ol>
-    <a class="btn ghost small" href="#/campaigns" style="margin-top:8px">See it in the Deal Room</a>
-   </div>
-  </aside>
+<div class="card" style="padding:18px"><h3 class="serif" style="font-size:20px;font-weight:600">Your professional profile</h3><p id="homeIdentity" style="font-weight:700;margin:10px 0 4px">Your profile</p><p class="small muted" id="homeIdentityText">Build your professional presence.</p><a href="#/profile" style="font-weight:600;font-size:13.5px">View profile →</a></div>
+<div class="card" style="padding:18px"><h3 class="serif" style="font-size:20px;font-weight:600">Grow your network</h3><p class="small muted">Connect with creators, brands and agencies in your industry.</p><a class="btn ghost small" href="#/network">Explore your network →</a></div>
+<div class="card" style="padding:18px"><h3 class="serif" style="font-size:20px;font-weight:600">Creator community</h3><p class="small muted">Share useful insights, celebrate milestones and discover what other professionals are creating.</p><a class="btn ghost small" href="#/feed" onclick="setFeedTab('network')">See network posts →</a></div>
+</aside>
  </div>
 </section>
 
@@ -1140,7 +1106,7 @@ function syncWorkspace(){document.body.dataset.mode=role;
  document.querySelector('#businessWorkspace h1').textContent='Manage Deals';document.getElementById('businessWorkspace').hidden=role!=='brand';document.getElementById('creatorWorkspace').hidden=role!=='creator';document.getElementById('businessProfile').hidden=role!=='brand';document.getElementById('creatorProfile').hidden=role!=='creator';document.querySelector('#pricing h1').textContent=role==='creator'?'Creator Plans':'Business Plans';document.querySelector('.account-actions a').textContent=role==='creator'?'Creator Profile':'Business Profile';document.querySelector('.side-nav a[data-nav="pricing"]').lastChild.textContent=role==='creator'?'Creator Plans':'Business Plans';for(const id of ['brandPlans','brandPlanTitle'])document.getElementById(id).hidden=role!=='brand';for(const id of ['creatorPlans','creatorPlanTitle'])document.getElementById(id).hidden=role!=='creator';document.querySelector('#pricing h1').nextElementSibling.textContent='Manage your '+(role==='creator'?'creator':'business')+' subscription.';
  document.querySelectorAll('#roleBrand').forEach(b=>b.textContent='Business');
  document.querySelectorAll('#roleCreator').forEach(b=>b.textContent='Creator');
- const menu=document.querySelector('.account-menu');if(menu)menu.open=false;updateLock();renderPlans();renderCreatorWorkspace();renderFeed();renderCreatorFeed();const creator=role==='creator';const board=document.querySelector('#feed .board-head');board.querySelector('h1').textContent=creator?'Find your next brand deal':'Find creative talent for your business';board.querySelector('.sub').textContent=creator?'Explore paid collaborations with clear compensation, deliverables and usage rights.':'Post deals, review applicants and hire creators through clear agreements.';const cf=document.getElementById('creatorFeed');if(cf&&cf.previousElementSibling)cf.previousElementSibling.hidden=creator;const mc=document.getElementById('myCamps');if(mc)mc.parentElement.hidden=creator;const upsell=document.querySelector('.pro-upsell');upsell.querySelector('.pu-tag').textContent=creator?'CREATOR HUB PRO':'CREATOR HUB BUSINESS';upsell.querySelector('h4').textContent=creator?'Discover more brand deals':'Find the right creative talent';upsell.querySelector('p').textContent=creator?'Discover opportunities and manage your collaborations.':'Find creators and manage hiring and usage rights.';const comp=document.querySelector('#composerOverlay .mhead');if(comp){const name=comp.querySelector('div[style*="font-weight:700"]');if(name)name.textContent=creator?'You · Demo Creator':'You · Demo Brand Manager';const sub=comp.querySelector('.small.muted');if(sub)sub.textContent=creator?'Independent content creator':'Brand Partnerships · Fern & Field';}document.getElementById('workspaceSubtitle').textContent=creator?'Creator · '+(planState.creator==='free'?'Free':'Pro'):'Business · '+BRAND_PLANS.find(p=>p.id===planState.brand).name;
+ const menu=document.querySelector('.account-menu');if(menu)menu.open=false;updateLock();renderPlans();renderCreatorWorkspace();renderFeed();renderCreatorFeed();const creator=role==='creator';document.getElementById('homeIdentity').textContent=creator?'Your Creator Profile':'Your Business Profile';document.getElementById('homeIdentityText').textContent=creator?'Showcase your work, skills and creative experience.':'Build your brand presence and connect with creative professionals.';const share=document.querySelector('#feed .sw-open');share.querySelector('b').textContent=creator?'Share your work':'Share a business update';share.querySelector('span').textContent=creator?'Share your latest work, creative insights or professional milestones…':'Share brand news, industry insights or team achievements…';const cf=document.getElementById('creatorFeed');if(cf&&cf.previousElementSibling)cf.previousElementSibling.hidden=creator;const mc=document.getElementById('myCamps');if(mc)mc.parentElement.hidden=creator;const upsell=document.querySelector('.pro-upsell');upsell.querySelector('.pu-tag').textContent=creator?'CREATOR HUB PRO':'CREATOR HUB BUSINESS';upsell.querySelector('h4').textContent=creator?'Discover more brand deals':'Find the right creative talent';upsell.querySelector('p').textContent=creator?'Discover opportunities and manage your collaborations.':'Find creators and manage hiring and usage rights.';const comp=document.querySelector('#composerOverlay .mhead');if(comp){const name=comp.querySelector('div[style*="font-weight:700"]');if(name)name.textContent=creator?'You · Demo Creator':'You · Demo Brand Manager';const sub=comp.querySelector('.small.muted');if(sub)sub.textContent=creator?'Independent content creator':'Brand Partnerships · Fern & Field';}document.getElementById('workspaceSubtitle').textContent=creator?'Creator · '+(planState.creator==='free'?'Free':'Pro'):'Business · '+BRAND_PLANS.find(p=>p.id===planState.brand).name;
 }
 function switchWorkspace(r){setRole(r);location.hash='#/feed';}
 document.querySelectorAll('[data-workspace]').forEach(b=>b.addEventListener('click',()=>switchWorkspace(b.dataset.workspace)));
