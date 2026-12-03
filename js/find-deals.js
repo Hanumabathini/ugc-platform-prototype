@@ -163,12 +163,11 @@
         '<div class="fd-apply-actions">' + (d ? '<a class="btn" href="' + root.CCDeals.dealHref("creator", d.id) + '">Open the deal</a><button type="button" class="btn ghost" data-msg-deal="' + h(d.id) + '">Message ' + h(b.brand) + "</button>" : "") +
         (d && S.agreed(d) ? "" : '<button type="button" class="btn ghost" data-withdraw="' + h(mine.id) + '">Withdraw</button>') + "</div></div>";
     }
-    /* Plan gate: Free allows 5 applications a day; Pro is unlimited. At the
-       limit the form is replaced by the lock with the upgrade path — never a
-       dead end, never a fake button. */
+    /* Plan gate (meghana, 2026-12-03): applying is part of Creator Pro. On Free
+       the form is replaced by the upgrade path — never a dead end, never a fake button. */
     try {
       if (root.Plans && typeof root.Plans.canApply === "function" && !root.Plans.canApply()) {
-        return '<div class="fd-apply"><p class="fd-apply-h">Daily application limit reached</p><p>' + h(root.Plans.applyBlockReason ? root.Plans.applyBlockReason() : "You have used today's free applications.") + '</p><p><a class="btn" href="#/plans">See Plans — Creator Pro waitlist</a></p></div>';
+        return '<div class="fd-apply"><p class="fd-apply-h">Applying is part of Creator Pro</p><p>' + h(root.Plans.applyBlockReason ? root.Plans.applyBlockReason() : "Applying to brand deals is part of Creator Pro.") + '</p><p><a class="btn" href="#/plans">See Creator Plans</a></p></div>';
       }
     } catch (e) {}
     var suggested = Math.round(b.budgetMaxCents / 100);
@@ -176,7 +175,7 @@
     try {
       if (root.Plans && typeof root.Plans.getPlan === "function") {
         var gp = root.Plans.getPlan();
-        if (gp.role === "creator" && gp.tier !== "pro") remainingNote = '<p class="fd-fine">Free plan: ' + gp.applicationsRemaining + " of " + root.Plans.FREE_APPLICATIONS_PER_DAY + " applications left today. <a href=\"#/plans\">Creator Pro waitlist</a></p>";
+        if (gp.role === "creator" && gp.tier === "pro") remainingNote = '<p class="fd-fine">Creator Pro preview on this device. Billing is not live yet.</p>';
       }
     } catch (e) {}
     return '<form class="fd-apply" id="fdApply" novalidate><p class="fd-apply-h">Apply to ' + h(b.brand) + "</p>" +
@@ -241,7 +240,7 @@
       '<div class="fd-grid"><div class="fd-list">' +
       (list.length ? list.map(card).join("") : '<div class="fd-none"><p><b>No open briefs match.</b></p><p>Try a wider budget band or another niche.</p><button type="button" class="btn ghost" data-clear="1">Clear filters</button></div>') +
       '</div><aside class="fd-brief" aria-label="Brief">' + briefView(b) + "</aside></div>" +
-      (open && isCreator() && !M.myApplication(b.id) ? '<div class="fd-applybar"><span>' + h(M.budgetLabel(b)) + '</span><button type="button" class="btn" data-goapply="1">Apply</button></div>' : "");
+      (open && isCreator() && !M.myApplication(b.id) ? '<div class="fd-applybar"><span>' + h(M.budgetLabel(b)) + '</span><button type="button" class="btn" data-goapply="1">' + (root.Plans && typeof root.Plans.canApply === "function" && !root.Plans.canApply() ? "Apply with Pro" : "Apply") + '</button></div>' : "");
     var t = el("liveCount"); if (t) t.textContent = list.length;
   }
 
@@ -295,7 +294,7 @@
   function submitApply(form) {
     try {
       if (root.Plans && typeof root.Plans.canApply === "function" && !root.Plans.canApply()) {
-        ui.msg = root.Plans.applyBlockReason ? root.Plans.applyBlockReason() : "Daily application limit reached.";
+        ui.msg = root.Plans.applyBlockReason ? root.Plans.applyBlockReason() : "Applying to brand deals is part of Creator Pro.";
         render();
         return;
       }
