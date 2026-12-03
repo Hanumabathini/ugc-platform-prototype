@@ -656,6 +656,10 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 .hub-toggle button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:8px 16px;border-radius:8px;cursor:pointer}
 .hub-toggle button.on{background:var(--accent);color:#FFF9EF}
 
+/* Command Center nested navigation */
+.cc-menu{width:100%;min-width:0}.cc-top{display:flex;align-items:center;gap:3px}.cc-top .cc-main{flex:1;min-width:0}.cc-top button{border:0;background:transparent;color:#d8d4c2;cursor:pointer;font-size:16px;min-width:32px;min-height:36px;border-radius:7px}.cc-top button:hover,.cc-top button:focus-visible{background:#373a2c}.cc-links{margin:5px 0 7px 15px;padding:2px 0 2px 13px;border-left:1px solid #494e38;display:flex;flex-direction:column;gap:2px}.cc-links a{color:#d8d4c2;font-size:13px;padding:8px 9px;border-radius:7px;text-decoration:none;line-height:1.35}.cc-links a:hover,.cc-links a.active{color:#fff3dc;background:#373a2c}.cc-links a.active{box-shadow:inset 2px 0 #b45309}.cc-menu [hidden]{display:none!important}
+#workspace.cc-active .hub-toggle,#workspace.cc-active #hubCreatorRoot .tabbar{display:none}#ccExtra{padding:8px 0 24px}#ccExtra .cc-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}#ccExtra .cc-line:last-child{border-bottom:0}#ccExtra .cc-line>div:first-child{flex:1;min-width:150px;overflow-wrap:anywhere}#ccExtra h1{margin-bottom:5px}#ccExtra .cc-controls{display:flex;gap:6px;flex-wrap:wrap}#ccExtra .cc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+@media(max-width:1020px){.cc-menu{width:100%}.cc-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
 </style><style id="hubDashboardCSS">
 #hubDashboard{
         --paper:#F7F7F2;
@@ -972,8 +976,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 <a class="navitem" href="#/messaging" data-nav="messaging"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13l5 4V5a2 2 0 0 0-2-2zM7 9h10v1.5H7V9zm0 4h7v1.5H7V13z"/></svg>Messages<span class="bdg" id="msgBadge">3</span></a>
 <a class="navitem" href="#/notifications" data-nav="notifications"><svg viewBox="0 0 24 24"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4 18.5h16l-2-3zM12 22a2.6 2.6 0 0 0 2.6-2.6H9.4A2.6 2.6 0 0 0 12 22z"/></svg>Notifications<span class="bdg" id="notifBadge">4</span></a>
 <div class="side-label">Workspace</div>
-<a class="navitem" data-for="creator" href="#/workspace" data-nav="workspace"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>My Deals</a>
-<a class="navitem" data-for="brand" href="#/workspace" data-nav="workspace"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>Manage Deals</a>
+<div class="cc-menu"><div class="cc-top"><a class="navitem cc-main" href="#/workspace/overview" data-nav="workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Command Center</a><button type="button" id="ccExpand" aria-label="Expand Command Center" aria-expanded="false" aria-controls="ccLinks">⌄</button></div><div id="ccLinks" hidden><div class="cc-links" data-for="creator" hidden><a href="#/workspace/overview" data-cc="overview">Overview</a><a href="#/workspace/content" data-cc="content">Content Planner</a><a href="#/workspace/my-deals" data-cc="my-deals">My Deals</a><a href="#/workspace/relationships" data-cc="relationships">Brand Relationships</a><a href="#/workspace/earnings" data-cc="earnings">Earnings & Invoices</a><a href="#/workspace/services" data-cc="services">My Services</a><a href="#/workspace/analytics" data-cc="analytics">Analytics</a><a href="#/workspace/rights" data-cc="rights">Rights & Renewals</a></div><div class="cc-links" data-for="brand"><a href="#/workspace/overview" data-cc="overview">Overview</a><a href="#/workspace/campaigns" data-cc="campaigns">Campaign Manager</a><a href="#/workspace/roster" data-cc="roster">Creator Roster</a><a href="#/workspace/manage-deals" data-cc="manage-deals">Manage Deals</a><a href="#/workspace/approvals" data-cc="approvals">Review & Approvals</a><a href="#/workspace/assets" data-cc="assets">Asset Library</a><a href="#/workspace/budget" data-cc="budget">Budget & Payments</a><a href="#/workspace/performance" data-cc="performance">Performance</a><a href="#/workspace/rights" data-cc="rights">Rights & Renewals</a></div></div></div>
 
 <a class="navitem" href="#/pricing" data-nav="pricing"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4v-6h16v6zM4 8h16v2H4z"/></svg>Plans &amp; billing</a>
 </nav>
@@ -1312,7 +1315,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 </section>
 
 <!-- ================= WORKSPACE ================= -->
-<section id="workspace" class="page-section"><div class="hub-toggle" role="tablist" aria-label="Workspace view"><button type="button" id="hubToggleDeals" class="on">Deals</button><button type="button" id="hubToggleDash">Dashboard</button></div><div id="hubDashboard" hidden><div id="hubCreatorRoot"><div class="wrap">
+<section id="workspace" class="page-section"><div class="hub-toggle" role="tablist" aria-label="Workspace view"><button type="button" id="hubToggleDeals" class="on">Deals</button><button type="button" id="hubToggleDash">Command Center</button></div><div id="hubDashboard" hidden><div id="hubCreatorRoot"><div class="wrap">
       <header class="toolbar">
         <div class="wordmark">Creator Hub <span>Dashboard</span></div>
         <div class="spacer"></div>
@@ -1338,7 +1341,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
       </main>
 
       <p class="footer-note">Your data lives in this browser only — export a JSON backup from the data card on Today any time. Works offline.</p>
-    </div></div><div id="hubBizRoot" hidden></div><div class="overlay" id="hub-overlay" role="dialog" aria-modal="true">
+    </div></div><div id="hubBizRoot" hidden></div><div id="ccExtra" hidden></div><div class="overlay" id="hub-overlay" role="dialog" aria-modal="true">
       <div class="sheet" id="hub-sheet"></div>
     </div>
     <div class="toast" id="hub-toast" role="status"></div></div><div id="creatorWorkspace" hidden><h1>My Deals</h1><p class="muted">Track your applications and accepted collaborations.</p><div class="card" style="padding:16px;margin:12px 0"><h3>My Applications</h3><div id="creatorApplications"></div><a class="btn small" href="#/campaigns">Find Deals</a></div><div class="card" style="padding:16px"><h3>Accepted Deals</h3><div id="creatorAccepted"></div></div></div><div id="businessWorkspace">
@@ -1856,7 +1859,7 @@ function dockOpenThread(id){location.hash='#/messaging';setTimeout(()=>openThrea
 /* ---------- router ---------- */
 const PAGES=['feed','network','campaigns','creators','brief','workspace','calc','pricing','messaging','notifications','profile'];
 let currentPage=null;
-function route(){let raw=(location.hash||'').replace(/^#\/?/,'');let target=PAGES.indexOf(raw)>-1?raw:'feed';if(target==='brief'&&role!=='brand'){location.hash='#/feed';return;}
+function route(){let raw=(location.hash||'').replace(/^#\/?/,'');let target=raw.startsWith("workspace/")?"workspace":PAGES.indexOf(raw)>-1?raw:'feed';if(target==='brief'&&role!=='brand'){location.hash='#/feed';return;}
  document.querySelectorAll('#app > section').forEach(sec=>sec.classList.toggle('active',sec.id===target));
  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.getAttribute('data-nav')===target));
  closeDrops();
@@ -2288,7 +2291,7 @@ var hubBizRoot = document.getElementById("hubBizRoot");
       var overdueCount = forAccount(state.deals).filter(function(x){ return dealStatus(x).key === "overdue"; }).length;
 
       var html = "";
-      html += '<div class="view-head reveal" style="--i:0"><h1>' + esc(a ? a.name : "Today") + "</h1>" +
+      html += '<div class="view-head reveal" style="--i:0"><h1>' + esc(a ? a.name + " · Command Center" : "Creator Command Center") + "</h1>" +
         "<p>" + esc(dateLine) + (a && a.niche ? " · " + esc(a.niche) : "") + (a && a.handle ? " · " + esc(a.handle) : "") + "</p></div>";
 
       /* money strip */
@@ -2990,7 +2993,7 @@ var hubBizRoot = document.getElementById("hubBizRoot");
       var adsEl = document.getElementById("statAds");
       var gmv = gmvEl ? gmvEl.textContent : "$0";
 
-      var html = '<div class="view-head reveal" style="--i:0"><h1>Business Dashboard</h1><p>Your campaigns, applications, pipeline, roster and usage rights — the brand side of the workspace.</p></div>';
+      var html = '<div class="view-head reveal" style="--i:0"><h1>Business Command Center</h1><p>Your campaigns, applications, pipeline, roster and usage rights — the brand side of the workspace.</p></div>';
 
       html += '<div class="grid cols-3">';
       html += '<div class="card hoverable reveal" style="--i:1"><div class="stat-label">Active campaigns</div><div class="stat-num accent">' + CAMPAIGNS.length + '</div><div class="stat-sub">Live in the Deal Room feed.</div></div>';
@@ -3105,6 +3108,44 @@ var hubBizRoot = document.getElementById("hubBizRoot");
     document.getElementById("hubToggleDeals").addEventListener("click", function(){ setHubMode("deals"); });
     document.getElementById("hubToggleDash").addEventListener("click", function(){ setHubMode("dash"); });
 
+
+    /* Command Center: routes reuse the existing marketplace and embedded dashboard. */
+    var ccPanel=$("ccExtra"),ccLinks=$("ccLinks"),ccExpand=$("ccExpand");
+    var ccCreatorKeys=["overview","content","my-deals","relationships","earnings","services","analytics","rights"];
+    var ccBrandKeys=["overview","campaigns","roster","manage-deals","approvals","assets","budget","performance","rights"];
+    function ccKey(){var m=(location.hash||"").match(/^#\/workspace\/([a-z-]+)$/);return m?m[1]:"";}
+    function ccSetOpen(open){ccLinks.hidden=!open;ccExpand.setAttribute("aria-expanded",String(open));ccExpand.setAttribute("aria-label",(open?"Collapse":"Expand")+" Command Center");ccExpand.textContent=open?"⌃":"⌄";}
+    ccExpand.addEventListener("click",function(){ccSetOpen(ccLinks.hidden);});
+    function ccSection(root,heading){if(!heading)return;var h=Array.from(root.querySelectorAll("h2,h3")).find(function(x){return x.textContent.trim().toLowerCase().indexOf(heading.toLowerCase())===0});if(h)requestAnimationFrame(function(){h.scrollIntoView({block:"start",behavior:"auto"});});}
+    function ccScrollId(id){var e=$(id);if(e)requestAnimationFrame(function(){e.scrollIntoView({block:"start",behavior:"auto"});});}
+    function ccItems(kind){if(!state.commandCenter||typeof state.commandCenter!=="object")state.commandCenter={};if(!Array.isArray(state.commandCenter[kind]))state.commandCenter[kind]=[];return state.commandCenter[kind];}
+    function ccScope(kind){return kind==="leads"||kind==="services"?state.activeAccountId:"demo-business";}
+    function ccRows(kind){return ccItems(kind).filter(function(x){return x.scope===ccScope(kind)});}
+    function ccCurrency(n){return fmtMoney(Number(n)||0);}
+    var ccConfig={
+      leads:{title:"Brand Relationships",intro:"Track your private outreach and follow-ups. Potential fees are not earned income.",add:"Add brand lead",fields:[{key:"name",label:"Brand",type:"text"},{key:"stage",label:"Stage",type:"select",options:["To pitch","Pitched","Replied","Negotiating","Won","Closed"]},{key:"value",label:"Potential fee ($)",type:"number",min:0,step:"0.01"},{key:"due",label:"Follow-up date",type:"date"},{key:"note",label:"Next step",type:"textarea"}]},
+      services:{title:"My Services",intro:"Manage your private service packages and availability. Packages are not published to the marketplace by this local demo.",add:"Add service",fields:[{key:"name",label:"Service",type:"text"},{key:"value",label:"Price ($)",type:"number",min:0,step:"0.01"},{key:"scopeText",label:"Deliverables and included revisions",type:"textarea"},{key:"stage",label:"Availability",type:"select",options:["Available","Limited","Fully booked"]},{key:"note",label:"Turnaround and usage terms",type:"textarea"}]},
+      assets:{title:"Asset Library",intro:"Track asset references and rights. This prototype does not upload or host media files.",add:"Add asset reference",fields:[{key:"name",label:"Asset name",type:"text"},{key:"creator",label:"Creator",type:"text"},{key:"reference",label:"Filename or reference",type:"text"},{key:"stage",label:"Status",type:"select",options:["Draft","Approved","Archived"]},{key:"due",label:"Usage end date",type:"date"},{key:"note",label:"Usage terms",type:"textarea"}]},
+      performance:{title:"Performance",intro:"Enter actual non-overlapping reporting results manually. No live ad account is connected.",add:"Log results",fields:[{key:"name",label:"Campaign or creative",type:"text"},{key:"assets",label:"Usable assets",type:"number",min:0,step:"1"},{key:"fee",label:"Creator fees ($)",type:"number",min:0,step:"0.01"},{key:"spend",label:"Ad spend ($)",type:"number",min:0,step:"0.01"},{key:"revenue",label:"Attributed revenue ($)",type:"number",min:0,step:"0.01"},{key:"note",label:"Reporting period / source",type:"text"}]}
+    };
+    function ccAllowed(kind){return role==="creator"?["leads","services"].includes(kind):["assets","performance"].includes(kind);}
+    function ccForm(kind,id){if(!ccAllowed(kind))return;var cfg=ccConfig[kind],existing=ccRows(kind).find(function(x){return x.id===id});if(id&&!existing)return;var fields=cfg.fields.map(function(f){return Object.assign({},f,{value:existing?existing[f.key]:f.type==="number"?0:f.type==="select"?f.options[0]:""});});openForm(existing?"Edit record":cfg.add,cfg.intro,fields,"Save",function(x){if(!x.name){toast("Enter a name.");return;}if(fields.some(function(f){return f.type==="number"&&(!Number.isFinite(x[f.key])||x[f.key]<0||(f.key==="assets"&&!Number.isInteger(x[f.key])));})){toast("Enter valid non-negative numbers.");return;}if(kind==="performance"&&!x.note){toast("Enter the reporting period and source.");return;}if(existing)Object.assign(existing,x);else ccItems(kind).unshift(Object.assign({id:uid(),scope:ccScope(kind)},x));save();closeSheet();ccRender(kind);toast("Record saved on this device.");});}
+    function ccRender(kind){if(!ccAllowed(kind))return;var cfg=ccConfig[kind],rows=ccRows(kind),html='<div class="cc-head"><div><h1>'+esc(cfg.title)+'</h1><p class="muted">'+esc(cfg.intro)+'</p></div><button class="btn" type="button" data-cc-act="add">'+esc(cfg.add)+'</button></div>';
+      if(kind==="performance"){var totals=rows.reduce(function(t,x){t.assets+=Number(x.assets)||0;t.fee+=Number(x.fee)||0;t.spend+=Number(x.spend)||0;t.revenue+=Number(x.revenue)||0;return t;},{assets:0,fee:0,spend:0,revenue:0});html+='<div class="card" style="padding:16px;margin-bottom:12px"><div class="kv"><dt>Usable assets</dt><dd>'+totals.assets+'</dd></div><div class="kv"><dt>Creator cost per asset</dt><dd>'+(totals.assets?ccCurrency(totals.fee/totals.assets):"—")+'</dd></div><div class="kv"><dt>Reported ad ROAS</dt><dd>'+(totals.spend?(totals.revenue/totals.spend).toFixed(2)+"×":"—")+'</dd></div><p class="muted small">ROAS excludes creator fees; values are manually entered, not verified.</p></div>';}
+      html+='<div class="card" style="padding:16px">'+(rows.length?rows.map(function(x){var detail=kind==="performance"?x.assets+" assets · "+ccCurrency(x.spend)+" ad spend · "+ccCurrency(x.revenue)+" revenue":kind==="assets"?[x.creator,x.reference,x.stage,x.due].filter(Boolean).join(" · "):[x.stage,ccCurrency(x.value),x.due,x.scopeText].filter(Boolean).join(" · ");return '<div class="cc-line"><div><b>'+esc(x.name)+'</b><div class="muted small">'+esc(detail)+'</div>'+(x.note?'<div class="muted small">'+esc(x.note)+'</div>':'')+'</div><div class="cc-controls"><button class="btn small ghost" data-cc-act="edit" data-cc-id="'+esc(x.id)+'">Edit</button><button class="btn small ghost" data-cc-act="remove" data-cc-id="'+esc(x.id)+'">Remove</button></div></div>';}).join(""):'<p class="muted">No records yet. Add your first record above.</p>')+'</div>';ccPanel.innerHTML=html;
+      ccPanel.querySelectorAll("[data-cc-act]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.ccId||"";if(b.dataset.ccAct==="remove"){openConfirm("Remove record?","This removes only the local record.","Remove",function(){state.commandCenter[kind]=ccItems(kind).filter(function(x){return !(x.id===id&&x.scope===ccScope(kind))});save();ccRender(kind);});}else ccForm(kind,id);});});
+    }
+    function ccRoute(){var k=ccKey(),ws=$("workspace"),keys=role==="creator"?ccCreatorKeys:ccBrandKeys;ccPanel.hidden=true;ws.classList.toggle("cc-active",!!k);document.querySelectorAll("[data-cc]").forEach(function(a){var on=!!k&&a.dataset.cc===k&&!a.parentElement.hidden;a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+      if(!k){if((location.hash||"")==="#/workspace")setHubMode("deals");return;}if(!keys.includes(k)){location.hash="#/workspace/overview";return;}ccSetOpen(true);
+      if(k==="my-deals"||k==="manage-deals"||k==="approvals"){setHubMode("deals");if(k==="approvals")ccScrollId("pipeBoard");return;}
+      setHubMode("dash");
+      var extra={relationships:"leads",services:"services",assets:"assets",performance:"performance"}[k];if(extra){hubCreatorRoot.hidden=true;hubBizRoot.hidden=true;ccPanel.hidden=false;ccRender(extra);window.scrollTo(0,0);return;}
+      if(role==="creator"){var v=k==="content"?"content":k==="earnings"||k==="rights"?"deals":"today";showView(v);if(k==="analytics")ccSection(hubCreatorRoot,"Weekly numbers");else if(k==="earnings")ccSection(hubCreatorRoot,"Deal tracker");else if(k==="rights")ccSection(hubCreatorRoot,"Needs-attention checklist");else window.scrollTo(0,0);}
+      else{var heading={campaigns:"Active campaigns",roster:"Roster",budget:"Completed & paid",rights:"Usage-rights ledger"}[k];if(heading)ccSection(hubBizRoot,heading);else window.scrollTo(0,0);}
+    }
+    window.addEventListener("hashchange",ccRoute);
+    var ccOldRoleHook=window.hubOnRole;window.hubOnRole=function(r){if(ccOldRoleHook)ccOldRoleHook(r);if(ccKey())ccRoute();};
+
     /* ---------- render dispatcher & boot ---------- */
     function render(){
       if(currentView === "today") renderToday();
@@ -3119,7 +3160,7 @@ var hubBizRoot = document.getElementById("hubBizRoot");
     if(!state.activeAccountId || !state.accounts.some(function(x){ return x.id === state.activeAccountId; })) state.activeAccountId = state.accounts[0].id;
     renderChrome();
     render();
-    
+    ccRoute();
 })();
 </script>
 </body></html>
