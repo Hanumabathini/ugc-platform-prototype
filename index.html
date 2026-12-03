@@ -2,6 +2,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
 <title>Creator Hub — Ad Talent Network</title>
+<link rel="stylesheet" href="command-center/cc.css">
 <style>
 :root{color-scheme:light;
   /* Brand palette: these five colors are the only colors in the product.
@@ -1436,6 +1437,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
  </div>
 </div>
 <div class="toast" id="toast"></div>
+<script src="command-center/cc-store.js"></script><script src="command-center/cc-ui.js"></script><script src="command-center/cc-deals.js"></script><script src="command-center/cc-app.js"></script>
 <script>
 const DURATION_DAYS={'30 days':30,'90 days':90,'6 months':180,'12 months':365};
 const LOCK_IC='<svg class="lk" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg>';
@@ -2297,7 +2299,7 @@ var hubBizRoot = document.getElementById("hubBizRoot");
        TODAY
        ============================================================ */
     function renderToday(){
-      var el = $("view-today");
+      var el = $("hub-view-today");
       var a = activeAccount();
       var totals = moneyTotals();
       var items = attentionItems();
@@ -2418,7 +2420,7 @@ var hubBizRoot = document.getElementById("hubBizRoot");
     }
 
     function renderContent(){
-      var el = $("view-content");
+      var el = $("hub-view-content");
       var a = activeAccount();
       var content = forAccount(state.content).slice().sort(function(x,y){ return (x.due||"9999") < (y.due||"9999") ? -1 : 1; });
       var ideas = forAccount(state.ideas);
@@ -2611,7 +2613,7 @@ var hubBizRoot = document.getElementById("hubBizRoot");
        DEALS & MONEY
        ============================================================ */
     function renderDeals(){
-      var el = $("view-deals");
+      var el = $("hub-view-deals");
       var a = activeAccount();
       var deals = forAccount(state.deals).slice().sort(function(x,y){
         var rank = function(d){ var s = dealStatus(d).key; return s==="overdue"?0 : s==="due"?1 : s==="soon"?2 : s==="open"?3 : 4; };
@@ -3125,39 +3127,20 @@ var hubBizRoot = document.getElementById("hubBizRoot");
     document.getElementById("hubToggleDash").addEventListener("click", function(){ setHubMode("dash"); });
 
 
-    /* Command Center: routes reuse the existing marketplace and embedded dashboard. */
+    /* Command Center: workspace/<module>[/<record>] routes render from command-center/cc-app.js. */
     var ccPanel=$("ccExtra"),ccLinks=$("ccLinks"),ccExpand=$("ccExpand");
     var ccCreatorKeys=["overview","content","my-deals","relationships","earnings","services","analytics","rights"];
     var ccBrandKeys=["overview","campaigns","roster","manage-deals","approvals","assets","budget","performance","rights"];
-    function ccKey(){var m=(location.hash||"").match(/^#\/workspace\/([a-z-]+)$/);return m?m[1]:"";}
+    function ccKey(){var m=(location.hash||"").match(/^#\/workspace\/([a-z-]+)(?:\/([A-Za-z0-9_-]+))?$/);return m?m[1]:"";}
+    function ccSub(){var m=(location.hash||"").match(/^#\/workspace\/[a-z-]+\/([A-Za-z0-9_-]+)$/);return m?m[1]:"";}
     function ccSetOpen(open){ccLinks.hidden=!open;ccExpand.setAttribute("aria-expanded",String(open));ccExpand.setAttribute("aria-label",(open?"Collapse":"Expand")+" Command Center");ccExpand.textContent=open?"⌃":"⌄";}
     ccExpand.addEventListener("click",function(){ccSetOpen(ccLinks.hidden);});
-    function ccSection(root,heading){if(!heading)return;var h=Array.from(root.querySelectorAll("h2,h3")).find(function(x){return x.textContent.trim().toLowerCase().indexOf(heading.toLowerCase())===0});if(h)requestAnimationFrame(function(){h.scrollIntoView({block:"start",behavior:"auto"});});}
-    function ccScrollId(id){var e=$(id);if(e)requestAnimationFrame(function(){e.scrollIntoView({block:"start",behavior:"auto"});});}
-    function ccItems(kind){if(!state.commandCenter||typeof state.commandCenter!=="object")state.commandCenter={};if(!Array.isArray(state.commandCenter[kind]))state.commandCenter[kind]=[];return state.commandCenter[kind];}
-    function ccScope(kind){return kind==="leads"||kind==="services"?state.activeAccountId:"demo-business";}
-    function ccRows(kind){return ccItems(kind).filter(function(x){return x.scope===ccScope(kind)});}
-    function ccCurrency(n){return fmtMoney(Number(n)||0);}
-    var ccConfig={
-      leads:{title:"Brand Relationships",intro:"Track your private outreach and follow-ups. Potential fees are not earned income.",add:"Add brand lead",fields:[{key:"name",label:"Brand",type:"text"},{key:"stage",label:"Stage",type:"select",options:["To pitch","Pitched","Replied","Negotiating","Won","Closed"]},{key:"value",label:"Potential fee ($)",type:"number",min:0,step:"0.01"},{key:"due",label:"Follow-up date",type:"date"},{key:"note",label:"Next step",type:"textarea"}]},
-      services:{title:"My Services",intro:"Manage your private service packages and availability. Packages are not published to the marketplace by this local demo.",add:"Add service",fields:[{key:"name",label:"Service",type:"text"},{key:"value",label:"Price ($)",type:"number",min:0,step:"0.01"},{key:"scopeText",label:"Deliverables and included revisions",type:"textarea"},{key:"stage",label:"Availability",type:"select",options:["Available","Limited","Fully booked"]},{key:"note",label:"Turnaround and usage terms",type:"textarea"}]},
-      assets:{title:"Asset Library",intro:"Track asset references and rights. This prototype does not upload or host media files.",add:"Add asset reference",fields:[{key:"name",label:"Asset name",type:"text"},{key:"creator",label:"Creator",type:"text"},{key:"reference",label:"Filename or reference",type:"text"},{key:"stage",label:"Status",type:"select",options:["Draft","Approved","Archived"]},{key:"due",label:"Usage end date",type:"date"},{key:"note",label:"Usage terms",type:"textarea"}]},
-      performance:{title:"Performance",intro:"Enter actual non-overlapping reporting results manually. No live ad account is connected.",add:"Log results",fields:[{key:"name",label:"Campaign or creative",type:"text"},{key:"assets",label:"Usable assets",type:"number",min:0,step:"1"},{key:"fee",label:"Creator fees ($)",type:"number",min:0,step:"0.01"},{key:"spend",label:"Ad spend ($)",type:"number",min:0,step:"0.01"},{key:"revenue",label:"Attributed revenue ($)",type:"number",min:0,step:"0.01"},{key:"note",label:"Reporting period / source",type:"text"}]}
-    };
-    function ccAllowed(kind){return role==="creator"?["leads","services"].includes(kind):["assets","performance"].includes(kind);}
-    function ccForm(kind,id){if(!ccAllowed(kind))return;var cfg=ccConfig[kind],existing=ccRows(kind).find(function(x){return x.id===id});if(id&&!existing)return;var fields=cfg.fields.map(function(f){return Object.assign({},f,{value:existing?existing[f.key]:f.type==="number"?0:f.type==="select"?f.options[0]:""});});openForm(existing?"Edit record":cfg.add,cfg.intro,fields,"Save",function(x){if(!x.name){toast("Enter a name.");return;}if(fields.some(function(f){return f.type==="number"&&(!Number.isFinite(x[f.key])||x[f.key]<0||(f.key==="assets"&&!Number.isInteger(x[f.key])));})){toast("Enter valid non-negative numbers.");return;}if(kind==="performance"&&!x.note){toast("Enter the reporting period and source.");return;}if(existing)Object.assign(existing,x);else ccItems(kind).unshift(Object.assign({id:uid(),scope:ccScope(kind)},x));save();closeSheet();ccRender(kind);toast("Record saved on this device.");});}
-    function ccRender(kind){if(!ccAllowed(kind))return;var cfg=ccConfig[kind],rows=ccRows(kind),html='<div class="cc-head"><div><h1>'+esc(cfg.title)+'</h1><p class="muted">'+esc(cfg.intro)+'</p></div><button class="btn" type="button" data-cc-act="add">'+esc(cfg.add)+'</button></div>';
-      if(kind==="performance"){var totals=rows.reduce(function(t,x){t.assets+=Number(x.assets)||0;t.fee+=Number(x.fee)||0;t.spend+=Number(x.spend)||0;t.revenue+=Number(x.revenue)||0;return t;},{assets:0,fee:0,spend:0,revenue:0});html+='<div class="card" style="padding:16px;margin-bottom:12px"><div class="kv"><dt>Usable assets</dt><dd>'+totals.assets+'</dd></div><div class="kv"><dt>Creator cost per asset</dt><dd>'+(totals.assets?ccCurrency(totals.fee/totals.assets):"—")+'</dd></div><div class="kv"><dt>Reported ad ROAS</dt><dd>'+(totals.spend?(totals.revenue/totals.spend).toFixed(2)+"×":"—")+'</dd></div><p class="muted small">ROAS excludes creator fees; values are manually entered, not verified.</p></div>';}
-      html+='<div class="card" style="padding:16px">'+(rows.length?rows.map(function(x){var detail=kind==="performance"?x.assets+" assets · "+ccCurrency(x.spend)+" ad spend · "+ccCurrency(x.revenue)+" revenue":kind==="assets"?[x.creator,x.reference,x.stage,x.due].filter(Boolean).join(" · "):[x.stage,ccCurrency(x.value),x.due,x.scopeText].filter(Boolean).join(" · ");return '<div class="cc-line"><div><b>'+esc(x.name)+'</b><div class="muted small">'+esc(detail)+'</div>'+(x.note?'<div class="muted small">'+esc(x.note)+'</div>':'')+'</div><div class="cc-controls"><button class="btn small ghost" data-cc-act="edit" data-cc-id="'+esc(x.id)+'">Edit</button><button class="btn small ghost" data-cc-act="remove" data-cc-id="'+esc(x.id)+'">Remove</button></div></div>';}).join(""):'<p class="muted">No records yet. Add your first record above.</p>')+'</div>';ccPanel.innerHTML=html;
-      ccPanel.querySelectorAll("[data-cc-act]").forEach(function(b){b.addEventListener("click",function(){var id=b.dataset.ccId||"";if(b.dataset.ccAct==="remove"){openConfirm("Remove record?","This removes only the local record.","Remove",function(){state.commandCenter[kind]=ccItems(kind).filter(function(x){return !(x.id===id&&x.scope===ccScope(kind))});save();ccRender(kind);});}else ccForm(kind,id);});});
-    }
     function ccRoute(){var k=ccKey(),ws=$("workspace"),keys=role==="creator"?ccCreatorKeys:ccBrandKeys;ccPanel.hidden=true;ws.classList.toggle("cc-active",!!k);document.querySelectorAll("[data-cc]").forEach(function(a){var on=!!k&&a.dataset.cc===k&&!a.parentElement.hidden;a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
       if(!k){if((location.hash||"")==="#/workspace")setHubMode("deals");return;}if(!keys.includes(k)){location.hash="#/workspace/overview";return;}ccSetOpen(true);
-      if(k==="my-deals"||k==="manage-deals"||k==="approvals"){setHubMode("deals");if(k==="approvals")ccScrollId("pipeBoard");return;}
-      setHubMode("dash");
-      var extra={relationships:"leads",services:"services",assets:"assets",performance:"performance"}[k];if(extra){hubCreatorRoot.hidden=true;hubBizRoot.hidden=true;ccPanel.hidden=false;ccRender(extra);window.scrollTo(0,0);return;}
-      if(role==="creator"){var v=k==="content"?"content":k==="earnings"||k==="rights"?"deals":"today";showView(v);if(k==="analytics")ccSection(hubCreatorRoot,"Weekly numbers");else if(k==="earnings")ccSection(hubCreatorRoot,"Deal tracker");else if(k==="rights")ccSection(hubCreatorRoot,"Needs-attention checklist");else window.scrollTo(0,0);}
-      else{var heading={campaigns:"Active campaigns",roster:"Roster",budget:"Completed & paid",rights:"Usage-rights ledger"}[k];if(heading)ccSection(hubBizRoot,heading);else window.scrollTo(0,0);}
+      /* Every Command Center module renders from the shared collaboration store in command-center/. */
+      setHubMode("dash");hubCreatorRoot.hidden=true;hubBizRoot.hidden=true;ccPanel.hidden=false;
+      if(window.CC)window.CC.render(ccPanel,role,k,ccSub());else ccPanel.innerHTML='<p class="muted" style="padding:24px">The Command Center scripts did not load. Check that the command-center folder was deployed with this page.</p>';
+      window.scrollTo(0,0);
     }
     window.addEventListener("hashchange",ccRoute);
     var ccOldRoleHook=window.hubOnRole;window.hubOnRole=function(r){if(ccOldRoleHook)ccOldRoleHook(r);if(ccKey())ccRoute();};
