@@ -373,7 +373,7 @@ li:nth-child(3))){grid-column:auto}
 @media (max-width:720px){
   .ccx-page{padding:16px 16px 32px}
   .ccx-cover-in{padding:16px 16px 0}
-  .ccx-cover h1{font-size:54px}
+  .ccx-cover h1{font-size:40px}
   .ccx-avatar.large{width:48px;height:48px;font-size:16px;border-radius:12px}
   .ccx-tabs{gap:16px;margin-top:16px}
   .ccx-totals{grid-template-columns:1fr 1fr}
