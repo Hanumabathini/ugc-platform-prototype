@@ -172,35 +172,35 @@
 .drc-mark { cursor: pointer; outline: none; }
 .drc-mark:focus-visible > *, .drc-mark:hover > * { stroke: var(--x-strong); stroke-width: 2; }
 .s-a, .drc-bar.s0, .drc-bar.s1 { fill: var(--aqua-splash); }
-.s-b { fill: var(--deep-ocean); }
+.s-b { fill: var(--strong); }
 .drc-bar.s2, .drc-bar.s3 { fill: var(--aqua-600); }
 .drc-bar.s4, .drc-bar.s5, .drc-bar.s6 { fill: var(--aqua-800); }
 .p-ni { fill: var(--tint-2); background: var(--tint-2); }
 .p-sent { fill: var(--aqua-splash); background: var(--aqua-splash); }
-.p-late { fill: var(--graphite); background: var(--graphite); }
+.p-late { fill: var(--ink); background: var(--ink); }
 .p-paid { fill: var(--aqua-600); background: var(--aqua-600); }
-.p-rec { fill: var(--deep-ocean); background: var(--deep-ocean); }
+.p-rec { fill: var(--strong); background: var(--strong); }
 .drc-bar.ok { fill: var(--aqua-600); }
 .drc-bar.soon { fill: var(--aqua-splash); }
-.drc-bar.late { fill: var(--graphite); }
+.drc-bar.late { fill: var(--ink); }
 .drc-win { stroke: var(--x-accent); stroke-dasharray: 4 4; }
 .drc-today { stroke: var(--x-strong); stroke-width: 2; }
 .drc-span { stroke: var(--x-line); stroke-width: 4; stroke-linecap: round; }
-.drc-dot.open { fill: var(--cloud-white); stroke: var(--muted-teal); stroke-width: 2; }
-.drc-dot.late { fill: var(--graphite); }
+.drc-dot.open { fill: var(--cloud-white); stroke: var(--accent); stroke-width: 2; }
+.drc-dot.late { fill: var(--ink); }
 .drc-dot.done { fill: var(--aqua-600); }
 .drc-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 0; padding: 0; font-size: 13px; }
 .drc-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.drc-legend i.s-a { background: var(--aqua-splash); } .drc-legend i.s-b { background: var(--deep-ocean); }
-.drc-legend i.open { background: var(--cloud-white); border: 2px solid var(--muted-teal); border-radius: 50%; box-sizing: border-box; }
-.drc-legend i.late { background: var(--graphite); border-radius: 50%; } .drc-legend i.done { background: var(--aqua-600); border-radius: 50%; }
-.drc-legend i.today { background: var(--deep-ocean); width: 3px; }
+.drc-legend i.s-a { background: var(--aqua-splash); } .drc-legend i.s-b { background: var(--strong); }
+.drc-legend i.open { background: var(--cloud-white); border: 2px solid var(--accent); border-radius: 50%; box-sizing: border-box; }
+.drc-legend i.late { background: var(--ink); border-radius: 50%; } .drc-legend i.done { background: var(--aqua-600); border-radius: 50%; }
+.drc-legend i.today { background: var(--strong); width: 3px; }
 .drc-empty { margin: 0; color: var(--x-muted); }
 .drc-table { margin: 12px 0 0; font-size: 14px; }
 .drc-table summary { cursor: pointer; font-weight: 600; color: var(--x-link); min-height: 32px; }
 .drc-table table { border-collapse: collapse; width: 100%; margin-top: 8px; }
 .drc-table th, .drc-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--x-line); }
-.drc-tip { position: fixed; z-index: 60; width: 240px; padding: 8px 12px; border-radius: 8px; background: var(--deep-ocean); color: var(--cloud-white); font: 500 13px/1.4 var(--font-body); pointer-events: none; opacity: 0; transform: translate(0, -100%) translateY(4px); transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
+.drc-tip { position: fixed; z-index: 60; width: 240px; padding: 8px 12px; border-radius: 8px; background: var(--strong); color: var(--on-strong); font: 500 13px/1.4 var(--font-body); pointer-events: none; opacity: 0; transform: translate(0, -100%) translateY(4px); transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1); }
 .drc-tip.on { opacity: 1; transform: translate(0, -100%); }
 
 /* Studio */
@@ -230,13 +230,13 @@
 /* Seal: a check drawn once when the Handshake is signed or work is approved */
 .dr-seal { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--x-tint); color: var(--x-head); animation: dr-rise 240ms var(--dr-ease) both; }
 .dr-seal svg { width: 40px; height: 40px; flex: none; }
-.dr-seal circle { fill: none; stroke: var(--deep-ocean); stroke-width: 3; }
-.dr-seal path { fill: none; stroke: var(--deep-ocean); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.dr-seal circle { fill: none; stroke: var(--strong); stroke-width: 3; }
+.dr-seal path { fill: none; stroke: var(--strong); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .dr-seal svg { animation: dr-pop 320ms 80ms var(--dr-ease) both; }
 
 /* Toasts */
 .dr-toasts { position: fixed; z-index: 80; right: 24px; bottom: 24px; display: grid; gap: 8px; max-width: min(380px, calc(100vw - 48px)); }
-.dr-toast { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--deep-ocean); color: var(--cloud-white); font-weight: 600; font-size: 15px; box-shadow: var(--shadow); animation: dr-rise 200ms cubic-bezier(0.22, 1, 0.36, 1) both; transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.dr-toast { margin: 0; padding: 12px 16px; border-radius: 12px; background: var(--strong); color: var(--on-strong); font-weight: 600; font-size: 15px; box-shadow: var(--shadow); animation: dr-rise 200ms cubic-bezier(0.22, 1, 0.36, 1) both; transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
 .dr-toast.out { opacity: 0; transform: translateY(8px); }
 
 /* QA fix pass, 2026-12-03: defects only, no layout change.
@@ -244,32 +244,6 @@
       so titles sat on a visible box edge and the briefs desk showed two backgrounds.
       Let the page background show through, as the deal workroom already does. */
 .ccx.dr { background: transparent; }
-/* 1b. Dark mode: the Deal Room switches its text to Cloud White but the app shell
-      around it stays light, so the Deal Room must paint its own Deep Ocean ground
-      (overview, desks and each deal's workroom), with room so text never meets the edge. */
-@media (prefers-color-scheme: dark) {
-  #view .ccx.dr, #view .ccx.dr-deal { background: var(--x-bg); padding: 24px; border-radius: 16px; }
-}
-/* 1c. The hiring desk under Briefs (css/market.css) is light-only. In dark mode it
-      inherited Cloud White text on its Cloud White cards. Keep it a light card with
-      the light Deal Room colours, so every label and name stays readable. */
-@media (prefers-color-scheme: dark) {
-  .dr #hdRoot {
-    --x-bg: color-mix(in srgb, var(--aqua-splash) 7%, var(--cloud-white)); --x-card: var(--cloud-white);
-    --x-ink: var(--graphite); --x-head: var(--deep-ocean); --x-link: var(--deep-ocean);
-    --x-muted: color-mix(in srgb, var(--graphite) 76%, var(--cloud-white));
-    --x-line: color-mix(in srgb, var(--graphite) 13%, var(--cloud-white));
-    --x-tint: color-mix(in srgb, var(--aqua-splash) 18%, var(--cloud-white));
-    --x-tint-2: color-mix(in srgb, var(--aqua-splash) 36%, var(--cloud-white));
-    --x-accent: var(--muted-teal); --x-on-accent: var(--cloud-white);
-    --x-strong: var(--deep-ocean); --x-on-strong: var(--cloud-white);
-    color-scheme: light; color: var(--graphite); background: var(--cloud-white);
-    border-radius: 16px; padding: 16px;
-  }
-}
-@media (prefers-color-scheme: dark) and (max-width: 600px) {
-  #view .ccx.dr, #view .ccx.dr-deal { padding: 16px; }
-}
 /* 2. Sub-nav: at 1280 the last tab (Notifications) wrapped onto a row of its own. */
 .dr-nav a { padding: 8px 10px; }
 /* 3. Filter checkboxes took a full row (the shared .ccx-check is flex 1 1 100%);

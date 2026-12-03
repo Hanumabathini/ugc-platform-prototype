@@ -8,28 +8,21 @@
    entrances, 560ms cubic-bezier(0.22,1,0.36,1), honoured by prefers-reduced-motion. */
 
 .ccx,.ccx-modal{
-  --x-bg:color-mix(in srgb,var(--aqua-splash,#85CED1)
- 7%,var(--cloud-white,#F5F8F7));--x-card:var(--cloud-white,#F5F8F7);--x-ink:var(--graphite,#20282C);--x-head:var(--deep-ocean,#123B40);
-  --x-muted:color-mix(in srgb,var(--graphite,#20282C) 76%,var(--cloud-white,#F5F8F7));
-  --x-line:color-mix(in srgb,var(--graphite,#20282C) 13%,var(--cloud-white,#F5F8F7));
-  --x-tint:color-mix(in srgb,var(--aqua-splash,#85CED1) 18%,var(--cloud-white,#F5F8F7));
-  --x-tint-2:color-mix(in srgb,var(--aqua-splash,#85CED1) 36%,var(--cloud-white,#F5F8F7));
-  --x-accent:var(--muted-teal,#397D80);--x-on-accent:var(--cloud-white,#F5F8F7);--x-strong:var(--deep-ocean,#123B40);--x-on-strong:var(--cloud-white,#F5F8F7);
-  --x-link:var(--deep-ocean,#123B40);
-  --x-shadow:0 1px 2px rgba(32,40,44,.05),0 4px 14px rgba(32,40,44,.05);
+  --x-bg:var(--bg-tint);
+  --x-card:var(--card);
+  --x-ink:var(--ink);
+  --x-head:var(--head);
+  --x-muted:var(--muted);
+  --x-line:var(--line-1);
+  --x-tint:var(--tint-3);
+  --x-tint-2:var(--tint-4);
+  --x-accent:var(--accent);
+  --x-on-accent:var(--on-accent);
+  --x-strong:var(--strong);
+  --x-on-strong:var(--on-strong);
+  --x-link:var(--link);
+  --x-shadow:var(--shadow);
   font-family:"Inter",system-ui,-apple-system,sans-serif;color:var(--x-ink)}
-
-@media (prefers-color-scheme:dark){
-  .ccx,.ccx-modal{
-    --x-bg:var(--deep-ocean,#123B40);--x-card:color-mix(in srgb,var(--cloud-white,#F5F8F7) 7%,var(--deep-ocean,#123B40));
-    --x-ink:var(--cloud-white,#F5F8F7);--x-head:var(--cloud-white,#F5F8F7);
-    --x-muted:color-mix(in srgb,var(--cloud-white,#F5F8F7) 76%,var(--deep-ocean,#123B40));
-    --x-line:color-mix(in srgb,var(--cloud-white,#F5F8F7) 16%,var(--deep-ocean,#123B40));
-    --x-tint:color-mix(in srgb,var(--muted-teal,#397D80) 30%,var(--deep-ocean,#123B40));
-    --x-tint-2:color-mix(in srgb,var(--muted-teal,#397D80) 50%,var(--deep-ocean,#123B40));
-    --x-strong:var(--aqua-splash,#85CED1);--x-on-strong:var(--deep-ocean,#123B40);--x-link:var(--aqua-splash,#85CED1);
-    --x-shadow:0 1px 2px rgba(32,40,44,.3),0 8px 24px -12px rgba(32,40,44,.5)}
-}
 
 #workspace #ccExtra{padding:0}
 .ccx{background:var(--x-bg);padding:32px;font-size:17px;line-height:1.55;font-variant-numeric:tabular-nums}
@@ -160,7 +153,7 @@ var(--x-line);border-radius:10px;background:var(--x-card);color:var(--x-ink);min
 .ccx-bars+details,.ccx-bars+*{margin-top:16px}
 
 /* dialog */
-.ccx-modal{position:fixed;inset:0;background:rgba(32,40,44,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px
+.ccx-modal{position:fixed;inset:0;background:var(--overlay);display:flex;align-items:flex-start;justify-content:center;padding:32px
 16px;z-index:1000;overflow-y:auto}
 .ccx-dialog{background:var(--x-card);color:var(--x-ink);border-radius:16px;box-shadow:0 18px 44px rgba(32,40,44,.25);width:min(640px,100%);padding:32px}
 .ccx-dialog h2{font-size:23px;margin-bottom:8px}
@@ -267,7 +260,6 @@ var(--x-line);padding-bottom:16px;margin-bottom:16px}
 .ccx-totals>div{padding:16px 16px 4px 0}
 .ccx-totals dt{font-size:12px;color:color-mix(in srgb,var(--cloud-white,#F5F8F7) 78%,var(--deep-ocean,#123B40))}
 .ccx-totals dd{margin:4px 0 0;font:600 23px/1.2 "Inter",sans-serif;color:var(--cloud-white,#F5F8F7);font-variant-numeric:tabular-nums}
-@media (prefers-color-scheme:dark){.ccx-cover{background:color-mix(in srgb,var(--cloud-white,#F5F8F7) 7%,var(--deep-ocean,#123B40))}}
 
 /* links styled as buttons; :is(#hubDashboard,...) matches the app's own link rule weight */
 :is(#hubDashboard,.ccx) a.ccx-btn{color:var(--x-on-accent);text-decoration:none;display:inline-block}
