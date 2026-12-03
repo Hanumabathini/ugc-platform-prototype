@@ -4,11 +4,11 @@
 
    Tier / feature map (strategy report, Deliverable 3 product spec +
    Deliverable 4 pricing, Dec 3 2026 — prices are test hypotheses):
-   - Creators: Free at launch (profile, applications, messages, handshakes —
-     everything a creator needs, free). Creator Pro is a month-4+ TEST gated
-     on proven hires: $29 US / ₹999/mo. Pro features = saved searches/alerts
-     + better portfolio presentation (first to test), profile insights later.
-     Creator Pro contributes $0 at launch by design.
+   - Creators (founder decision, 2026-12-03, overrides the strategy report):
+     Creator Free = community (profile, feed, network, messages, browse briefs).
+     Creator Pro = brand work (applying, offers, handshakes, deal tools, saved
+     searches, insights). Proposed $19–29/mo, not final. Verification and
+     search ranking are never paid.
    - Businesses: free first brief → Single Campaign $149 US / ₹1,999 India
      (ONE active brief) → Agency Seat $249 US / ₹9,999 India (multiple
      active briefs + advanced talent search + saved shortlists + shared
@@ -20,8 +20,8 @@
    Honesty rules (no fake checkout — Stripe is not wired):
    - An upgrade records the plan change locally and says so in plain copy:
      billing is wired at conversion; no payment is taken here.
-   - Creator Pro has NO buy button: it is a notify / waitlist path (Pro is
-     a later test, gated on proven hires), never a purchase.
+   - Creator Pro has no buy button: "Preview Creator Pro" records a local
+     preview with honest copy, never a purchase.
    - A locked feature always shows a CLEAR upgrade path to the Plans page —
      never a dead end, never a fake button, never "Payment setup is
      unavailable" (that string does not exist anywhere in the rebuild).
@@ -46,14 +46,14 @@
   var PLANS = {
     creator: {
       free: {
-        id: 'free', name: 'Creator, Free', price: 'Free',
-        blurb: 'Everything a creator needs at launch: profile, applications, messages and handshakes.',
-        features: ['Public profile with portfolio', 'Apply to live briefs (up to 5 a day)', 'Messages and Digital Handshakes', 'Rate calculator and usage ledger']
+        id: 'free', name: 'Creator Free', price: 'Free',
+        blurb: 'Your place in the community: profile, feed, network and messages. Browse every open brief.',
+        features: ['Public profile with portfolio', 'Home feed, Network and Messages', 'Browse every open brief', 'Rate calculator']
       },
       pro: {
-        id: 'pro', name: 'Creator Pro', price: '$29 US / ₹999 per month',
-        blurb: 'A month-4+ test, gated on proven hires. Saved searches and alerts first, better portfolio presentation next, profile insights later.',
-        features: ['Everything in Free, plus unlimited applications', 'Saved searches and alerts', 'Better portfolio presentation', 'Profile insights (when traffic makes them meaningful)']
+        id: 'pro', name: 'Creator Pro', price: '$19–29 a month',
+        blurb: 'Proposed price, not final. Where brand work happens: apply to briefs, agree terms and get paid.',
+        features: ['Apply to briefs and receive offers', 'Digital Handshake agreements', 'Deals, usage ledger and payment tracking', 'Saved searches and alerts', 'Profile insights (when traffic makes them meaningful)']
       }
     },
     business: {
@@ -167,9 +167,8 @@
       activeBriefs: rk === 'business' ? activeBriefsCount() : 0,
       hires: hiresCount(),
       applicationsToday: rk === 'creator' ? applicationsToday() : 0,
-      applicationsRemaining: rk === 'creator'
-        ? (tier === 'pro' ? Infinity : Math.max(0, FREE_APPLICATIONS_PER_DAY - applicationsToday()))
-        : Infinity,
+      /* meghana, 2026-12-03: Creator Free is the community; applying is Creator Pro. */
+      applicationsRemaining: rk === 'creator' ? (tier === 'pro' ? Infinity : 0) : Infinity,
       proWaitlist: !!doc.proWaitlist,
       proWaitlistedAt: doc.proWaitlistedAt || null,
       seats: Array.isArray(doc.seats) ? doc.seats : [],
@@ -208,13 +207,12 @@
   function canApply() {
     var p = getPlan();
     if (p.role !== 'creator') return true;
-    if (p.tier === 'pro') return true;
-    return p.applicationsRemaining > 0;
+    return p.tier === 'pro';
   }
   function applyBlockReason() {
     var p = getPlan();
     if (canApply()) return null;
-    return 'You have used your 5 free applications for today. Creator Pro (unlimited applications) is a later test — join the waitlist on the Plans page and we will tell you when it opens.';
+    return 'Applying to brand deals is part of Creator Pro. Creator Free is your place in the community; Creator Pro is where brand work happens. Billing is not live yet, so turning Pro on is a preview on this device and nothing is charged.';
   }
   function canAdvancedSearch() { var p = getPlan(); return p.role === 'business' && p.tier === 'agency'; }
   function canSavedSearches() { var p = getPlan(); return p.role === 'creator' && p.tier === 'pro'; }
@@ -272,6 +270,21 @@
     writeDoc(doc);
     return { ok: true, plan: getPlan() };
   }
+  /* Creator Pro preview: recorded locally with honest copy. No payment is taken. */
+  function upgradeCreator() {
+    var doc = readDoc();
+    doc.creatorTier = 'pro';
+    doc.creatorUpgradedAt = todayStr();
+    writeDoc(doc);
+    return { ok: true, plan: getPlan() };
+  }
+  function cancelCreator() {
+    var doc = readDoc();
+    doc.creatorTier = 'free';
+    doc.creatorUpgradedAt = null;
+    writeDoc(doc);
+    return { ok: true, plan: getPlan() };
+  }
   function joinProWaitlist() {
     var doc = readDoc();
     doc.proWaitlist = true;
@@ -313,6 +326,8 @@
     removeSeat: removeSeat,
     upgradeBusiness: upgradeBusiness,
     cancelBusiness: cancelBusiness,
+    upgradeCreator: upgradeCreator,
+    cancelCreator: cancelCreator,
     joinProWaitlist: joinProWaitlist,
     leaveProWaitlist: leaveProWaitlist,
     invoices: invoices,

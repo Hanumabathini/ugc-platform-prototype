@@ -1045,8 +1045,8 @@
      plan source), free-brief status, the upgrade path, invoices, cancel.
      Upgrades are recorded locally with honest copy — no Stripe checkout is
      wired, so no payment is taken here; billing is wired at conversion.
-     Creator Pro has no buy button: it is a waitlist (a month-4+ test gated
-     on proven hires). Locked features always link here, never to a dead end. */
+     Creator Pro (meghana, 2026-12-03) unlocks brand work; its button turns on
+     a local preview only, with honest copy. Locked features always link here, never to a dead end. */
   function planCard(plan, current, cta) {
     return '<article class="card plan"><h3>' + esc(plan.name) + '</h3><p class="price">' + esc(plan.price) + '</p><p>' + esc(plan.blurb) + '</p>' +
       '<ul>' + plan.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
@@ -1063,22 +1063,21 @@
     var head = '<div class="view-head"><h1>Plans &amp; billing</h1>' +
       '<p class="lede">' + (isBiz
         ? 'One paid side at launch: businesses. Your current plan is <b>' + esc(p.plan.name) + '</b> — ' + esc(p.plan.price) + '.'
-        : 'Creators are free at launch. Your current plan is <b>' + esc(p.plan.name) + '</b>' + (p.tier === 'pro' ? ' — ' + esc(p.plan.price) + '.' : ' — profile, applications, messages and handshakes, free.')) + '</p></div>';
+        : 'Belong for free. Go Pro when you are ready for brand work. Your current plan is <b>' + esc(p.plan.name) + '</b>' + (p.tier === 'pro' ? ' (preview on this device).' : ' — profile, feed, network and messages.')) + '</p></div>';
     if (!isBiz) {
       var pro = window.Plans.PLANS.creator.pro;
       return head +
-        '<section aria-labelledby="creatorPlans"><div class="section-head"><h2 id="creatorPlans">Creator plans</h2><p>Free now. Pro is a later test, gated on proven hires.</p></div><div class="plan-grid">' +
+        '<section aria-labelledby="creatorPlans"><div class="section-head"><h2 id="creatorPlans">Creator plans</h2><p>Creator Free is the community. Creator Pro is where you apply, agree terms and get paid. Verification and search ranking are never paid.</p></div><div class="plan-grid">' +
         planCard(window.Plans.PLANS.creator.free, p.tier === 'free', '<p><a class="btn ghost" href="#/campaigns">Browse live briefs</a></p>') +
         planCard(pro, p.tier === 'pro',
-          p.tier === 'pro' ? '<p class="small muted">Creator Pro is active on this account.</p>'
-          : p.proWaitlist ? '<p><span class="tag">You are on the waitlist</span></p><p class="small muted">Joined ' + esc(p.proWaitlistedAt || '') + '. We will tell you when Pro opens — after hires are proven. <button class="btn small ghost" type="button" data-pro-leave>Leave the waitlist</button></p>'
-          : '<p><button class="btn" type="button" data-pro-join>Join the Creator Pro waitlist</button></p><p class="small muted">No payment, no card — Pro is not for sale yet. Joining only says to tell you when it opens.</p>') +
+          p.tier === 'pro' ? '<p class="small muted">Previewing Creator Pro on this device. Nothing is charged.</p><p><button class="btn small ghost" type="button" data-pro-cancel>Switch back to Creator Free</button></p>'
+          : '<p><button class="btn" type="button" data-pro-upgrade>Preview Creator Pro</button></p><p class="small muted">Billing is not live yet, so nothing is charged. The preview is recorded on this device only.</p>') +
         '</div></section>' +
         '<section class="section" aria-labelledby="creatorUsage"><div class="section-head"><h2 id="creatorUsage">Your usage</h2></div>' +
-        '<div class="card"><div class="kv"><span>Applications today</span><b>' + p.applicationsToday + ' of ' + (p.tier === 'pro' ? 'unlimited' : window.Plans.FREE_APPLICATIONS_PER_DAY + ' free') + '</b></div>' +
+        '<div class="card"><div class="kv"><span>Applications today</span><b>' + (p.tier === 'pro' ? p.applicationsToday : 'Applying is part of Creator Pro') + '</b></div>' +
         '<div class="kv"><span>Completed hires (Digital Handshakes)</span><b>' + p.hires + '</b></div>' +
         '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — creators are paid directly by businesses</b></div>' +
-        '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. Creator Pro is a month-4+ test: it opens only once hires are proven, and joining the waitlist costs nothing.</p></div></section>';
+        '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. Creator Pro prices are proposals, not final.</p></div></section>';
     }
     var invoices = [];
     try { invoices = window.Plans.invoices() || []; } catch (e) {}
@@ -1122,6 +1121,10 @@
       try { window.Plans.cancelBusiness(); } catch (e) {}
       route(true);
     });
+    var pup = $('[data-pro-upgrade]', root);
+    if (pup) pup.addEventListener('click', function () { try { window.Plans.upgradeCreator(); } catch (e) {} route(true); });
+    var pcan = $('[data-pro-cancel]', root);
+    if (pcan) pcan.addEventListener('click', function () { try { window.Plans.cancelCreator(); } catch (e) {} route(true); });
     var join = $('[data-pro-join]', root);
     if (join) join.addEventListener('click', function () {
       try { window.Plans.joinProWaitlist(); } catch (e) {}
@@ -1496,7 +1499,7 @@
         planStrip = '<div class="card"><p style="margin:0"><strong>Your plan: ' + esc(pp.plan.name) + '</strong>, ' + esc(pp.plan.price) + ' — ' +
           (pp.role === 'business'
             ? (pp.freeBriefAvailable ? 'your first brief is still free.' : pp.tier === 'free' ? 'your free first brief has been used.' : pp.tier === 'single' ? '1 active brief at a time.' : 'multiple active briefs.') + ' ' + pp.activeBriefs + ' active brief' + (pp.activeBriefs === 1 ? '' : 's') + ', ' + pp.hires + ' hire' + (pp.hires === 1 ? '' : 's') + '.'
-            : pp.applicationsToday + ' application' + (pp.applicationsToday === 1 ? '' : 's') + ' today' + (pp.tier === 'pro' ? ' (unlimited on Pro)' : ' of 5 free') + ', ' + pp.hires + ' hire' + (pp.hires === 1 ? '' : 's') + '.') +
+            : (pp.tier === 'pro' ? pp.applicationsToday + ' application' + (pp.applicationsToday === 1 ? '' : 's') + ' today, ' + pp.hires + ' hire' + (pp.hires === 1 ? '' : 's') + '.' : 'applying to brand deals is part of Creator Pro.')) +
           ' <a href="#/plans">Plans &amp; billing</a></p></div>';
       }
     } catch (e) {}
@@ -1741,8 +1744,7 @@
           (pp.role === 'business'
             ? '<div class="kv"><span>Free first brief</span><b>' + (pp.freeBriefAvailable ? 'Still available' : 'Used') + '</b></div>' +
               '<div class="kv"><span>Active briefs</span><b>' + pp.activeBriefs + '</b></div>'
-            : '<div class="kv"><span>Applications today</span><b>' + pp.applicationsToday + (pp.tier === 'pro' ? ' (unlimited on Pro)' : ' of ' + window.Plans.FREE_APPLICATIONS_PER_DAY + ' free') + '</b></div>' +
-              (pp.proWaitlist ? '<div class="kv"><span>Creator Pro</span><b>On the waitlist</b></div>' : '')) +
+            : '<div class="kv"><span>Applications today</span><b>' + (pp.tier === 'pro' ? pp.applicationsToday : 'Applying is part of Creator Pro') + '</b></div>') +
           '<p style="margin:12px 0 0"><a href="#/plans">Plans &amp; billing</a></p></div></section>';
       }
     } catch (e) {}
