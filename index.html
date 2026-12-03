@@ -657,7 +657,27 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 
 /* Home: "every post leads with its point". One centered column; each post opens with a
    type kicker and a serif hook line, then the body, full-bleed photos and a quiet action row. */
-#feed .hf{max-width:640px;margin:0 auto;width:100%}
+#feed .hf{display:grid;grid-template-columns:minmax(0,720px);justify-content:start;gap:28px;width:100%;align-items:start}
+.hf-rail{display:none}
+@media(min-width:1180px){
+ #feed .hf{grid-template-columns:minmax(0,700px) 280px}
+ .hf-rail{display:flex;flex-direction:column;gap:16px;position:sticky;top:20px}
+}
+@media(min-width:1366px){#feed .hf{grid-template-columns:minmax(0,720px) 320px}}
+@media(min-width:1600px){#feed .hf{grid-template-columns:minmax(0,740px) 340px}}
+.hf-railcard{padding:18px 20px}
+.hf-railcard h3,.hf-rail .recblock h3{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:600;margin:0 0 8px}
+.hf-guide button{display:block;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px;line-height:1.45;color:var(--muted)}
+.hf-guide button b{display:block;color:var(--ink);font-size:14px;margin-bottom:1px}
+.hf-guide button:hover b,.hf-guide button.on b{color:var(--accent-deep)}
+.hf-guide button.on b::after{content:" · showing";font-weight:600;color:var(--muted);font-size:12px}
+.hf-guide-foot{font-size:13px;color:var(--muted);margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.hf-rail .recblock{padding:18px 20px 10px;margin:0;border-radius:16px}
+.hf-rail .recrow .avatar{width:44px!important;height:44px!important;font-size:15px!important}
+.hf-rail .recrow{flex-wrap:wrap;column-gap:12px}
+.hf-rail .recrow>div{flex:1 1 calc(100% - 56px)!important}
+.hf-rail .recrow .muted{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hf-rail .recrow .btn{margin:6px 0 0 56px}
 .hf-head{padding:6px 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line2)}
 .hf-head h1{font-size:38px;line-height:1.1;letter-spacing:-.015em;margin:2px 0 10px;text-wrap:balance}
 .hf-stand{font-size:16px;line-height:1.55;color:var(--muted);margin:0;max-width:600px}
@@ -726,7 +746,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 #feed .comments{border-top:1px solid var(--line)}
 #feed .recblock{padding:18px 20px 10px}
 #feed .recblock h3{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:600;margin:0 0 4px}
-@media(min-width:1440px){#feed .hf{max-width:700px}.hf-head h1{font-size:44px}.hf-stand{font-size:17px}#feed .pbody{font-size:16px}.hf-hook{font-size:23px}}
+@media(min-width:1440px){.hf-head h1{font-size:44px}.hf-stand{font-size:17px}#feed .pbody{font-size:16px}.hf-hook{font-size:23px}}
 @media(max-width:760px){.hf-head h1{font-size:31px}}
 @media(max-width:680px){
  .hf-topics,.hf-compose-acts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -1098,6 +1118,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 <!-- ================= HOME FEED ================= -->
 <section id="feed" class="page-section">
  <div class="hf">
+ <div class="hf-main">
   <header class="hf-head">
    <p class="eyebrow">Home · Your community</p>
    <h1>The people behind the content, and what they are building together</h1>
@@ -1129,6 +1150,16 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
   <div class="hf-topics" id="hfTopics" aria-label="Filter by kind of post"></div>
 
   <div id="postList"></div>
+ </div>
+ <aside class="hf-rail" aria-label="About this feed">
+  <div class="card hf-railcard">
+   <p class="eyebrow">How this feed works</p>
+   <h3>What belongs here</h3>
+   <div class="hf-guide" id="hfGuide"></div>
+   <p class="hf-guide-foot">Briefs and hiring live in <a href="#/campaigns">Find Deals</a>, so this feed stays about people.</p>
+  </div>
+  <div id="hfRailRec"></div>
+ </aside>
  </div>
 </section>
 
@@ -1680,6 +1711,9 @@ function renderHomeChrome(){const creator=role==='creator';
  const sel=document.getElementById('composerKind');if(sel){const v=sel.value;sel.innerHTML=composeKinds().map(k=>'<option value="'+k+'">'+POST_KINDS[k]+'</option>').join('');if(composeKinds().includes(v))sel.value=v}
  renderTopics()}
 function renderTopics(){const el=document.getElementById('hfTopics');if(!el)return;el.innerHTML=KIND_FILTERS.map(([k,l])=>'<button class="hf-topic'+(feedKind===k?' on':'')+'" aria-pressed="'+(feedKind===k)+'" onclick="setFeedKind(\''+k+'\')">'+l+'</button>').join('')}
+const KIND_GUIDE={story:'The process, places and people behind a piece of work.',lesson:'Something you learned that saves someone else time.',milestone:'A moment worth marking, big or small.',ask:'A real question, answered by people who have been there.',together:'Brands telling the story of a collaboration through the people in it.'};
+function renderGuide(){const el=document.getElementById('hfGuide');if(!el)return;el.innerHTML=Object.keys(KIND_GUIDE).map(k=>'<button class="'+(feedKind===k?'on':'')+'" aria-pressed="'+(feedKind===k)+'" onclick="setFeedKind(feedKind===\''+k+'\'?\'\':\''+k+'\')"><b>'+POST_KINDS[k]+'</b>'+KIND_GUIDE[k]+'</button>').join('')}
+const RAIL_MQ=window.matchMedia('(min-width:1180px)');
 function setFeedKind(k){feedKind=k;renderTopics();renderPosts()}
 function fmtText(t){return esc(t).replace(/#(\w+)/g,'<span class="hashtag">#$1</span>')}
 function badgeHTML(b){return b==='prem'?SVG_PREM:''} /* verification is not live: never render a verified badge */
@@ -1732,10 +1766,12 @@ function renderPosts(){
  if(feedKind)list=list.filter(p=>p.kind===feedKind);
  if(feedSort==='top')list=list.slice().sort((a,b)=>b.reactions-a.reactions);
  const el=document.getElementById('postList');
+ const rail=RAIL_MQ.matches;const rr=document.getElementById('hfRailRec');if(rr)rr.innerHTML=rail?recHTML():'';renderGuide();
  if(!list.length){el.innerHTML='<div class="card" style="padding:20px;text-align:center" ><b>Nothing here yet</b><p class="muted small">'+(feedKind?'Nothing like this in this view yet. Choose “All”, or be the first to share one.':'Follow creators and brands to fill your Network feed, or switch to “For you”.')+'</p></div>';return}
- let h='';list.forEach((p,i)=>{h+=postHTML(p);if(i===1&&!feedKind)h+=recHTML()});
+ let h='';list.forEach((p,i)=>{h+=postHTML(p);if(i===1&&!feedKind&&!rail)h+=recHTML()});
  el.innerHTML=h;
 }
+RAIL_MQ.addEventListener('change',()=>renderPosts());
 function refreshPost(id){const p=POSTS.find(x=>x.id===id);const node=document.getElementById('post-'+id);if(!p||!node)return;const tmp=document.createElement('div');tmp.innerHTML=postHTML(p);node.replaceWith(tmp.firstChild)}
 function expandPost(id,btn){const p=POSTS.find(x=>x.id===id);if(p){p.expanded=true;refreshPost(id)}}
 function hidePost(id){const p=POSTS.find(x=>x.id===id);if(p)p.hidden=true;renderPosts();toast('Post hidden — you will see fewer posts like this')}
