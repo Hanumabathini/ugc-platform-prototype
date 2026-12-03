@@ -15,6 +15,43 @@
       if(!u||!u.user||!u.user.id)throw new Error("Sign in required.");
       identity=id(u.user.id);return identity;
     }
+
+    const AGREEMENT_FIELDS="id,brief_id,creator_id,version,amount_minor,currency,deposit_minor,deposit_due_date,payment_due_days,deliverables,production_deadline,revision_allowance,extra_revision_fee_minor,usage,paid_usage_days,whitelisting,exclusivity,ai_and_likeness,cancellation_terms,dispute_procedure,terms_hash,agreement_acceptances(party,terms_hash)";
+    const HASH=/^[0-9a-f]{64}$/;
+    function whole(value,min,max){if(!/^\d+$/.test(String(value)))throw new Error("Enter a whole number.");const n=Number(value);if(!Number.isSafeInteger(n)||n<min||n>max)throw new Error("Number is outside the supported range.");return n;}
+    function required(value,max){const s=String(value||"").trim();if(!s||s.length>max)throw new Error("Complete all required terms.");return s;}
+    function parseTerms(v){
+      const m=String(v.amount||"").trim().match(/^(\d{1,7})(?:\.(\d{1,2}))?$/);
+      if(!m)throw new Error("Enter USD dollars with at most two decimals.");
+      const amount=Number(m[1])*100+Number((m[2]||"").padEnd(2,"0"));if(amount<1||amount>10000000000)throw new Error("Invalid amount.");
+      const deadline=String(v.deadline||"");
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(deadline)||!Number.isFinite(Date.parse(deadline))||new Date(deadline).toISOString().slice(0,10)!==deadline)throw new Error("Invalid production deadline.");
+      if(!["organic","paid","organic_and_paid"].includes(v.usage))throw new Error("Choose usage scope.");
+      return {amount_minor:amount,currency:"USD",payment_due_days:whole(v.payment_days,0,180),deliverables:required(v.deliverables,2000),production_deadline:deadline,revision_allowance:whole(v.revisions,0,20),usage:v.usage,paid_usage_days:v.usage==="organic"?null:whole(v.usage_days,1,3650),whitelisting:"not_permitted",ai_and_likeness:"not_permitted",cancellation_terms:required(v.cancellation,2000),dispute_procedure:required(v.dispute,2000)};
+    }
+    async function agreementsInbox(){
+      ready();
+      const rows=data(await client.from("agreement_versions").select(AGREEMENT_FIELDS).order("created_at",{ascending:false}).order("version",{ascending:false}).limit(50));
+      if(!Array.isArray(rows))throw new Error("Agreement access unavailable.");
+      const seen=new Set();
+      return rows.filter(row=>{
+        const pair=id(row.brief_id)+":"+id(row.creator_id);if(seen.has(pair))return false;seen.add(pair);return true;
+      }).map(row=>({...row,party:row.creator_id===identity?"creator":"business",accepted:Array.isArray(row.agreement_acceptances)?row.agreement_acceptances.filter(x=>x.terms_hash===row.terms_hash).map(x=>x.party):[]}));
+    }
+    async function proposalTargets(){
+      ready();
+      const rows=data(await client.from("invitations").select("id,brief_id,creator_id").eq("status","accepted").neq("creator_id",identity).order("created_at",{ascending:false}).limit(50));
+      if(!Array.isArray(rows))throw new Error("Accepted invitations are unavailable.");
+      return rows;
+    }
+    function proposeFromInvitation(invitation,raw){
+      if(!invitation)throw new Error("Pick an accepted invitation.");
+      return rpc("propose_agreement",{target_brief:id(invitation.brief_id),target_creator:id(invitation.creator_id),terms:parseTerms(raw)});
+    }
+    function acceptExact(agreement,hash){
+      if(typeof hash!=="string"||!HASH.test(hash))throw new Error("Reload the exact agreement before accepting.");
+      return rpc("accept_agreement",{target_agreement:id(agreement),quoted_hash:hash});
+    }
     function ready(){if(!identity)throw new Error("Sign in required.");}
     async function rpc(name,args){ready();return data(await client.rpc(name,args));}
     async function rows(table,agreement){
@@ -23,7 +60,7 @@
       return data(await q.order(table==="workroom_milestones"?"due_date":"occurred_at",{ascending:table==="workroom_milestones"}).order("id",{ascending:true}).limit(table==="workroom_milestones"?500:100));
     }
     return {
-      authenticate:authenticate,
+      authenticate:authenticate, agreementsInbox:agreementsInbox, proposalTargets:proposalTargets, proposeFromInvitation:proposeFromInvitation, acceptExact:acceptExact,
       list:function(offset){return rpc("workroom_list_agreements",{page_size:50,page_offset:offset||0});},
       agreement:async function(agreement){var a=await rpc("workroom_list_agreements",{target_agreement:id(agreement),page_size:1,page_offset:0});return a&&a[0]||null;},
       milestones:function(agreement){return rows("workroom_milestones",agreement);},
@@ -61,6 +98,7 @@
     };
   }
   function enabled(){return !!(root.CH_AUTH_CONFIG&&root.CH_AUTH_CONFIG.workroomEnabled===true);}
+  function offersEnabled(){return !!(root.CH_AUTH_CONFIG&&root.CH_AUTH_CONFIG.connectedAgreementsEnabled===true);}
   function mediaEnabled(){return !!(root.CH_AUTH_CONFIG&&root.CH_AUTH_CONFIG.workroomMediaEnabled===true);}
   var active=null;
   function stop(){
@@ -87,11 +125,24 @@
       return '<section class="ccx-card"><h2>Activity inbox</h2>'+(!rows.length?'<p class="ccx-empty">No counterpart updates on this page.</p>':rows.map(function(n){return '<div class="ccx-review"><p><a href="'+route+'/'+esc(n.agreement_id)+'">'+esc(n.milestone_title)+'</a> · '+esc(n.action)+' · '+esc(new Date(n.occurred_at).toLocaleString())+'</p>'+(n.is_read?'<span class="ccx-muted">Read</span>':'<button type="button" class="ccx-btn small ghost" data-cc-remote="read" data-id="'+esc(n.event_id)+'">Mark read</button>')+'</div>';}).join(""))+paging("notification",a.nOffset,rows.length)+'</section>';
     }
     function paging(type,offset,count){return '<div class="ccx-actions">'+(offset>0?'<button type="button" class="ccx-btn small ghost" data-cc-remote="'+type+'-prev">Previous</button>':"")+(count===50?'<button type="button" class="ccx-btn small ghost" data-cc-remote="'+type+'-next">Next</button>':"")+'</div>';}
-    function displayList(list,notifications){
+
+    function proposalPanel(list,targets){
+      const p='<section class="ccx-card"><h2>Agreement handoff</h2><p class="ccx-muted">Latest agreement per collaboration in the most recent 50 authorized versions. Both parties must accept the same version. This inbox does not handle amendments or creator counteroffers yet.</p>';
+      const fmt=(minor,currency)=>{try{const f=new Intl.NumberFormat("en-US",{style:"currency",currency});return f.format(Number(minor)/10**f.resolvedOptions().maximumFractionDigits)+" "+currency;}catch{return String(minor)+" minor units";}};
+      const rows=list.length?list.map(v=>{
+        const complete=v.accepted.includes("business")&&v.accepted.includes("creator");
+        const mine=v.accepted.includes(v.party);
+        const details=[["Compensation",fmt(v.amount_minor,v.currency)],["Deposit",fmt(v.deposit_minor,v.currency)+(v.deposit_due_date?" by "+v.deposit_due_date:"")],["Delivery",v.production_deadline],["Payment due days",v.payment_due_days],["Revisions included",v.revision_allowance],["Extra revision fee",fmt(v.extra_revision_fee_minor,v.currency)],["Usage",v.usage+(v.paid_usage_days?" · "+v.paid_usage_days+" days":"")],["Whitelisting",v.whitelisting],["AI and likeness",v.ai_and_likeness],["Exclusivity",v.exclusivity||"None"],["Cancellation",v.cancellation_terms],["Dispute process",v.dispute_procedure]];
+        return '<article class="ccx-review"><h3>Version '+esc(v.version)+' · '+(complete?"Both accepted":mine?"Waiting on the other party":"Your acceptance is pending")+'</h3><p>'+esc(v.deliverables)+'</p><dl>'+details.map(x=>'<div><dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd></div>').join("")+'</dl>'+(!complete&&!mine?'<form data-cc-remote-form="accept-offer" data-id="'+esc(v.id)+'" data-hash="'+esc(v.terms_hash)+'"><label><input type="checkbox" required> I accept the exact terms shown for this version.</label><button class="ccx-btn" type="submit">Accept this version</button></form>':"")+'</article>';
+      }).join(""):'<p class="ccx-empty">No authorized agreements yet.</p>';
+      const composer=targets.length?'<form data-cc-remote-form="propose"><h3>Send proposal to a creator</h3><div class="ccx-form-grid"><label>Accepted invitation <select name="invitation" required><option value="">Choose one</option>'+targets.map(t=>'<option value="'+esc(t.id)+'">Brief '+esc(t.brief_id.slice(0,8))+' · creator '+esc(t.creator_id.slice(0,8))+'</option>').join("")+'</select></label><label>Fee (USD) <input name="amount" type="number" min=".01" step=".01" required></label><label>Due date <input name="deadline" type="date" required></label><label>Payment due days <input name="payment_days" type="number" min="0" max="180" value="7" required></label><label>Revisions included <input name="revisions" type="number" min="0" max="20" value="1" required></label><label>Usage <select name="usage"><option value="organic">Organic</option><option value="paid">Paid ads</option><option value="organic_and_paid">Organic and paid</option></select></label><label>Paid usage days (if applicable) <input name="usage_days" type="number" min="1" max="3650"></label><label>Deliverables <textarea name="deliverables" maxlength="2000" required></textarea></label><label>Cancellation terms <textarea name="cancellation" maxlength="2000" required></textarea></label><label>Dispute procedure <textarea name="dispute" maxlength="2000" required></textarea></label></div><p>Creator is paid directly. This pilot does not grant whitelisting or AI/likeness use.</p><button class="ccx-btn" type="submit">Send proposal</button></form>':"";
+      return p+rows+composer+'</section>';
+    }
+    function displayList(list,notifications,offers,targets){
       var h='<section class="ccx-card"><h2>Executed agreements</h2><p class="ccx-muted">Only records authorized for your signed-in account are shown. The desk switch does not change permissions.</p>';
       h+=list.length?list.map(function(v){return '<div class="ccx-review"><b><a href="'+route+'/'+esc(v.agreement_id)+'">'+esc(v.title)+'</a></b><p>'+esc(v.party)+' · '+esc(v.due_date)+' · '+(v.can_write?"Can update work":"Read only")+'</p></div>';}).join(""):'<p class="ccx-empty">No executed agreements on this page.</p>';
       h+=paging("agreement",a.offset,list.length)+'</section>';
-      body(statusLine()+h+notifyList(notifications));
+      body(statusLine()+(offersEnabled()?proposalPanel(offers,targets):"")+h+notifyList(notifications));
     }
     function statusLine(){return '<p class="ccx-muted" role="status">'+(a.live?"Realtime connected":"Refreshing every 20 seconds; realtime connection not confirmed.")+'</p>';}
     function mediaPanel(v,assets){
@@ -140,8 +191,8 @@
           var result=await Promise.all([a.service.milestones(sub),a.service.events(sub),mediaEnabled()?a.service.media(sub):Promise.resolve([])]);
           if(current()&&seq===a.seq)displayDeal(v,result[0],result[1],notes,result[2]);
         }else{
-          var list=await a.service.list(a.offset);
-          if(current()&&seq===a.seq)displayList(list,notes);
+          var result=await Promise.all([a.service.list(a.offset),offersEnabled()?a.service.agreementsInbox():Promise.resolve([]),offersEnabled()?a.service.proposalTargets():Promise.resolve([])]);
+          if(current()&&seq===a.seq){a.offerTargets=result[2];displayList(result[0],notes,result[1],result[2]);}
         }
       }catch(e){if(current()&&seq===a.seq)fail();}
     }
@@ -174,6 +225,8 @@
       e.preventDefault();if(!f.reportValidity())return;
       var v=Object.fromEntries(new FormData(f)),action=f.dataset.ccRemoteForm;
       if(action==="media"&&mediaEnabled())return mutate(function(){return a.service.reserveAndUpload(sub,v.file);});
+      if(action==="accept-offer"&&offersEnabled())return mutate(function(){return a.service.acceptExact(f.dataset.id,f.dataset.hash);});
+      if(action==="propose"&&offersEnabled())return mutate(function(){var invitation=(a.offerTargets||[]).find(function(row){return row.id===v.invitation;});return a.service.proposeFromInvitation(invitation,v);});
       if(action==="add")return mutate(function(){return a.service.add(sub,v);});
       if(action==="block")return mutate(function(){return a.service.update(sub,f.dataset.id,"block",v.reason);});
     }
