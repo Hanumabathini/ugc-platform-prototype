@@ -321,7 +321,7 @@
     var f = D.findInvoice(id);
     if (!f || !f.d[role].local) return head("Invoice not found", "It may have been removed, or it belongs to the other workspace.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">Back</a>');
     var h = '<a class="ccx-back" href="#/workspace/' + key + '">← ' + (role === "creator" ? "Earnings and Invoices" : "Budget and Payments") + "</a>";
-    h += '<div class="ccx-actions ccx-doc-actions">' + U.btn("Print or save as PDF", "inv-print", { inv: id }) + U.btn("Download", "inv-download", { inv: id }, "ghost") + U.btn("Copy as text", "inv-copy", { inv: id }, "ghost") + '<a class="ccx-btn ghost" href="' + D.dealHref(role, f.d.id) + '">Open deal</a></div>';
+    h += '<div class="ccx-actions ccx-doc-actions">' + U.btn("Download PDF", "inv-pdf", { inv: id }) + U.btn("Print", "inv-print", { inv: id }, "ghost") + U.btn("Download HTML", "inv-download", { inv: id }, "ghost") + U.btn("Copy as text", "inv-copy", { inv: id }, "ghost") + '<a class="ccx-btn ghost" href="' + D.dealHref(role, f.d.id) + '">Open deal</a></div>';
     return h + D.invoiceDoc(f.d, f.i);
   }
   function invoiceHTML(id) {
@@ -833,6 +833,7 @@
       case "social-import": return U.form("Import social stats", "Upload a CSV with these columns: " + SOCIAL_COLS.join(", ") + ". One row per platform per date. Imported rows are labelled as imported.", [{ type: "note", label: "Platforms export analytics in their own layouts. Copy the numbers into the template columns first; the template is under Download template." }], "Choose file", function () { pickFile(importSocial); });
       case "social-template": return U.download("creator-hub-social-template.csv", SOCIAL_COLS.join(",") + "\n" + S.today() + ",Instagram,12000,10,85000,5100,\n", "text/csv");
       case "kit-copy": return U.copy(mediaKit()).then(function (ok) { U.toast(ok ? "Media kit copied." : "Copy is blocked in this browser. Select the text instead."); });
+      case "inv-pdf": var fp = D.findInvoice(el.dataset.inv); if (!root.PDFInvoice) return U.toast("The PDF writer did not load."); root.PDFInvoice.download("invoice-" + fp.i.number + ".pdf", D.invoicePdf(fp.d, fp.i)); return U.toast("Invoice " + fp.i.number + " downloaded as PDF.");
       case "inv-print": return printInvoice(el.dataset.inv);
       case "inv-download": var fi = D.findInvoice(el.dataset.inv); return U.download("invoice-" + fi.i.number + ".html", invoiceHTML(el.dataset.inv), "text/html");
       case "inv-copy": var fc = D.findInvoice(el.dataset.inv); return U.copy(D.invoiceText(fc.d, fc.i)).then(function (ok) { U.toast(ok ? "Invoice copied as text." : "Copy is blocked in this browser."); });

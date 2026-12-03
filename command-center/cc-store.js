@@ -61,7 +61,8 @@
         people: Object.assign(base.people, s.people || {}),
         creator: Object.assign(base.creator, s.creator || {}),
         business: Object.assign(base.business, s.business || {}),
-        deals: Array.isArray(s.deals) ? s.deals : []
+        deals: Array.isArray(s.deals) ? s.deals : [],
+        market: s.market && typeof s.market === "object" ? s.market : undefined
       };
     } catch (e) {
       try { root.localStorage.setItem(KEY + ".unreadable." + Date.now(), raw); } catch (e2) {}
