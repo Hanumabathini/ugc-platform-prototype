@@ -104,6 +104,25 @@ Rules the code enforces:
 All Deal Room reads and writes go through `js/deal-data.js`, which also documents the Supabase
 schema (tables, keys and row-level security) the local records map to.
 
+### Connected deals (real, shared record)
+
+`#/deal-room/live` and `#/deal-room/live/<briefId>/<creatorId>` run the narrow hiring flow on the
+shared Supabase database (project `creator-hub-beta`), not on this browser: the brand posts a brief
+(budget and currency, deliverables, deadline with time zone, usage), the creator applies, the brand
+invites, both sides accept the **same** agreement version (counteroffers and declines included,
+with whose turn it is), contacts unlock only after both accept and both choose to share, V1/V2
+deliveries are kept, approval writes private Work History, payment *reported* stays separate from
+*receipt confirmed*, a public card needs both approvals of the exact text, and rehire opens a new
+brief and invitation with fresh terms. Reads and writes go through `DealData.live` in
+`js/deal-data.js`; the UI is `js/deal-live.js`. Row-level security and server functions enforce
+access, roles and state, so an unrelated account gets no rows and cannot write.
+
+The schema is the reviewed one from the private `ugc-platform` repo (`supabase/migrations`,
+main 4d149aa) plus two additive migrations (`20261203060000_deal_room_connect.sql`,
+`20261203061000_revoke_trigger_function_execute.sql`). The other Deal Room pages are still the
+browser-only demo. When the visitor is signed out or the database is unreachable, the page says so
+and the demo keeps working.
+
 ## Profiles and onboarding
 
 - `#/profile` — your own profile (creator or business, follows the workspace switch)
@@ -187,7 +206,7 @@ page or component.
 
 | Area | Prototype (this repo) | Production (not here) |
 | --- | --- | --- |
-| Data | `localStorage` demo data, per browser | Supabase backend |
+| Data | `localStorage` demo data, per browser; **Connected deals** on Supabase (`creator-hub-beta`) | Supabase backend for every Deal Room page |
 | Auth | Real Supabase Auth (PKCE) | Same — already real |
 | Payments | None — direct pay only, nothing wired up | Direct pay only; no escrow, no payout processing, no commission |
 | Pricing enforcement | Founding Cohort hire cap (first 5 hires free); creators uncapped and free | Phase 2 subscriptions, not for sale yet |
@@ -204,6 +223,8 @@ node tests/responsive-design.e2e.js
 node tests/plans.e2e.js
 node tests/profiles.e2e.js
 node tests/cc-store.test.js && node tests/report-desk.test.js
+# Real backend, three real test accounts (credentials file kept outside the repo):
+LIVE_CREDS=/path/to/test-login.txt node tests/live-deal.e2e.js
 ```
 
 Set `BASE_URL` to test another host. Exits non-zero on the first failed check. Page errors fail
