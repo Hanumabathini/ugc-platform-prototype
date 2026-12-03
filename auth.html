@@ -1,194 +1,367 @@
 <!DOCTYPE html>
+
 <html lang="en">
+
 <head>
+
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F8F7">
+
 <meta name="referrer" content="no-referrer">
+
 <title>Sign in · Creator Hub</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/tokens.css">
+
 <link rel="stylesheet" href="css/auth.css">
+
 </head>
+
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
 <header class="au-top">
+
   <a class="au-brand" href="auth.html?view=login" aria-label="Creator Hub, sign in"><span class="au-logo" aria-hidden="true">CH</span><span class="au-name">Creator Hub</span></a>
+
 </header>
 
 <main class="au" id="main">
+
   <p class="notice" id="notConfigured" hidden><b>Sign-in isn't connected yet.</b>This page is waiting for the Creator Hub Supabase project to be linked, so accounts can't be created or opened here yet. Nothing you type is sent anywhere.</p>
 
   <!-- ============ Log in ============ -->
+
   <section class="au-view" id="view-login" hidden aria-labelledby="loginTitle">
-    <p class="kicker">Welcome back</p>
-    <h1 id="loginTitle">Pick up where your community left off.</h1>
-    <p class="standfirst">Your people, your conversations and the work you're building together are waiting.</p>
+
+    
+
+    <h1 id="loginTitle">Your next brief is waiting.</h1>
+
+    <p class="standfirst">Sign in to pick up your briefs, your shortlist, and every term you've agreed — all in one place.</p>
+
     <form id="loginForm" novalidate>
+
       <div class="field">
+
         <label for="loginEmail">Email</label>
+
         <input id="loginEmail" type="email" autocomplete="email" inputmode="email" required>
+
         <p class="field-err" id="loginEmailErr"></p>
+
       </div>
+
       <div class="field">
+
         <label for="loginPassword">Password</label>
+
         <div class="pw"><input id="loginPassword" type="password" autocomplete="current-password" required><button type="button" class="pw-toggle" aria-controls="loginPassword" aria-pressed="false">Show</button></div>
+
         <p class="field-err" id="loginPasswordErr"></p>
+
       </div>
+
       <p class="form-msg box" id="loginMsg" role="alert"></p>
+
       <button class="btn" type="submit" id="loginSubmit">Log in</button>
+
     </form>
+
     <hr class="rule">
+
     <p class="alt"><a href="auth.html?view=forgot">Forgot your password?</a></p>
+
     <p class="alt">New to Creator Hub? <a href="auth.html?view=signup">Create an account</a></p>
+
   </section>
 
   <!-- ============ Sign up, step 1: role ============ -->
+
   <section class="au-view" id="view-signup" hidden aria-labelledby="signupTitle">
-    <p class="kicker" id="signupKicker">Join Creator Hub · Step 1 of 2</p>
+
+    
+
     <h1 id="signupTitle">Who are you here as?</h1>
+
     <p class="standfirst" id="signupStandfirst">This decides the home you'll land in. Creators and businesses each get their own space, built for the work they do.</p>
 
     <form id="roleForm" novalidate>
+
       <fieldset class="roles">
+
         <legend class="label">I'm joining as</legend>
-        <label class="role"><input type="radio" name="role" value="creator"><span class="role-k">Creator</span><span class="role-t">I make content</span><span class="role-d">Build a body of work, meet people who make things like you, and find brands that fit your life.</span></label>
-        <label class="role"><input type="radio" name="role" value="business"><span class="role-k">Business</span><span class="role-t">I run a brand</span><span class="role-d">Meet the creators your customers already follow, and grow a community around what you make.</span></label>
+
+        <label class="role"><input type="radio" name="role" value="creator"><span class="role-k">Creator</span><span class="role-t">I make content</span><span class="role-d">Show your work, set your terms, and take briefs from brands that fit what you make.</span></label>
+
+        <label class="role"><input type="radio" name="role" value="business"><span class="role-k">Business</span><span class="role-t">I run a brand</span><span class="role-d">Post your first brief free, shortlist creators on agreed terms, and confirm each one with a Digital Handshake.</span></label>
+
       </fieldset>
+
       <p class="field-err" id="roleErr" role="alert"></p>
+
       <button class="btn" type="submit">Continue</button>
+
     </form>
 
     <!-- step 2: details -->
+
     <form id="signupForm" novalidate hidden>
+
       <div class="chosen"><span>Joining as a <b id="chosenRole">creator</b></span><button type="button" class="linkbtn" id="changeRole">Change</button></div>
+
       <div class="field">
+
         <label for="suName">Your name</label>
+
         <input id="suName" type="text" autocomplete="name" maxlength="80" required>
+
         <p class="hint">Shown on your profile. You can change it later.</p>
+
         <p class="field-err" id="suNameErr"></p>
+
       </div>
+
       <div class="field" id="companyField" hidden>
+
         <label for="suCompany">Brand or company name</label>
+
         <input id="suCompany" type="text" autocomplete="organization" maxlength="120">
+
         <p class="field-err" id="suCompanyErr"></p>
+
       </div>
+
       <div class="field">
+
         <label for="suEmail">Email</label>
+
         <input id="suEmail" type="email" autocomplete="email" inputmode="email" required>
+
         <p class="hint">We'll send a link to confirm it's yours.</p>
+
         <p class="field-err" id="suEmailErr"></p>
+
       </div>
+
       <div class="field">
+
         <label for="suPassword">Password</label>
+
         <div class="pw"><input id="suPassword" type="password" autocomplete="new-password" required aria-describedby="suRules"><button type="button" class="pw-toggle" aria-controls="suPassword" aria-pressed="false">Show</button></div>
+
         <ul class="rules" id="suRules" aria-label="Password rules">
+
           <li data-rule="len">At least 8 characters</li>
+
           <li data-rule="letter">At least one letter</li>
+
           <li data-rule="num">At least one number</li>
+
         </ul>
+
         <p class="field-err" id="suPasswordErr"></p>
+
       </div>
+
       <p class="form-msg box" id="signupMsg" role="alert"></p>
+
       <button class="btn" type="submit" id="signupSubmit">Create account</button>
+
     </form>
+
     <hr class="rule">
+
     <p class="alt">Already a member? <a href="auth.html?view=login">Log in</a></p>
+
   </section>
 
   <!-- ============ Check your email (after signup) ============ -->
+
   <section class="au-view" id="view-verify" hidden aria-labelledby="verifyTitle">
-    <p class="kicker">One more step</p>
+
+    
+
     <h1 id="verifyTitle">Check your email.</h1>
+
     <p class="standfirst">If <span class="email-chip" id="verifyEmail">that address</span> can be used for a new account, a confirmation link is on its way. Open it on this device to finish joining.</p>
+
     <ul class="steps">
+
       <li>The link works once and expires after a while. If it has expired, send a new one below.</li>
+
       <li>Nothing after a few minutes? Look in spam or promotions, and search for "Creator Hub".</li>
+
       <li>Typed the address wrong? <a href="auth.html?view=signup">Start again with a different email</a>.</li>
+
     </ul>
+
     <button class="btn ghost" type="button" id="resendBtn">Send the link again</button>
-    <p class="form-msg" id="resendMsg" role="status" style="margin-top:12px"></p>
+
+    <p class="form-msg" id="resendMsg" role="status" style="margin-top:16px"></p>
+
     <hr class="rule">
+
     <p class="alt">Already confirmed? <a href="auth.html?view=login">Log in</a></p>
+
   </section>
 
   <!-- ============ Forgot password ============ -->
+
   <section class="au-view" id="view-forgot" hidden aria-labelledby="forgotTitle">
-    <p class="kicker">Reset password</p>
+
+    
+
     <h1 id="forgotTitle">Let's get you back in.</h1>
+
     <p class="standfirst">Enter the email you joined with and we'll send a link to choose a new password.</p>
+
     <form id="forgotForm" novalidate>
+
       <div class="field">
+
         <label for="fgEmail">Email</label>
+
         <input id="fgEmail" type="email" autocomplete="email" inputmode="email" required>
+
         <p class="field-err" id="fgEmailErr"></p>
+
       </div>
+
       <p class="form-msg box" id="forgotMsg" role="alert"></p>
+
       <button class="btn" type="submit" id="forgotSubmit">Send reset link</button>
+
     </form>
+
     <div id="forgotDone" hidden>
+
       <p class="notice" role="status"><b>Check your email.</b>If an account uses <span class="email-chip" id="forgotEmailShown"></span>, a reset link is on its way. It works once and expires after a while. Nothing after a few minutes? Look in spam, then try again.</p>
+
     </div>
+
     <hr class="rule">
+
     <p class="alt"><a href="auth.html?view=login">Back to log in</a></p>
+
   </section>
 
   <!-- ============ Choose a new password (from the email link) ============ -->
+
   <section class="au-view" id="view-reset" hidden aria-labelledby="resetTitle">
-    <p class="kicker">Reset password</p>
+
+    
+
     <h1 id="resetTitle">Choose a new password.</h1>
+
     <p class="standfirst" id="resetStandfirst">Pick something you haven't used here before.</p>
+
     <form id="resetForm" novalidate>
+
       <div class="field">
+
         <label for="rsPassword">New password</label>
+
         <div class="pw"><input id="rsPassword" type="password" autocomplete="new-password" required aria-describedby="rsRules"><button type="button" class="pw-toggle" aria-controls="rsPassword" aria-pressed="false">Show</button></div>
+
         <ul class="rules" id="rsRules" aria-label="Password rules">
+
           <li data-rule="len">At least 8 characters</li>
+
           <li data-rule="letter">At least one letter</li>
+
           <li data-rule="num">At least one number</li>
+
         </ul>
+
         <p class="field-err" id="rsPasswordErr"></p>
+
       </div>
+
       <div class="field">
+
         <label for="rsConfirm">Confirm new password</label>
+
         <div class="pw"><input id="rsConfirm" type="password" autocomplete="new-password" required><button type="button" class="pw-toggle" aria-controls="rsConfirm" aria-pressed="false">Show</button></div>
+
         <p class="field-err" id="rsConfirmErr"></p>
+
       </div>
+
       <p class="form-msg box" id="resetMsg" role="alert"></p>
+
       <button class="btn" type="submit" id="resetSubmit">Save new password</button>
+
     </form>
+
     <div id="resetDone" hidden>
+
       <p class="notice" role="status"><b>Your password is changed.</b>Use it the next time you log in.</p>
+
       <a class="btn" href="index.html#/feed" id="resetContinue">Continue to Creator Hub</a>
+
     </div>
+
     <hr class="rule">
+
     <p class="alt"><a href="auth.html?view=login">Back to log in</a></p>
+
   </section>
 
   <!-- ============ Link problems (expired / already used) ============ -->
+
   <section class="au-view" id="view-link" hidden aria-labelledby="linkTitle">
-    <p class="kicker">Link not valid</p>
+
+    
+
     <h1 id="linkTitle">That link has expired or was already used.</h1>
+
     <p class="standfirst">Email links work once, for a limited time, and only in the browser where you asked for them. Here's how to carry on.</p>
+
     <ul class="steps">
+
       <li>Confirming a new account? Log in. If your email still needs confirming, you'll be offered a fresh link.</li>
+
       <li>Resetting your password? <a href="auth.html?view=forgot">Ask for a new reset link</a>.</li>
+
     </ul>
+
     <a class="btn" href="auth.html?view=login">Go to log in</a>
+
   </section>
 
   <!-- ============ Signing you in (after a confirmation link) ============ -->
+
   <section class="au-view" id="view-welcome" hidden aria-labelledby="welcomeTitle">
-    <p class="kicker">Email confirmed</p>
-    <h1 id="welcomeTitle">Welcome to the community.</h1>
+
+    
+
+    <h1 id="welcomeTitle">You're in.</h1>
+
     <p class="standfirst" id="welcomeText">Opening your home…</p>
+
     <a class="btn" href="index.html#/feed" id="welcomeContinue" hidden>Continue to Creator Hub</a>
+
   </section>
+
 </main>
 
-<footer class="au-foot">Creator Hub · a professional community for creators and the brands they work with</footer>
+<footer class="au-foot">Creator Hub, where brands hire creators on agreed terms</footer>
 
-<script src="js/vendor/supabase-js-2.119.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
+
 <script src="js/auth-config.js"></script>
+
 <script src="js/auth-client.js"></script>
+
 <script src="js/auth.js"></script>
+
 </body>
+
 </html>

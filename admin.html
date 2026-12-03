@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F8F7">
+<title>Platform admin · Creator Hub</title>
+<meta name="description" content="Creator Hub platform admin console: users, roles, invites, workspace settings, moderation, and audit log. Prototype — browser-local data only.">
+<!--
+  Platform admin console — NEW surface, separate from the Deal Room
+  (the surface at #/deal-room where job posts, applicants, shortlist,
+  messages, agreements, and tracking of active work and approvals live).
+  It never touches briefs, shortlists, messages, or the Digital Handshake;
+  those live in the Deal Room only.
+
+  Auth follows the repo pattern exactly (see js/auth-client.js and
+  js/auth-guard.js): Supabase Auth for identity, PKCE flow, fail-closed
+  redirect to auth.html when there is no session. Prototype data lives in
+  localStorage under the hub-admin- prefix.
+
+  PRODUCTION GATING — READ THIS: the localStorage hub-admin flag used here
+  is a prototype switch only. Production gating MUST be a Supabase
+  app_metadata admin claim checked server-side (and by Row Level Security);
+  a browser-local flag must never gate admin access in production. No
+  backend is invented here.
+-->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/admin.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<!--
+  Script order follows the repo exactly as in auth.html / index.html: the
+  Supabase vendor bundle (CDN, same pinned version) and js/auth-config.js
+  load BEFORE js/auth-client.js, and js/auth-guard.js loads in <head>
+  after auth-client.js.
+-->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.min.js"></script>
+<script src="js/auth-config.js"></script>
+<script src="js/auth-client.js"></script>
+<script src="js/auth-guard.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#admin-root">Skip to main content</a>
+<div class="admin-shell">
+
+  <header class="admin-sidebar">
+    <p class="admin-brand"><a href="index.html#/feed">Creator Hub</a></p>
+    <p class="admin-brand-note">Platform admin</p>
+    <nav class="admin-nav" aria-label="App">
+      <a href="index.html#/feed">Feed</a>
+      <a href="index.html#/network">Network</a>
+      <a href="index.html#/profile">Profile</a>
+      <a href="index.html#/deal-room">Deal Room</a>
+      <a href="admin.html" aria-current="page">Admin</a>
+    </nav>
+    <div class="admin-sidebar-foot">
+      <p class="admin-signed-in" id="admin-signed-in">Signing in&hellip;</p>
+      <button type="button" class="admin-btn admin-btn-quiet" data-auth-signout hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="admin-main" id="admin-root">
+    <h1>Platform admin</h1>
+    <p class="admin-lede">This console runs the platform itself: who can sign in, what each role may do, who is invited, how the workspace is configured, what gets moderated, and what happened, in order. It is a separate surface from the Deal Room, where job posts, applicants, shortlist, messages, agreements, and tracking of active work and approvals live. Everything here is prototype data stored in this browser only. There are no payments, no escrow, and no payout processing anywhere in Creator Hub; businesses and creators pay each other directly.</p>
+
+    <div class="admin-notice" id="admin-demo-notice" hidden>
+      <strong>Demo access.</strong> No account is signed in. You are seeing clearly labelled sample data only; nothing here is a real account.
+    </div>
+
+    <div class="admin-notice" id="admin-auth-note" hidden>
+      <strong>Sign-in required.</strong> <span id="admin-auth-note-text">This console needs a signed-in account. If you were just sent here, sign in and return.</span>
+    </div>
+
+    <nav class="admin-sections" aria-label="Admin sections">
+      <a href="#admin-users">Users</a>
+      <a href="#admin-roles">Roles &amp; permissions</a>
+      <a href="#admin-invites">Invites</a>
+      <a href="#admin-settings">Workspace settings</a>
+      <a href="#admin-moderation">Moderation</a>
+      <a href="#admin-audit">Audit log</a>
+    </nav>
+
+    <!-- Access denied: shown only when the prototype hub-admin flag is off. -->
+    <section class="admin-denied" id="admin-access-denied" hidden aria-labelledby="admin-denied-title">
+      <h2 id="admin-denied-title">Admin access is off</h2>
+      <p>The prototype admin flag (<code>hub-admin-enabled</code> in this browser&rsquo;s localStorage) is set to off, so this console is closed. Production gating is a Supabase <code>app_metadata</code> admin claim, not this flag.</p>
+      <button type="button" class="admin-btn" id="admin-reenable">Re-enable prototype admin access</button>
+      <p class="admin-fineprint">Prototype-only recovery. It only changes this browser&rsquo;s flag; it grants nothing on any server.</p>
+    </section>
+
+    <div id="admin-sections-wrap">
+      <!-- 1. Users -->
+      <section class="admin-section" id="admin-users" aria-labelledby="admin-users-title">
+        <h2 id="admin-users-title">Users</h2>
+        <p class="admin-section-intro">Every account in this prototype: the signed-in account first, then the seeded sample accounts. Sample rows are labelled <span class="admin-tag">Sample</span> and are fictional demo data. Search by name or email, or filter by role and status. Select a row to see the full record and change the account&rsquo;s role or status.</p>
+        <p class="admin-count" id="users-count" role="status"></p>
+        <div class="admin-filters">
+          <label class="admin-field admin-field-grow">Search users
+            <input type="search" id="user-search" name="q" placeholder="Name or email" autocomplete="off">
+          </label>
+          <label class="admin-field">Role
+            <select id="user-role-filter">
+              <option value="">All roles</option>
+              <option value="creator">Creator</option>
+              <option value="business">Business</option>
+              <option value="none">No role set</option>
+            </select>
+          </label>
+          <label class="admin-field">Status
+            <select id="user-status-filter">
+              <option value="">All statuses</option>
+              <option value="active">Active</option>
+              <option value="invited">Invited</option>
+              <option value="suspended">Suspended</option>
+            </select>
+          </label>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="users-table">
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Signed up</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+        <aside class="admin-detail" id="user-detail" hidden aria-labelledby="user-detail-title">
+          <div class="admin-detail-head">
+            <h3 id="user-detail-title">Account detail</h3>
+            <button type="button" class="admin-btn admin-btn-quiet" id="user-detail-close">Close</button>
+          </div>
+          <dl class="admin-detail-list" id="user-detail-body"></dl>
+          <div class="admin-detail-actions">
+            <label class="admin-field">Role
+              <select id="user-detail-role">
+                <option value="creator">Creator</option>
+                <option value="business">Business</option>
+              </select>
+            </label>
+            <button type="button" class="admin-btn" id="user-detail-save-role">Save role</button>
+            <button type="button" class="admin-btn" id="user-detail-toggle-status">Suspend account</button>
+          </div>
+          <p class="admin-fineprint" id="user-detail-note"></p>
+          <h4>Recent events for this account</h4>
+          <ul class="admin-mini-log" id="user-detail-log"></ul>
+        </aside>
+      </section>
+
+      <!-- 2. Roles & permissions -->
+      <section class="admin-section" id="admin-roles" aria-labelledby="admin-roles-title">
+        <h2 id="admin-roles-title">Roles &amp; permissions</h2>
+        <p class="admin-section-intro">There are two roles, and only two. A role is chosen at signup and stored in the account&rsquo;s Supabase <code>user_metadata</code>; the admin changes it in the Users section above, and every change is written to the audit log. A role is never granted by a UI switch.</p>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="roles-table">
+            <thead>
+              <tr><th scope="col">Role</th><th scope="col">Chosen at</th><th scope="col">Can do</th><th scope="col">Cannot do</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Creator</th>
+                <td>Signup</td>
+                <td>Build a public profile; apply to briefs; sign off a Digital Handshake when work is agreed.</td>
+                <td>Post briefs; shortlist or invite creators; see the Deal Room.</td>
+              </tr>
+              <tr>
+                <th scope="row">Business</th>
+                <td>Signup</td>
+                <td>Post briefs; review applications; shortlist and invite creators; sign off a Digital Handshake when terms are agreed.</td>
+                <td>Apply to briefs as a creator; hold a creator profile for hire.</td>
+              </tr>
+              <tr>
+                <th scope="row">Admin</th>
+                <td>Platform claim, not signup</td>
+                <td>Everything on this console: users, roles, invites, settings, moderation, audit log.</td>
+                <td>Act inside the Deal Room as a business or creator; touch payments (there are none to touch).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="admin-contract" id="role-contract">
+          <h3>How roles are enforced</h3>
+          <ol>
+            <li><strong>Source of truth.</strong> The role is read from the signed-in session&rsquo;s <code>user_metadata.role</code> through <code>CH_AUTH.appRole()</code> (<code>creator</code> stays <code>creator</code>; <code>business</code> is shown in the app as <code>brand</code>). Nothing else in the app may invent a role.</li>
+            <li><strong>The Creator / Business toggle is a testing switch only.</strong> It changes which layout is previewed in the browser. It must never grant a role, unlock a surface, or be read as the account&rsquo;s role. Any surface that needs a role checks <code>user_metadata</code>, not the toggle.</li>
+            <li><strong>Changing a role.</strong> Saving a new role here updates the prototype record and the audit log. For the signed-in account it also attempts a <code>user_metadata</code> update through Supabase Auth, and reports whether that succeeded. For sample accounts there is no real account to update, so only the prototype record changes. In production, role changes go through a server-side admin function; the browser never writes roles directly.</li>
+            <li><strong>Real enforcement is server-side.</strong> Hiding a screen is not protection. What actually protects data is Row Level Security on the Supabase tables, which checks the signed-in user on every request.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 3. Invites -->
+      <section class="admin-section" id="admin-invites" aria-labelledby="admin-invites-title">
+        <h2 id="admin-invites-title">Invites</h2>
+        <p class="admin-section-intro">Invite codes bring new accounts in with a role already attached. A code is valid for seven days from creation. Revoking a code stops it being used; it does not close any account created with it. Invite codes are prototype-only and stored in this browser.</p>
+        <p class="admin-count" id="invites-count" role="status"></p>
+        <form class="admin-form-row" id="invite-form">
+          <label class="admin-field">Role for the invite
+            <select id="invite-role">
+              <option value="creator">Creator</option>
+              <option value="business">Business</option>
+            </select>
+          </label>
+          <label class="admin-field admin-field-grow">Note (optional, shown to the admin only)
+            <input type="text" id="invite-note" placeholder="e.g. For the Glowlab pilot" maxlength="120" autocomplete="off">
+          </label>
+          <button type="submit" class="admin-btn">Generate invite code</button>
+        </form>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="invites-table">
+            <thead>
+              <tr><th scope="col">Code</th><th scope="col">Role</th><th scope="col">Note</th><th scope="col">Created</th><th scope="col">Expires</th><th scope="col">Status</th><th scope="col"><span class="admin-visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody id="invites-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Workspace & account settings -->
+      <section class="admin-section" id="admin-settings" aria-labelledby="admin-settings-title">
+        <h2 id="admin-settings-title">Workspace &amp; account settings</h2>
+        <p class="admin-section-intro">Platform-wide settings for the workspace. Saving a change writes a <code>settings.update</code> entry to the audit log.</p>
+        <form class="admin-form" id="settings-form">
+          <label class="admin-field">Platform name
+            <input type="text" id="set-platform-name" maxlength="80" required>
+          </label>
+          <label class="admin-field">Support email
+            <input type="email" id="set-support-email" maxlength="120" required>
+          </label>
+          <label class="admin-field">Default currency
+            <select id="set-currency">
+              <option value="USD">USD ($)</option>
+              <option value="INR">INR (₹)</option>
+            </select>
+          </label>
+          <label class="admin-field">Default region
+            <select id="set-region">
+              <option value="US">United States</option>
+              <option value="IN">India</option>
+            </select>
+          </label>
+          <label class="admin-check">
+            <input type="checkbox" id="set-free-first">
+            <span>Free first brief for businesses <span class="admin-fineprint">— when on, a business&rsquo;s first brief costs nothing; after that, a Single Campaign costs $149 in the US and ₹1,999 in India.</span></span>
+          </label>
+          <div class="admin-pricing">
+            <h3>Business pricing at launch</h3>
+            <p>Free first brief, then Single Campaign $149 US / ₹1,999 India, then Agency Seat $249 US / ₹9,999 India for several briefs at once. Creator Pro ($29 US / ₹999/mo) is a month-4+ test, gated on proven hires, and is not sold at launch. Creators stay free at launch, up to 5 applications a day. No commission: businesses pay creators directly, and Creator Hub never processes a payout.</p>
+          </div>
+          <div class="admin-form-actions">
+            <button type="submit" class="admin-btn">Save settings</button>
+            <p class="admin-status" id="settings-saved" role="status"></p>
+          </div>
+        </form>
+        <div class="admin-contract">
+          <h3>Prototype admin access</h3>
+          <p>This console is gated by a localStorage flag (<code>hub-admin-enabled</code>) that defaults on for the signed-in owner account in this prototype. Turning it off closes this console until it is turned back on. Production gating must be a Supabase <code>app_metadata</code> admin claim — see the note at the top of this page and in <code>js/admin.js</code>.</p>
+          <label class="admin-check">
+            <input type="checkbox" id="admin-flag-toggle" checked>
+            <span>Admin console enabled (prototype flag)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 5. Moderation -->
+      <section class="admin-section" id="admin-moderation" aria-labelledby="admin-moderation-title">
+        <h2 id="admin-moderation-title">Moderation</h2>
+        <p class="admin-section-intro">Flagged posts, briefs, and profiles, oldest first. Every action — hide, remove, restore — is written to the audit log. Hiding keeps the item out of public views while it is reviewed; removing takes it down; restoring returns a hidden or removed item. In this prototype the actions update the flag record in this browser; in production they must act on the real content row.</p>
+        <p class="admin-count" id="flags-count" role="status"></p>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="flags-table">
+            <thead>
+              <tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col">Reason</th><th scope="col">Reported</th><th scope="col">Status</th><th scope="col"><span class="admin-visually-hidden">Actions</span></th></tr>
+            </thead>
+            <tbody id="flags-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Audit log -->
+      <section class="admin-section" id="admin-audit" aria-labelledby="admin-audit-title">
+        <h2 id="admin-audit-title">Audit log</h2>
+        <p class="admin-section-intro">An append-only record of admin actions and key app events: signups, brief publishes, Digital Handshake sign-offs, role changes, invites, moderation, and settings changes. Entries are never edited or deleted from this console; the log keeps the newest 500 entries. App pages record events by calling <code>window.CH_ADMIN_LOG(type, detail)</code> when this console&rsquo;s script is loaded; in production this log moves server-side.</p>
+        <p class="admin-count" id="audit-count" role="status"></p>
+        <div class="admin-filters">
+          <label class="admin-field">Event type
+            <select id="audit-type-filter">
+              <option value="">All event types</option>
+            </select>
+          </label>
+          <label class="admin-field admin-field-grow">Search the log
+            <input type="search" id="audit-search" name="q" placeholder="Actor, detail, or event type" autocomplete="off">
+          </label>
+          <button type="button" class="admin-btn" id="audit-export">Export log as JSON</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="audit-table">
+            <thead>
+              <tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Detail</th></tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="js/admin.js"></script>
+</body>
+</html>
