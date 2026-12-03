@@ -22,8 +22,8 @@
     --x-strong:var(--aqua-splash,#85CED1);--x-on-strong:var(--deep-ocean,#123B40);--x-link:var(--aqua-splash,#85CED1);
     --x-shadow:0 1px 2px rgba(32,40,44,.3),0 8px 24px -12px rgba(32,40,44,.5)}
 }
-#ccExtra{padding:0}
-.ccx{background:var(--x-bg);padding:20px 24px 40px;font-size:14px;line-height:1.5;min-height:60vh}
+#workspace #ccExtra{padding:0}
+.ccx{background:var(--x-bg);padding:20px 24px 40px;font-size:14px;line-height:1.5}
 .ccx *{box-sizing:border-box}
 .ccx a{color:var(--x-link);text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px}
 .ccx a:hover{text-decoration-color:currentColor}
@@ -32,7 +32,7 @@
 .ccx h2{font-size:21px;line-height:1.2}
 .ccx h3{font-size:15px;font-weight:700;margin:0;color:var(--x-ink)}
 .ccx p{margin:0 0 8px}
-.ccx-banner{font-size:12.5px;color:var(--x-muted);border:1px solid var(--x-line);border-radius:12px;padding:8px 12px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--x-card)}
+.ccx-banner{font-size:12.5px;color:var(--x-muted);border:1px solid var(--x-line);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--x-card)}
 .ccx-banner b{color:var(--x-ink)}
 .ccx-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:18px}
 .ccx-eyebrow{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--x-muted);margin:0 0 4px}
@@ -204,10 +204,10 @@
 .ccx-ledger dd{margin:0;font-variant-numeric:tabular-nums;font-weight:700;font-size:16px;text-align:right;white-space:nowrap}
 .ccx-ledger.ccx-plain dd{font-size:13.5px;font-weight:600;white-space:pre-line;max-width:60%}
 .ccx-invlist .ccx-inv-amt{font-weight:700;font-variant-numeric:tabular-nums}
-.ccx-portfolio{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.ccx-portfolio{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
 .ccx-portfolio figure,.ccx-work figure{margin:0}
-.ccx-frame{aspect-ratio:9/16;max-height:260px;width:100%;background:var(--deep-ocean,#123B40);color:var(--aqua-splash,#85CED1);border-radius:12px;display:flex;align-items:flex-end;padding:12px;font:700 11px/1 "Inter",sans-serif;letter-spacing:.1em}
-.ccx-portfolio figure:nth-child(2n) .ccx-frame,.ccx-work figure:nth-child(2n) .ccx-frame{background:var(--muted-teal,#397D80);color:var(--cloud-white,#F5F8F7)}
+.ccx-frame{aspect-ratio:9/16;max-height:220px;width:100%;background:var(--muted-teal,#397D80);color:var(--cloud-white,#F5F8F7);border:1px solid var(--x-line);border-radius:12px;display:flex;align-items:flex-end;padding:12px;font:700 11px/1 "Inter",sans-serif;letter-spacing:.1em}
+.ccx-portfolio figure:nth-child(2n) .ccx-frame,.ccx-work figure:nth-child(2n) .ccx-frame{background:var(--deep-ocean,#123B40);color:var(--aqua-splash,#85CED1)}
 .ccx-portfolio figcaption,.ccx-work figcaption{display:flex;flex-direction:column;gap:3px;margin-top:8px;font-size:13.5px;align-items:flex-start}
 .ccx-tpl{border-top:1px solid var(--x-line);padding:12px 0}
 .ccx-social{border-top:1px solid var(--x-line);padding:12px 0 16px}
@@ -224,10 +224,11 @@
 .ccx-invoice .ccx-kicker{margin-top:14px}
 
 /* ===== STUDIO PROFILE SHELL: a Deep Ocean cover with identity, pulse and tabs; the module sits below ===== */
-.ccx{padding:0}
-.ccx-page{padding:22px 32px 40px;max-width:1180px;margin:0 auto}
+/* the app has its own .creator{padding} rule; the Command Center sets its own spacing */
+.ccx,.ccx.creator,.ccx.business{padding:0;transition:none}
+.ccx-page{padding:18px 24px 28px;max-width:1180px;margin:0 auto}
 .ccx-cover{background:var(--deep-ocean,#123B40);color:var(--cloud-white,#F5F8F7);border-bottom:1px solid var(--x-line)}
-.ccx-cover-in{max-width:1180px;margin:0 auto;padding:26px 32px 0}
+.ccx-cover-in{max-width:1180px;margin:0 auto;padding:22px 24px 0}
 .ccx-cover .ccx-kicker{color:var(--aqua-splash,#85CED1)}
 .ccx-cover h1{color:var(--cloud-white,#F5F8F7);font-size:34px;line-height:1.1;margin:0}
 .ccx-cover-name{font:600 24px/1.15 "Newsreader",Georgia,serif;color:var(--cloud-white,#F5F8F7);margin:0}
@@ -256,10 +257,10 @@
 :is(#hubDashboard,.ccx) a.ccx-btn.ghost:hover{color:var(--x-link)}
 
 /* page headings inside the body */
-.ccx-head{margin-bottom:20px}
+.ccx-head{margin-bottom:14px}
 .ccx-head-text{min-width:0;flex:1}
 .ccx-page>.ccx-head h1{font-size:30px}
-.ccx-section,.ccx-block{margin:0 0 28px}
+.ccx-section,.ccx-block{margin:0 0 20px}
 .ccx-section>h2,.ccx-block>h2{margin-bottom:10px}
 .ccx-block .ccx-sec-head{border-bottom:1px solid var(--x-line);padding-bottom:8px;margin-bottom:14px}
 .ccx-block .ccx-sec-head a{font-size:13px}
@@ -295,7 +296,6 @@
 .ccx-camp .ccx-ledger{margin-top:8px}
 
 /* creator module pages read as one comfortable column; business pages use the full width for tables */
-.ccx.creator:not(.home) .ccx-page{max-width:820px}
 .ccx.creator .ccx-page>.ccx-head .ccx-sub{font-size:16px;line-height:1.55;color:var(--x-ink)}
 .ccx.creator .ccx-section>h2{font-size:22px;border-top:2px solid var(--x-ink);padding-top:10px}
 .ccx.creator .ccx-strip{display:block;background:none;border:0;border-top:1px solid var(--x-line);border-radius:0;box-shadow:none}
@@ -315,6 +315,13 @@
 .ccx-band-amt{font-size:12.5px;font-variant-numeric:tabular-nums}
 .ccx-band button:focus-visible{outline:2px solid var(--x-accent);outline-offset:-2px}
 
+/* module pages: on wide screens, short sections sit side by side so empty states don't stack into blank space;
+   sections that hold a table, portfolio, chart, invoice or figures keep the full width */
+@media (min-width:1001px){
+  .ccx:not(.home) .ccx-page{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start;grid-auto-flow:row dense}
+  .ccx:not(.home) .ccx-page>*{grid-column:1 / -1}
+  .ccx:not(.home) .ccx-page>:is(.ccx-section,.ccx-block,.ccx-card):not(:has(.ccx-table-wrap,.ccx-invlist,.ccx-portfolio,.ccx-invoice,.ccx-bars,.ccx-band,.ccx-strip,.ccx-board,.ccx-timeline li:nth-child(3))){grid-column:auto}
+}
 @media (max-width:1000px){
   .ccx-cols{grid-template-columns:1fr}
   .ccx-totals{grid-template-columns:repeat(3,1fr)}

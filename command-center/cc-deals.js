@@ -143,6 +143,25 @@
       "<p>Payment due " + esc(a ? a.terms.paymentDueDays + " days after invoice (" + U.date(i.dueOn) + ")" : U.date(i.dueOn)) + "." + (pf.lateFee ? " " + esc(pf.lateFee) + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usageMonths ? " The usage licence starts once this payment is received." : "") + "</p>" +
       '<p class="ccx-muted">Collaboration: ' + esc(d.title) + " · " + esc(d.business.name) + "</p></article>";
   }
+  /* The same invoice as data for the PDF writer (js/pdf-invoice.js). */
+  function invoicePdf(d, i) {
+    var pf = profile(), a = S.agreed(d);
+    var lines = i.lines && i.lines.length ? i.lines : [{ label: i.kind, amountCents: i.amountCents }];
+    var meta = [["Issued", U.date(i.issuedOn)], ["Due", U.date(i.dueOn)]];
+    if (i.deliveredOn) meta.push(["Delivered", U.date(i.deliveredOn)]);
+    if (i.poRef) meta.push(["PO / reference", i.poRef]);
+    meta.push(["Collaboration", d.title]);
+    var totals = [["Subtotal", S.fmt(i.amountCents)]];
+    if (i.taxBp) totals.push(["Tax " + (i.taxBp / 100) + "%", S.fmt(i.taxCents)]);
+    totals.push(["Total due", S.fmt(gross(i)), true]);
+    return { title: "Invoice", number: i.number, meta: meta,
+      from: [pf.legalName || d.creator.name, pf.address || "", pf.taxId ? "Tax ID " + pf.taxId : ""].filter(Boolean).join("\n"),
+      billTo: i.billTo || d.business.name,
+      lines: lines.map(function (l) { return { label: l.label, amount: S.fmt(l.amountCents) }; }), totals: totals,
+      notes: ["Payment: " + (pf.payment || "payment details not added yet") + ".",
+        "Payment due " + (a ? a.terms.paymentDueDays + " days after invoice (" + U.date(i.dueOn) + ")" : U.date(i.dueOn)) + "." + (pf.lateFee ? " " + pf.lateFee + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usageMonths ? " The usage licence starts once this payment is received." : ""),
+        d.business.name + " pays " + d.creator.name + " directly. Creator Hub does not hold or move money."] };
+  }
   function invoiceText(d, i) {
     var div = document.createElement("div"); div.innerHTML = invoiceDoc(d, i).replace(/<br>/g, "\n").replace(/<\/(p|tr|h2|div)>/g, "\n").replace(/<\/td><td/g, "\t</td><td");
     var n = div.querySelector(".ccx-form-note"); if (n) n.remove();
@@ -155,7 +174,7 @@
     var camp = d.campaignId ? S.state.business.campaigns.filter(function (c) { return c.id === d.campaignId; })[0] : null;
     var ns = nextStep(d, role);
     var h = '<a class="ccx-back" href="#/workspace/' + (role === "creator" ? "my-deals" : "manage-deals") + '">← All ' + (role === "creator" ? "deals" : "deals") + "</a>";
-    h += '<header class="ccx-head"><div><p class="ccx-eyebrow">' + esc(d.creator.name) + " × " + esc(d.business.name) + (camp && role === "business" ? ' · <a href="#/workspace/campaigns/' + esc(camp.id) + '">' + esc(camp.name) + "</a>" : "") + "</p><h1>" + esc(d.title) + "</h1></div>" + U.pill(st.label, st.key) + "</header>";
+    h += '<header class="ccx-head"><div><p class="ccx-eyebrow">' + esc(d.creator.name) + " × " + esc(d.business.name) + (camp && role === "business" ? ' · <a href="#/workspace/campaigns/' + esc(camp.id) + '">' + esc(camp.name) + "</a>" : "") + "</p><h1>" + esc(d.title) + "</h1></div>" + '<div class="ccx-actions">' + U.pill(st.label, st.key) + U.btn("Message " + d[them].name, "deal-message", { id: d.id }, "small ghost") + "</div></header>";
     if (!d[them].local) h += '<p class="ccx-note">' + esc(d[them].name) + " is not on this device. Their steps can be recorded by you and are marked “recorded by you” in the activity log.</p>";
     else h += '<p class="ccx-note">This record is shared with your ' + (them === "creator" ? "Creator" : "Business") + " Command Center on this device. Switch workspace to act as the other party.</p>";
     h += '<section class="ccx-card ccx-next"><div><h3>Next step</h3><p>' + esc(ns.text) + "</p></div>" + (ns.act ? U.btn(ns.act[0], "deal-" + ns.act[1], { id: d.id }) : "") + "</section>";
@@ -241,6 +260,7 @@
   function act(name, el, role) {
     var d = find(el.dataset.id); if (!d) return;
     var them = S.other(role), today = S.today();
+    if (name === "deal-message") { if (root.CCBridge) root.CCBridge.openDealThread(d.id); return; }
     if (name === "deal-propose") return proposeForm(d, role);
     if (name === "deal-renew") {
       var a = S.agreed(d), t = JSON.parse(JSON.stringify(a.terms)); t.usageMonths = (t.usageMonths || 0) + 3;
@@ -299,7 +319,7 @@
       var usageLeft = Math.max(0, Math.min(ag2.terms.usageFeeCents, mm.notInvoiced));
       var prodAmt = depositFirst ? ag2.terms.depositCents : Math.max(0, mm.notInvoiced - usageLeft);
       return U.form(role === "creator" ? "Create invoice" : "Record invoice received", "Contracted " + S.fmt(mm.contracted) + ", already invoiced " + S.fmt(mm.invoiced) + ". Amounts are before tax.", [
-        { key: "number", label: "Invoice number", type: "text", value: "INV-" + String(S.state.deals.reduce(function (t, x) { return t + x.invoices.length; }, 0) + 1).padStart(4, "0"), required: true, half: true },
+        { key: "number", label: "Invoice number", type: "text", value: root.Market ? root.Market.nextInvoiceNumber(d.creator.name) : "INV-" + String(S.state.deals.reduce(function (t, x) { return t + x.invoices.length; }, 0) + 1).padStart(4, "0"), required: true, half: true, help: "Unique to this creator. Each number can be used once." },
         { key: "kind", label: "Type", type: "select", options: ["Deposit", "Final payment", "Extra revisions", "Licensing renewal", "Other"], value: depositFirst ? "Deposit" : "Final payment", half: true },
         { key: "billTo", label: "Bill to (brand's legal name and billing address)", type: "textarea", value: d.billTo || d.business.name },
         { key: "poRef", label: "PO or campaign reference", type: "text", value: d.poRef || "", half: true, help: "Many finance teams cannot pay without it." },
@@ -312,6 +332,8 @@
       ], "Save invoice", function (v) {
         var amount = v.lineProd + v.lineUsage;
         if (amount <= 0) return "Enter an amount above $0.";
+        var num = String(v.number || "").trim();
+        if (S.state.deals.some(function (x) { return x.creator.name === d.creator.name && x.invoices.some(function (j) { return j.number.toLowerCase() === num.toLowerCase(); }); })) return "Invoice " + num + " already exists for " + d.creator.name + ". Each invoice needs its own number.";
         if (!/^\d+(\.\d{1,2})?$/.test(String(v.taxRate || "0"))) return "Tax rate: enter a number like 0, 8 or 8.25.";
         if (v.kind !== "Extra revisions" && v.kind !== "Licensing renewal" && v.kind !== "Other" && amount > mm.notInvoiced) return "That is more than the " + S.fmt(mm.notInvoiced) + " not yet invoiced under the accepted agreement.";
         if (v.due < v.issued) return "The due date is before the issue date.";
@@ -368,7 +390,7 @@
     } else {
       var names = [["local", st.people.creator + " (your creator workspace on this device)"]].concat(st.business.roster.map(function (r) { return [r.id, r.name]; })).concat([["new", "Someone not in the roster…"]]);
       fields.push({ key: "creatorPick", label: "Creator", type: "select", options: names, value: prefill.rosterId || "local", half: true });
-      fields.push({ key: "creatorNew", label: "Creator name (if not in the roster)", type: "text", half: true });
+      fields.push({ key: "creatorNew", label: "Creator name (if not in the roster)", type: "text", value: prefill.creatorNew || "", half: true });
       fields.push({ key: "campaignId", label: "Campaign", type: "select", options: [["", "No campaign"]].concat(st.business.campaigns.map(function (c) { return [c.id, c.name]; })), value: prefill.campaignId || "", half: true });
       fields.push({ key: "origin", label: "How it started", type: "select", options: [["invitation", "We invited them"], ["application", "They applied"], ["direct", "Direct or rehire"]], value: prefill.origin || "invitation", half: true });
     }
@@ -379,7 +401,7 @@
     U.form(role === "creator" ? "New deal" : "New offer", "This creates one collaboration record that both parties work from. Sending it records your acceptance of version 1.", fields, "Create and send version 1", function (v) {
       var terms = pickTerms(v), err = checkTerms(terms); if (err) return err;
       var o = { title: v.title, origin: v.origin, shippingRequired: v.shippingRequired, shipBy: v.shipBy };
-      if (role === "creator") { o.creatorName = st.people.creator; o.creatorLocal = true; o.businessName = v.businessName; o.businessLocal = v.businessName.trim().toLowerCase() === st.people.business.toLowerCase(); }
+      if (role === "creator") { o.creatorName = st.people.creator; o.creatorLocal = true; o.businessName = v.businessName; o.businessLocal = !!prefill.businessLocal || v.businessName.trim().toLowerCase() === st.people.business.toLowerCase(); o.campaignId = prefill.campaignId || ""; }
       else {
         o.businessName = st.people.business; o.businessLocal = true; o.campaignId = v.campaignId;
         if (v.creatorPick === "local") { o.creatorName = st.people.creator; o.creatorLocal = true; }
@@ -387,12 +409,12 @@
         else { var rr = st.business.roster.filter(function (r) { return r.id === v.creatorPick; })[0]; o.creatorName = rr ? rr.name : "Creator"; }
       }
       if (o.shippingRequired && !o.shipBy) return "Enter the date the product will ship by.";
-      var d = S.newDeal(o); S.propose(d, terms, role, false);
+      var d = S.newDeal(o); if (prefill.link) Object.assign(d, prefill.link); S.propose(d, terms, role, false);
       st.deals.unshift(d);
       if (!S.save()) U.toast(S.error); else U.toast("Version 1 sent.");
       location.hash = dealHref(role, d.id);
     });
   }
 
-  root.CCDeals = { profile: profile, gross: gross, chaseStep: chaseStep, invoiceDoc: invoiceDoc, invoiceText: invoiceText, findInvoice: findInvoice, detail: detail, act: act, newDealForm: newDealForm, dealHref: dealHref, emptyTerms: emptyTerms, nextStep: nextStep, find: find };
+  root.CCDeals = { profile: profile, gross: gross, chaseStep: chaseStep, invoiceDoc: invoiceDoc, invoicePdf: invoicePdf, invoiceText: invoiceText, findInvoice: findInvoice, detail: detail, act: act, newDealForm: newDealForm, dealHref: dealHref, emptyTerms: emptyTerms, nextStep: nextStep, find: find };
 })(window);
