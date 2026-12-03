@@ -520,3 +520,55 @@ textarea:focus-visible { outline: 2px solid var(--deep-ocean); outline-offset: 2
   .tabbar a { font-size: 11px; padding-inline: 2px; }
   .tabbar a > span:not(.tab-badge) { white-space: nowrap; }
 }
+/* Cross-surface polish: protect content widths without hiding actions. */
+#topDealLink { display: none; }
+.topbar a[aria-current="page"] { color: var(--deep-ocean); background: var(--tint-2); }
+.main input:not([type="checkbox"]):not([type="radio"]), .main select,
+.main textarea { max-width: 100%; min-width: 0; }
+.feed-main .section-head { gap: 4px 12px; margin-bottom: 16px; }
+.feed-main .section-head h2 { font-size: 23px; }
+.feed-main .post .reactions { border-top: 1px solid var(--line-1); padding-top: 8px; }
+.feed-main .post .reaction { border-color: transparent; background: transparent; }
+.feed-main .post .reaction[aria-pressed="true"] { background: var(--tint-2); border-color: var(--line-2); }
+.creator-grid, .brief-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.plan-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.pipeline { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.creator-card .top > *, .brief .actions > *, .network-layout .list li > * { min-width: 0; overflow-wrap: anywhere; }
+.creator-card .top .avatar, .network-layout .list li .avatar { flex-shrink: 0; }
+.brief .actions, .creator-card .actions { flex-wrap: wrap; }
+.msg-layout { grid-template-columns: minmax(0, 280px) minmax(0, 1fr); }
+.msg { max-width: min(85%, 66ch); overflow-wrap: anywhere; }
+.msg-list { min-width: 0; }
+.invite { flex-wrap: wrap; }
+.invite .actions { flex-wrap: wrap; }
+.notif-pref { min-height: 44px; }
+.settings-role .btn { flex-wrap: wrap; }
+@media (min-width: 1025px) and (max-width: 1199px) {
+  .msg-layout { grid-template-columns: minmax(0, 1fr); }
+  .network-layout, .notif-layout, .dr-layout, .settings-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 1440px) {
+  .network-layout, .notif-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1024px) {
+  #topDealLink { display: inline-flex; margin-right: auto; color: var(--deep-ocean); font-weight: 600; background: var(--tint-1); }
+  .mobile-menu-nav a, .thread-row, .notif-pref { min-height: 48px; }
+  .main .btn { min-height: 48px; }
+  .main input:not([type="checkbox"]):not([type="radio"]), .main select, .main textarea { font-size: 16px; }
+  .main input:not([type="checkbox"]):not([type="radio"]), .main select { min-height: 48px; }
+}
+@media (max-width: 760px) {
+  .msg-layout { grid-template-columns: minmax(0, 1fr); }
+  .msg-thread { min-height: 280px; }
+  .msg { max-width: 90%; }
+  .network-layout .invite { display: grid; grid-template-columns: 40px minmax(0, 1fr); }
+  .network-layout .invite .actions { grid-column: 2; }
+  .network-layout .list li { flex-wrap: wrap; }
+  .feed-main .section-head { align-items: start; }
+  .brief-grid, .creator-grid, .plan-grid, .pipeline { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .main .calc { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 360px) {
+  .topbar a { font-size: 14px; padding-inline: 8px; }
+  .tabbar a > span:not(.tab-badge) { white-space: normal; text-align: center; line-height: 1.15; }
+}
