@@ -627,9 +627,9 @@
     var composerInit = idn.signedIn ? esc(idn.initials) : '?';
     var html =
       '<div class="view-head"><h1>Work worth talking about.</h1>' +
-      '<p class="lede">What creators are making, what brands are learning, and the briefs behind both — in one place, from people you actually work with.</p></div>' +
+      '<p class="lede">Share work, lessons and ideas with creators and businesses.</p></div>' +
       '<div class="feed-layout"><div class="feed-main">' +
-      '<section aria-labelledby="feedTitle"><div class="section-head"><h2 id="feedTitle">Community feed</h2><p>Work, ideas, updates and conversations.</p></div>' +
+      '<section aria-labelledby="feedTitle"><div class="section-head"><h2 id="feedTitle">Community feed</h2></div>' +
       '<div class="card"><div class="composer"><span class="avatar" aria-hidden="true">' + composerInit + '</span>' +
       '<textarea id="composerText" placeholder="Share something useful — a lesson, a result, a question for the community…" aria-label="Write a post"></textarea>' +
       '<button class="btn" type="button" id="composerPost">Post</button></div>' +
