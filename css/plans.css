@@ -69,6 +69,8 @@
   .ccx .plx-lock .plx-btn:not(.primary){background:transparent;color:var(--cloud-white,#F5F8F7);border-color:var(--aqua-splash,#85CED1)}
 }
 
+.plx-dealnote{margin:0 0 16px;padding:10px 14px;border:1px solid var(--x-line,#d8dcdc);border-radius:12px;background:var(--x-tint,#e4f1f1);color:var(--x-ink,#20282C);font-size:14px}
+
 /* Upgrade dialog */
 .plx-ask{border:1px solid color-mix(in srgb,var(--graphite,#20282C) 13%,var(--cloud-white,#F5F8F7));border-radius:16px;padding:28px;max-width:520px;width:calc(100% - 32px);background:var(--cloud-white,#F5F8F7);color:var(--graphite,#20282C);font-family:"Inter",system-ui,sans-serif;box-shadow:0 14px 30px rgba(32,40,44,.13)}
 .plx-ask::backdrop{background:rgba(18,59,64,.45)}

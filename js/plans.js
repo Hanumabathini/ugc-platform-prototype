@@ -123,6 +123,11 @@
       '<a class="plx-btn" href="#/pricing">Compare plans</a></div><p class="plx-note">' + esc(NOTE) + "</p></section>";
   }
 
+  function ccNote(r, key) {
+    if (!ccIsPaid(r, key) || paid(r)) return "";
+    return '<p class="plx-dealnote">Records you are already part of stay open on every plan. ' + (kindOf(r) === "creator" ? "New applications and offers need Creator Pro." : "New briefs need a paid plan.") + ' <a href="#/pricing">Compare plans</a></p>';
+  }
+
   /* ---------- Own profile hook: media kit ---------- */
   function profileAction(r) {
     /* The media kit page itself is not built yet, so Pro members see nothing here until it is. */
@@ -189,5 +194,5 @@
     set(parts[0], parts[1]);
   });
 
-  root.Plans = { PLANS: PLANS, get: get, plan: plan, paid: paid, set: set, render: render, ccMark: ccMark, ccLocked: ccLocked, profileAction: profileAction, askUpgrade: askUpgrade, NOTE: NOTE };
+  root.Plans = { PLANS: PLANS, get: get, plan: plan, paid: paid, set: set, render: render, ccMark: ccMark, ccLocked: ccLocked, ccNote: ccNote, profileAction: profileAction, askUpgrade: askUpgrade, NOTE: NOTE };
 })(window);

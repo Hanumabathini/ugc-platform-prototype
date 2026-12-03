@@ -28,6 +28,8 @@ let fails=0;const check=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++
   if(w!==768)await p.screenshot({path:OUT+`cc-creator-locked-${w}.png`});
   await p.evaluate(()=>location.hash='#/workspace/content');await p.waitForTimeout(300);
   check(await p.locator('.plx-lock').count()===0,w+' creator free: Content tab open');
+  await p.evaluate(()=>location.hash='#/workspace/my-deals/doesnotexist');await p.waitForTimeout(300);
+  check(await p.locator('.plx-lock').count()===0&&await p.locator('.plx-dealnote').count()===1,w+' creator free: deal deep link not hidden, quiet note shown');
   // apply gate
   await p.evaluate(()=>location.hash='#/campaigns');await p.waitForTimeout(300);
   await p.evaluate(()=>applyToCamp(CAMPAIGNS[0].id));await p.waitForTimeout(200);

@@ -802,7 +802,8 @@
       html = d && d[role].local ? D.detail(d, role) : head("Deal not found", "It may have been removed, or it belongs to the other workspace.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">All deals</a>');
     } else if (sub && key !== "campaigns") html = head("Page not found", "This link does not match a record.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">Back</a>');
     else { if (!map[key]) key = "overview"; home = key === "overview"; html = (root.Plans && root.Plans.ccLocked(role, key)) || map[key](); }
-    if (sub && root.Plans) { var lock = root.Plans.ccLocked(role, key); if (lock) html = lock; }
+    /* A deal or invoice you are already part of always opens, whatever the plan; only a quiet note is added. */
+    if (sub && root.Plans) html = root.Plans.ccNote(role, key) + html;
     mount.innerHTML = '<div class="ccx ' + role + (home ? " home" : "") + '">' + coverHTML() + '<div class="ccx-page">' + banner() + html + "</div></div>";
   }
 
