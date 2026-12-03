@@ -500,3 +500,50 @@ a.pf-tile:hover{box-shadow:var(--shadow-lg);text-decoration:none}
 .pf-btn,.pf-edit{transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.pf-btn,.pf-edit{transition:none}}
 html,body{overflow-x:clip}
+/* Portfolio and company surfaces follow the available content width. */
+.pf { grid-template-columns: minmax(0, 1fr); }
+.pf-rail, .ob-prev { position: static; }
+.pf-head { grid-template-columns: minmax(0, 1fr); }
+.pf-orgs { min-width: 0; max-width: none; flex-wrap: wrap; flex-direction: row; padding-top: 0; }
+.pf-card, .pf-head > *, .pf-feat > *, .pf-stats > *, .pf-org, .pf-deal > *,
+.pf-svc-row > *, .ob-wiz > *, .ob-row > *, .ob-port > *, .hp-me > * { min-width: 0; }
+.pf-name, .pf-headline, .pf-tile .c, .pf-about, .pf-meta, .pf-deal,
+.pf-svc-row, .pf-stat, .ob-field, .ob-prev .bd { overflow-wrap: anywhere; }
+.pf-feat { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.pf-tile .m { aspect-ratio: 4 / 5; }
+.pf-tile .m.noimg { aspect-ratio: 4 / 5; }
+.pf-tile .c { padding: 12px; }
+.pf-btn { min-height: 44px; height: auto; padding-block: 8px; white-space: normal; text-align: center; }
+.pf-btn.primary, .ob-pick button.on { background: var(--deep-ocean); color: var(--cloud-white); border-color: var(--deep-ocean); }
+.pf-btn.primary:hover { background: var(--aqua-800); border-color: var(--aqua-800); }
+.pf-edit, .pf-btn { flex-shrink: 0; }
+.pf-btn:focus-visible, .pf-edit:focus-visible, .ob-pick button:focus-visible,
+.ob-field :is(input,select,textarea):focus-visible, .ob-port input:focus-visible { outline: 2px solid var(--deep-ocean); outline-offset: 2px; }
+.ob-wiz { grid-template-columns: minmax(0, 1fr); }
+.ob-hero { padding: 32px; }
+.ob-hero h1 { font-size: 30px; }
+.ob-hero h1 em { font-style: normal; }
+.ob-steps { flex-wrap: wrap; }
+.ob-step { flex: 1 1 64px; }
+.ob-nav { flex-wrap: wrap; }
+@media (min-width: 1200px) and (max-width: 1439px), (min-width: 1520px) {
+  .pf { grid-template-columns: minmax(0, 1fr) 280px; }
+  .ob-wiz { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+@media (max-width: 1024px) {
+  .pf-edit { min-width: 48px; min-height: 48px; }
+  .pf-btn, .pf-btn.sm, .ob-pick button, .ob-toggle { min-height: 48px; }
+  .ob-field input, .ob-field select, .ob-field textarea, .ob-port input { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .pf-cover { height: 144px; }
+  .pf-head { padding-bottom: 24px; }
+  .pf-stats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr)); }
+  .pf-rail .pf-sec, .pf-sec { padding: 16px; }
+  .pf-open { margin: 0 16px 24px; }
+  .pf-banner, .hp-me, .pf-next { flex-wrap: wrap; }
+  .pf-svc-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pf-price { text-align: left; }
+  .ob-hero { padding: 24px 16px; }
+  .ob-hero h1 { font-size: 26px; }
+}
