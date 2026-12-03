@@ -1,0 +1,52 @@
+/* Creator Hub — design tokens. The seven palette tokens live here and ONLY here.
+   Every other stylesheet references them; none redefines them.
+   Palette: one accent only — Aqua Splash (PANTONE 14-4812, Pantone 2027 Colour of the Year).
+   No gradients anywhere. Contrast notes:
+   - Aqua Splash on white 1.67:1 — never body text; use it only on Deep Ocean (6.81:1)
+     or as a large display accent.
+   - Muted Teal on white 4.45:1 — large text / UI chrome only, never small body copy.
+   - Body copy is Graphite on Cloud White. */
+:root {
+  --deep-ocean: #123B40;
+  --aqua-splash: #85CED1;
+  --cloud-white: #F5F8F7;
+  --graphite: #20282C;
+  --muted-teal: #397D80;
+  --aqua-600: #518C90;
+  --aqua-800: #35676C;
+
+  /* Derived tints — color-mix blends of the tokens above, not new palette colours. */
+  --tint-1: color-mix(in srgb, var(--aqua-splash) 14%, var(--cloud-white));
+  --tint-2: color-mix(in srgb, var(--aqua-splash) 28%, var(--cloud-white));
+  --line-1: color-mix(in srgb, var(--graphite) 13%, var(--cloud-white));
+  --line-2: color-mix(in srgb, var(--graphite) 30%, var(--cloud-white));
+  --muted-ink: color-mix(in srgb, var(--graphite) 80%, var(--cloud-white));
+  --shadow: 0 1px 2px rgba(32, 40, 44, 0.05), 0 4px 14px rgba(32, 40, 44, 0.05);
+
+  /* Type — Newsreader display serif + Inter body.
+     Scale (px): 17 / 23 / 30 / 40 / 54 / 72. Lead headlines use 54 or 72. */
+  --font-display: "Newsreader", Georgia, serif;
+  --font-body: "Inter", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
+  --text-body: 17px;
+  --text-lede: 23px;
+  --text-h3: 30px;
+  --text-h2: 40px;
+  --text-h1: 54px;
+  --text-hero: 72px;
+
+  /* Spacing — 8px unit; section padding only from 32 / 48 / 64 / 96 / 128px. */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 64px;
+  --space-12: 96px;
+  --space-16: 128px;
+
+  /* Motion — one easing for interactive feedback (150-250ms). Headings use
+     560ms easeOutExpo only, never this token. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  color-scheme: light;
+}
