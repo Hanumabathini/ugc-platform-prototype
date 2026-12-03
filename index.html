@@ -2,6 +2,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
 <title>Creator Hub — Ad Talent Network</title>
+<!-- Sign-in lock: the app stays hidden until Supabase Auth confirms a session (see js/auth-guard.js). -->
+<style>html.ch-locked body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('ch-locked')</script>
+<script defer src="js/vendor/supabase-js-2.119.0.min.js"></script>
+<script defer src="js/auth-config.js"></script>
+<script defer src="js/auth-client.js"></script>
+<script defer src="js/auth-guard.js"></script>
 <link rel="stylesheet" href="command-center/cc.css">
 <style>
 :root{color-scheme:light;
@@ -1005,7 +1012,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
  <p>Meet creators for free, and pay when you post a brief. Billing isn't live yet.</p>
  <a class="btn" href="#/pricing">See Business Plans</a>
 </div>
-<details class="account-menu"><summary class="side-user"><span class="avatar" style="width:38px;height:38px;background:var(--aqua-600);font-size:14px">YO</span><span style="flex:1;min-width:0"><span class="su-name" id="workspaceName">You · Demo Brand Manager</span><br><span class="su-sub" id="workspaceSubtitle">Business · Pro</span></span><span aria-hidden="true">⌃</span></summary><div class="account-actions"><a class="navitem" href="#/profile" data-nav="profile">View Profile</a><button class="navitem" type="button" id="accountSwitch">Switch to Creator</button></div></details>
+<details class="account-menu"><summary class="side-user"><span class="avatar" style="width:38px;height:38px;background:var(--aqua-600);font-size:14px">YO</span><span style="flex:1;min-width:0"><span class="su-name" id="workspaceName">You · Demo Brand Manager</span><br><span class="su-sub" id="workspaceSubtitle">Business · Pro</span></span><span aria-hidden="true">⌃</span></summary><div class="account-actions"><a class="navitem" href="#/profile" data-nav="profile">View Profile</a><button class="navitem" type="button" id="accountSwitch">Switch to Creator</button><button class="navitem" type="button" data-auth-signout hidden>Sign out</button></div></details>
 </aside>
 <div class="maincol">
 
@@ -1306,7 +1313,7 @@ function setRole(r,quiet=false){if(r!=='brand'&&r!=='creator')return;role=r;docu
 function syncWorkspace(){document.body.dataset.mode=role;
  document.querySelectorAll('[data-workspace]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.workspace===role)));
  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=e.dataset.for!==role);
- document.getElementById('workspaceName').textContent=role==='creator'?'You · Demo Creator':'You · Demo Brand Manager';
+ document.getElementById('workspaceName').textContent=(window.CH_AUTH&&CH_AUTH.name)||(role==='creator'?'You · Demo Creator':'You · Demo Brand Manager');
  document.getElementById('workspaceSubtitle').textContent=planSubtitle();
  document.getElementById('accountSwitch').textContent=role==='creator'?'Switch to Business':'Switch to Creator';
  document.getElementById('searchInput').placeholder=role==='creator'?'Search deals, creators, brands…':'Search creators, skills, deals…';

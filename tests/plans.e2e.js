@@ -6,7 +6,8 @@ let fails=0;const check=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++
 (async()=>{
  const b=await chromium.launch();
  for(const w of [1280,768,390]){
-  const ctx=await b.newContext({viewport:{width:w,height:900}});const p=await ctx.newPage();
+  const ctx=await b.newContext({viewport:{width:w,height:900}});await ctx.route('**/js/auth-guard.js',r=>r.fulfill({contentType:'text/javascript',body:'/* sign-in lock stubbed: this test covers plan UI behind it */'}));
+  const p=await ctx.newPage();
   const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await p.goto(BASE+'#/feed');await p.waitForTimeout(300);
   await p.evaluate(()=>{localStorage.removeItem('creatorhub.plan.v1')});
@@ -55,7 +56,7 @@ let fails=0;const check=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++
   await ctx.close();
  }
  // dark mode CC lock
- const ctx=await b.newContext({viewport:{width:1280,height:900},colorScheme:'dark'});const p=await ctx.newPage();
+ const ctx=await b.newContext({viewport:{width:1280,height:900},colorScheme:'dark'});await ctx.route('**/js/auth-guard.js',r=>r.fulfill({contentType:'text/javascript',body:''}));const p=await ctx.newPage();
  await p.goto(BASE+'#/feed');await p.evaluate(()=>setRole('creator',true));await p.evaluate(()=>location.hash='#/workspace/analytics');await p.waitForTimeout(300);
  await p.screenshot({path:OUT+'cc-creator-locked-dark-1280.png'});
  await b.close();console.log('fails',fails);process.exit(fails?1:0);
