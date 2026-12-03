@@ -35,6 +35,20 @@
         if(["start","block","complete"].indexOf(action)<0)throw new Error("Invalid action.");
         return rpc("workroom_update_milestone",{target_agreement:id(agreement),target_milestone:id(milestone),next_action:action,reason:reason||""});
       },
+      media:async function(agreement){
+        ready();return data(await client.from("workroom_media_assets").select("id,agreement_id,object_path,display_name,mime_type,byte_size,scan_state,shared_at").eq("agreement_id",id(agreement)).order("created_at",{ascending:false}).limit(100));
+      },
+      reserveAndUpload:async function(agreement,file){
+        ready();var aid=id(agreement);
+        if(!file||typeof file.name!=="string"||!file.name.trim()||file.name.length>160||!Number.isInteger(file.size)||file.size<1||file.size>52428800||["video/mp4","video/quicktime","image/jpeg","image/png","image/webp"].indexOf(file.type)<0)throw new Error("Unsupported file.");
+        var asset=id(await rpc("workroom_reserve_media",{target_agreement:aid,file_name:file.name,file_type:file.type,file_bytes:file.size}));
+        data(await client.storage.from("creator-hub-workroom").upload(aid+"/"+asset,file,{upsert:false,contentType:file.type}));
+        return asset;
+      },
+      shareMedia:function(asset){return rpc("workroom_share_media",{target_asset:id(asset)});},
+      downloadMedia:async function(agreement,asset){
+        ready();return data(await client.storage.from("creator-hub-workroom").download(id(agreement)+"/"+id(asset)));
+      },
       subscribe:function(callback,status){
         ready();
         // Only INSERT notifications from RLS-protected event rows. Re-fetch authorized
@@ -47,6 +61,7 @@
     };
   }
   function enabled(){return !!(root.CH_AUTH_CONFIG&&root.CH_AUTH_CONFIG.workroomEnabled===true);}
+  function mediaEnabled(){return !!(root.CH_AUTH_CONFIG&&root.CH_AUTH_CONFIG.workroomMediaEnabled===true);}
   var active=null;
   function stop(){
     if(!active)return;
@@ -79,7 +94,19 @@
       body(statusLine()+h+notifyList(notifications));
     }
     function statusLine(){return '<p class="ccx-muted" role="status">'+(a.live?"Realtime connected":"Refreshing every 20 seconds; realtime connection not confirmed.")+'</p>';}
-    function displayDeal(v,ms,ev,notifications){
+    function mediaPanel(v,assets){
+      if(!mediaEnabled())return "";
+      var h='<section class="ccx-card"><h2>Private media</h2><p class="ccx-muted">Files are quarantined until a trusted scan passes. Sharing an asset is not a draft submission or approval.</p>';
+      if(v.party==="creator"&&v.can_write)h+='<form data-cc-remote-form="media"><label>Upload media (50 MiB maximum) <input type="file" name="file" accept="video/mp4,video/quicktime,image/jpeg,image/png,image/webp" required></label><button class="ccx-btn" type="submit">Upload privately</button></form>';
+      h+=assets.length?assets.map(function(m){
+        var clean=m.scan_state==="clean",share=m.shared_at?"Shared":"Not shared";
+        return '<div class="ccx-review"><b>'+esc(m.display_name)+'</b><p>'+esc(m.scan_state)+' · '+share+'</p>'+
+          (clean?'<button type="button" class="ccx-btn small ghost" data-cc-remote="download-media" data-id="'+esc(m.id)+'" data-name="'+esc(m.display_name)+'">Download</button>':"")+
+          (clean&&!m.shared_at&&v.party==="creator"&&v.can_write?'<button type="button" class="ccx-btn small ghost" data-cc-remote="share-media" data-id="'+esc(m.id)+'">Share with business</button>':"")+'</div>';
+      }).join(""):'<p class="ccx-empty">No authorized media yet.</p>';
+      return h+'</section>';
+    }
+    function displayDeal(v,ms,ev,notifications,assets){
       var h='<a href="'+route+'">All agreements</a><section class="ccx-card"><h2>'+esc(v.title)+'</h2><p>'+esc(v.party)+' · agreed delivery '+esc(v.due_date)+(v.can_write?"":" · read only")+'</p></section>';
       h+='<section class="ccx-card"><h2>Shared production timeline</h2><p>'+ms.filter(function(m){return m.state==="completed";}).length+' of '+ms.length+' milestones completed'+(ms.length===500?' (first 500 shown)':'')+'</p>';
       h+=ms.map(function(m){
@@ -95,7 +122,7 @@
       if(!ms.length)h+='<p class="ccx-empty">No milestones yet.</p>';
       if(v.can_write)h+='<form data-cc-remote-form="add"><h3>Add milestone</h3><div class="ccx-form-grid"><label>Title <input name="title" maxlength="120" required></label><label>Owner <select name="owner"><option value="creator">Creator</option><option value="business">Business</option></select></label><label>Due date <input type="date" name="due" max="'+esc(v.due_date)+'" required></label><label>Prerequisite <select name="dep"><option value="">None</option>'+ms.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.title)+'</option>';}).join("")+'</select></label><label>Details <textarea name="details" maxlength="1000"></textarea></label></div><button type="submit" class="ccx-btn">Add milestone</button></form>';
       h+='</section><section class="ccx-card"><h2>Activity history</h2><p class="ccx-muted">Latest 100 recorded events.</p>'+ev.map(function(e){return '<p>'+esc(new Date(e.occurred_at).toLocaleString())+' · '+esc(e.actor_party)+' · '+esc(e.action)+(e.details?' · '+esc(e.details):'')+'</p>';}).join("")+'</section>';
-      body(statusLine()+h+notifyList(notifications));
+      body(statusLine()+h+mediaPanel(v,assets||[])+notifyList(notifications));
     }
     function actionButton(id,action,label){return '<button type="button" class="ccx-btn small ghost" data-cc-remote="'+action+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';}
     async function refresh(){
@@ -110,8 +137,8 @@
           var v=await a.service.agreement(sub);
           if(!current()||seq!==a.seq)return;
           if(!v){body('<p>Agreement not found or not authorized.</p><a href="'+route+'">All agreements</a>');return;}
-          var result=await Promise.all([a.service.milestones(sub),a.service.events(sub)]);
-          if(current()&&seq===a.seq)displayDeal(v,result[0],result[1],notes);
+          var result=await Promise.all([a.service.milestones(sub),a.service.events(sub),mediaEnabled()?a.service.media(sub):Promise.resolve([])]);
+          if(current()&&seq===a.seq)displayDeal(v,result[0],result[1],notes,result[2]);
         }else{
           var list=await a.service.list(a.offset);
           if(current()&&seq===a.seq)displayList(list,notes);
@@ -133,6 +160,11 @@
       if(action==="retry"){stop();mount(el,role,key,sub);return;}
       if(action==="agreement-next"||action==="agreement-prev"){a.offset=Math.max(0,a.offset+(action.endsWith("next")?50:-50));refresh();return;}
       if(action==="notification-next"||action==="notification-prev"){a.nOffset=Math.max(0,a.nOffset+(action.endsWith("next")?50:-50));refresh();return;}
+      if(action==="share-media"&&mediaEnabled())return mutate(function(){return a.service.shareMedia(b.dataset.id);});
+      if(action==="download-media"&&mediaEnabled())return mutate(async function(){
+        var blob=await a.service.downloadMedia(sub,b.dataset.id);if(!current())return;
+        var url=URL.createObjectURL(blob),link=root.document.createElement("a");link.href=url;link.download=String(b.dataset.name||"media").replace(/[\\/]/g,"_");root.document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);
+      });
       if(action==="read")return mutate(function(){return a.service.markRead(b.dataset.id);});
       if(action==="start"||action==="complete")return mutate(function(){return a.service.update(sub,b.dataset.id,action,"");});
     }
@@ -141,6 +173,7 @@
       var f=e.target.closest("[data-cc-remote-form]");if(!f||!el.contains(f))return;
       e.preventDefault();if(!f.reportValidity())return;
       var v=Object.fromEntries(new FormData(f)),action=f.dataset.ccRemoteForm;
+      if(action==="media"&&mediaEnabled())return mutate(function(){return a.service.reserveAndUpload(sub,v.file);});
       if(action==="add")return mutate(function(){return a.service.add(sub,v);});
       if(action==="block")return mutate(function(){return a.service.update(sub,f.dataset.id,"block",v.reason);});
     }
