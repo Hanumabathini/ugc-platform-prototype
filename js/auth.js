@@ -243,6 +243,19 @@
     var view = params.get('view') || 'login';
     if (!A.configured) {
       $('notConfigured').hidden = false;
+      // The public prototype can be explored without credentials only before
+      // any backend configuration exists. Do not create a session or account.
+      var cfg = window.CH_AUTH_CONFIG;
+      if (cfg && cfg.url === '' && cfg.publishableKey === '') {
+        var demo = document.createElement('a');
+        demo.id = 'chDemoLink';
+        demo.className = 'btn';
+        demo.href = A.appUrl + '?demo=1' + A.safeNext(params.get('next'));
+        demo.textContent = 'Explore full demo — no login required';
+        demo.style.marginTop = '12px';
+        $('notConfigured').appendChild(demo);
+        document.querySelectorAll('#loginForm input, #signupForm input, #forgotForm input').forEach(function (input) { input.disabled = true; });
+      }
       document.querySelectorAll('button[type=submit], #resendBtn').forEach(function (b) { b.disabled = true; });
       if (view === 'reset' || view === 'welcome') view = 'link';
       show(view);
