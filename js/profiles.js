@@ -245,6 +245,38 @@ const CREATOR_EXTRA={
 
 };
 
+/* Sample work and earlier partnerships for the fictional demo creators. Paid = made for a
+   brand; Spec = made on the creator's own time to show a style. Results are the creator's
+   own words, never numbers Creator Hub measured. Brands here are fictional and are not
+   Creator Hub accounts, so they never count as completed collaborations. */
+const CREATOR_WORK={
+ jules:{work:[{type:'paid',brand:'Tidewell Skin',format:'Vertical 9:16',result:'Brand ran the day-7 hook as a paid ad'},{type:'spec',format:'Vertical 9:16',result:'Made to show the 30-second shelf format'}],
+  partners:[{brand:'Tidewell Skin',what:'Day 1 / 7 / 30 serum diary, 3 hook variants',year:'2025',result:'Rebooked for a second product'},{brand:'Basin & Bloom',what:'Cleanser routine, voiceover and captions',year:'2024',result:'Used on the product page'}]},
+ tara:{work:[{type:'paid',brand:'Oakline Home',format:'Before / after',result:'Used in the brand’s spring storage campaign'},{type:'spec',format:'Vertical 9:16',result:'Filmed in a real rented flat, no set'}],
+  partners:[{brand:'Oakline Home',what:'Desk and shelf reset series, 4 videos',year:'2025',result:'Rebooked for the autumn range'},{brand:'Linen Lane',what:'Bedroom refresh, voiceover',year:'2024',result:''}]},
+ dev:{work:[{type:'paid',brand:'Pulse Supply',format:'Tabletop 4K',result:'Brand reused the week-later verdict in retargeting'},{type:'spec',format:'Vertical 9:16',result:'Shows the 7-day test structure'}],
+  partners:[{brand:'Pulse Supply',what:'Charger unboxing and 7-day follow-up',year:'2025',result:'Rebooked for two more products'},{brand:'Arc Audio',what:'Earbuds review, horizontal cut for YouTube',year:'2024',result:''}]},
+ maya:{work:[{type:'paid',brand:'Stride Bands',format:'Raw + edited',result:'Raw takes licensed for 90 days'},{type:'spec',format:'Vertical 9:16',result:''}],
+  partners:[{brand:'Stride Bands',what:'Mobility flow with resistance bands',year:'2025',result:'Licensed for 90 days of paid usage'}]},
+ luis:{work:[{type:'spec',format:'Overhead',result:'Shows the overhead + face-cam format'},{type:'paid',brand:'Verde Pantry',format:'Vertical 9:16',result:'Posted on the brand’s own channel'}],
+  partners:[{brand:'Verde Pantry',what:'Three 90-second weeknight recipes',year:'2025',result:''}]},
+ priya:{work:[{type:'paid',brand:'Calm Derm',format:'Diary series',result:'Structure reused for the brand’s ad tests'},{type:'spec',format:'Vertical 9:16',result:''}],
+  partners:[{brand:'Calm Derm',what:'30-day sensitive-skin diary',year:'2025',result:'Rebooked for a moisturiser launch'}]},
+ sam:{work:[{type:'paid',brand:'Loop Notes',format:'Screen + face',result:'Used in the app’s onboarding emails'},{type:'spec',format:'Vertical 9:16',result:''}],
+  partners:[{brand:'Loop Notes',what:'30-second onboarding walkthrough',year:'2025',result:''}]},
+ nora:{work:[{type:'spec',format:'Before / after',result:'Filmed in a 12m² studio'},{type:'paid',brand:'Fjell Storage',format:'Vertical 9:16',result:''}],
+  partners:[{brand:'Fjell Storage',what:'Small-apartment storage reset',year:'2024',result:''}]}
+};
+
+/* A signup can store the email as the display name. An email is contact detail, which
+   stays private until a Handshake is signed, so it is never shown as a profile name. */
+function pfCleanName(n){n=String(n||'').trim();return /@/.test(n)?'':n}
+
+/* "3 days", "3" or 3 → "3-day turnaround" text. */
+function pfTurn(t){const n=parseInt(t,10);return n>0?n+'-day':''}
+
+const PF_TYPE={paid:'Paid',spec:'Spec'};
+
 /* Sample brands (fictional seed data). Fern & Field is one sample brand among six here —
    it is never the signed-in user; the user's own company comes from pfIdentity()/pfStore(). */
 const BRAND_EXTRA={
@@ -299,9 +331,9 @@ function profileFromCreator(c){const x=CREATOR_EXTRA[c.id]||{};return {kind:'cre
 
  services:creatorServices(c),turn:c.turn,usage:['30 days','90 days','6 months','12 months'],openTo:true,views:c.views,
 
- portfolio:c.clips.map((t,i)=>({title:t,detail:i===0?'Most recent':'Vertical video',img:i===0?CF_IMGS[c.id]:null})),
+ portfolio:c.clips.map((t,i)=>Object.assign({title:t,img:i===0?CF_IMGS[c.id]:null},((CREATOR_WORK[c.id]||{}).work||[])[i]||{})),
 
- exp:x.exp||[],completed:pfCompleted(c.name)}}
+ partners:(CREATOR_WORK[c.id]||{}).partners||[],exp:x.exp||[],completed:pfCompleted(c.name)}}
 
 /* Your own profile, prefilled from the signed-in session (P0-8). A signed-in user who
    gave name / brand / location at signup never sees a blank 0% profile: those fields
@@ -329,6 +361,7 @@ function ownProfile(){const kind=role==='brand'?'business':'creator';const s=pfS
  const id=pfIdentity();
  if(id){
   if(!p.name&&id.name)p.name=id.name;
+  p.name=pfCleanName(p.name);
   if(!p.loc&&id.location)p.loc=id.location;
   if(kind==='business'){
    p.company=p.company||{};
@@ -341,18 +374,20 @@ function ownProfile(){const kind=role==='brand'?'business':'creator';const s=pfS
 
  if(kind==='creator'){p.services=s.rate?[{name:'UGC video',detail:'Vertical 15–45s, one hook, captions, 1 revision',price:+s.rate,unit:'per video'},{name:'Paid usage window',detail:'Licensed per window — '+((s.usage||[]).join(', ')||'ask me'),price:null,unit:'per window'}]:[];
 
-  p.portfolio=(s.portfolio||[]).filter(x=>x&&x.title);p.completed=pfCompleted(p.name||'');p.exp=s.exp||[{role:'Independent UGC creator',org:'Self-employed',dates:'Now',detail:''}]}
+  p.portfolio=(s.portfolio||[]).filter(x=>x&&x.title);p.partners=(s.partners||[]).filter(x=>x&&x.brand);p.completed=pfCompleted(p.name||'');p.expOwn=!!(s.exp&&s.exp.length);p.exp=p.expOwn?s.exp:[{role:'Independent UGC creator',org:'Self-employed',dates:'Now',detail:''}]}
 
  else{p.exp=s.exp||(s.company&&s.company.name?[{role:s.company.role||'Brand partnerships',org:s.company.name,dates:'Now',detail:''}]:[])}
 
  return p}
 
-function pfStrength(p){const c=p.kind==='creator'?[
- ['Add a headline',!!p.headline,1],['Add your location',!!p.loc,1],['Write an About (2+ sentences)',(p.about||'').length>=80,2],
- ['Pick your niches',(p.niches||[]).length>0,1],['Add skills (3+)',(p.skills||[]).length>=3,2],['Set a starting rate',(p.services||[]).length>0,3],['Feature your work',(p.portfolio||[]).length>0,3]]
+function pfStrength(p){const port=p.portfolio||[];const c=p.kind==='creator'?[
+ ['Add your name',!!pfCleanName(p.name),1,1],['Add a headline',!!p.headline,1,1],['Add your location',!!p.loc,1,1],['Pick your niches',(p.niches||[]).length>0,1,2],
+ ['Add skills (3+)',(p.skills||[]).length>=3,2,2],['Write an About (2+ sentences)',(p.about||'').length>=80,2,2],['Set a starting rate',(p.services||[]).length>0,2,3],
+ ['Feature 3 pieces of work',port.length>=3,3,4],['Label work Paid or Spec',port.length>0&&port.every(x=>x.type),1,4],
+ ['Add a past brand partnership',(p.partners||[]).length>0||(p.completed||[]).length>0,2,5],['Add your experience',p.expOwn!==false&&(p.exp||[]).length>0,1,5]]
 
- :[['Add a headline',!!p.headline,1],['Add your location',!!p.loc,1],['Write an About',(p.about||'').length>=60,2],['Name your company',!!(p.company&&p.company.name),1],
-  ['Describe your company',!!(p.company&&(p.company.about||'').length>=60),2],['Say what you hire for',!!(p.company&&(p.company.hires||[]).length),3],['Share a typical budget',!!(p.company&&p.company.budget),3]];
+ :[['Add a headline',!!p.headline,1,1],['Add your location',!!p.loc,1,1],['Write an About',(p.about||'').length>=60,2,1],['Name your company',!!(p.company&&p.company.name),1,2],
+  ['Describe your company',!!(p.company&&(p.company.about||'').length>=60),2,2],['Say what you hire for',!!(p.company&&(p.company.hires||[]).length),3,3],['Share a typical budget',!!(p.company&&p.company.budget),3,3]];
 
  const total=c.reduce((s,x)=>s+x[2],0),got=c.reduce((s,x)=>s+(x[1]?x[2]:0),0);const pct=Math.round(got/total*100);
 
@@ -407,9 +442,113 @@ function pfConnect(id,btn){if(PF_CONN[id])delete PF_CONN[id];else PF_CONN[id]=1;
 
 function pfFollow(id,btn){if(PF_FOLLOW[id])delete PF_FOLLOW[id];else PF_FOLLOW[id]=1;var ok=pfNetSave();if(btn)btn.textContent=PF_FOLLOW[id]?'✓ Following':'+ Follow';if(btn)pfInline(btn,ok?(PF_FOLLOW[id]?'Following':'Unfollowed'):'Couldn’t save: this browser is blocking local storage')}
 
+function pfInsightsCard(p){var h='';var gp=null,canIns=false;try{gp=window.Plans&&typeof window.Plans.getPlan==='function'?window.Plans.getPlan():null;canIns=window.Plans&&typeof window.Plans.canInsights==='function'?window.Plans.canInsights():!!(gp&&gp.tier==='pro')}catch(e){}var appsN=0,shortN=0,doneN=0;try{var my=window.Market&&typeof window.Market.myApplications==='function'?window.Market.myApplications():[];appsN=my.length;shortN=my.filter(function(a){return a.shortlisted}).length}catch(e){}try{doneN=pfCompleted(p.name).length}catch(e){}if(canIns){h+='<section class="pf-card pf-sec"><h3>Profile insights</h3><div class="pf-stats"><div class="pf-stat"><strong>'+appsN+'</strong><span>applications sent</span></div><div class="pf-stat"><strong>'+shortN+'</strong><span>shortlisted</span></div><div class="pf-stat"><strong>'+doneN+'</strong><span>completed handshakes</span></div></div><p class="small muted" style="margin:12px 0 0">Counted only from your own applications and signed Digital Handshakes.</p></section>'}else{h+='<section class="pf-card pf-sec"><h3>Profile insights</h3><p>Applications, shortlists and completed handshakes, counted from your own work.</p><p><a class="pf-btn" href="#/plans">See Plans</a></p><p class="small muted">Profile analytics are part of Creator Premium, coming later (month 4+). Nothing is for sale in Phase 1.</p></section>'}return h}
+
+/* ---------- Creator profile: a press kit a brand can scan in ten seconds ----------
+   Order follows what a brand decides on: who + price at a glance, the work, who they
+   have made it for, what they can do, where they have been, then the rate card. */
+
+function pfGlance(p,own){
+ const svc=(p.services||[])[0],turn=pfTurn(p.turn),done=(p.completed||[]).length,usage=p.usage||[];
+ const cell=(k,v,step)=>'<div class="pf-gl'+(k==='Usage windows'?' usage':'')+'"><span class="k">'+k+'</span>'+(v?'<span class="v">'+v+'</span>':own?'<a class="v add" href="#/join" onclick="return editProfile('+step+')">Add</a>':'<span class="v none">Not listed</span>')+'</div>';
+ return '<div class="pf-glance" aria-label="At a glance">'
+  +cell('Starting rate',svc&&svc.price!=null?'$'+esc(svc.price)+'<small> / video</small>':'',3)
+  +cell('Turnaround',turn?esc(turn.replace('-day',''))+'<small> '+(parseInt(turn,10)===1?'day':'days')+'</small>':'',3)
+  +cell('Usage windows',usage.length?esc(usage.map(u=>u.replace(/ days?$/,'d').replace(/ months?$/,'mo')).join(' · '))+'<small> paid usage</small>':'',3)
+  +cell('On Creator Hub',done+'<small> completed '+(done===1?'deal':'deals')+'</small>',0)
+  +'</div>'}
+
+function pfWorkTile(it,p){
+ const url=/^https?:\/\/[^\s"'<>]+$/i.test(it.link||'')?it.link:'';
+ const t=PF_TYPE[it.type]||'';
+ const who=it.type==='paid'?(it.brand?'Made for '+esc(it.brand):'Paid brand work'):it.type==='spec'?'Spec sample':'';
+ return '<article class="pf-wk">'
+  +'<div class="pf-wk-m'+(it.img?'':' noimg')+'">'+(it.img?'<img src="'+it.img+'" alt="">':'<span class="pf-wk-t">'+esc(it.title)+'</span>')
+  +(t?'<span class="pf-badge '+esc(it.type)+'">'+t+'</span>':'')+'</div>'
+  +'<div class="pf-wk-c">'+(it.img?'<b>'+esc(it.title)+'</b>':'')
+  +(who||it.format?'<div class="pf-wk-meta">'+[who,esc(it.format||'')].filter(Boolean).join(' · ')+'</div>':'')
+  +(it.result?'<p class="pf-wk-r">'+esc(it.result)+'</p>':'')
+  +(url?'<a class="pf-wk-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+PF_IC.play+' Watch</a>':'')
+  +'</div></article>'}
+
+function pfPartnerRow(x,B){
+ const b=B[pfSlug(x.brand)];
+ return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg pf-logo-ext">'+esc((x.brand||'?').charAt(0))+'</span>')
+  +'<div><div class="t">'+(b?'<a href="'+brandHref(x.brand)+'">'+esc(x.brand)+'</a>':esc(x.brand))+'</div>'
+  +(x.what?'<div class="o">'+esc(x.what)+'</div>':'')
+  +(x.year?'<div class="d">'+esc(x.year)+'</div>':'')
+  +(x.result?'<p>'+esc(x.result)+'</p>':'')+'</div></div>'}
+
+function creatorProfileHTML(p){
+ const own=!!p.own,B=pfBrands(),st=own?pfStrength(p):null;
+ const name=pfCleanName(p.name);
+
+ let actions='';
+ if(own)actions='<a class="pf-btn primary" href="#/join" onclick="return editProfile(1)">'+PF_IC.edit+' Edit profile</a><button class="pf-btn" onclick="editProfile(4)">'+PF_IC.plus+' Add work</button><a class="pf-btn quiet" href="#/campaigns">Find deals</a>';
+ else if(role==='brand')actions='<button class="pf-btn primary" onclick="messageCreator(\''+p.id+'\')">Message</button><button class="pf-btn" onclick="offerCreator(\''+p.id+'\',this)">Invite to a deal</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
+ else actions='<button class="pf-btn primary" onclick="pfConnect(\''+p.id+'\',this)">'+(PF_CONN[p.id]?'Pending':'+ Connect')+'</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
+
+ let h='<div class="pf pf-creator"><div class="pf-main">';
+ if(own&&PF_NOTICE){h='<p class="inline-status" role="status">'+esc(PF_NOTICE)+'</p>'+h;PF_NOTICE=''}
+ if(own&&p.anonymous)h+='<div class="pf-banner"><div><b>This is a placeholder profile</b><p>Brands search profiles, not inboxes. Add your niches, rates and best work. It takes about 3 minutes.</p></div><a class="pf-btn" href="#/join" onclick="return editProfile(1)">Build my profile</a></div>';
+
+ // Header: who, what, and the four facts a brand checks first
+ h+='<section class="pf-card pf-hero">'+(p.cover?'<div class="pf-cover"><img src="'+p.cover+'" alt="'+esc(p.coverAlt||'Profile cover')+'"></div>':'<div class="pf-cover short"></div>')
+  +'<div class="pf-ava" style="background:'+p.bg+'">'+(name?esc(pfInitials(name)):'')+'</div><div class="pf-hero-b">'
+  +(p.openTo&&(p.services||[]).length?'<div class="pf-kicker">Open to brand deals</div>':'')
+  +'<h1 class="pf-name">'+(name?esc(name):own?'<span class="muted">Add your name</span>':'Creator')+(p.pron?' <span class="pf-pron">('+esc(p.pron)+')</span>':'')+'</h1>'
+  +'<p class="pf-headline">'+(p.headline?esc(p.headline):own?'<a href="#/join" onclick="return editProfile(1)">Add a headline</a> <span class="muted">e.g. “Skincare UGC creator, natural-light routines”</span>':'')+'</p>'
+  +'<div class="pf-meta">'+(p.loc?'<span>'+esc(p.loc)+'</span>':'')+'<span>Contact details unlock after a signed Digital Handshake</span></div>'
+  +((p.niches||[]).length?'<div class="pf-chips">'+p.niches.map(n=>'<span class="pf-chip">'+esc(n)+'</span>').join('')+'</div>':'')
+  +'<div class="pf-actions">'+actions+'</div></div>'
+  +pfGlance(p,own)
+  +(p.views&&!own?'<p class="pf-fine">Median views '+esc(p.views)+', self-reported, not checked by Creator Hub.</p>':'')
+  +'</section>';
+
+ // Selected work
+ const port=p.portfolio||[];
+ h+=pfSec('Selected work',port.length?'<div class="pf-work">'+port.slice(0,6).map(it=>pfWorkTile(it,p)).join('')+'</div><p class="pf-fine pf-legend"><span><span class="pf-badge paid">Paid</span> made for a brand</span><span><span class="pf-badge spec">Spec</span> made on the creator’s own time to show a style</span><span>Results are self-reported.</span></p>'
+  :'<div class="pf-empty"><b>Show your best three pieces.</b> Brands decide in seconds and look at the work first. Label each one Paid (made for a brand) or Spec (made on your own).'+(own?' <a href="#/join" onclick="return editProfile(4)">Add work</a>':'')+'</div>',{edit:own?4:0,add:own});
+
+ // Brand partnerships: platform record first, then the creator's own history
+ const comp=p.completed||[],ext=p.partners||[];
+ h+=pfSec('Brand partnerships',
+  '<div class="pf-subh">Completed on Creator Hub <span class="pf-flag ok">✓ From signed Digital Handshakes</span></div>'
+  +(comp.length?comp.map(c=>{const b=c.brand?(B[pfSlug(c.brand)]||{name:c.brand,bg:'var(--deep-ocean)'}):null;return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg pf-logo-ext">'+PF_IC.hand+'</span>')+'<div><div class="t">'+esc(c.title)+'</div><div class="o">'+(b&&B[pfSlug(c.brand)]?'<a href="'+brandHref(c.brand)+'">'+esc(c.brand)+'</a>':esc(c.brand||'Brand not recorded on this agreement'))+'</div><div class="d">'+esc(c.when||'')+', signed by both sides</div></div></div>'}).join('')
+   :'<p class="pf-none">None yet. They appear here automatically when both sides finish a Digital Handshake.</p>')
+  +'<div class="pf-subh">Earlier partnerships <span class="pf-flag">Self-reported</span></div>'
+  +(ext.length?ext.map(x=>pfPartnerRow(x,B)).join(''):'<p class="pf-none">'+(own?'Worked with brands before Creator Hub? <a href="#/join" onclick="return editProfile(5)">Add them</a> with what you made and how it went.':'None listed.')+'</p>'),
+  {edit:own?5:0});
+
+ // About
+ h+=pfSec('About',p.about?pfAbout(p.about):'<div class="pf-empty"><b>Tell brands how you work.</b> Two or three sentences on your style, who you make content for and what they get.</div>',{edit:own?2:0});
+
+ // Skills & formats
+ const rows=[['Skills',p.skills],['Formats',p.formats],['Languages',p.langs]].filter(r=>(r[1]||[]).length);
+ h+=pfSec('Skills &amp; formats',rows.length?'<dl class="pf-skillrows">'+rows.map(r=>'<div><dt>'+r[0]+'</dt><dd class="pf-chips">'+r[1].map(s=>'<span class="pf-chip plain">'+esc(s)+'</span>').join('')+'</dd></div>').join('')+'</dl>':'<div class="pf-empty"><b>Add 3 to 5 skills.</b> Hook writing, voiceover, editing: skills decide which searches you show up in.</div>',{edit:own?2:0});
+
+ // Experience
+ h+=pfSec('Experience',(p.exp||[]).length?p.exp.map(e=>{const b=B[pfSlug(e.org)];return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg pf-logo-ext">'+esc((e.org||'?').charAt(0))+'</span>')+'<div><div class="t">'+esc(e.role)+'</div><div class="o">'+(b?'<a href="'+brandHref(e.org)+'">'+esc(e.org)+'</a>':esc(e.org))+'</div><div class="d">'+esc(e.dates||'')+'</div>'+(e.detail?'<p>'+esc(e.detail)+'</p>':'')+'</div></div>'}).join(''):'<div class="pf-empty">Add where you have worked. A past job often explains why your content works.</div>',{sub:'Self-reported',edit:own?5:0});
+
+ // Services & rates
+ h+=pfSec('Services &amp; rates',(p.services||[]).length?'<div class="pf-svc">'+p.services.map(s=>'<div class="pf-svc-row"><div><b>'+esc(s.name)+'</b><p>'+esc(s.detail)+'</p></div><div class="pf-price">'+(s.price!=null?'<small>from</small><strong>$'+s.price+'</strong><small>'+esc(s.unit)+'</small>':'<small>'+esc(s.unit)+'</small>')+'</div></div>').join('')+'</div>'
+  +'<div class="pf-terms">'+(pfTurn(p.turn)?'<span>Turnaround <b>'+pfTurn(p.turn).replace('-day',' days')+'</b></span>':'')+'<span>Payment <b>direct from brand</b></span><span>Revisions <b>1 included</b></span><span>Agreement <b>Digital Handshake</b></span></div>'
+  :'<div class="pf-empty"><b>Set a starting rate.</b> Profiles with clear pricing get fewer “what do you charge?” messages and faster offers.</div>',{sub:'Rates set by the creator',edit:own?3:0});
+
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+
+ h+='</div><aside class="pf-rail">';
+ if(own){h+='<section class="pf-card pf-sec"><h3>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h3><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', next: '+st.next.toLowerCase():'')+'</div>'
+  +st.items.map(it=>'<div class="pf-next'+(it[1]?' done':'')+'"><span class="ck">'+(it[1]?PF_IC.check:'')+'</span><span>'+it[0]+'</span>'+(it[1]?'':'<a href="#/join" onclick="return editProfile('+(it[3]||1)+')">Add</a>')+'</div>').join('')+'</section>';
+  h+=pfInsightsCard(p)}
+ h+=pfTrustCard(p,false);
+ h+=pfPeople(p.id,own?'Creators to follow':'More creators');
+ h+='</aside></div>';
+ return h}
+
 /* ---------- Person profile (creator or business member) ---------- */
 
-function profileHTML(p){
+function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
  const own=!!p.own,creator=p.kind==='creator';const st=own?pfStrength(p):null;
 
@@ -509,11 +648,11 @@ function profileHTML(p){
 
  if(own){h+='<section class="pf-card pf-sec"><h3>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h3><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', Next: '+st.next.toLowerCase():'')+'</div>'
 
-  +st.items.map(it=>'<div class="pf-next'+(it[1]?' done':'')+'"><span class="ck">'+(it[1]?PF_IC.check:'')+'</span><span>'+it[0]+'</span>'+(it[1]?'':'<a href="#/join" onclick="editProfile(1)">Add</a>')+'</div>').join('')+'</section>'}
+  +st.items.map(it=>'<div class="pf-next'+(it[1]?' done':'')+'"><span class="ck">'+(it[1]?PF_IC.check:'')+'</span><span>'+it[0]+'</span>'+(it[1]?'':'<a href="#/join" onclick="return editProfile('+(it[3]||1)+')">Add</a>')+'</div>').join('')+'</section>'}
 
  /* Profile insights are a Phase 2 Creator Premium feature: real counts only,
     never invented numbers. Phase 1 shows the locked card as coming later. */
- if(own&&creator){var gp=null,canIns=false;try{gp=window.Plans&&typeof window.Plans.getPlan==='function'?window.Plans.getPlan():null;canIns=window.Plans&&typeof window.Plans.canInsights==='function'?window.Plans.canInsights():!!(gp&&gp.tier==='pro')}catch(e){}var appsN=0,shortN=0,doneN=0;try{var my=window.Market&&typeof window.Market.myApplications==='function'?window.Market.myApplications():[];appsN=my.length;shortN=my.filter(function(a){return a.shortlisted}).length}catch(e){}try{doneN=pfCompleted(p.name).length}catch(e){}if(canIns){h+='<section class="pf-card pf-sec"><h3>Profile insights</h3><div class="pf-stats"><div class="pf-stat"><strong>'+appsN+'</strong><span>applications sent</span></div><div class="pf-stat"><strong>'+shortN+'</strong><span>shortlisted</span></div><div class="pf-stat"><strong>'+doneN+'</strong><span>completed handshakes</span></div></div><p class="small muted" style="margin:12px 0 0">Counted only from your own applications and signed Digital Handshakes.</p></section>'}else{h+='<section class="pf-card pf-sec"><h3>Profile insights</h3><p>Applications, shortlists and completed handshakes, counted from your own work.</p><p><a class="pf-btn" href="#/plans">See Plans</a></p><p class="small muted">Profile analytics are part of Creator Premium, coming later (month 4+). Nothing is for sale in Phase 1.</p></section>'}}
+ if(own&&creator)h+=pfInsightsCard(p);
 
  h+=pfTrustCard(p,false);
 
@@ -632,7 +771,7 @@ const OB_USAGE=['30 days','90 days','6 months','12 months'];
 
 const OB_SIZES=['Just me','2–10 employees','11–50 employees','51–200 employees','200+ employees'];
 
-const OB_STEPS={creator:['Basics','Your work','Services & rates','Portfolio'],business:['Basics','Company','What you hire for','Review']};
+const OB_STEPS={creator:['Basics','Skills & about','Services & rates','Your work','Experience & partners'],business:['Basics','Company','What you hire for','Review']};
 
 let ob=null;
 
@@ -640,11 +779,13 @@ let ob=null;
    signed-in session: name, location, company and title prefilled from user_metadata,
    so a signed-in user never starts from blank fields they already gave at signup. */
 function obStart(kind,step){const s=pfStore()[kind];const id=pfIdentity();
- const base=s?JSON.parse(JSON.stringify(s)):(kind==='business'?{name:(id&&id.name)||'',headline:(id&&id.company)?('Brand partnerships at '+id.company+', Hiring UGC creators'):'',loc:(id&&id.location)||'',about:'',skills:[],company:{name:(id&&id.company)||'',role:(id&&id.title)||'',industry:'',size:'',site:'',loc:(id&&id.location)||'',about:'',hires:[],budget:'',usage:[]}}:{name:(id&&id.name)||'',pron:'',headline:'',loc:(id&&id.location)||'',about:'',niches:[],skills:[],formats:[],rate:'',turn:'',usage:['90 days'],openTo:true,portfolio:[{title:'',link:''},{title:'',link:''},{title:'',link:''}]});
+ const base=s?JSON.parse(JSON.stringify(s)):(kind==='business'?{name:(id&&id.name)||'',headline:(id&&id.company)?('Brand partnerships at '+id.company+', Hiring UGC creators'):'',loc:(id&&id.location)||'',about:'',skills:[],company:{name:(id&&id.company)||'',role:(id&&id.title)||'',industry:'',size:'',site:'',loc:(id&&id.location)||'',about:'',hires:[],budget:'',usage:[]}}:{name:(id&&id.name)||'',pron:'',headline:'',loc:(id&&id.location)||'',about:'',niches:[],skills:[],formats:[],rate:'',turn:'',usage:['90 days'],openTo:true,portfolio:[],exp:[],partners:[]});
+
+ if(base.name)base.name=pfCleanName(base.name);
 
  if(kind==='business'&&!base.company)base.company={hires:[],usage:[]};
 
- if(kind==='creator'){base.portfolio=base.portfolio||[];while(base.portfolio.length<3)base.portfolio.push({title:'',link:''})}
+ if(kind==='creator'){base.portfolio=(base.portfolio||[]).map(x=>Object.assign({},OB_BLANK.portfolio,x));while(base.portfolio.length<3)base.portfolio.push(Object.assign({},OB_BLANK.portfolio));base.exp=base.exp||[];base.partners=base.partners||[]}
 
  ob={kind:kind,step:step||1,d:base,editing:!!s,errors:{}}}
 
@@ -678,6 +819,24 @@ const obF=(label,path,opts)=>{opts=opts||{};const v=obGet(path);const err=ob.err
 
 const obChips=(path,list,max)=>'<div class="ob-pick">'+list.map(x=>'<button type="button" class="'+((obGet(path)||[]).includes(x)?'on':'')+'" onclick="obPick(\''+path+'\',\''+x.replace(/'/g,"\\'")+'\',this,'+(max||0)+')">'+esc(x)+'</button>').join('')+'</div>';
 
+/* Repeatable rows in the wizard (portfolio, experience, partnerships). */
+const OB_LIST_MAX={portfolio:6,exp:5,partners:8};
+const OB_BLANK={portfolio:{title:'',type:'',brand:'',format:'',link:'',result:''},exp:{role:'',org:'',dates:'',detail:''},partners:{brand:'',what:'',year:'',result:''}};
+function obList(list,i,k,el){(ob.d[list]=ob.d[list]||[])[i][k]=el.value;if(list==='portfolio'&&k==='type'){renderJoin();return}obPreview()}
+function obAdd(list){const a=ob.d[list]=ob.d[list]||[];if(a.length>=OB_LIST_MAX[list])return;a.push(Object.assign({},OB_BLANK[list]));renderJoin();const f=document.querySelectorAll('.ob-item[data-list="'+list+'"]');const last=f[f.length-1];if(last){const inp=last.querySelector('input,select');if(inp)inp.focus()}}
+function obDel(list,i){(ob.d[list]||[]).splice(i,1);renderJoin()}
+const obQ=v=>esc(v||'').replace(/"/g,'&quot;');
+function obIn2(list,i,k,label,ph,max,opt){const id='ob-'+list+'-'+i+'-'+k;return '<div class="ob-field"><label for="'+id+'">'+label+(opt?' <small>(optional)</small>':'')+'</label><input id="'+id+'" value="'+obQ(((ob.d[list]||[])[i]||{})[k])+'" placeholder="'+obQ(ph)+'" maxlength="'+max+'" oninput="obList(\''+list+'\','+i+',\''+k+'\',this)"></div>'}
+function obItems(list,title,rowHTML,addLabel){const a=ob.d[list]||[];
+ return a.map((x,i)=>'<fieldset class="ob-item" data-list="'+list+'"><legend>'+title+' '+(i+1)+'</legend>'+rowHTML(x,i)+'<button type="button" class="pf-btn quiet sm ob-del" onclick="obDel(\''+list+'\','+i+')" aria-label="Remove '+title.toLowerCase()+' '+(i+1)+'">Remove</button></fieldset>').join('')
+  +(a.length<OB_LIST_MAX[list]?'<button type="button" class="pf-btn ob-add" onclick="obAdd(\''+list+'\')">'+PF_IC.plus+' '+addLabel+'</button>':'<p class="pf-note">That’s the most this section holds.</p>')}
+function obPortRow(x,i){const L='portfolio';
+ return '<div class="ob-row">'+obIn2(L,i,'title','Title','e.g. 30 days with one serum',80)
+  +'<div class="ob-field"><label for="ob-portfolio-'+i+'-type">Paid or Spec</label><select id="ob-portfolio-'+i+'-type" onchange="obList(\'portfolio\','+i+',\'type\',this)"><option value="">Choose one</option><option value="paid"'+(x.type==='paid'?' selected':'')+'>Paid: made for a brand</option><option value="spec"'+(x.type==='spec'?' selected':'')+'>Spec: made on my own</option></select></div></div>'
+  +'<div class="ob-row">'+(x.type==='paid'?obIn2(L,i,'brand','Brand','Who it was made for',60,1):'')+obIn2(L,i,'format','Format','e.g. Vertical 9:16, voiceover',40,1)+'</div>'
+  +obIn2(L,i,'link','Link','https://…',140,1)
+  +obIn2(L,i,'result','What happened','e.g. Brand ran the hook as a paid ad',120,1)}
+
 function obStepHTML(){const k=ob.kind,s=ob.step,d=ob.d;
 
  if(k==='creator'){
@@ -708,11 +867,17 @@ function obStepHTML(){const k=ob.kind,s=ob.step,d=ob.d;
 
    +'<label class="ob-toggle"><input type="checkbox" data-f="openTo" onchange="obIn(this)"'+(d.openTo?' checked':'')+'> Show “Open to brand deals” on my profile</label>';
 
-  if(s===4)return '<h2>Feature your best work</h2><p class="sub">Up to three pieces. Brands decide in seconds — lead with the one that performed best.</p>'
+  if(s===4)return '<h2>Show your best work</h2><p class="sub">Up to six pieces. Lead with the one that did best. Label each one honestly: <b>Paid</b> if a brand commissioned it, <b>Spec</b> if you made it on your own to show a style.</p>'
 
-   +d.portfolio.slice(0,3).map((p,i)=>'<div class="ob-port"><span class="n">'+(i+1)+'</span><input placeholder="Title — e.g. 30 days with one serum" value="'+esc(p.title||'').replace(/"/g,'&quot;')+'" oninput="obPort('+i+',\'title\',this)" maxlength="80" aria-label="Portfolio '+(i+1)+' title"><input placeholder="Link or short note (optional)" value="'+esc(p.link||'').replace(/"/g,'&quot;')+'" oninput="obPort('+i+',\'link\',this)" maxlength="140" aria-label="Portfolio '+(i+1)+' link"></div>').join('')
+   +obItems('portfolio','Piece',obPortRow,'Add another piece')
 
-   +'<p class="pf-note">Uploading video files isn’t part of the prototype — titles and links show as featured cards on your profile.</p>';
+   +'<p class="pf-note">Uploading video files isn’t part of the prototype. Titles and links show as work cards on your profile.</p>';
+
+  if(s===5)return '<h2>Experience &amp; partnerships</h2><p class="sub">Where you have worked and which brands you have made content for before Creator Hub. Both show as self-reported. Deals you finish here are added for you.</p>'
+
+   +'<h3 class="ob-h3">Brand partnerships</h3>'+obItems('partners','Partnership',(x,i)=>'<div class="ob-row">'+obIn2('partners',i,'brand','Brand','e.g. Tidewell Skin',60)+obIn2('partners',i,'year','Year','e.g. 2025',12,1)+'</div>'+obIn2('partners',i,'what','What you made','e.g. 30-day serum diary, 3 hook variants',120,1)+obIn2('partners',i,'result','How it went','e.g. Rebooked for a second product',120,1),'Add a partnership')
+
+   +'<h3 class="ob-h3">Experience</h3>'+obItems('exp','Role',(x,i)=>'<div class="ob-row">'+obIn2('exp',i,'role','Role','e.g. Independent UGC creator',80)+obIn2('exp',i,'org','Where','e.g. Self-employed',80)+'</div>'+obIn2('exp',i,'dates','Dates','e.g. 2022 – present',40,1)+obIn2('exp',i,'detail','What you did','One line on the work',200,1),'Add a role');
 
  }else{
 
@@ -780,11 +945,11 @@ function obValidate(){const d=ob.d,e={};if(ob.step===1){if(!(d.name||'').trim())
 
 function obGo(delta){if(delta>0&&!obValidate()){renderJoin();const f=document.querySelector('.ob-field.bad input,.ob-field.bad textarea');if(f)f.focus();return}
 
- const n=ob.step+delta;if(n<1){ob=null;renderJoin();return}if(n>4){obPublish();return}ob.step=n;renderJoin();window.scrollTo({top:0,behavior:'smooth'})}
+ const n=ob.step+delta,last=OB_STEPS[ob.kind].length;if(n<1){ob=null;renderJoin();return}if(n>last){obPublish();return}ob.step=n;renderJoin();window.scrollTo({top:0,behavior:'smooth'})}
 
 function obPublish(){const all=pfStore();const d=JSON.parse(JSON.stringify(ob.d));
 
- if(ob.kind==='creator'){d.portfolio=(d.portfolio||[]).filter(p=>p.title).map(p=>({title:String(p.title).trim().slice(0,80),link:String(p.link||'').trim().slice(0,140),detail:p.link?'':'Vertical video'}));d.rate=d.rate?Math.max(0,Math.round(+d.rate)):'';d.turn=d.turn?Math.max(1,Math.round(+d.turn)):''}
+ if(ob.kind==='creator'){const T=(v,n)=>String(v||'').trim().slice(0,n);d.portfolio=(d.portfolio||[]).filter(p=>T(p.title,80)).map(p=>({title:T(p.title,80),type:p.type==='paid'||p.type==='spec'?p.type:'',brand:p.type==='paid'?T(p.brand,60):'',format:T(p.format,40),link:T(p.link,140),result:T(p.result,120)}));d.exp=(d.exp||[]).filter(e=>T(e.role,80)||T(e.org,80)).map(e=>({role:T(e.role,80),org:T(e.org,80),dates:T(e.dates,40),detail:T(e.detail,200)}));d.partners=(d.partners||[]).filter(x=>T(x.brand,60)).map(x=>({brand:T(x.brand,60),what:T(x.what,120),year:T(x.year,12),result:T(x.result,120)}));d.rate=d.rate?Math.max(0,Math.round(+d.rate)):'';d.turn=d.turn?Math.max(1,Math.round(+d.turn)):''}
 
  all[ob.kind]=d;pfSave(all);const kind=ob.kind,was=ob.editing;ob=null;
 
@@ -818,7 +983,7 @@ function renderJoin(){const root=document.getElementById('joinRoot');if(!root)re
 
   +'<div class="ob-wiz"><div class="pf-card ob-form">'+obStepHTML()
 
-  +'<div class="ob-nav"><button class="pf-btn quiet" onclick="obGo(-1)">'+(ob.step===1?(ob.editing?'Cancel':'Back'):'Back')+'</button><span class="sp"></span>'+(ob.step<4&&ob.step>1?'<button class="pf-more" style="margin:0 8px 0 0" onclick="ob.step=4;renderJoin()">Skip for now</button>':'')+'<button class="pf-btn primary" onclick="obGo(1)">'+(ob.step===4?(ob.editing?'Save changes':'Publish profile'):'Continue')+'</button></div>'
+  +'<div class="ob-nav"><button class="pf-btn quiet" onclick="obGo(-1)">'+(ob.step===1?(ob.editing?'Cancel':'Back'):'Back')+'</button><span class="sp"></span>'+(ob.step<steps.length&&ob.step>1?'<button class="pf-more" style="margin:0 8px 0 0" onclick="ob.step='+steps.length+';renderJoin()">Skip for now</button>':'')+'<button class="pf-btn primary" onclick="obGo(1)">'+(ob.step===steps.length?(ob.editing?'Save changes':'Publish profile'):'Continue')+'</button></div>'
 
   +'</div><aside class="ob-prev" id="obPreview"></aside></div></div>';
 
