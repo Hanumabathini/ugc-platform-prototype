@@ -281,27 +281,27 @@ const PF_TYPE={paid:'Paid',spec:'Spec'};
    it is never the signed-in user; the user's own company comes from pfIdentity()/pfStore(). */
 const BRAND_EXTRA={
 
- 'fern-and-field':{bg:'var(--deep-ocean)',tagline:'Calm, practical furniture for small homes',industry:'Home & furniture',loc:'Memphis, Tennessee',size:'51–200 employees',site:'fernandfield.test',about:'Fern & Field makes practical storage and entryway furniture for small homes. We work with creators who film real rooms, and we price usage windows up front so every creator knows exactly what their work is licensed for.',hires:['home','lifestyle']},
+ 'fern-and-field':{bg:'var(--strong)',tagline:'Calm, practical furniture for small homes',industry:'Home & furniture',loc:'Memphis, Tennessee',size:'51–200 employees',site:'fernandfield.test',about:'Fern & Field makes practical storage and entryway furniture for small homes. We work with creators who film real rooms, and we price usage windows up front so every creator knows exactly what their work is licensed for.',hires:['home','lifestyle']},
 
- 'glowlab':{bg:'var(--deep-ocean)',tagline:'Clinical skincare, explained honestly',industry:'Skincare & beauty',loc:'Los Angeles, California',size:'11–50 employees',site:'glowlab.test',about:'GlowLab makes vitamin C and barrier-repair skincare. Our creator program runs on 30-day diaries: real skin, real timelines, no filters.',hires:['skincare','beauty']},
+ 'glowlab':{bg:'var(--strong)',tagline:'Clinical skincare, explained honestly',industry:'Skincare & beauty',loc:'Los Angeles, California',size:'11–50 employees',site:'glowlab.test',about:'GlowLab makes vitamin C and barrier-repair skincare. Our creator program runs on 30-day diaries: real skin, real timelines, no filters.',hires:['skincare','beauty']},
 
- 'northpeak':{bg:'var(--deep-ocean)',tagline:'Travel gear that survives the trip',industry:'Consumer electronics',loc:'Denver, Colorado',size:'11–50 employees',site:'northpeak.test',about:'NorthPeak designs compact travel electronics. We look for reviewers who test for a week, not a minute.',hires:['tech','gadgets']},
+ 'northpeak':{bg:'var(--strong)',tagline:'Travel gear that survives the trip',industry:'Consumer electronics',loc:'Denver, Colorado',size:'11–50 employees',site:'northpeak.test',about:'NorthPeak designs compact travel electronics. We look for reviewers who test for a week, not a minute.',hires:['tech','gadgets']},
 
- 'formfit':{bg:'var(--deep-ocean)',tagline:'Home workout gear that lasts',industry:'Fitness & wellness',loc:'Phoenix, Arizona',size:'2–10 employees',site:'formfit.test',about:'FormFit makes resistance bands and recovery tools. New on Creator Hub — our first campaigns are live.',hires:['fitness','lifestyle']},
+ 'formfit':{bg:'var(--strong)',tagline:'Home workout gear that lasts',industry:'Fitness & wellness',loc:'Phoenix, Arizona',size:'2–10 employees',site:'formfit.test',about:'FormFit makes resistance bands and recovery tools. New on Creator Hub — our first campaigns are live.',hires:['fitness','lifestyle']},
 
- 'saffron-and-co':{bg:'var(--deep-ocean)',tagline:'Spices for fast weeknight cooking',industry:'Food & drink',loc:'Chicago, Illinois',size:'11–50 employees',site:'saffronandco.test',about:'Saffron & Co blends spices for 15-minute meals. We hire food creators who cook fast and film overhead.',hires:['food']},
+ 'saffron-and-co':{bg:'var(--strong)',tagline:'Spices for fast weeknight cooking',industry:'Food & drink',loc:'Chicago, Illinois',size:'11–50 employees',site:'saffronandco.test',about:'Saffron & Co blends spices for 15-minute meals. We hire food creators who cook fast and film overhead.',hires:['food']},
 
- 'habitual':{bg:'var(--deep-ocean)',tagline:'The habit app that keeps it simple',industry:'Software',loc:'Remote',size:'11–50 employees',site:'habitual.test',about:'Habitual is a habit-tracking app. We hire creators who can explain onboarding in 30 seconds.',hires:['tech','gadgets']}
+ 'habitual':{bg:'var(--strong)',tagline:'The habit app that keeps it simple',industry:'Software',loc:'Remote',size:'11–50 employees',site:'habitual.test',about:'Habitual is a habit-tracking app. We hire creators who can explain onboarding in 30 seconds.',hires:['tech','gadgets']}
 
 };
 
-function pfBrands(){const out={};CAMPAIGNS.forEach(c=>{const id=pfSlug(c.brand);if(!out[id])out[id]=Object.assign({id:id,name:c.brand},BRAND_EXTRA[id]||{bg:'var(--deep-ocean)',tagline:'',industry:c.niche,loc:'',size:'',site:'',about:'',hires:[]})});
+function pfBrands(){const out={};CAMPAIGNS.forEach(c=>{const id=pfSlug(c.brand);if(!out[id])out[id]=Object.assign({id:id,name:c.brand},BRAND_EXTRA[id]||{bg:'var(--strong)',tagline:'',industry:c.niche,loc:'',size:'',site:'',about:'',hires:[]})});
 
- const mine=(pfStore().business||{}).company;if(mine&&mine.name){const id=pfSlug(mine.name);out[id]=Object.assign({},out[id]||{},{id:id,name:mine.name,bg:'var(--deep-ocean)',tagline:mine.tagline||'',industry:mine.industry||'',loc:mine.loc||'',size:mine.size||'',site:mine.site||'',about:mine.about||'',hires:mine.hires||[],mine:true})}
+ const mine=(pfStore().business||{}).company;if(mine&&mine.name){const id=pfSlug(mine.name);out[id]=Object.assign({},out[id]||{},{id:id,name:mine.name,bg:'var(--strong)',tagline:mine.tagline||'',industry:mine.industry||'',loc:mine.loc||'',size:mine.size||'',site:mine.site||'',about:mine.about||'',hires:mine.hires||[],mine:true})}
 
  /* A signed-in business's company from signup metadata is their page too, even
     before they finish the #/join wizard. */
- const idc=pfIdentity();if(idc&&idc.company){const cid=pfSlug(idc.company);if(!out[cid])out[cid]={id:cid,name:idc.company,bg:'var(--deep-ocean)',tagline:'',industry:'',loc:idc.location||'',size:'',site:'',about:'',hires:[],mine:true};else out[cid].mine=true}
+ const idc=pfIdentity();if(idc&&idc.company){const cid=pfSlug(idc.company);if(!out[cid])out[cid]={id:cid,name:idc.company,bg:'var(--strong)',tagline:'',industry:'',loc:idc.location||'',size:'',site:'',about:'',hires:[],mine:true};else out[cid].mine=true}
 
  return out}
 
@@ -588,7 +588,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
   +'<div class="pf-actions">'+actions+'</div></div>'
 
-  +(orgs.length?'<div class="pf-orgs">'+orgs.map(n=>{const b=B[pfSlug(n)]||{name:n,bg:'var(--deep-ocean)'};return '<a class="pf-org" href="'+brandHref(n)+'">'+pfLogo(b)+esc(n)+'</a>'}).join('')+'</div>':'<div></div>')
+  +(orgs.length?'<div class="pf-orgs">'+orgs.map(n=>{const b=B[pfSlug(n)]||{name:n,bg:'var(--strong)'};return '<a class="pf-org" href="'+brandHref(n)+'">'+pfLogo(b)+esc(n)+'</a>'}).join('')+'</div>':'<div></div>')
 
  +'</div>'
 
@@ -622,11 +622,11 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
   const comp=p.completed||[];
 
-  if(comp.length||!own)h+=pfSec('Collaborations',(comp.length?comp.map(c=>{const b=c.brand?(B[pfSlug(c.brand)]||{name:c.brand,bg:'var(--deep-ocean)'}):null;return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg" style="background:var(--tint-2)"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--muted-ink)"><path d="M12.5 3.5l-2.6 2.6 4.6 4.6 1.4-1.4-1.6-1.6 1.2-1.2 3.3 3.3a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0l-5.7-5.7a2 2 0 0 1 0-2.8L8.9 5.1a2.8 2.8 0 0 1 3.6-1.6z"/></svg></span>')+'<div><div class="t">'+esc(c.title)+'<span class="pf-flag ok">✓ Completed on Creator Hub</span></div><div class="o">'+(b&&B[pfSlug(c.brand)]?'<a href="'+brandHref(c.brand)+'">'+esc(c.brand)+'</a>':esc(c.brand||'Brand not recorded on this agreement'))+'</div><div class="d">'+esc(c.when||'')+', Digital Handshake signed by both sides</div></div></div>'}).join(''):'<div class="pf-empty">No completed collaborations on Creator Hub yet. They appear here automatically when both sides finish a Digital Handshake.</div>'),{sub:'From signed Digital Handshakes only'});
+  if(comp.length||!own)h+=pfSec('Collaborations',(comp.length?comp.map(c=>{const b=c.brand?(B[pfSlug(c.brand)]||{name:c.brand,bg:'var(--strong)'}):null;return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg" style="background:var(--tint-2)"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--muted-ink)"><path d="M12.5 3.5l-2.6 2.6 4.6 4.6 1.4-1.4-1.6-1.6 1.2-1.2 3.3 3.3a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0l-5.7-5.7a2 2 0 0 1 0-2.8L8.9 5.1a2.8 2.8 0 0 1 3.6-1.6z"/></svg></span>')+'<div><div class="t">'+esc(c.title)+'<span class="pf-flag ok">✓ Completed on Creator Hub</span></div><div class="o">'+(b&&B[pfSlug(c.brand)]?'<a href="'+brandHref(c.brand)+'">'+esc(c.brand)+'</a>':esc(c.brand||'Brand not recorded on this agreement'))+'</div><div class="d">'+esc(c.when||'')+', Digital Handshake signed by both sides</div></div></div>'}).join(''):'<div class="pf-empty">No completed collaborations on Creator Hub yet. They appear here automatically when both sides finish a Digital Handshake.</div>'),{sub:'From signed Digital Handshakes only'});
 
  }else if(p.company){
 
-  const b=B[pfSlug(p.company.name)]||{name:p.company.name,bg:'var(--deep-ocean)'};
+  const b=B[pfSlug(p.company.name)]||{name:p.company.name,bg:'var(--strong)'};
 
   h+=pfSec('Company','<div class="pf-exp">'+pfLogo(b,'lg')+'<div style="flex:1"><div class="t"><a href="'+brandHref(p.company.name)+'">'+esc(p.company.name)+'</a></div><div class="o">'+esc([p.company.industry,p.company.size].filter(Boolean).join(', '))+'</div><div class="d">'+esc(p.company.loc||'')+'</div>'+(p.company.about?'<p>'+esc(p.company.about)+'</p>':'')+'<div style="margin-top:10px"><a class="pf-btn sm" href="'+brandHref(p.company.name)+'">View company page</a></div></div></div>',{edit:own?2:0});
 

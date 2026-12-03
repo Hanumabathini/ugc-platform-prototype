@@ -12,13 +12,13 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: var(--cloud-white);
-    color: var(--graphite);
+    background: var(--page);
+    color: var(--ink);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
     font-size: 17px;
     line-height: 1.6;
   }
-  a { color: var(--muted-teal); }
+  a { color: var(--link); }
   .wrap { max-width: 66ch; margin: 0 auto; padding: 0 32px; }
   @media (max-width: 760px) { .wrap { padding: 0 16px; } }
   header.site {
@@ -50,13 +50,13 @@
     font-size: 30px;
     line-height: 1.2;
     margin: 0 0 16px;
-    color: var(--deep-ocean);
+    color: var(--head);
   }
   .lede {
     font-family: Newsreader, Georgia, serif;
     font-size: 64px;
     line-height: 1.05;
-    color: var(--deep-ocean);
+    color: var(--head);
     margin: 0 0 16px;
   }
   p { margin: 0 0 16px; }
@@ -69,7 +69,7 @@
   }
   .note p { color: var(--cloud-white); }
   .note strong { color: var(--aqua-splash); }
-  .price { font-size: 23px; color: var(--deep-ocean); }
+  .price { font-size: 23px; color: var(--head); }
   footer.site {
     background: var(--deep-ocean);
     color: var(--cloud-white);
@@ -81,7 +81,7 @@
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }
   }
-  .skip-link { position: fixed; left: 16px; top: 8px; z-index: 100; background: var(--deep-ocean); color: var(--cloud-white); padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; transform: translateY(-200%); transition: transform 150ms var(--ease-out); }
+  .skip-link { position: fixed; left: 16px; top: 8px; z-index: 100; background: var(--strong); color: var(--on-strong); padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; transform: translateY(-200%); transition: transform 150ms var(--ease-out); }
   .skip-link:focus { transform: translateY(0); }
   @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
 </style>

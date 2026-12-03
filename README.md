@@ -194,6 +194,10 @@ page or component.
 - **Spacing:** 8 px unit. Section padding only from {32, 48, 64, 96, 128} px.
 - **Contrast:** Aqua on white is 1.67:1 — never body text. Aqua on Deep Ocean is 6.81:1.
   Muted Teal on white is 4.45:1 — large text / UI only.
+- **Colour scheme:** the app is light by default (Cloud White pages, Graphite text). When the
+  device is in dark mode (`prefers-color-scheme: dark`), semantic surface tokens remap once
+  in `css/tokens.css` — Deep Ocean / Graphite grounds, Cloud White text, Aqua Splash as the
+  one accent. The seven palette tokens themselves do not change. There is no in-app toggle.
 - **Motion:** heading entrances at 560 ms, plus short micro-interactions in the Deal Room
   (title-card counters, pipeline card moves, the Handshake and approval seal, tab and toast
   transitions, chart tooltips). All use `cubic-bezier(0.22, 1, 0.36, 1)`, animate only
@@ -220,6 +224,7 @@ node tests/deal-room.e2e.js     # Deal Room full loop, both desks   (needs the `
 node tests/dashboard.e2e.js     # the two desks at 390/768/1280
 node tests/deal-studio.e2e.js   # deal tabs, review, Work History, results, payments
 node tests/responsive-design.e2e.js
+node tests/theme.e2e.js           # light + OS dark, shared tokens
 node tests/plans.e2e.js
 node tests/profiles.e2e.js
 node tests/cc-store.test.js && node tests/report-desk.test.js

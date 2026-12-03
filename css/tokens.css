@@ -60,5 +60,63 @@
   --r: 16px;
   --shadow-lg: var(--shadow);
 
+  /* Semantic surfaces, type and controls. Light values match the current
+     pages exactly. The seven palette tokens above are never remapped. */
+  --page: var(--cloud-white);
+  --head: var(--deep-ocean);
+  --link: var(--deep-ocean);
+  --quiet-link: var(--aqua-800);
+  --accent: var(--muted-teal);
+  --on-accent: var(--cloud-white);
+  --strong: var(--deep-ocean);
+  --on-strong: var(--cloud-white);
+  --strong-hover: var(--aqua-800);
+  --on-strong-hover: var(--cloud-white);
+  --bg-tint: color-mix(in srgb, var(--aqua-splash) 7%, var(--cloud-white));
+  --tint-3: color-mix(in srgb, var(--aqua-splash) 18%, var(--cloud-white));
+  --tint-4: color-mix(in srgb, var(--aqua-splash) 36%, var(--cloud-white));
+  --muted: color-mix(in srgb, var(--graphite) 76%, var(--cloud-white));
+  --overlay: rgba(32, 40, 44, 0.45);
+
   color-scheme: light;
+}
+
+/* Sitewide dark theme: one remap, honoured by every sheet that uses the
+   semantic tokens. Palette tokens stay the named brand colours. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --page: var(--deep-ocean);
+    --card: var(--graphite);
+    --ink: var(--cloud-white);
+    --head: var(--cloud-white);
+    --link: var(--aqua-splash);
+    --quiet-link: var(--aqua-splash);
+    --muted-ink: color-mix(in srgb, var(--cloud-white) 76%, var(--deep-ocean));
+    --muted: color-mix(in srgb, var(--cloud-white) 76%, var(--deep-ocean));
+    --faint-ink: var(--muted-ink);
+
+    --tint-1: color-mix(in srgb, var(--aqua-splash) 18%, var(--deep-ocean));
+    --tint-2: color-mix(in srgb, var(--aqua-splash) 32%, var(--deep-ocean));
+    --tint-3: color-mix(in srgb, var(--aqua-splash) 22%, var(--deep-ocean));
+    --tint-4: color-mix(in srgb, var(--aqua-splash) 40%, var(--deep-ocean));
+    --bg-tint: color-mix(in srgb, var(--cloud-white) 8%, var(--deep-ocean));
+    --line-1: color-mix(in srgb, var(--cloud-white) 16%, var(--deep-ocean));
+    --line-2: color-mix(in srgb, var(--cloud-white) 28%, var(--deep-ocean));
+    --line: var(--line-1);
+    --hover: var(--tint-1);
+    --hover2: var(--tint-2);
+
+    --accent: var(--aqua-splash);
+    --on-accent: var(--deep-ocean);
+    --strong: var(--aqua-splash);
+    --on-strong: var(--deep-ocean);
+    --strong-hover: color-mix(in srgb, var(--aqua-splash) 70%, var(--cloud-white));
+    --on-strong-hover: var(--deep-ocean);
+
+    --shadow: 0 1px 2px rgba(18, 59, 64, 0.45), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
+    --shadow-lg: var(--shadow);
+    --overlay: rgba(18, 59, 64, 0.72);
+  }
 }
