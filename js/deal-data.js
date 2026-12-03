@@ -809,3 +809,218 @@
     metrics: metrics, filtered: filtered, repeatTerms: repeatTerms, toast: toast, takeToasts: takeToasts
   };
 })(window);
+
+/* ---------------------------------------------------------------------------
+   DealData.live: the CONNECTED lane (Supabase project creator-hub-beta).
+
+   Everything above is the browser-local demo store. This adapter is the real,
+   shared record for the narrow hiring flow, read and written through the
+   reviewed ugc-platform schema (supabase/migrations 20261203010000..061000):
+
+     profiles, organizations, org_memberships   who you are and which brand you act for
+     briefs + brief_versions                    a brief; every terms change is a new version
+     applications, invitations                  creator interest; the brand's invitation
+     agreement_versions + agreement_acceptances the Digital Handshake: immutable versions,
+                                                both parties accept the exact terms_hash
+     agreement_declines                         a creator's decline of one version
+     contact_cards + contact_consents           contacts, released only after both accept
+                                                the same version AND both consent
+     delivery_submissions, delivery_reviews     V1, V2 ... never overwritten; approval
+     work_history_entries, work_cards           private history; public card only with
+                                                both approvals of the exact text
+     payment_obligations / reports / receipts   owed, brand-reported, creator-confirmed:
+                                                reported money is never counted as received
+     messages                                   one conversation per brief and creator
+     audit_events                               decision log (server-written, append-only)
+
+   Row-level security decides what each account sees; the browser cannot widen
+   it. Every write is a server function (rpc) that re-checks the caller's role
+   and the record's state, so a stale or forged request fails on the server.
+
+   Graceful fallback: when Supabase is not configured, the visitor is signed
+   out, or the schema is unreachable, available() resolves false and the Deal
+   Room keeps working on the local demo store above, clearly labelled.
+   --------------------------------------------------------------------------- */
+(function (root) {
+  "use strict";
+
+  var D = root.DealData = root.DealData || {};
+  var cache = { ok: null, me: null };
+
+  function client() { var A = root.CH_AUTH; return A && A.configured && A.client ? A.client : null; }
+
+  function fail(error) {
+    var e = new Error((error && (error.message || error.hint)) || "The server refused this request.");
+    e.code = error && error.code; e.details = error && error.details; throw e;
+  }
+  function rows(p) { return p.then(function (r) { if (r.error) fail(r.error); return r.data || []; }); }
+  function one(p) { return p.then(function (r) { if (r.error) fail(r.error); return r.data; }); }
+  function rpc(name, args) { var c = client(); if (!c) return Promise.reject(new Error("Not connected.")); return one(c.rpc(name, args || {})); }
+  function from(t) { return client().from(t); }
+
+  function session() {
+    var c = client(); if (!c) return Promise.resolve(null);
+    return c.auth.getSession().then(function (r) { return (r.data && r.data.session) || null; }, function () { return null; });
+  }
+
+  /* True when this browser can use the shared record: configured, signed in, schema answers. */
+  function available(force) {
+    if (cache.ok !== null && !force) return Promise.resolve(cache.ok);
+    return session().then(function (s) {
+      if (!s) return (cache.ok = false);
+      return rpc("my_deals").then(function () { return (cache.ok = true); }, function () { return (cache.ok = false); });
+    });
+  }
+
+  /* The signed-in account's profile, created on first use from signup metadata
+     (accounts made before the profile trigger existed have none yet). */
+  function me(force) {
+    if (cache.me && !force) return Promise.resolve(cache.me);
+    return session().then(function (s) {
+      if (!s) throw new Error("Sign in to use connected deals.");
+      var u = s.user, meta = u.user_metadata || {};
+      return rows(from("profiles").select("id, account_type, display_name, headline").eq("id", u.id)).then(function (r) {
+        if (r[0]) return r[0];
+        var type = meta.role === "creator" ? "creator" : meta.role === "business" ? "business" : null;
+        if (!type) { var e = new Error("Choose creator or business for this account first."); e.code = "no-role"; throw e; }
+        var name = String(meta.full_name || u.email.split("@")[0]).trim().slice(0, 80) || "Member";
+        return one(from("profiles").insert({ id: u.id, account_type: type, display_name: name }).select("id, account_type, display_name, headline").single());
+      }).then(function (p) {
+        cache.me = { id: u.id, email: u.email, companyHint: String(meta.company_name || "").trim(), profile: p, side: p.account_type };
+        return cache.me;
+      });
+    });
+  }
+
+  /* Brands the signed-in business account belongs to (owner/admin/member/viewer). */
+  function orgs() {
+    return me().then(function (m) {
+      return rows(from("org_memberships").select("role, org_id, organizations(id, name, kind)").eq("user_id", m.id)).then(function (r) {
+        return r.map(function (x) { return { id: x.org_id, role: x.role, name: x.organizations && x.organizations.name, kind: x.organizations && x.organizations.kind }; });
+      });
+    });
+  }
+  function createOrg(name) { return rpc("create_organization", { org_name: name, org_kind: "brand" }); }
+
+  /* Briefs: create (draft) then publish; open briefs are the marketplace projection. */
+  function postBrief(orgId, terms) {
+    return rpc("create_brief", { target_org: orgId, terms: terms }).then(function (id) {
+      return rpc("set_brief_status", { target_brief: id, next_status: "open" }).then(function () { return id; });
+    });
+  }
+  function openBriefs() { return rpc("open_briefs"); }
+  function orgBriefs(orgId) {
+    return rows(from("briefs").select("id, status, current_version, created_at, brief_versions(version, title, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, description)").eq("org_id", orgId).order("created_at", { ascending: false }))
+      .then(function (r) { return r.map(function (b) { var v = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {}; return Object.assign({ id: b.id, status: b.status, version: b.current_version, created_at: b.created_at }, v); }); });
+  }
+  function briefVersion(briefId) {
+    return rows(from("briefs").select("id, status, current_version, brief_versions(version, title, description, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms)").eq("id", briefId)).then(function (r) {
+      var b = r[0]; if (!b) return null;
+      var v = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {};
+      return Object.assign({ id: b.id, status: b.status, version: b.current_version }, v);
+    });
+  }
+  function apply(briefId, version, note) { return rpc("apply_to_brief", { target_brief: briefId, read_version: version, application_note: note || "" }); }
+  function applicants(briefId) { return rpc("brief_applicants", { target_brief: briefId }); }
+  function invite(briefId, creatorId) { return rpc("invite_creator", { target_brief: briefId, target_creator: creatorId }); }
+  function answerInvite(invitationId, version, accept) { return rpc("respond_to_invitation", { target_invitation: invitationId, seen_version: version, accept: !!accept }); }
+
+  /* One row per collaboration, identical for both parties (same ids, same hash). */
+  function deals() { return rpc("my_deals"); }
+
+  /* Everything one deal needs, each read limited by RLS to the two parties. */
+  function deal(briefId, creatorId) {
+    return deals().then(function (list) {
+      var row = list.filter(function (d) { return d.brief_id === briefId && d.creator_id === creatorId; })[0];
+      if (!row) return null;
+      var pair = function (t, cols) { return rows(from(t).select(cols || "*").eq("brief_id", briefId).eq("creator_id", creatorId)); };
+      return Promise.all([
+        briefVersion(briefId),
+        rows(from("agreement_versions").select("*").eq("brief_id", briefId).eq("creator_id", creatorId).order("version", { ascending: true })),
+        pair("delivery_submissions"),
+        pair("messages"),
+        pair("work_history_entries")
+      ]).then(function (r) {
+        var versions = r[1], ids = versions.map(function (v) { return v.id; });
+        var subIds = r[2].map(function (s) { return s.id; });
+        var none = Promise.resolve([]);
+        return Promise.all([
+          ids.length ? rows(from("agreement_acceptances").select("*").in("agreement_id", ids)) : none,
+          ids.length ? rows(from("agreement_declines").select("*").in("agreement_id", ids)) : none,
+          subIds.length ? rows(from("delivery_reviews").select("*").in("submission_id", subIds)) : none,
+          ids.length ? rows(from("payment_obligations").select("*").in("agreement_id", ids)) : none,
+          ids.length ? rows(from("contact_consents").select("*").in("agreement_id", ids)) : none,
+          row.executed_agreement_id ? rpc("deal_contacts", { target_agreement: row.executed_agreement_id }) : none,
+          row.executed_agreement_id ? rpc("payment_summary", { target_agreement: row.executed_agreement_id }) : Promise.resolve(null),
+          r[4][0] ? rows(from("work_cards").select("*").eq("entry_id", r[4][0].id)) : none
+        ]).then(function (s) {
+          var obIds = s[3].map(function (o) { return o.id; });
+          return (obIds.length ? rows(from("payment_reports").select("*").in("obligation_id", obIds)) : none).then(function (reports) {
+            var repIds = reports.map(function (x) { return x.id; });
+            return (repIds.length ? rows(from("payment_receipts").select("*").in("report_id", repIds)) : none).then(function (receipts) {
+              versions.forEach(function (v) {
+                v.acceptances = s[0].filter(function (a) { return a.agreement_id === v.id; });
+                v.declines = s[1].filter(function (a) { return a.agreement_id === v.id; });
+              });
+              r[2].sort(function (a, b) { return a.round - b.round; }).forEach(function (sub) { sub.review = s[2].filter(function (x) { return x.submission_id === sub.id; })[0] || null; });
+              reports.forEach(function (rp) { rp.receipt = receipts.filter(function (x) { return x.report_id === rp.id; })[0] || null; });
+              s[3].forEach(function (o) { o.reports = reports.filter(function (x) { return x.obligation_id === o.id; }); });
+              return {
+                row: row, brief: r[0], versions: versions, submissions: r[2],
+                messages: r[3].sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; }),
+                work: r[4][0] || null, card: s[7][0] || null,
+                obligations: s[3], consents: s[4], contacts: s[5] || [],
+                summary: Array.isArray(s[6]) ? s[6][0] : s[6]
+              };
+            });
+          });
+        });
+      });
+    });
+  }
+
+  /* The Digital Handshake. Accepting quotes the exact hash the person reviewed. */
+  function propose(briefId, creatorId, terms) { return rpc("propose_agreement", { target_brief: briefId, target_creator: creatorId, terms: terms }); }
+  function accept(agreementId, hash) { return rpc("accept_agreement", { target_agreement: agreementId, quoted_hash: hash }); }
+  function counter(agreementId, hash, terms) { return rpc("counter_agreement", { target_agreement: agreementId, quoted_hash: hash, terms: terms }); }
+  function decline(agreementId, hash, reason) { return rpc("decline_agreement", { target_agreement: agreementId, quoted_hash: hash, decline_reason: reason }); }
+
+  /* Contacts: my own card (private), consent per executed version. */
+  function myContact() { return me().then(function (m) { return rows(from("contact_cards").select("email, phone, handle").eq("user_id", m.id)).then(function (r) { return r[0] || { email: "", phone: "", handle: "" }; }); }); }
+  function saveContact(c) {
+    var v = { email: c.email || "", phone: c.phone || "", handle: c.handle || "" };
+    return me().then(function (m) {
+      return rows(from("contact_cards").update(v).eq("user_id", m.id).select("user_id")).then(function (r) {
+        return r.length ? r : one(from("contact_cards").insert(Object.assign({ user_id: m.id }, v)));
+      });
+    });
+  }
+  function consent(agreementId, yes) { return rpc("set_contact_consent", { target_agreement: agreementId, consent: !!yes }); }
+
+  /* Delivery: numbered rounds, never overwritten; review approves or asks for changes. */
+  function submit(agreementId, note, url) { return rpc("submit_delivery", { target_agreement: agreementId, submission_note: note || "", url: url || null, assets: null }); }
+  function review(submissionId, approve, feedback) { return rpc("review_delivery", { target_submission: submissionId, approve: !!approve, review_feedback: feedback || "" }); }
+
+  /* Money: the brand reports an outside payment; the creator confirms or disputes it. */
+  function reportPayment(obligationId, amountMinor, date, method, ref) { return rpc("report_payment", { target_obligation: obligationId, paid_amount_minor: amountMinor, paid_date: date, paid_method: method, paid_reference: ref || "" }); }
+  function answerPayment(reportId, received, note) { return rpc("respond_to_payment_report", { target_report: reportId, received: !!received, response_note: note || "" }); }
+
+  function sendMessage(briefId, creatorId, body) { return rpc("send_message", { target_brief: briefId, target_creator: creatorId, message_body: body }); }
+  function saveCard(entryId, headline, summary) { return rpc("save_work_card", { target_entry: entryId, card_headline: headline, card_summary: summary || "" }); }
+  function approveCard(entryId, hash, yes) { return rpc("approve_work_card", { target_entry: entryId, quoted_hash: hash, approve: !!yes }); }
+
+  /* Rehire: same scope in a NEW brief and a new invitation; fresh terms required. */
+  function rehire(briefId, creatorId, deadline) { return rpc("rehire_creator", { source_brief: briefId, target_creator: creatorId, new_deadline: deadline }); }
+
+  function reset() { cache.ok = null; cache.me = null; }
+
+  D.live = {
+    available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
+    postBrief: postBrief, openBriefs: openBriefs, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
+    deals: deals, deal: deal, propose: propose, accept: accept, counter: counter, decline: decline,
+    myContact: myContact, saveContact: saveContact, consent: consent,
+    submit: submit, review: review, reportPayment: reportPayment, answerPayment: answerPayment,
+    sendMessage: sendMessage, saveCard: saveCard, approveCard: approveCard, rehire: rehire
+  };
+})(window);

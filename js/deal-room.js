@@ -28,8 +28,8 @@
   function rolesWord(role) { return role === "business" ? "Campaign desk" : "Production desk"; }
 
   var NAV = {
-    business: [["", "Overview"], ["briefs", "Briefs"], ["applicants", "Applicants"], ["deals", "Deals"], ["calendar", "Calendar"], ["payments", "Payments"], ["usage-rights", "Usage rights"], ["analytics", "Analytics"], ["team", "Team"], ["settings", "Settings"]],
-    creator: [["", "Overview"], ["briefs", "Applications"], ["deals", "Deals"], ["calendar", "Calendar"], ["payments", "Payments"], ["usage-rights", "Usage rights"], ["analytics", "Analytics"], ["library", "Library"], ["settings", "Settings"]]
+    business: [["", "Overview"], ["live", "Connected deals"], ["briefs", "Briefs"], ["applicants", "Applicants"], ["deals", "Deals"], ["calendar", "Calendar"], ["payments", "Payments"], ["usage-rights", "Usage rights"], ["analytics", "Analytics"], ["team", "Team"], ["settings", "Settings"]],
+    creator: [["", "Overview"], ["live", "Connected deals"], ["briefs", "Applications"], ["deals", "Deals"], ["calendar", "Calendar"], ["payments", "Payments"], ["usage-rights", "Usage rights"], ["analytics", "Analytics"], ["library", "Library"], ["settings", "Settings"]]
   };
 
   function subnav(role, page) {
@@ -542,6 +542,12 @@
     var parts = String(rest || "").split("/").filter(Boolean), out = { html: "", bind: null, page: param || "" };
     if (param === "agreements" || param === "agreed-work") { out.redirect = "#/deal-room/deals/" + (parts[0] || "") + (parts[1] ? "/" + C().tabKey(parts[1]) : ""); return out; }
     if (param === "share") { out.html = sharePage(parts[0] || ""); return out; }
+    /* Connected deals: the real shared record (Supabase), see js/deal-live.js. */
+    if (param === "live") {
+      out.html = '<div class="ccx dr ' + esc(role) + '" data-page="live">' + subnav(role, "live") + '<div id="drLive" data-live-root aria-live="polite"></div></div>';
+      out.bind = function (v) { if (root.DealLive) root.DealLive.mount((v || document).querySelector("#drLive"), parts); };
+      return out;
+    }
     if (param === "deals" && parts[0]) {
       var d = D.deal(parts[0]);
       if (!d || !d[role].local) {

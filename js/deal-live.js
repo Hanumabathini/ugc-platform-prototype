@@ -1,0 +1,403 @@
+/* Creator Hub: Connected deals (the real, shared record).
+
+   Routes:
+     #/deal-room/live                         your connected desk: brand or creator
+     #/deal-room/live/<briefId>/<creatorId>   one deal, the same record for both sides
+
+   Reads and writes go only through window.DealData.live (js/deal-data.js), which
+   talks to Supabase. Row-level security decides what this account can see; every
+   action is a server function that re-checks role and state. When the shared
+   record is unavailable (signed out, not configured, offline), this page says so
+   and points to the browser-only demo, which keeps working. */
+(function (root) {
+  "use strict";
+
+  var U = root.CCUI;
+  function esc(s) { return U ? U.esc(s) : String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function L() { return root.DealData && root.DealData.live; }
+
+  var CUR = ["USD", "INR", "GBP", "CAD", "AUD", "EUR"];
+  var USAGE = [["organic", "Organic only"], ["paid", "Paid ads only"], ["organic_and_paid", "Organic and paid ads"]];
+  var STATUS = { pending: "Waiting for both", partially_accepted: "One side accepted", executed: "Signed by both", superseded: "Replaced by a later version", declined: "Declined" };
+
+  function money(minor, cur) {
+    if (minor == null) return "";
+    try { return new Intl.NumberFormat(undefined, { style: "currency", currency: cur || "USD" }).format(Number(minor) / 100); } catch (e) { return (Number(minor) / 100).toFixed(2) + " " + (cur || ""); }
+  }
+  function day(d) { if (!d) return ""; var x = new Date(String(d).length === 10 ? d + "T12:00:00" : d); return isNaN(x) ? String(d) : x.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+  function stamp(d) { if (!d) return ""; var x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
+  function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } }
+  function isoIn(days) { var d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+  function pill(t, tone) { return '<span class="ccx-pill' + (tone ? " " + tone : "") + '">' + esc(t) + "</span>"; }
+  function opts(list, v) { return list.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
+  function field(label, html) { return "<label>" + esc(label) + " " + html + "</label>"; }
+  function usageText(u, days) { var t = (USAGE.filter(function (x) { return x[0] === u; })[0] || [u, u])[1]; return u === "organic" ? t : t + (days ? ", " + days + " days" : ""); }
+  function short(h) { return h ? h.slice(0, 10) : ""; }
+  function dealHref(b, c) { return "#/deal-room/live/" + encodeURIComponent(b) + "/" + encodeURIComponent(c); }
+
+  function head(title, purpose, side) {
+    return '<header class="dr-title"><div><h1>' + esc(title) + "</h1><p>" + esc(purpose) + '</p></div><div class="dr-title-fig"><b>' + esc(side === "business" ? "Brand" : side === "creator" ? "Creator" : "") + "</b><span>" + esc(side ? "account, connected" : "") + "</span></div></header>";
+  }
+  function banner(m) {
+    return '<div class="dr-sample" role="note" data-live-banner><p><b>Connected record.</b> Signed in as ' + esc(m.profile.display_name) + " (" + esc(m.side) + "). Everything on this page is saved to the shared Creator Hub database and is visible only to the people on each deal. The other Deal Room pages are still the browser-only demo.</p></div>";
+  }
+  function errBox() { return '<p class="dr-err" role="alert" data-live-err></p>'; }
+
+  /* ---------------- the desk ---------------- */
+
+  function deskBusiness(m, orgs, briefs, deals, apps) {
+    var org = orgs[0];
+    if (!org) {
+      return '<section class="dr-card"><header class="dr-sec"><h2>Create your brand workspace</h2><p>Briefs and deals belong to a brand. You become its owner and can sign Handshakes for it.</p></header>' +
+        '<form data-live-form="org" class="dr-fields">' + field("Brand name", '<input name="name" required maxlength="120" value="' + esc(m.companyHint) + '">') +
+        '<div class="dr-row"><button class="ccx-btn" type="submit">Create brand workspace</button></div></form></section>';
+    }
+    var h = '<section class="dr-card"><header class="dr-sec"><h2>' + esc(org.name) + "</h2><p>Your role: " + esc(org.role) + ". Owners and admins sign Handshakes; members prepare briefs and offers.</p></header></section>";
+    h += '<section class="dr-card" aria-labelledby="lvPost"><header class="dr-sec"><h2 id="lvPost">Post a paid brief</h2><p>Budget and currency, deliverables, a deadline with its time zone, and usage are required before anyone can apply.</p></header>' +
+      '<form data-live-form="brief" data-org="' + esc(org.id) + '"><div class="dr-fields">' +
+      field("Title", '<input name="title" required maxlength="160" placeholder="30-second demo for a barrier serum">') +
+      field("Budget", '<input name="budget" type="number" min="1" step="0.01" required>') +
+      field("Currency", '<select name="currency">' + opts(CUR, "USD") + "</select>") +
+      field("Deliverables (videos)", '<input name="count" type="number" min="1" max="100" value="1" required>') +
+      field("Deadline", '<input name="deadline" type="date" required value="' + isoIn(21) + '">') +
+      field("Deadline time zone", '<input name="tz" required maxlength="100" value="' + esc(tz()) + '">') +
+      field("Usage", '<select name="usage">' + opts(USAGE, "organic") + "</select>") +
+      field("Paid usage days (paid only)", '<input name="paidDays" type="number" min="1" max="3650" placeholder="90">') +
+      field("Revisions included", '<input name="revisions" type="number" min="0" max="20" value="1">') +
+      field("Platforms", '<input name="platforms" maxlength="240" placeholder="Instagram Reels, TikTok">') +
+      "</div>" + field("What you need", '<textarea name="description" rows="3" maxlength="5000" placeholder="Product, hook, must-show moments, what to avoid."></textarea>') +
+      '<div class="dr-row"><button class="ccx-btn" type="submit">Publish brief</button></div></form></section>';
+    h += '<section class="dr-card" aria-labelledby="lvBriefs"><header class="dr-sec"><h2 id="lvBriefs">Your briefs and applicants</h2><p>Invite an applicant to start a private deal. An application is interest, not agreement.</p></header>' +
+      (briefs.length ? "<ul class=\"ccx-list\">" + briefs.map(function (b) {
+        var a = apps[b.id] || [];
+        return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(money(b.budget_minor, b.currency)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
+          (a.length ? "<ul>" + a.map(function (x) {
+            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + " " +
+              (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
+          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + "</li>";
+      }).join("") + "</ul>" : '<p class="ccx-muted">No briefs yet. Publish one above.</p>') + "</section>";
+    return h + dealsList(deals, "business");
+  }
+
+  function deskCreator(m, open, deals) {
+    var h = dealsList(deals, "creator");
+    h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open paid briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is free and is not agreement to terms.</p></header>' +
+      (open.length ? '<ul class="ccx-list">' + open.map(function (b) {
+        return "<li><div><b>" + esc(b.title) + "</b> <span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(money(b.budget_minor, b.currency)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
+          (b.description ? '<br><span class="ccx-muted">' + esc(b.description) + "</span>" : "") + "</div>" +
+          (b.i_applied ? pill("Applied") : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
+      }).join("") + "</ul>" : '<p class="ccx-muted">No open briefs right now.</p>') + "</section>";
+    return h;
+  }
+
+  function stateLabel(d) {
+    if (d.delivery_status === "approved") return ["Approved", "completed"];
+    if (d.executed_agreement_id) return [d.delivery_status === "in_review" ? "Submitted, in review" : d.delivery_status === "changes_requested" ? "In revision" : "Signed, in production", ""];
+    if (d.latest_agreement_id) return [STATUS[d.latest_status] || d.latest_status, "review"];
+    if (d.invitation_status === "pending") return ["Invited", "review"];
+    if (d.invitation_status === "accepted") return ["Invitation accepted, terms next", "review"];
+    if (d.invitation_status === "declined") return ["Invitation declined", "warn"];
+    return ["Applied", ""];
+  }
+  function waitingOn(d) {
+    if (d.latest_turn) return d.latest_turn;
+    if (!d.executed_agreement_id && d.invitation_status === "pending") return "creator";
+    if (!d.executed_agreement_id && d.invitation_status === "accepted" && !d.latest_agreement_id) return "business";
+    if (d.executed_agreement_id && (d.delivery_status === "not_submitted" || d.delivery_status === "changes_requested")) return "creator";
+    if (d.delivery_status === "in_review") return "business";
+    if (!d.invitation_status && !d.latest_agreement_id) return "business";
+    return null;
+  }
+  function dealsList(deals, side) {
+    return '<section class="dr-card" aria-labelledby="lvDeals"><header class="dr-sec"><h2 id="lvDeals">Connected deals</h2><p>The same record the other side sees, with whose turn it is.</p></header>' +
+      (deals.length ? '<ul class="ccx-list" data-live-deals>' + deals.map(function (d) {
+        var s = stateLabel(d), w = waitingOn(d);
+        return '<li data-deal="' + esc(d.brief_id) + ":" + esc(d.creator_id) + '"><a href="' + dealHref(d.brief_id, d.creator_id) + '"><b>' + esc(d.title) + "</b></a> " + pill(s[0], s[1]) +
+          ' <span class="ccx-muted">' + esc(side === "business" ? d.creator_name : d.org_name) + (d.executed_version ? " · signed v" + esc(d.executed_version) : d.latest_version ? " · v" + esc(d.latest_version) : "") + "</span> " +
+          (w ? pill(w === side ? "Your turn" : "Waiting on the " + (w === "business" ? "brand" : "creator"), w === side ? "warn" : "") : "") + "</li>";
+      }).join("") + "</ul>" : '<p class="ccx-muted">No connected deals yet.</p>') + "</section>";
+  }
+
+  /* ---------------- one deal ---------------- */
+
+  function termsTable(v) {
+    var r = [["Fee", money(v.amount_minor, v.currency)], ["Deposit", v.deposit_minor ? money(v.deposit_minor, v.currency) + " due " + day(v.deposit_due_date) : "None"],
+      ["Payment due", v.payment_due_days + " days after delivery deadline or approval"], ["Deliverables", v.deliverables], ["Production deadline", day(v.production_deadline)],
+      ["Revisions included", v.revision_allowance], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
+      ["AI and likeness", v.ai_and_likeness === "permitted" ? "Permitted" : "Not permitted"], ["Exclusivity", v.exclusivity || "None"], ["Cancellation", v.cancellation_terms], ["Disputes", v.dispute_procedure]];
+    return '<table class="ccx-table"><tbody>' + r.map(function (x) { return '<tr><th scope="row">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
+  }
+
+  function termsForm(kind, seed, brief) {
+    var s = seed || {};
+    var b = brief || {};
+    var cur = s.currency || b.currency || "USD";
+    return '<form data-live-form="' + kind + '"' + (s.id ? ' data-agreement="' + esc(s.id) + '" data-hash="' + esc(s.terms_hash) + '"' : "") + '><div class="dr-fields">' +
+      field("Fee", '<input name="amount" type="number" min="0.01" step="0.01" required value="' + esc(s.amount_minor ? s.amount_minor / 100 : b.budget_minor ? b.budget_minor / 100 : "") + '">') +
+      field("Currency", '<select name="currency">' + opts(CUR, cur) + "</select>") +
+      field("Payment due (days)", '<input name="dueDays" type="number" min="0" max="180" required value="' + esc(s.payment_due_days != null ? s.payment_due_days : 15) + '">') +
+      field("Production deadline", '<input name="deadline" type="date" required value="' + esc(s.production_deadline || b.deadline || isoIn(21)) + '">') +
+      field("Revisions included", '<input name="revisions" type="number" min="0" max="20" required value="' + esc(s.revision_allowance != null ? s.revision_allowance : b.revision_allowance != null ? b.revision_allowance : 1) + '">') +
+      field("Usage", '<select name="usage">' + opts(USAGE, s.usage || b.usage || "organic") + "</select>") +
+      field("Paid usage days", '<input name="paidDays" type="number" min="1" max="3650" value="' + esc(s.paid_usage_days || b.paid_usage_days || "") + '">') +
+      field("Whitelisting", '<select name="whitelisting">' + opts([["not_permitted", "Not permitted"], ["permitted", "Permitted"]], s.whitelisting || "not_permitted") + "</select>") +
+      field("AI and likeness", '<select name="ai">' + opts([["not_permitted", "Not permitted"], ["permitted", "Permitted"]], s.ai_and_likeness || "not_permitted") + "</select>") +
+      "</div>" +
+      field("Deliverables", '<textarea name="deliverables" rows="2" required maxlength="2000">' + esc(s.deliverables || (b.deliverable_count ? b.deliverable_count + " x " + (b.title || "video") + (b.platforms ? " for " + b.platforms : "") : "")) + "</textarea>") +
+      field("Exclusivity", '<input name="exclusivity" maxlength="1000" value="' + esc(s.exclusivity || "") + '" placeholder="None">') +
+      field("Cancellation", '<textarea name="cancellation" rows="2" required maxlength="2000">' + esc(s.cancellation_terms || "Either side may cancel in writing before production starts; after that, agreed work to date is paid.") + "</textarea>") +
+      field("Disputes", '<textarea name="disputes" rows="2" required maxlength="2000">' + esc(s.dispute_procedure || "Both sides try to resolve it in writing within 10 business days.") + "</textarea>") +
+      '<div class="dr-row"><button class="ccx-btn" type="submit">' + esc(kind === "counter" ? "Send counteroffer (you accept it)" : "Send offer") + "</button></div></form>";
+  }
+
+  function readTerms(f) {
+    var g = function (n) { var el = f.elements[n]; return el ? String(el.value || "").trim() : ""; };
+    var usage = g("usage");
+    var t = { amount_minor: Math.round(parseFloat(g("amount")) * 100), currency: g("currency"), payment_due_days: parseInt(g("dueDays"), 10),
+      deliverables: g("deliverables"), production_deadline: g("deadline"), revision_allowance: parseInt(g("revisions"), 10), usage: usage,
+      whitelisting: g("whitelisting"), ai_and_likeness: g("ai"), exclusivity: g("exclusivity"), cancellation_terms: g("cancellation"), dispute_procedure: g("disputes") };
+    if (usage !== "organic") { var p = parseInt(g("paidDays"), 10); if (!(p > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = p; }
+    return t;
+  }
+
+  function versionBlock(v, x, side, canSign) {
+    var acc = function (p) { return v.acceptances.filter(function (a) { return a.party === p; })[0]; };
+    var b = acc("business"), c = acc("creator"), st = v.status;
+    var mine = side === "business" ? b : c;
+    var actions = "";
+    if ((st === "pending" || st === "partially_accepted") && !mine) {
+      if (side === "creator") actions = '<div class="dr-row"><button type="button" class="ccx-btn" data-live="accept" data-agreement="' + esc(v.id) + '" data-hash="' + esc(v.terms_hash) + '">Accept version ' + esc(v.version) + '</button><button type="button" class="ccx-btn ghost" data-live="show-counter">Counter</button><button type="button" class="ccx-btn ghost" data-live="decline" data-agreement="' + esc(v.id) + '" data-hash="' + esc(v.terms_hash) + '">Decline</button></div>';
+      else if (canSign) actions = '<div class="dr-row"><button type="button" class="ccx-btn" data-live="accept" data-agreement="' + esc(v.id) + '" data-hash="' + esc(v.terms_hash) + '">Accept version ' + esc(v.version) + "</button></div>";
+      else actions = '<p class="ccx-muted">Only an owner or admin of the brand can accept for the brand.</p>';
+    }
+    return '<article class="dr-card" data-version="' + esc(v.version) + '" data-status="' + esc(st) + '"><header class="dr-sec"><h3>Version ' + esc(v.version) + " " + pill(STATUS[st] || st, st === "executed" ? "completed" : st === "declined" ? "warn" : "") + '</h3><p class="ccx-muted">Proposed ' + esc(stamp(v.created_at)) + " by " + esc(v.proposed_by === x.row.creator_id ? "the creator" : "the brand") + ' · terms fingerprint <code data-hash>' + esc(short(v.terms_hash)) + "</code></p></header>" +
+      termsTable(v) +
+      '<p data-acceptances>Brand: ' + (b ? "accepted " + esc(stamp(b.accepted_at)) : "not yet") + " · Creator: " + (c ? "accepted " + esc(stamp(c.accepted_at)) : "not yet") + "</p>" +
+      (v.declines.length ? '<p class="ccx-muted">Declined: ' + esc(v.declines[0].reason || "") + "</p>" : "") + actions + "</article>";
+  }
+
+  function dealView(m, x, orgRole) {
+    var row = x.row, side = row.my_side, them = side === "business" ? row.creator_name : row.org_name;
+    var canSign = orgRole === "owner" || orgRole === "admin";
+    var canManage = canSign || orgRole === "member";
+    var latest = x.versions[x.versions.length - 1];
+    var executed = x.versions.filter(function (v) { return v.id === row.executed_agreement_id; })[0];
+    x.versions.forEach(function (v) { v.status = v.id === row.latest_agreement_id ? row.latest_status : v.id === row.executed_agreement_id ? "executed" : v.declines.length ? "declined" : "superseded"; });
+    var s = stateLabel(row), w = waitingOn(row);
+    var h = '<p><a class="ccx-back" href="#/deal-room/live">All connected deals</a></p>' +
+      head(row.title, (side === "business" ? "With " : "For ") + them + ". One record, the same for both sides.", side) +
+      '<section class="dr-card" data-live-status><p>' + pill(s[0], s[1]) + " " + (w ? pill(w === side ? "Your turn" : "Waiting on the " + (w === "business" ? "brand" : "creator"), w === side ? "warn" : "") : "") +
+      (executed ? ' <b data-signed-version>Signed version ' + esc(executed.version) + "</b> · fingerprint <code>" + esc(short(executed.terms_hash)) + "</code>" : "") + "</p></section>";
+
+    // Brief and invitation
+    var b = x.brief || {};
+    h += '<section class="dr-card"><header class="dr-sec"><h2>Brief</h2><p>Version ' + esc(b.version) + " · " + esc(money(b.budget_minor, b.currency)) + " budget · " + esc(b.deliverable_count) + " deliverable(s) · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</p></header>" +
+      (b.description ? "<p>" + esc(b.description) + "</p>" : "") +
+      (row.invitation_status === "pending" && side === "creator" ? '<div class="dr-row"><button type="button" class="ccx-btn" data-live="invite-yes" data-invitation="' + esc(row.invitation_id) + '" data-version="' + esc(row.invitation_version) + '">Accept invitation to discuss terms</button><button type="button" class="ccx-btn ghost" data-live="invite-no" data-invitation="' + esc(row.invitation_id) + '" data-version="' + esc(row.invitation_version) + '">Decline</button></div>' : "") +
+      (!row.invitation_status && side === "business" && canManage ? '<button type="button" class="ccx-btn" data-live="invite" data-brief="' + esc(row.brief_id) + '" data-creator="' + esc(row.creator_id) + '">Invite to deal</button>' : "") +
+      (row.invitation_status ? '<p class="ccx-muted">Invitation: ' + esc(row.invitation_status) + "</p>" : "") + "</section>";
+
+    // Handshake
+    h += '<section class="dr-card" aria-labelledby="lvHs"><header class="dr-sec"><h2 id="lvHs">Digital Handshake</h2><p>Work starts only when both sides accept the same version. Signed versions cannot be edited; a change is a new version both accept again.</p></header>';
+    if (!x.versions.length) {
+      h += row.invitation_status === "accepted" ? (side === "business" && canManage ? termsForm("propose", null, b) : '<p class="ccx-muted">Waiting for the brand to send terms.</p>') : '<p class="ccx-muted">Terms can be sent once the creator accepts an invitation.</p>';
+    } else {
+      h += x.versions.slice().reverse().map(function (v) { return versionBlock(v, x, side, canSign); }).join("");
+      var open = latest && (latest.status === "pending" || latest.status === "partially_accepted");
+      if (side === "creator" && open) h += '<div data-live-counter hidden><h3>Counteroffer</h3>' + termsForm("counter", latest, b) + "</div>";
+      if (side === "business" && canManage && latest && (latest.status === "declined" || latest.status === "executed") && !(x.summary && Number(x.summary.reported_unconfirmed_minor || 0) + Number(x.summary.confirmed_minor || 0) > 0))
+        h += '<details><summary>' + esc(latest.status === "executed" ? "Propose an amendment (both must accept it; signed terms stay in force until then)" : "Send revised terms") + "</summary>" + termsForm("propose", latest, b) + "</details>";
+    }
+    h += "</section>";
+
+    // Contacts
+    h += '<section class="dr-card" aria-labelledby="lvContact"><header class="dr-sec"><h2 id="lvContact">Contact details</h2><p>Hidden until both sides accept the same version and both choose to share.</p></header>';
+    if (!executed) h += '<p data-contacts="locked">Locked: no signed version yet.</p>';
+    else {
+      var myParty = side === "business" ? "business" : "creator";
+      var mineC = x.consents.filter(function (c) { return c.agreement_id === executed.id && c.party === myParty && !c.withdrawn_at; })[0];
+      var canShare = side === "creator" || canSign;
+      h += (x.contacts.length ? '<ul data-contacts="open">' + x.contacts.map(function (c) { return "<li><b>" + esc(c.name) + "</b> " + [c.email, c.phone, c.handle].filter(Boolean).map(esc).join(" · ") + (c.email || c.phone || c.handle ? "" : '<span class="ccx-muted">has not added contact details yet</span>') + "</li>"; }).join("") + "</ul>" : '<p data-contacts="locked">Hidden until both sides choose to share.</p>') +
+        (canShare ? '<div class="dr-row"><button type="button" class="ccx-btn small' + (mineC ? " ghost" : "") + '" data-live="consent" data-agreement="' + esc(executed.id) + '" data-yes="' + (mineC ? "0" : "1") + '">' + (mineC ? "Stop sharing my contact details" : "Share my contact details") + "</button></div>" : "") +
+        '<form data-live-form="contact" class="dr-fields">' + field("Your email", '<input name="email" type="email" maxlength="254">') + field("Phone", '<input name="phone" maxlength="40">') + field("Handle", '<input name="handle" maxlength="120">') + '<div class="dr-row"><button class="ccx-btn small ghost" type="submit">Save my contact card</button></div></form>';
+    }
+    h += "</section>";
+
+    // Delivery
+    h += '<section class="dr-card" aria-labelledby="lvDel"><header class="dr-sec"><h2 id="lvDel">Delivery</h2><p>Each round is kept: V1, V2 and so on are never overwritten. Feedback is pinned to its round.</p></header>';
+    if (!executed) h += '<p class="ccx-muted">Delivery opens after the Handshake.</p>';
+    else {
+      h += x.submissions.length ? '<ol data-rounds>' + x.submissions.map(function (sub) {
+        return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") +
+          (sub.review ? "<br>" + pill(sub.review.decision === "approved" ? "Approved" : "Changes requested", sub.review.decision === "approved" ? "completed" : "revisions") + (sub.review.feedback ? " " + esc(sub.review.feedback) : "") :
+            side === "business" && canManage ? '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button><button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div></form>' : ' <span class="ccx-muted">In review</span>') + "</li>";
+      }).join("") + "</ol>" : '<p class="ccx-muted">Nothing submitted yet.</p>';
+      if (side === "creator" && (row.delivery_status === "not_submitted" || row.delivery_status === "changes_requested"))
+        h += '<form data-live-form="submit" data-agreement="' + esc(executed.id) + '"><div class="dr-fields">' + field("Link to the cut (https://)", '<input name="url" type="url" required pattern="https://.*" placeholder="https://drive.example/your-cut">') + field("Note", '<input name="note" maxlength="2000">') + '</div><div class="dr-row"><button class="ccx-btn" type="submit">Submit V' + (x.submissions.length + 1) + "</button></div></form>";
+    }
+    h += "</section>";
+
+    // Payments
+    h += '<section class="dr-card" aria-labelledby="lvPay"><header class="dr-sec"><h2 id="lvPay">Payments</h2><p>The brand pays the creator directly. Creator Hub never holds money. A reported payment is not counted as received until the creator confirms it.</p></header>';
+    if (!executed) h += '<p class="ccx-muted">Payment terms start with the signed version.</p>';
+    else {
+      var sm = x.summary || {};
+      h += '<p data-pay-summary>Owed ' + esc(money(sm.owed_minor, sm.currency)) + " · <b>Reported by brand, not yet confirmed " + esc(money(sm.reported_unconfirmed_minor, sm.currency)) + "</b> · <b>Confirmed received " + esc(money(sm.confirmed_minor, sm.currency)) + "</b> · Outstanding " + esc(money(sm.outstanding_minor, sm.currency)) + (Number(sm.disputed_minor) ? " · Disputed " + esc(money(sm.disputed_minor, sm.currency)) : "") + "</p>";
+      h += '<ul class="ccx-list">' + x.obligations.filter(function (o) { return o.agreement_id === executed.id; }).map(function (o) {
+        return "<li><b>" + esc(o.kind === "deposit" ? "Deposit" : "Fee") + "</b> " + esc(money(o.amount_minor, o.currency)) + " due " + esc(day(o.due_date)) +
+          (o.reports.length ? "<ul>" + o.reports.map(function (r) {
+            return "<li>Brand reported " + esc(money(r.amount_minor, o.currency)) + " paid " + esc(day(r.paid_on)) + " by " + esc(r.method) + (r.reference ? " (" + esc(r.reference) + ")" : "") + " " +
+              (r.receipt ? pill(r.receipt.status === "confirmed" ? "Receipt confirmed by creator" : "Disputed by creator", r.receipt.status === "confirmed" ? "completed" : "warn") + (r.receipt.note ? " " + esc(r.receipt.note) : "") :
+                side === "creator" ? '<button type="button" class="ccx-btn small" data-live="received" data-report="' + esc(r.id) + '">Confirm received</button> <button type="button" class="ccx-btn small ghost" data-live="dispute" data-report="' + esc(r.id) + '">Not received</button>' : pill("Awaiting creator confirmation")) + "</li>";
+          }).join("") + "</ul>" : "") +
+          (side === "business" && canSign ? '<form data-live-form="pay" data-obligation="' + esc(o.id) + '" class="dr-row"><label>Amount <input name="amount" type="number" min="0.01" step="0.01" required value="' + esc(o.amount_minor / 100) + '"></label><label>Paid on <input name="date" type="date" required value="' + new Date().toISOString().slice(0, 10) + '"></label><label>Method <input name="method" required maxlength="60" value="Bank transfer"></label><label>Reference <input name="ref" maxlength="200"></label><button class="ccx-btn small" type="submit">Report payment made</button></form>' : "") + "</li>";
+      }).join("") + "</ul>";
+    }
+    h += "</section>";
+
+    // Work History and rehire
+    h += '<section class="dr-card" aria-labelledby="lvWork"><header class="dr-sec"><h2 id="lvWork">Work History</h2><p>Created automatically when the brand approves a delivery, whether or not it is paid. Private to both sides; a public card needs both to approve the exact text.</p></header>';
+    if (!x.work) h += '<p class="ccx-muted" data-work="none">No approved work yet.</p>';
+    else {
+      h += '<p data-work="entry"><b>' + esc(x.work.title) + "</b> approved " + esc(stamp(x.work.approved_at)) + "</p>";
+      var card = x.card;
+      h += card ? '<p>Card: <b>' + esc(card.headline) + "</b> " + esc(card.summary) + " · Creator " + (card.creator_approved_hash === card.card_hash ? "approved" : "not approved") + " · Brand " + (card.business_approved_hash === card.card_hash ? "approved" : "not approved") + "</p>" +
+        '<div class="dr-row"><button type="button" class="ccx-btn small" data-live="card-yes" data-entry="' + esc(x.work.id) + '" data-hash="' + esc(card.card_hash) + '">Approve this exact card</button><button type="button" class="ccx-btn small ghost" data-live="card-no" data-entry="' + esc(x.work.id) + '">Withdraw approval</button></div>' : "";
+      h += '<form data-live-form="card" data-entry="' + esc(x.work.id) + '" class="dr-fields">' + field("Card headline", '<input name="headline" required maxlength="120" value="' + esc(card ? card.headline : x.work.title) + '">') + field("Summary (no fees or terms)", '<input name="summary" maxlength="600" value="' + esc(card ? card.summary : "") + '">') + '<div class="dr-row"><button class="ccx-btn small ghost" type="submit">Save card text (clears both approvals)</button></div></form>';
+      if (side === "business" && canManage) h += '<form data-live-form="rehire" class="dr-row"><label>New deadline <input name="deadline" type="date" required value="' + isoIn(30) + '"></label><button class="ccx-btn" type="submit">Rehire: new brief, same scope, fresh terms</button></form><p class="ccx-muted">Rehire copies the brief scope into a new brief and invites ' + esc(row.creator_name) + " again. No fee, rights, signatures or messages carry over.</p>";
+    }
+    h += "</section>";
+
+    // Messages
+    h += '<section class="dr-card" aria-labelledby="lvChat"><header class="dr-sec"><h2 id="lvChat">Messages</h2><p>Only the two sides of this deal can read these.</p></header>' +
+      (x.messages.length ? '<ul class="dr-chat">' + x.messages.map(function (msg) { return '<li class="dr-msg"><b>' + esc(msg.sender_id === m.id ? "You" : msg.sender_id === row.creator_id ? row.creator_name : row.org_name) + '</b> <span class="ccx-muted">' + esc(stamp(msg.created_at)) + "</span><br>" + esc(msg.body) + "</li>"; }).join("") + "</ul>" : '<p class="ccx-muted">No messages yet.</p>') +
+      '<form data-live-form="msg" class="dr-compose"><label for="lvMsg">Message</label><textarea id="lvMsg" name="body" rows="2" maxlength="4000" required></textarea><div class="dr-row"><button class="ccx-btn small" type="submit">Send</button></div></form></section>';
+
+    // Decision timeline (from records both sides can read; routine messages excluded)
+    var ev = [];
+    if (row.applied_at) ev.push([row.applied_at, "Creator applied"]);
+    x.versions.forEach(function (v) {
+      ev.push([v.created_at, "Version " + v.version + " proposed by the " + (v.proposed_by === row.creator_id ? "creator" : "brand")]);
+      v.acceptances.forEach(function (a) { ev.push([a.accepted_at, (a.party === "business" ? "Brand" : "Creator") + " accepted version " + v.version]); });
+      v.declines.forEach(function (d) { ev.push([d.declined_at || d.created_at, "Creator declined version " + v.version]); });
+    });
+    x.submissions.forEach(function (sub) { ev.push([sub.created_at, "V" + sub.round + " submitted"]); if (sub.review) ev.push([sub.review.created_at, "V" + sub.round + (sub.review.decision === "approved" ? " approved" : " changes requested")]); });
+    x.obligations.forEach(function (o) { o.reports.forEach(function (r) { ev.push([r.reported_at, "Brand reported a payment"]); if (r.receipt) ev.push([r.receipt.responded_at, r.receipt.status === "confirmed" ? "Creator confirmed receipt" : "Creator disputed a payment"]); }); });
+    ev.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    h += '<section class="dr-card" aria-labelledby="lvTl"><header class="dr-sec"><h2 id="lvTl">Decision timeline</h2><p>Times shown in your time zone.</p></header><ol>' + ev.map(function (e) { return "<li>" + esc(stamp(e[0])) + " · " + esc(e[1]) + "</li>"; }).join("") + "</ol></section>";
+    return h;
+  }
+
+  /* ---------------- mount and actions ---------------- */
+
+  function render(el, parts) {
+    var api = L();
+    el.removeAttribute("data-live-ready");
+    el.innerHTML = '<p class="dr-skel" aria-busy="true">Loading the shared record…</p>';
+    if (!api) { el.innerHTML = unavailable("The connection module did not load."); return; }
+    api.available(true).then(function (ok) {
+      if (!ok) { el.innerHTML = unavailable("Sign in to use connected deals, or the shared database is unreachable right now."); return; }
+      return api.me(true).then(function (m) {
+        if (parts[0] && parts[1]) {
+          return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([])]).then(function (r) {
+            var x = r[0];
+            if (!x) { el.innerHTML = '<div data-live-denied>' + head("Deal not available", "It does not exist, or this account is not a party to it. Deals are visible only to the invited creator and the brand's team.", m.side) + '<p><a href="#/deal-room/live">All connected deals</a></p></div>'; return; }
+            var org = r[1].filter(function (o) { return o.id === x.row.org_id; })[0];
+            el.innerHTML = banner(m) + errBox() + dealView(m, x, x.row.my_org_role || (org && org.role));
+            el.setAttribute("data-live-ready", "deal");
+          });
+        }
+        if (m.side === "business") {
+          return api.orgs().then(function (orgs) {
+            return Promise.all([orgs[0] ? api.orgBriefs(orgs[0].id) : [], api.deals()]).then(function (r) {
+              var briefs = r[0];
+              return Promise.all(briefs.map(function (b) { return api.applicants(b.id); })).then(function (lists) {
+                var apps = {}; briefs.forEach(function (b, i) { apps[b.id] = lists[i]; });
+                el.innerHTML = banner(m) + head("Connected deals", "Post a brief, invite an applicant, agree exact terms, then deliver and record payment, on the shared record.", "business") + errBox() + deskBusiness(m, orgs, briefs, r[1], apps);
+                el.setAttribute("data-live-ready", "desk");
+              });
+            });
+          });
+        }
+        return Promise.all([api.openBriefs(), api.deals()]).then(function (r) {
+          el.innerHTML = banner(m) + head("Connected deals", "Apply to paid briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + deskCreator(m, r[0], r[1]);
+          el.setAttribute("data-live-ready", "desk");
+        });
+      });
+    }).catch(function (e) {
+      el.innerHTML = unavailable(e && e.message);
+    });
+  }
+
+  function unavailable(why) {
+    return '<div data-live-unavailable>' + head("Connected deals are unavailable", why || "The shared record could not be reached.", "") +
+      '<p>The rest of the Deal Room keeps working as a browser-only demo on this device. <a href="#/deal-room">Open the Deal Room</a> · <a href="auth.html">Sign in</a></p></div>';
+  }
+
+  function act(el, parts, p) {
+    var errEl = el.querySelector("[data-live-err]");
+    if (errEl) errEl.textContent = "";
+    el.setAttribute("aria-busy", "true");
+    return Promise.resolve().then(p).then(function (next) {
+      el.removeAttribute("aria-busy");
+      if (next && next.go) { location.hash = next.go; return; }
+      render(el, parts);
+    }, function (e) {
+      el.removeAttribute("aria-busy");
+      var t = el.querySelector("[data-live-err]");
+      if (t) { t.textContent = (e && e.message) || "That did not work."; t.scrollIntoView({ block: "center" }); }
+    });
+  }
+
+  function mount(el, parts) {
+    if (!el) return;
+    parts = parts || [];
+    render(el, parts);
+    var api = L();
+    el.addEventListener("click", function (ev) {
+      var t = ev.target.closest("[data-live]"); if (!t || !el.contains(t)) return;
+      var k = t.getAttribute("data-live"), ds = t.dataset;
+      if (k === "show-counter") { var c = el.querySelector("[data-live-counter]"); if (c) { c.hidden = false; c.querySelector("input").focus(); } return; }
+      t.disabled = true;
+      act(el, parts, function () {
+        if (k === "invite") return api.invite(ds.brief, ds.creator).then(function () { return { go: dealHref(ds.brief, ds.creator) }; });
+        if (k === "invite-yes") return api.answerInvite(ds.invitation, parseInt(ds.version, 10), true);
+        if (k === "invite-no") return api.answerInvite(ds.invitation, parseInt(ds.version, 10), false);
+        if (k === "accept") return api.accept(ds.agreement, ds.hash);
+        if (k === "decline") { var r = root.prompt("Reason for declining (shared with the brand):", ""); if (!r) return; return api.decline(ds.agreement, ds.hash, r); }
+        if (k === "consent") return api.consent(ds.agreement, ds.yes === "1");
+        if (k === "received") return api.answerPayment(ds.report, true, "");
+        if (k === "dispute") { var n = root.prompt("What is wrong with this payment?", ""); if (!n) return; return api.answerPayment(ds.report, false, n); }
+        if (k === "card-yes") return api.approveCard(ds.entry, ds.hash, true);
+        if (k === "card-no") return api.approveCard(ds.entry, null, false);
+      });
+    });
+    el.addEventListener("submit", function (ev) {
+      var f = ev.target.closest("form[data-live-form]"); if (!f) return;
+      ev.preventDefault();
+      var k = f.getAttribute("data-live-form"), ds = f.dataset, g = function (n) { return f.elements[n] ? String(f.elements[n].value || "").trim() : ""; };
+      var submitter = ev.submitter;
+      act(el, parts, function () {
+        if (k === "org") return api.createOrg(g("name"));
+        if (k === "brief") {
+          var usage = g("usage"), t = { title: g("title"), description: g("description"), budget_minor: Math.round(parseFloat(g("budget")) * 100), currency: g("currency"), deadline: g("deadline"), deadline_time_zone: g("tz"), usage: usage, deliverable_count: parseInt(g("count"), 10), revision_allowance: parseInt(g("revisions"), 10), platforms: g("platforms") };
+          if (usage !== "organic") { var pd = parseInt(g("paidDays"), 10); if (!(pd > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = pd; }
+          if (!t.deadline_time_zone) throw new Error("Add the deadline time zone.");
+          return api.postBrief(ds.org, t);
+        }
+        if (k === "apply") return api.apply(ds.brief, parseInt(ds.version, 10), g("note"));
+        if (k === "propose") return api.propose(parts[0], parts[1], readTerms(f));
+        if (k === "counter") return api.counter(ds.agreement, ds.hash, readTerms(f));
+        if (k === "contact") return api.saveContact({ email: g("email"), phone: g("phone"), handle: g("handle") });
+        if (k === "submit") return api.submit(ds.agreement, g("note"), g("url"));
+        if (k === "review") { var approve = !submitter || submitter.value === "approve"; if (!approve && !g("feedback")) throw new Error("Write what should change before requesting a revision."); return api.review(ds.submission, approve, g("feedback")); }
+        if (k === "pay") return api.reportPayment(ds.obligation, Math.round(parseFloat(g("amount")) * 100), g("date"), g("method"), g("ref"));
+        if (k === "card") return api.saveCard(ds.entry, g("headline"), g("summary"));
+        if (k === "msg") return api.sendMessage(parts[0], parts[1], g("body"));
+        if (k === "rehire") return api.rehire(parts[0], parts[1], g("deadline")).then(function (id) { return { go: dealHref(id, parts[1]) }; });
+      });
+    });
+  }
+
+  root.DealLive = { mount: mount };
+})(window);
