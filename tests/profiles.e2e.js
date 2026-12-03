@@ -6,6 +6,7 @@
  * Set BASE_URL to test another host. Exits non-zero on the first failed check.
  */
 const { chromium } = require('playwright');
+const signedIn = require('./helpers/signed-in'); // the app is locked until sign-in
 const BASE = (process.env.BASE_URL || 'http://localhost:8765') + '/index.html';
 let failures = 0;
 function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!cond) failures++; }
@@ -13,6 +14,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await signedIn(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', e => { if (!/renderToday/.test(e.stack || '')) errors.push(e.message); });
