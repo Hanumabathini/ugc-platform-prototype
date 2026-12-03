@@ -5,7 +5,11 @@ on:
       - 'css/**'
       - 'index.html'
       - 'js/app.js'
-      - 'command-center/cc.css'
+      - 'command-center/**'
+      - 'js/report-desk.js'
+      - 'tests/deal-studio.e2e.js'
+      - 'tests/report-desk.test.js'
+      - 'tests/fixtures/**'
       - 'js/dashboard.js'
       - 'tests/dashboard.e2e.js'
       - 'tests/responsive-design.e2e.js'
@@ -30,6 +34,8 @@ jobs:
           trap 'kill $!' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
           node tests/responsive-design.e2e.js
+          node tests/report-desk.test.js
+          node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
       - name: Collect screenshots and test results
         if: always()

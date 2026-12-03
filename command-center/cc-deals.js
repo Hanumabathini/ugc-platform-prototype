@@ -264,44 +264,82 @@ return out; }
 
   /* ---------- the deal detail view: the tracker record for one collaboration ---------- */
 
-  function detail(d, role) {
-    var st = S.status(d), a = S.agreed(d), p = S.pending(d), m = S.money(d), r = S.rights(d), them = S.other(role);
+  /* ---------- the deal workspace (Deal Room Studio layout) ----------
+     One collaboration record, shown as a project workspace: a "your turn" banner, a
+     five-step pipeline (Agreement, Production, Review, Invoice & payment, Work History)
+     and tabs. Each tab has its own URL (dealHref + "/" + tab) so Back works and a tab
+     can be linked. Everything reads the same CCStore deal; nothing here is sample data. */
 
-    var job = d.jobPostId ? S.jobPostById(d.jobPostId) : null;
+  var TABS = [["overview", "Overview"], ["agreement", "Agreement"], ["review", "Review desk"], ["messages", "Messages"], ["timeline", "Timeline"],
+    ["finance", "Finance"], ["history", "Work History"], ["results", "Results"]];
 
-    var ns = nextStep(d, role);
+  function tabKey(t) { return TABS.some(function (x) { return x[0] === t; }) ? t : "overview"; }
 
-    var h = '<a class="ccx-back" href="#/deal-room/' + (role === "creator" ? "agreed-work" : "agreements") + '">All ' + (role === "creator" ? "agreed work" :
-"agreements") + "</a>";
+  function tabHref(role, id, t) { return dealHref(role, id) + (t && t !== "overview" ? "/" + t : ""); }
 
-    h += '<header class="ccx-head"><div><h1>' + esc(d.title) + '</h1><p class="ccx-muted">' + esc(d.creator.name) + " × " + esc(d.business.name) + (job && role === "business" ? ', <a href="#/deal-room/job-posts/' + esc(job.id) + '">' + esc(job.title) + "</a>" : "") + "</p></div>" + '<div class="ccx-actions">' +
-U.pill(st.label, st.key) + U.btn("Message " + d[them].name, "deal-message", { id: d.id }, "small ghost") + "</div></header>";
+  /* Work History: a private record created when the brand approves the final draft.
+     Showing it as a public portfolio card needs BOTH parties' consent, and either can
+     withdraw. Shape: { draft, approvedOn, consent: { creator: "YYYY-MM-DD"|"", business: "YYYY-MM-DD"|"" } } */
+  /* The exact text both parties approve. If it changes (for example a new agreed version
+     changes the deliverables), both permissions are cleared, matching the server rule
+     where consent quotes a hash of the card text. */
+  function cardText(d) {
+    var a = S.agreed(d);
+    return { headline: d.title, summary: d.business.name + " × " + d.creator.name + (a && a.terms.deliverables ? ": " + a.terms.deliverables : "") };
+  }
 
-    /* Inline status line (no toast popups): carries the last action's
-       confirmation, and is the target for U.status() guard messages. */
-    h += '<p class="inline-status" id="ccxStatus" role="status">' + esc(notice) + "</p>";
-    notice = "";
+  function workCard(d) {
+    var on = S.approvedOn(d); if (!on) return null;
+    var txt = cardText(d);
+    if (!d.workCard) { var L = d.drafts.filter(function (x) { return x.status === "approved"; }).pop(); return { draft: L ? L.n : 0, approvedOn: on, text: txt, consent: { creator: "", business: "" } }; }
+    var wc = d.workCard;
+    if (!wc.text || wc.text.headline !== txt.headline || wc.text.summary !== txt.summary) {
+      var had = wc.consent.creator || wc.consent.business;
+      wc.text = txt; wc.consent = { creator: "", business: "" };
+      if (had) { S.log(d, "business", "Work History card text changed, so both permissions were cleared"); S.save(); }
+    }
+    return wc;
+  }
 
-    if (!d[them].local) h += '<p class="ccx-note">' + esc(d[them].name) + " is not on this device. Their steps can be recorded by you and are marked “recorded by you” in the activity log.</p>";
+  function stageAt(d) {
+    var st = S.status(d).key, a = S.agreed(d), L = S.latestDraft(d);
+    if (st === "completed") return 4;
+    if (st === "payment") return 3;
+    if (st === "review") return 2;
+    if (st === "production" || st === "revisions") return 1;
+    if (st === "cancelled" || st === "disputed") return L && L.status === "approved" ? 3 : a ? 1 : 0;
+    return 0;
+  }
 
-    else h += '<p class="ccx-note">Only you and the other party can see this record. Switch roles in Settings to act as the other party.</p>';
+  function pipeline(d, role) {
+    var a = S.agreed(d), p = S.pending(d), L = S.latestDraft(d), m = S.money(d), at = stageAt(d), wc = workCard(d);
+    var them = d[S.other(role)].name;
+    var names = ["Agreement", "Production", "Review", "Invoice & payment", "Work History"], tabs = ["agreement", "review", "review", "finance", "history"];
+    var hints = [
+      p ? "Version " + p.n + ": " + (p.accepted[role] ? "waiting for " + them : "your decision") : a ? "Version " + a.n + " accepted by both" : "No terms yet",
+      !a ? "Opens once both accept" : L && L.status === "changes" ? "Revisions requested" : L ? "Draft " + L.n + " submitted" : "First draft due " + U.date(a.terms.deadline),
+      L && L.status === "pending" ? "Draft " + L.n + " in review" : L && L.status === "approved" ? "Draft " + L.n + " approved" : "Delivery decision",
+      m.contracted > 0 && m.confirmed >= m.contracted ? "Receipt confirmed" : m.reported ? "Reported paid" : d.invoices.length ? "Invoice issued" : "Paid directly",
+      wc ? (wc.consent.creator && wc.consent.business ? "Both agreed to show it" : "Saved privately") : "Opens after approval"
+    ];
+    return '<nav class="ds-pipe" aria-label="Project pipeline"><ol>' + names.map(function (n, i) {
+      var cls = i === at ? "current" : i < at ? "passed" : "";
+      return '<li class="' + cls + '"' + (i === at ? ' aria-current="step"' : "") + '><a href="' + esc(tabHref(role, d.id, tabs[i])) + '"><span class="ds-step">' +
+        (i + 1) + "</span><strong>" + esc(n) + "</strong><span class=\"ds-hint\">" + esc(hints[i]) + "</span></a></li>";
+    }).join("") + '</ol><p class="ds-pipe-now">Step ' + (at + 1) + " of 5: <b>" + esc(names[at]) + "</b>, " + esc(hints[at].charAt(0).toLowerCase() + hints[at].slice(1)) + "</p></nav>";
+  }
 
-    h += '<section class="ccx-card ccx-next"><div><h3>Next step</h3><p>' + esc(ns.text) + "</p></div>" + (ns.act ? U.btn(ns.act[0], "deal-" + ns.act[1], { id:
-d.id }) : "") + "</section>";
+  function turnBanner(d, role, ns) {
+    var st = S.status(d), mine = ns.act && !/^Record /.test(ns.act[0]);
+    var label = st.key === "cancelled" || st.key === "disputed" ? st.label : st.key === "completed" ? "Complete" : mine ? "Your turn" : "Waiting on " + d[S.other(role)].name;
+    return '<section class="ds-turn' + (mine ? " mine" : "") + '" aria-label="Next step"><div><h2>' + esc(label) + "</h2><p>" + esc(ns.text) + "</p></div>" +
+      (ns.act ? U.btn(ns.act[0], "deal-" + ns.act[1], { id: d.id }, mine ? "" : "ghost") : "") + "</section>";
+  }
 
-    /* money for this deal */
-    h += U.strip([
-      { label: "Still being negotiated", value: S.fmt(m.potential), note: "Potential, not contracted" },
-      { label: "Contracted", value: S.fmt(m.contracted), note: a ? "Version " + a.n + ", accepted by both" : "No accepted version" },
-      { label: "Invoiced, unpaid", value: S.fmt(m.open), note: m.overdue ? S.fmt(m.overdue) + " overdue" : "Nothing overdue" },
-      { label: "Reported paid", value: S.fmt(m.reported), note: "Awaiting creator confirmation" },
-      { label: "Confirmed received", value: S.fmt(m.confirmed), note: "Confirmed by the creator" }
-    ]);
-
-    /* agreement */
+  function secHandshake(d, role) {
+    var a = S.agreed(d), p = S.pending(d), st = S.status(d), h = "";
     h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Digital Handshake</h2><div class="ccx-actions">' + (st.key !== "cancelled" ? U.btn(a || p ?
 "Propose changes" : "Send terms", "deal-propose", { id: d.id }, "ghost") : "") + "</div></header>";
-
     if (p) {
       h += '<div class="ccx-pending"><p><b>Version ' + p.n + "</b> proposed by " + esc(d[p.proposedBy].name) + " on " + U.date(p.proposedOn) + ". " +
         "Creator: " + (p.accepted.creator ? "accepted " + U.date(p.accepted.creator) : "not yet accepted") + ". Business: " + (p.accepted.business ? "accepted "
@@ -312,84 +350,277 @@ p.n + ".</p>" : "") +
         S.SIDES.filter(function (s) { return !p.accepted[s] && S.canAct(d, s, role); }).map(function (s) { return U.btn(s === role ? "Accept version " + p.n :
 "Record " + d[s].name + "'s acceptance", "deal-accept-side", { id: d.id, side: s }); }).join("") + "</div></div>";
     }
-
     if (a) h += "<h3>Accepted agreement, version " + a.n + "</h3>" + termsTable(a.terms);
-
     else if (!p) h += '<p class="ccx-empty">No terms have been sent yet.</p>';
-
     if (d.versions.length) h += '<details class="ccx-history"><summary>Version history (' + d.versions.length + ")</summary><ol>" + d.versions.map(function (v) {
       return "<li>Version " + v.n + ", " + S.fmt(S.termsTotal(v.terms)) + ", proposed by " + esc(d[v.proposedBy].name) + " " + U.date(v.proposedOn) + ", creator " + (v.accepted.creator ? "accepted " + U.date(v.accepted.creator) : "—") + ", business " + (v.accepted.business ? "accepted " +
 U.date(v.accepted.business) : "—") + "</li>";
     }).join("") + "</ol></details>";
+    return h + "</section>";
+  }
 
-    h += "</section>";
+  function secRights(d) {
+    var r = S.rights(d), st = S.status(d);
+    var h = '<section class="ccx-card"><header class="ccx-sec-head"><h2>Usage rights</h2>' + (r && r.start && st.key !== "cancelled" ? '<div class="ccx-actions">'
++ U.btn("Propose renewal", "deal-renew", { id: d.id }, "ghost") + "</div>" : "") + "</header>";
+    h += r ? "<p><b>" + esc(r.label) + "</b>" + (r.start ? ", from " + U.date(r.start) + (r.end ? " to " + U.date(r.end) + " (" + U.rel(r.end) + ")" : "") : "")
++ (r.exclusivityEnd ? ", exclusivity to " + U.date(r.exclusivityEnd) : "") + '</p><p class="ccx-muted">Creator Hub tracks the agreed licence. It does not detect or stop use outside these terms.</p>' : '<p class="ccx-empty">Rights are defined once both parties accept the same version.</p>';
+    return h + "</section>";
+  }
 
-    /* production */
-    var used = S.revisionsUsed(d), allow = a ? a.terms.revisionsIncluded : 0;
-
-    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Production and review</h2></header>';
-
+  function secReview(d, role) {
+    var a = S.agreed(d), L = S.latestDraft(d), used = S.revisionsUsed(d), allow = a ? a.terms.revisionsIncluded : 0, h = "";
+    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Review desk</h2></header>';
+    if (L) {
+      var act = L.status === "pending" && S.canAct(d, "business", role) ? U.btn(role === "business" ? "Review draft " + L.n : "Record their decision", "deal-review", { id: d.id }) :
+        (!L || L.status === "changes") && a && S.canAct(d, "creator", role) ? U.btn(role === "creator" ? "Submit draft " + (d.drafts.length + 1) : "Record next draft", "deal-draft", { id: d.id }) : "";
+      h += '<div class="ds-latest"><div><p class="ds-eyebrow">Latest delivery · Draft ' + L.n + "</p><p><b>" + esc(L.ref || "No reference") + "</b></p>" +
+        (L.note ? '<p class="ccx-muted">' + esc(L.note) + "</p>" : "") + "<p>" + (L.status === "pending" ? U.pill("Waiting for review", "review") : L.status === "approved" ?
+        U.pill("Approved " + U.date(L.decidedOn), "completed") : U.pill("Changes requested " + U.date(L.decidedOn), "revisions")) + "</p>" +
+        (L.feedback ? '<p class="ds-quote">“' + esc(L.feedback) + "”</p>" : "") + "</div>" + (act ? '<div class="ccx-actions">' + act + "</div>" : "") + "</div>";
+    } else if (a && S.canAct(d, "creator", role)) {
+      h += '<div class="ds-latest"><div><p class="ds-eyebrow">No delivery yet</p><p>First draft due ' + esc(U.date(a.terms.deadline)) + ".</p></div><div class=\"ccx-actions\">" +
+        U.btn(role === "creator" ? "Submit draft 1" : "Record first draft", "deal-draft", { id: d.id }) + "</div></div>";
+    }
     if (d.shipping.required) h += '<p><b>Product shipment:</b> ' + (d.shipping.receivedOn ? "received " + U.date(d.shipping.receivedOn) : d.shipping.shippedOn ?
 "shipped " + U.date(d.shipping.shippedOn) + ", not yet confirmed received" : "not shipped" + (d.shipping.shipBy ? ", due to ship by " +
 U.date(d.shipping.shipBy) : "")) + "</p>";
-
     if (a) h += '<p><b>Revisions:</b> ' + used + " of " + allow + " included rounds used" + (used > allow ? ", " + (used - allow) + " beyond the agreement" +
 (a.terms.extraRevisionCents ? " at " + S.fmt(a.terms.extraRevisionCents) + " each" : "") : "") + "</p>";
-
-    h += d.drafts.length ? U.table([{ label: "Draft" }, { label: "Submitted" }, { label: "Reference" }, { label: "Decision" }], d.drafts.map(function (x) {
+    h += "<h3>All versions</h3>" + (d.drafts.length ? U.table([{ label: "Draft" }, { label: "Submitted" }, { label: "Reference" }, { label: "Decision" }], d.drafts.slice().reverse().map(function (x) {
       return ["Draft " + x.n + (a && a.terms.deadline && x.n === 1 ? (x.submittedOn <= a.terms.deadline ? " " + U.pill("On time") : " " + U.pill("After deadline", "warn")) : ""), U.date(x.submittedOn), esc(x.ref || "—") + (x.note ? '<div class="ccx-muted">' + esc(x.note) + "</div>" : ""),
         x.status === "pending" ? U.pill("Waiting for review", "review") : x.status === "approved" ? U.pill("Approved " + U.date(x.decidedOn), "completed") :
 U.pill("Changes requested " + U.date(x.decidedOn), "revisions") + (x.feedback ? '<div class="ccx-muted">“' + esc(x.feedback) + "”" + (x.outOfScope ? ", out of scope" : "") + "</div>" : "")];
-    })) : '<p class="ccx-empty">No drafts submitted yet.</p>';
+    })) : '<p class="ccx-empty">' + (a ? "No drafts submitted yet." : "Drafts open once both parties accept the same version.") + "</p>");
+    h += '<p class="ccx-muted">Creator Hub does not host media yet. Each draft records the file name or link, and feedback stays attached to the draft it refers to.</p>';
+    return h + "</section>";
+  }
 
-    h += "</section>";
-
-    /* payments */
-    var canInvoice = S.canAct(d, "creator", role) && a;
-
+  function secFinance(d, role) {
+    var a = S.agreed(d), m = S.money(d), canInvoice = S.canAct(d, "creator", role) && a, h = "";
+    h += U.strip([
+      { label: "Still being negotiated", value: S.fmt(m.potential), note: "Potential, not contracted" },
+      { label: "Contracted", value: S.fmt(m.contracted), note: a ? "Version " + a.n + ", accepted by both" : "No accepted version" },
+      { label: "Invoiced, unpaid", value: S.fmt(m.open), note: m.overdue ? S.fmt(m.overdue) + " overdue" : "Nothing overdue" },
+      { label: "Reported paid", value: S.fmt(m.reported), note: "Awaiting creator confirmation" },
+      { label: "Confirmed received", value: S.fmt(m.confirmed), note: "Confirmed by the creator" }
+    ]);
     h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Invoices and payments</h2><div class="ccx-actions">' + (canInvoice ? U.btn(role ===
 "creator" ? "Create invoice" : "Record invoice", "deal-invoice", { id: d.id }, "ghost") : "") + "</div></header>" +
       '<p class="ccx-muted">Payments go directly from the business to the creator. Creator Hub records reports and confirmations; it does not move or hold money.</p>';
-
     h += U.table([{ label: "Invoice" }, { label: "Amount", num: true }, { label: "Due" }, { label: "Status" }, { label: "" }], d.invoices.map(function (i) {
       var s = i.confirmedOn ? U.pill("Received " + U.date(i.confirmedOn), "completed") : i.reportedOn ? U.pill("Reported paid " + U.date(i.reportedOn),
 "review") : S.daysUntil(i.dueOn) < 0 ? U.pill("Overdue " + U.rel(i.dueOn).replace(" ago", ""), "warn") : U.pill("Due " + U.rel(i.dueOn));
-
       var acts = [];
-
       if (!i.confirmedOn && !i.reportedOn && S.canAct(d, "business", role)) acts.push(U.btn(role === "business" ? "Report payment" : "Record payment report",
 "inv-report", { id: d.id, inv: i.id }, "small ghost"));
-
       if (!i.confirmedOn && S.canAct(d, "creator", role)) acts.push(U.btn(role === "creator" ? "Confirm receipt" : "Record receipt", "inv-confirm", { id: d.id,
 inv: i.id }, "small ghost"));
-
       if (!i.confirmedOn && !i.reportedOn && role === "creator" && chaseStep(i)) acts.push(U.btn("Day-" + chaseStep(i).day + " reminder", "inv-chase", { id:
 d.id, inv: i.id }, "small ghost"));
-
       acts.push('<a class="ccx-btn small ghost" href="#/deal-room/invoice/' + esc(i.id) + '">View invoice</a>');
-
       return [esc(i.number) + '<div class="ccx-muted">' + esc(i.kind) + ", issued " + U.date(i.issuedOn) + "</div>" + (i.reportedRef ? '<div class="ccx-muted">Reference: ' + esc(i.reportedRef) + "</div>" : ""), S.fmt(i.amountCents), U.date(i.dueOn), s, acts.join(" ")];
     }), a ? "No invoices yet." : "Invoices open once both parties accept the same version.");
+    return h + "</section>";
+  }
 
-    h += "</section>";
+  function secTimeline(d, limit) {
+    var ev = d.events.slice().reverse(); if (limit) ev = ev.slice(0, limit);
+    if (!ev.length) return '<p class="ccx-empty">No decisions recorded yet.</p>';
+    return '<ol class="ccx-log">' + ev.map(function (e) { return "<li><span>" + esc(U.date(e.at)) + "</span> <b>" + esc(d[e.by] ?
+d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="ccx-muted">recorded by you</i>' : "") + "</li>"; }).join("") + "</ol>";
+  }
 
-    /* rights */
-    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Usage rights</h2>' + (r && r.start && st.key !== "cancelled" ? '<div class="ccx-actions">'
-+ U.btn("Propose renewal", "deal-renew", { id: d.id }, "ghost") + "</div>" : "") + "</header>";
+  function secActivity(d) {
+    return '<section class="ccx-card"><header class="ccx-sec-head"><h2>Timeline</h2><div class="ccx-actions">' +
+      (d.closed ? U.btn("Reopen", "deal-reopen", { id: d.id }, "ghost") : U.btn("Mark in dispute", "deal-dispute", { id: d.id }, "ghost") + U.btn("Cancel collaboration", "deal-cancel", { id: d.id }, "ghost")) + "</div></header>" +
+      '<p class="ccx-muted">Project decisions only. Chat messages stay in Messages.</p>' + secTimeline(d) + "</section>";
+  }
 
-    h += r ? "<p><b>" + esc(r.label) + "</b>" + (r.start ? ", from " + U.date(r.start) + (r.end ? " to " + U.date(r.end) + " (" + U.rel(r.end) + ")" : "") : "")
-+ (r.exclusivityEnd ? ", exclusivity to " + U.date(r.exclusivityEnd) : "") + '</p><p class="ccx-muted">Creator Hub tracks the agreed licence. It does not detect or stop use outside these terms.</p>' : '<p class="ccx-empty">Rights are defined once both parties accept the same version.</p>';
+  function secMessages(d, role) {
+    var them = S.other(role);
+    return '<section class="ccx-card"><header class="ccx-sec-head"><h2>Messages</h2></header><p>Talk through the work with ' + esc(d[them].name) +
+      ' in your private thread. Decisions such as accepting terms, approving a draft or reporting a payment are made here in the deal, so they land on the timeline; chat does not.</p>' +
+      (d.sample ? '<p class="ccx-muted">Messages are switched off for the sample deal, because its people are fictional.</p>' : '<div class="ccx-actions">' + U.btn("Open messages with " + d[them].name, "deal-message", { id: d.id }) + "</div>") +
+      '<p class="ccx-muted">Contact details stay hidden in the thread until each person chooses to share their own.</p></section>';
+  }
 
-    h += "</section>";
+  function secHistory(d, role) {
+    var wc = workCard(d), a = S.agreed(d), h = '<section class="ccx-card"><header class="ccx-sec-head"><h2>Work History</h2></header>';
+    if (!wc) return h + '<p class="ccx-empty">Work History opens when the business approves the final draft. It is saved privately to both accounts.</p></section>';
+    var both = wc.consent.creator && wc.consent.business;
+    h += '<div class="ds-workcard"><p class="ds-eyebrow">Card text you are each approving</p><h3>' + esc(wc.text.headline) + "</h3>" +
+      "<p>" + esc(wc.text.summary) + "</p><p class=\"ccx-muted\">Draft " + wc.draft + " approved " + esc(U.date(wc.approvedOn)) + "</p>" +
+      "<p>" + (both ? U.pill("Both agreed to show this card", "completed") : U.pill("Private to the two of you")) + "</p></div>";
+    h += U.table([{ label: "Party" }, { label: "Permission to show this card" }, { label: "" }], S.SIDES.map(function (s) {
+      var on = wc.consent[s], act = "";
+      if (s === role) act = U.btn(on ? "Withdraw permission" : "Give permission", "deal-consent", { id: d.id, allow: on ? "no" : "yes" }, "small" + (on ? " ghost" : ""));
+      else if (!d[s].local) act = '<span class="ccx-muted">Decided on their own account</span>';
+      return [esc(d[s].name) + '<div class="ccx-muted">' + who(s) + "</div>", on ? "Given " + esc(U.date(on)) : "Not given", act];
+    }));
+    h += '<p class="ccx-muted">The card stays private until both of you give permission to this exact text, and either of you can withdraw at any time. If the text changes, both permissions are cleared. Nothing is posted publicly from this prototype; public portfolio cards arrive with the server release.</p>';
+    return h + "</section>";
+  }
 
-    /* close / reopen */
-    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Activity</h2><div class="ccx-actions">' +
-      (d.closed ? U.btn("Reopen", "deal-reopen", { id: d.id }, "ghost") : U.btn("Mark in dispute", "deal-dispute", { id: d.id }, "ghost") + U.btn("Cancel collaboration", "deal-cancel", { id: d.id }, "ghost")) + "</div></header>";
+  var resultsChannel = {};
 
-    h += '<ol class="ccx-log">' + d.events.slice().reverse().map(function (e) { return "<li><span>" + esc(U.date(e.at)) + "</span> <b>" + esc(d[e.by] ?
-d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="ccx-muted">recorded by you</i>' : "") + "</li>"; }).join("") + "</ol></section>";
+  function pct(a, b) { return b ? (a / b * 100).toFixed(1) + "%" : "—"; }
+  function num(n) { return Number(n || 0).toLocaleString("en-US"); }
 
+  function secResults(d, role) {
+    var R = root.ReportDesk, res = d.results, isBiz = role === "business", a = S.agreed(d);
+    var h = '<section class="ccx-card"><header class="ccx-sec-head"><h2>Results</h2><div class="ccx-actions">' +
+      (isBiz ? '<label class="ccx-btn ghost ds-file">' + (res ? "Replace report" : "Import report CSV") + '<input type="file" accept=".csv,text/csv" data-results-import="' + esc(d.id) + '"></label>' : "") +
+      U.btn("CSV template", "deal-results-template", { id: d.id }, "ghost") + "</div></header>";
+    h += '<p class="ccx-muted">' + (isBiz ? "Share how the content performed by importing an aggregate report from your ad manager. Nothing connects to an ad account, and " + esc(d.creator.name) + " sees what you import here." :
+      "The business can share how your content performed by importing an aggregate report. Figures are what they imported, not independently verified.") + "</p>";
+    h += '<p class="inline-status" id="dsResultsStatus" role="status"></p>';
+    if (!res || !R) return h + '<p class="ccx-empty">' + (isBiz ? "No report imported yet." : "No results shared yet.") + "</p></section>";
+    var ch = resultsChannel[d.id] || "", cs = R.channels(res.rows);
+    if (cs.indexOf(ch) < 0) ch = "";
+    var sm = R.summary(res.rows, ch), t = sm.t;
+    h += '<dl class="ds-meta"><div><dt>Source</dt><dd>' + esc(res.label) + '</dd></div><div><dt>Reliability</dt><dd>Reported by ' + esc(d.business.name) + ", not verified by Creator Hub</dd></div><div><dt>Imported</dt><dd>" + esc(U.date(res.importedOn)) +
+      '</dd></div><div><dt>Period</dt><dd>' + esc(U.date(sm.min)) + " to " + esc(U.date(sm.max)) + '</dd></div><div><dt>Rows</dt><dd>' + sm.count + "</dd></div></dl>";
+    h += '<div class="ds-row"><label class="ds-select">Channel <select data-results-channel="' + esc(d.id) + '"><option value="">All channels</option>' + cs.map(function (c) {
+      return '<option value="' + esc(c) + '"' + (c === ch ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
+      U.btn("Download summary", "deal-results-export", { id: d.id }, "small ghost") + (isBiz ? U.btn("Remove report", "deal-results-remove", { id: d.id }, "small ghost") : "") + "</div>";
+    var stages = [["Impressions", t.impressions, null, "Exposures, not unique reach"], ["Link clicks", t.clicks, t.impressions, "of impressions"], ["Landing-page views", t.landing, t.clicks, "of clicks"], ["Recorded conversions", t.conversion, t.landing, "of landing views"]];
+    h += '<div class="ds-funnel" role="table" aria-label="Funnel">' + stages.map(function (s) {
+      var w = t.impressions ? Math.max(s[1] ? 0.5 : 0, s[1] / t.impressions * 100) : 0;
+      return '<div class="ds-frow" role="row"><span role="rowheader"><b>' + s[0] + "</b><small>" + s[3] + '</small></span><span class="ds-fbar" aria-hidden="true"><i style="width:' + w.toFixed(2) +
+        '%"></i></span><b role="cell" class="num">' + num(s[1]) + '</b><span role="cell" class="num">' + (s[2] === null ? "—" : pct(s[1], s[2])) + "</span></div>";
+    }).join("") + "</div>";
+    h += U.strip([
+      { label: "Production cost", value: a ? S.fmt(S.termsTotal(a.terms)) : "Not agreed", note: a ? "Creator fee, version " + a.n + " of the agreement" : "No accepted version" },
+      { label: "Media spend", value: S.fmt(t.spend), note: "Ad spend reported by " + d.business.name },
+      { label: "Cost per click", value: t.clicks ? S.fmt(Math.round(t.spend / t.clicks)) : "—", note: "Spend ÷ link clicks" },
+      { label: "Click-through rate", value: pct(t.clicks, t.impressions), note: "Clicks ÷ impressions" },
+      { label: "Cost per conversion", value: t.conversion ? S.fmt(Math.round(t.spend / t.conversion)) : "—", note: "Spend ÷ recorded conversions" }
+    ]);
+    var pl = R.placements(res.rows, ch), stated = pl.paid.impressions + pl.organic.impressions + pl.paid.spend + pl.organic.spend > 0;
+    h += "<h3>Paid and organic</h3>" + (stated ? U.table([{ label: "Placement" }, { label: "Media spend", num: true }, { label: "Impressions", num: true }, { label: "Conversions", num: true }],
+      [["Paid", pl.paid], ["Organic", pl.organic], ["Not stated", pl.unknown]].filter(function (x) { return x[1].impressions || x[1].spend; }).map(function (x) {
+        return [x[0], S.fmt(x[1].spend), num(x[1].impressions), num(x[1].conversion)]; })) :
+      '<p class="ccx-muted">This report does not say which rows are paid or organic. Add a placement column (paid or organic) to split them.</p>');
+    h += "<h3>By creative</h3>" + U.table([{ label: "Creative" }, { label: "Channel" }, { label: "Spend", num: true }, { label: "Impressions", num: true }, { label: "Clicks", num: true }, { label: "Conversions", num: true }],
+      sm.assets.map(function (x) { return [esc(x.asset), esc(x.channel), S.fmt(x.spend), num(x.impressions), num(x.clicks), num(x.conversion)]; }));
+    return h + "</section>";
+  }
+
+  function secOverview(d, role) {
+    var a = S.agreed(d), p = S.pending(d), L = S.latestDraft(d), m = S.money(d), r = S.rights(d), wc = workCard(d), t = a ? a.terms : p ? p.terms : null, h = "";
+    var payState = m.contracted > 0 && m.confirmed >= m.contracted ? U.pill("Receipt confirmed", "completed") : m.reported ? U.pill("Reported paid", "review") :
+      m.open ? U.pill(S.fmt(m.open) + " invoiced", m.overdue ? "warn" : "") : U.pill(a ? "Not invoiced" : "Not agreed");
+    var rows = [
+      ['<a href="' + esc(tabHref(role, d.id, "agreement")) + '">Agreement</a>', esc(d.business.name) + " + " + esc(d.creator.name), p ? U.pill("Version " + p.n + " pending", "review") : a ? U.pill("Version " + a.n + " agreed", "completed") : U.pill("No terms yet")],
+      ['<a href="' + esc(tabHref(role, d.id, "review")) + '">Delivery</a>', esc(d.creator.name), !a ? U.pill("Waits for agreement") : !L ? U.pill("Not submitted") : L.status === "pending" ? U.pill("Draft " + L.n + " in review", "review") : L.status === "approved" ? U.pill("Draft " + L.n + " approved", "completed") : U.pill("Revisions requested", "revisions")],
+      ['<a href="' + esc(tabHref(role, d.id, "finance")) + '">Invoice &amp; payment</a>', esc(d.business.name) + " pays " + esc(d.creator.name) + " directly", payState],
+      ['<a href="' + esc(tabHref(role, d.id, "history")) + '">Work History</a>', "Both", wc ? U.pill(wc.consent.creator && wc.consent.business ? "Both agreed to show" : "Saved privately", "completed") : U.pill("Opens after approval")]
+    ];
+    h += '<div class="ds-cols"><div>';
+    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Project ledger</h2></header><p class="ccx-muted">The agreement, delivery and payment in one place.</p>' +
+      U.strip([
+        { label: a ? "Agreed fee" : "Proposed fee", value: t ? S.fmt(S.termsTotal(t)) : "Not agreed", note: a ? "Version " + a.n + ", accepted by both" : p ? "Version " + p.n + ", not yet accepted by both" : "" },
+        { label: "First draft due", value: t && t.deadline ? U.date(t.deadline) : "Not agreed" },
+        { label: "Delivery versions", value: String(d.drafts.length) }
+      ]) + U.table([{ label: "Work item" }, { label: "Owner" }, { label: "Current status" }], rows) + "</section>";
+    h += "</div><aside>";
+    h += '<section class="ccx-card ds-summary"><h2>Deal summary</h2><dl class="ds-meta">' +
+      "<div><dt>" + (a ? "Agreed fee" : "Proposed fee") + "</dt><dd>" + (t ? esc(S.fmt(S.termsTotal(t))) : "Not agreed") + "</dd></div>" +
+      "<div><dt>Deliverables</dt><dd>" + (t && t.deliverables ? esc(t.deliverables) : "Not agreed") + "</dd></div>" +
+      "<div><dt>Rights</dt><dd>" + (r ? esc(r.label) : "Not agreed") + "</dd></div>" +
+      "<div><dt>Due</dt><dd>" + (t && t.deadline ? esc(U.date(t.deadline)) : "Not agreed") + "</dd></div></dl>" +
+      "<h3>Participants</h3><ul class=\"ds-people\">" + S.SIDES.slice().reverse().map(function (s) {
+        return '<li><span class="ccx-avatar" aria-hidden="true">' + esc(initials(d[s].name)) + "</span><span><b>" + esc(d[s].name) + "</b><small>" + (s === "business" ? "Brand" : "Creator") + (s === role ? ", you" : "") + "</small></span></li>";
+      }).join("") + "</ul>" +
+      "<h3>Recent activity</h3>" + secTimeline(d, 4) + '<p><a href="' + esc(tabHref(role, d.id, "timeline")) + '">Full timeline</a></p></section>';
+    h += "</aside></div>";
     return h;
+  }
+
+  function initials(n) { return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
+
+  function detail(d, role, tab) {
+    tab = tabKey(tab);
+    var st = S.status(d), them = S.other(role), job = d.jobPostId ? S.jobPostById(d.jobPostId) : null, ns = nextStep(d, role);
+    var h = '<div class="ccx ds ' + esc(role) + '">';
+    h += '<a class="ccx-back" href="#/deal-room">Back to the Deal Room</a>';
+    h += '<header class="ds-head"><div><p class="ds-eyebrow">' + esc(d.business.name) + (job && role === "business" ? ' / <a href="#/deal-room/job-posts/' + esc(job.id) + '">' + esc(job.title) + "</a>" : "") +
+      "</p><h1>" + esc(d.title) + '</h1><p class="ccx-muted">' + esc(d.business.name) + ", brand / " + esc(d.creator.name) + ", creator</p></div>" +
+      '<div class="ccx-actions">' + (d.sample ? U.pill("Sample") : "") + U.pill(st.label, st.key) + (d.sample ? U.btn("Remove sample", "deal-remove-sample", { id: d.id }, "small ghost") : U.btn("Message " + d[them].name, "deal-message", { id: d.id }, "small ghost")) + "</div></header>";
+    h += '<p class="inline-status" id="ccxStatus" role="status">' + esc(notice) + "</p>";
+    notice = "";
+    h += turnBanner(d, role, ns);
+    h += pipeline(d, role);
+    h += '<nav class="ds-tabs" aria-label="Deal sections"><ul>' + TABS.map(function (x) {
+      return '<li><a href="' + esc(tabHref(role, d.id, x[0])) + '"' + (x[0] === tab ? ' aria-current="page"' : "") + ">" + esc(x[1]) + "</a></li>";
+    }).join("") + "</ul></nav>";
+    h += '<div class="ds-panel">';
+    if (tab === "overview") h += secOverview(d, role);
+    else if (tab === "agreement") h += secHandshake(d, role) + secRights(d);
+    else if (tab === "review") h += secReview(d, role);
+    else if (tab === "messages") h += secMessages(d, role);
+    else if (tab === "timeline") h += secActivity(d);
+    else if (tab === "finance") h += secFinance(d, role);
+    else if (tab === "history") h += secHistory(d, role);
+    else if (tab === "results") h += secResults(d, role);
+    h += "</div>";
+    if (d.sample) h += '<p class="ccx-note">This is a sample deal with fictional people. Switch between Creator and Business in Settings to act as each side. Nothing is sent to anyone.</p>';
+    else h += '<p class="ccx-note">' + (!d[them].local ? esc(d[them].name) + " is not on this device. Steps you record for them are marked “recorded by you” on the timeline." :
+      "Only you and " + esc(d[them].name) + " can see this record.") + "</p>";
+    return h + "</div>";
+  }
+
+  /* File input and channel filter on the Results tab (the shell binds data-act clicks). */
+  function bind(rootEl, role) {
+    Array.prototype.forEach.call(rootEl.querySelectorAll("[data-results-import]"), function (inp) {
+      inp.addEventListener("change", function () {
+        var d = find(inp.getAttribute("data-results-import")), f = inp.files && inp.files[0], out = rootEl.querySelector("#dsResultsStatus");
+        function say(m) { if (out) out.textContent = m; }
+        if (!d || !f) return;
+        if (role !== "business") return say("Only the business can import results.");
+        if (f.size > 350000) return say("The CSV must be smaller than 350 KB.");
+        var rd = new FileReader();
+        rd.onload = function () {
+          var rows;
+          try { rows = root.ReportDesk.parse(String(rd.result)); } catch (e) { inp.value = ""; return say(e.message); }
+          d.results = { label: f.name.slice(0, 120), importedOn: S.today(), rows: rows };
+          S.log(d, "business", "Shared a results report (" + rows.length + " rows)");
+          persist("Results shared with " + d.creator.name + ".");
+        };
+        rd.onerror = function () { say("That file could not be read."); };
+        rd.readAsText(f);
+      });
+    });
+    Array.prototype.forEach.call(rootEl.querySelectorAll("[data-results-channel]"), function (sel) {
+      sel.addEventListener("change", function () { resultsChannel[sel.getAttribute("data-results-channel")] = sel.value; persist(""); });
+    });
+  }
+
+  function download(name, text, type) {
+    try {
+      var url = URL.createObjectURL(new Blob([text], { type: type || "text/csv" })), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } catch (e) {}
+  }
+
+
+  /* A labelled sample deal, created only when someone asks for it from the Deal Room, so a
+     new account can see how the workspace runs before a real deal exists. Both sides are on
+     this device so either role can act; it is tagged "Sample" everywhere and can be removed. */
+  function openSample(role) {
+    var d = S.state.deals.filter(function (x) { return x.sample && x.studioSample; })[0];
+    if (!d) {
+      d = S.newDeal({ title: "Morning routine reel", creatorName: "Maya Chen", creatorLocal: true, businessName: "Alder & Moss", businessLocal: true, sample: true });
+      d.studioSample = true;
+      var t = emptyTerms(); t.deliverables = "One 30-second vertical video"; t.feeCents = 45000; t.deadline = S.addDays(S.today(), 7); t.usageMonths = 3;
+      S.propose(d, t, "business"); S.accept(d, "creator");
+      d.drafts.push({ n: 1, ref: "morning-routine-v1.mp4", note: "Product appears at about five seconds.", submittedOn: S.today(), status: "pending", decidedOn: "", feedback: "", outOfScope: false });
+      S.log(d, "creator", "Submitted draft 1");
+      S.state.deals.unshift(d);
+      S.save();
+    }
+    location.hash = dealHref(role, d.id);
   }
 
   /* ---------- actions on the deal ---------- */
@@ -421,6 +652,41 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
     var them = S.other(role), today = S.today();
 
     if (name === "deal-message") { if (root.CCBridge) root.CCBridge.openDealThread(d.id); return; }
+
+    if (name === "deal-consent") {
+      var wc = workCard(d); if (!wc) return U.status("Work History opens once the business approves the final draft.");
+      var allow = el.dataset.allow === "yes";
+      if (!!wc.consent[role] === allow) return;
+      d.workCard = wc; wc.consent[role] = allow ? today : "";
+      S.log(d, role, allow ? "Gave permission to show the Work History card" : "Withdrew permission to show the Work History card");
+      return persist(allow ? "Permission given." + (wc.consent[them] ? " Both of you have now agreed." : " The card stays private until " + d[them].name + " agrees too.") : "Permission withdrawn. The card is private again.");
+    }
+
+    if (name === "deal-results-template") return download("results-template.csv", root.ReportDesk.headers.join(",") + ",placement\n");
+
+    if (name === "deal-results-export") {
+      if (!d.results) return;
+      var sm = root.ReportDesk.summary(d.results.rows, resultsChannel[d.id] || ""), q = function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var lines = [["creative", "channel", "spend_usd", "impressions", "clicks", "landing_views", "conversions"].join(",")].concat(sm.assets.map(function (x) {
+        return [q(x.asset), q(x.channel), (x.spend / 100).toFixed(2), x.impressions, x.clicks, x.landing, x.conversion].join(",");
+      }));
+      lines.push(["Total", q(resultsChannel[d.id] || "All channels"), (sm.t.spend / 100).toFixed(2), sm.t.impressions, sm.t.clicks, sm.t.landing, sm.t.conversion].join(","));
+      return download("results-summary-" + d.id + ".csv", lines.join("\n") + "\n");
+    }
+
+    if (name === "deal-results-remove") {
+      if (role !== "business" || !d.results) return;
+      return U.form("Remove the results report", "This removes " + d.results.label + " from the deal for both of you. You can import it again later.", [], "Remove report", function () {
+        d.results = null; S.log(d, "business", "Removed the shared results report"); persist("Report removed.");
+      });
+    }
+
+    if (name === "deal-remove-sample") {
+      if (!d.sample) return;
+      return U.form("Remove the sample deal", "This removes the sample from your Deal Room. You can open a fresh one any time.", [], "Remove sample", function () {
+        S.state.deals = S.state.deals.filter(function (x) { return x.id !== d.id; }); S.save(); location.hash = "#/deal-room";
+      });
+    }
 
     if (name === "deal-propose") return proposeForm(d, role);
 
@@ -501,7 +767,7 @@ value: false }
           D.status = "changes"; D.feedback = v.feedback; D.outOfScope = v.outOfScope || over; D.decidedOn = S.today();
 
           S.log(d, "business", "Requested revisions on draft " + D.n + (D.outOfScope ? " (out of scope)" : ""), role !== "business");
-        } else { D.status = "approved"; D.decidedOn = S.today(); S.log(d, "business", "Approved draft " + D.n + " as final", role !== "business"); }
+        } else { D.status = "approved"; D.decidedOn = S.today(); d.workCard = { draft: D.n, approvedOn: D.decidedOn, text: cardText(d), consent: { creator: "", business: "" } }; S.log(d, "business", "Approved draft " + D.n + " as final", role !== "business"); S.log(d, "business", "Work History saved privately for both parties"); }
 
         persist("Decision saved.");
       });
@@ -705,6 +971,6 @@ return [j.id, j.title]; }));
   }
 
   root.CCDeals = { profile: profile, gross: gross, chaseStep: chaseStep, invoiceDoc: invoiceDoc, invoicePdf: invoicePdf, invoiceText: invoiceText, findInvoice:
-findInvoice, detail: detail, act: act, newDealForm: newDealForm, dealHref: dealHref, emptyTerms: emptyTerms, nextStep: nextStep, find: find };
+findInvoice, detail: detail, bind: bind, openSample: openSample, tabs: TABS, workCard: workCard, act: act, newDealForm: newDealForm, dealHref: dealHref, emptyTerms: emptyTerms, nextStep: nextStep, find: find };
 
 })(window);
