@@ -1625,27 +1625,14 @@
     var rail = $('#rail');
     if (!rail) return;
     try {
-      var conns = window.CONNECTIONS || [];
       var pending = (window.INVITATIONS || []).filter(function (i) { return networkState.ignored.indexOf(i.id) === -1 && networkState.accepted.indexOf(i.id) === -1; });
-      var threads = window.THREADS || [];
-      var active = threads.find(function (t) { return t.id === state.threadId; }) || threads[0];
       rail.innerHTML =
-        '<section class="card" aria-labelledby="railNetwork"><h2 id="railNetwork">Your network</h2>' +
-        '<div class="stat-row"><span>Connections</span><b>' + conns.length + '</b></div>' +
-        '<div class="stat-row"><span>Following</span><b>' + conns.filter(function (c) { return c.following; }).length + '</b></div>' +
-        '<div class="stat-row"><span>Invitations waiting</span><b>' + pending.length + '</b></div>' +
-        '<p style="margin:12px 0 0"><a href="#/network">See all connections</a></p></section>' +
         '<section class="card" aria-labelledby="railInvites"><h2 id="railInvites">Invitations (' + pending.length + ')</h2>' +
         (pending.length ? pending.map(function (i) {
           return '<div class="invite"><span class="avatar" aria-hidden="true">' + esc(initialsOf(i.name)) + '</span>' +
             '<span class="who"><b>' + esc(i.name) + ' wants to connect</b><span>' + esc(i.detail) + '</span><span>' + esc(i.mutual || '') + '</span></span>' +
             '<span class="actions"><button class="btn small" type="button" data-rail-accept="' + esc(i.id) + '">Accept</button><button class="btn small ghost" type="button" data-rail-ignore="' + esc(i.id) + '">Ignore</button></span></div>';
         }).join('') : '<p class="small muted">No invitations waiting.</p>') + '</section>' +
-        (active ? '<section class="card" aria-labelledby="railMsg"><h2 id="railMsg">Messages</h2>' +
-          '<a class="thread-row" href="#/messaging"><span class="avatar" aria-hidden="true">' + esc(initialsOf(active.name)) + '</span>' +
-          '<span class="who"><b>' + esc(active.name) + '</b><span>' + esc(active.preview || '') + '</span></span></a>' +
-          (active.locked ? '<p class="lock-note">Contact locked — contact details stay masked in this thread until the Digital Handshake is signed by both sides.</p>' : '') +
-          '<p style="margin:8px 0 0"><a href="#/messaging">Open Messages</a></p></section>' : '') +
         '<section class="card" aria-labelledby="railNotif"><h2 id="railNotif">Manage notifications</h2>' +
         '<p class="small" style="margin:0 0 8px">' + (window.NOTIFICATIONS || []).filter(function (n) { return !n.read; }).length + ' unread notifications.</p>' +
         [['applications', 'New applications'], ['handshakes', 'Handshake signatures'], ['briefs', 'Brief deadlines']].map(function (pair) {
