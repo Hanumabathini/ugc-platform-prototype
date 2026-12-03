@@ -1303,7 +1303,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
  </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="command-center/cc-store.js"></script><script src="command-center/cc-ui.js"></script><script src="command-center/cc-deals.js"></script><script src="command-center/cc-app.js"></script><script src="js/market.js"></script><script src="js/find-deals.js"></script><script src="js/hiring-desk.js"></script>
+<script src="command-center/cc-store.js"></script><script src="command-center/cc-ui.js"></script><script src="command-center/cc-deals.js"></script><script src="command-center/cc-app.js"></script><script src="js/market.js"></script><script src="js/pdf-invoice.js"></script><script src="js/find-deals.js"></script><script src="js/hiring-desk.js"></script>
 <script src="js/profiles.js"></script>
 <script>
 const DURATION_DAYS={'30 days':30,'90 days':90,'6 months':180,'12 months':365};
@@ -1816,11 +1816,20 @@ var hubBizRoot = document.getElementById("hubBizRoot");
     /* ---------- state ---------- */
     var state = null;
 
+    /* Next unused invoice number for this dashboard: INV-<year>-<nnn>, never reused. */
+    function nextHubInvoice(){
+      var used = {}; (state.issuedInvoices || []).forEach(function(x){ used[x.number] = 1; });
+      var n = (state.invoiceSeq || 0) + 1, y = new Date().getFullYear(), num;
+      do { num = "INV-" + y + "-" + String(n).padStart(3, "0"); n++; } while(used[num]);
+      return num;
+    }
     function defaultState(){
       return {
         activeAccountId: null,
         isExample: false,
         accounts: [],
+        issuedInvoices: [], // {number, dealId, on}: invoice numbers already used
+        invoiceSeq: 0,
         content: [],   // {id, accountId, title, platform, format, hook, status, due}
         ideas: [],     // {id, accountId, idea, angle, format, status}
         pipeline: [],  // {id, accountId, title, stage, due, brandDeal}
@@ -2533,10 +2542,10 @@ var hubBizRoot = document.getElementById("hubBizRoot");
         '<div class="field"><label for="hub-inv-deal">Deal</label><select id="hub-inv-deal">' +
           (state.deals.length ? state.deals.map(function(d){ return '<option value="' + d.id + '">' + esc(d.brand) + " — " + esc(d.deliverables) + " (" + fmtMoney(d.fee) + ")</option>"; }).join("") : '<option value="">No deals yet</option>') +
         '</select></div>' +
-        '<div class="field"><label for="hub-inv-num">Invoice number</label><input id="hub-inv-num" type="text" value="INV-' + new Date().getFullYear() + '-001" /></div></div>' +
+        '<div class="field"><label for="hub-inv-num">Invoice number</label><input id="hub-inv-num" type="text" value="' + nextHubInvoice() + '" aria-describedby="hub-inv-num-help" /><span class="note" id="hub-inv-num-help">Each number is used once; the next free number is filled in.</span></div></div>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn primary" id="hub-invBuild" type="button">Build invoice</button>' +
         '<button class="btn" id="hub-invCopy" type="button" disabled>Copy invoice</button>' +
-        '<button class="btn" id="hub-invDownload" type="button" disabled>Download .txt</button></div>' +
+        '<button class="btn" id="hub-invDownload" type="button" disabled>Download PDF</button></div>' +
         '<div id="hub-invOut" style="margin-top:16px"></div></div>';
 
       el.innerHTML = html;
@@ -2576,10 +2585,14 @@ var hubBizRoot = document.getElementById("hubBizRoot");
           '<div class="kv"><dt>Suggested quote range</dt><dd style="color:var(--accent-text);font-size:17px">' + fmtMoney(lo) + " – " + fmtMoney(hi) + "</dd></div>";
       });
 
-      var lastInvoice = "";
+      var lastInvoice = "", lastDoc = null, lastDeal = null;
       $("hub-invBuild").addEventListener("click", function(){
         var d = state.deals.find(function(x){ return x.id === $("hub-inv-deal").value; });
         if(!d){ toast("Add a deal first, then build its invoice."); return; }
+        var num = $("hub-inv-num").value.trim();
+        if(!num){ toast("Give the invoice a number."); $("hub-inv-num").focus(); return; }
+        var used = (state.issuedInvoices || []).find(function(x){ return x.number.toLowerCase() === num.toLowerCase(); });
+        if(used && used.dealId !== d.id){ toast("Invoice " + num + " was already issued. Use " + nextHubInvoice() + "."); $("hub-inv-num").value = nextHubInvoice(); return; }
         var s = state.settings;
         var lines = [];
         lines.push("INVOICE " + $("hub-inv-num").value.trim());
@@ -2599,6 +2612,11 @@ var hubBizRoot = document.getElementById("hubBizRoot");
         lines.push("");
         lines.push("Thank you — please quote the invoice number with your payment.");
         lastInvoice = lines.join("\n");
+        lastDeal = d;
+        lastDoc = { title: "Invoice", number: num, meta: [["Invoice date", fmtDate(d.invoiceDate || todayISO())], ["Due date", fmtDate(d.dueDate)]],
+          from: [(s.name || "Your name") + (s.business ? " · " + s.business : ""), s.email || ""].filter(Boolean).join("\n"), billTo: d.brand,
+          lines: [{ label: d.deliverables + " (" + d.type + ")", amount: fmtMoney(d.fee) }], totals: [["Total due", fmtMoney(d.fee), true]],
+          notes: [d.usageEnd ? "Usage rights included until " + fmtDate(d.usageEnd) + "." : "", d.exclusivityEnd ? "Exclusivity until " + fmtDate(d.exclusivityEnd) + "." : "", "Payment: " + (s.payment || "Bank transfer, details on request") + ".", "Please quote the invoice number with your payment. " + d.brand + " pays you directly; Creator Hub does not hold or move money."].filter(Boolean) };
         $("hub-invOut").innerHTML = '<div class="invoice-paper">' + esc(lastInvoice) + "</div>";
         $("hub-invCopy").disabled = false;
         $("hub-invDownload").disabled = false;
@@ -2606,8 +2624,12 @@ var hubBizRoot = document.getElementById("hubBizRoot");
       $("hub-invCopy").addEventListener("click", function(){ if(lastInvoice) copyText(lastInvoice, "Invoice copied — paste it into an email."); });
       $("hub-invDownload").addEventListener("click", function(){
         if(!lastInvoice) return;
-        downloadFile(lastInvoice, ($("hub-inv-num").value.trim() || "invoice") + ".txt", "text/plain");
-        toast("Invoice downloaded.");
+        if(!lastDoc || !window.PDFInvoice){ toast("Build the invoice first."); return; }
+        PDFInvoice.download(lastDoc.number + ".pdf", lastDoc);
+        state.issuedInvoices = state.issuedInvoices || [];
+        if(!state.issuedInvoices.some(function(x){ return x.number === lastDoc.number; })){ state.issuedInvoices.push({ number: lastDoc.number, dealId: lastDeal.id, on: todayISO() }); state.invoiceSeq = (state.invoiceSeq || 0) + 1; save(); }
+        $("hub-inv-num").value = nextHubInvoice();
+        toast("Invoice " + lastDoc.number + " downloaded as PDF. The next number is ready.");
       });
     }
 
@@ -2749,6 +2771,7 @@ var hubBizRoot = document.getElementById("hubBizRoot");
         '<input type="file" id="' + p + 'importFile" accept="application/json,.json" style="display:none" />' +
         '<button class="btn" id="' + p + 'restoreExampleBtn" type="button">Restore example data</button>' +
         '<button class="btn danger-ghost" id="' + p + 'clearAllBtn" type="button">Clear all data</button></div>' +
+        '<div id="' + p + 'importSummary" class="import-summary" role="status" aria-live="polite">' + (window.hubImportSummary || '') + '</div>' +
         '<p class="note" style="margin:14px 0 0">Everything is stored in this browser. Export a backup before switching devices or browsers. Importing replaces everything currently in the dashboard with the backup file\u2019s contents. Clearing removes everything and starts you with one blank account.</p>' +
         '<p class="note"><strong>Instagram and TikTok have no key connection</strong> — there is no equivalent free key for them. Their numbers are pasted by hand into the Weekly numbers on the Today view: two minutes a week.</p></div>';
       return html;
@@ -2789,12 +2812,31 @@ var hubBizRoot = document.getElementById("hubBizRoot");
             var data = JSON.parse(reader.result);
             if(!data || !Array.isArray(data.accounts) || !Array.isArray(data.deals)) throw new Error("bad shape");
             var base = defaultState();
+            /* Import summary: what came in, what was skipped and why, so nothing is dropped silently. */
+            var MAX_ACCOUNTS = 15, sum = { rows: [], skipped: [], ignored: [] };
+            var accts = data.accounts.filter(function(a){ return a && a.id; });
+            if(accts.length < data.accounts.length) sum.skipped.push((data.accounts.length - accts.length) + " account(s) without an id");
+            if(accts.length > MAX_ACCOUNTS){ sum.skipped.push((accts.length - MAX_ACCOUNTS) + " account(s) over the " + MAX_ACCOUNTS + "-account limit: " + accts.slice(MAX_ACCOUNTS).map(function(a){ return a.name || a.id; }).join(", ")); accts = accts.slice(0, MAX_ACCOUNTS); }
+            var ids = {}; accts.forEach(function(a){ ids[a.id] = 1; });
+            Object.keys(data).forEach(function(k){ if(base[k] === undefined) sum.ignored.push(k); });
             Object.keys(base).forEach(function(k){ if(data[k] !== undefined) base[k] = data[k]; });
+            base.accounts = accts;
+            [["deals","deals"],["content","content items"],["ideas","ideas"],["pipeline","pipeline items"],["posted","posted items"]].forEach(function(c){
+              var list = Array.isArray(data[c[0]]) ? data[c[0]] : [], ok = [], noAcct = 0, gone = 0;
+              list.forEach(function(x){ if(!x || !x.accountId) noAcct++; else if(!ids[x.accountId]) gone++; else ok.push(x); });
+              base[c[0]] = ok;
+              sum.rows.push([c[1], ok.length, list.length]);
+              if(noAcct) sum.skipped.push(noAcct + " " + c[1] + " with no account id");
+              if(gone) sum.skipped.push(gone + " " + c[1] + " belonging to an account that was not imported");
+            });
             state = base;
+            window.hubImportSummary = '<div class="stat-label">Import summary</div><ul><li><strong>' + accts.length + '</strong> accounts</li>' + sum.rows.map(function(r){ return '<li><strong>' + r[1] + '</strong> of ' + r[2] + ' ' + r[0] + '</li>'; }).join("") + '</ul>' +
+              (sum.skipped.length ? '<div class="stat-label">Skipped</div><ul>' + sum.skipped.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '<p class="note">Nothing was skipped.</p>') +
+              (sum.ignored.length ? '<p class="note">Fields this dashboard does not use were ignored: ' + esc(sum.ignored.join(", ")) + '. If your content lives under one of these names, rename it to <strong>content</strong> with an <strong>accountId</strong> on each item.</p>' : '');
             if(!state.accounts.length){ var a = { id:uid(), name:"My first account", niche:"", handle:"" }; state.accounts=[a]; state.activeAccountId=a.id; }
             if(!state.accounts.some(function(x){ return x.id === state.activeAccountId; })) state.activeAccountId = state.accounts[0].id;
             save(); renderChrome(); refreshHub();
-            toast("Backup imported — welcome back.");
+            toast("Backup imported. See the summary under Your data."); var sb = $(p+"importSummary"); if(sb) sb.innerHTML = window.hubImportSummary;
           } catch(e){
             toast("That file doesn't look like a Creator Hub backup.");
           }

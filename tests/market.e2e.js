@@ -176,6 +176,43 @@ async function open(ctx, hash, w, role) {
     await p.close(); await c2.close();
   }
 
+  /* 9. Invoices: unique numbers, real PDF download */
+  {
+    const c3 = await b.newContext({ acceptDownloads: true });
+    p = await open(c3, '#/campaigns', 1280, 'creator');
+    const nums = await p.evaluate(() => {
+      Market.apply('c12', { ask: 700, note: 'Rented flat, one weekend, no drilling: my whole channel.' });
+      const d = CCStore.state.deals.find(x => x.feedId === 'c12'); CCStore.accept(d, 'business');
+      const n1 = Market.nextInvoiceNumber(d.creator.name);
+      d.invoices.push({ id: 'inv_t1', number: n1, kind: 'Final payment', amountCents: 210000, issuedOn: CCStore.today(), dueOn: CCStore.addDays(CCStore.today(), 7), reportedOn: '', reportedRef: '', confirmedOn: '', lines: [{ label: '3 videos', amountCents: 210000 }] });
+      CCStore.save();
+      const n2 = Market.nextInvoiceNumber(d.creator.name);
+      const other = Market.nextInvoiceNumber('Another Creator');
+      return [n1, n2, other];
+    });
+    check('invoice numbers are unique and never reused', nums[0] !== nums[1] && /^INV-\d{4}-DEM-\d{4}$/.test(nums[0]), nums.join(' / '));
+    await p.evaluate(() => { location.hash = '#/workspace/earnings/inv_t1'; }); await p.waitForTimeout(400);
+    const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('[data-act="inv-pdf"]').catch(() => null)]);
+    let head = '';
+    if (dl) { const fp = await dl.path(); head = require('fs').readFileSync(fp).slice(0, 5).toString(); }
+    check('invoice downloads as a real PDF named by its number', dl && /\.pdf$/.test(dl.suggestedFilename()) && head === '%PDF-' && dl.suggestedFilename().includes(nums[0]), dl ? dl.suggestedFilename() + ' ' + head : 'no download');
+    await p.screenshot({ path: out + '/m9-invoice-1280.png' });
+
+    /* 10. Import summary: counts, the 15-account limit, skipped items with reasons */
+    await p.evaluate(() => { setRole('creator', true); location.hash = '#/workspace'; }); await p.waitForTimeout(250);
+    await p.click('#hubToggleDash'); await p.waitForTimeout(250);
+    const accounts = Array.from({ length: 18 }, (_, i) => ({ id: 'a' + i, name: 'Account ' + i }));
+    const data = { accounts, activeAccountId: 'a0', deals: [{ id: 'd1', accountId: 'a1', brand: 'X', fee: 100 }, { id: 'd2', accountId: 'a17', brand: 'Y', fee: 100 }],
+      content: [{ id: 'k1', accountId: 'a0', title: 'Post' }, { id: 'k2', title: 'No account' }], contentItems: [{ id: 'z' }] };
+    await p.setInputFiles('#hub-importFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) });
+    await p.waitForTimeout(400);
+    const sum = await p.evaluate(() => (document.getElementById('hub-importSummary') || {}).textContent || '');
+    check('import summary shows accounts, deals and content counts', /15 accounts/.test(sum) && /1 of 2 deals/.test(sum) && /1 of 2 content items/.test(sum), sum.slice(0, 160));
+    check('import summary lists skipped items and why', /over the 15-account limit/.test(sum) && /no account id/.test(sum) && /contentItems/.test(sum));
+    await p.screenshot({ path: out + '/m10-import-1280.png' });
+    await p.close(); await c3.close();
+  }
+
   check('no page errors', errs.length === 0, errs.join(' | '));
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   await b.close();

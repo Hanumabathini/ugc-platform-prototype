@@ -162,3 +162,16 @@ body[data-mode='creator'] .fd-head-actions a[href='#/brief']{display:none}
 .hd-preview{margin-top:16px;max-width:520px}
 @media (max-width:900px){.hd-layout{grid-template-columns:1fr}.hd-briefs{position:static;flex-direction:row;overflow-x:auto}.hd-brief{min-width:220px}.hd-offer-grid{grid-template-columns:1fr 1fr}.hd-offer-grid label{grid-row:auto}}
 @media (max-width:760px){.hd-form-grid{grid-template-columns:1fr}.hd-offer-grid{grid-template-columns:1fr}.hd-status{margin-left:0;width:100%;text-align:left}}
+
+/* import summary in the older dashboard's data card */
+.import-summary:empty{display:none}
+.import-summary{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--tint-1)}
+.import-summary ul{margin:6px 0 10px;padding-left:18px}
+
+/* terms grid goes 2 × 2 whenever its card or brief is narrow, at any screen width */
+.fd-card,.fd-brief-in,.hd-preview{container-type:inline-size}
+@container (max-width:470px){
+  .fd-terms{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fd-terms>div:nth-child(3){border-left:0}
+  .fd-terms>div:nth-child(n+3){border-top:1px solid var(--line)}
+}
