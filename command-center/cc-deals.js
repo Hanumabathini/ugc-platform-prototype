@@ -180,10 +180,10 @@
     h += U.table([{label:"Milestone"},{label:"Owner"},{label:"Due"},{label:"Progress"},{label:"Actions"}],list.map(function(m) {
       var dep = list.find(function(x){return x.id === m.dep;});
       var late = !m.completedAt && S.daysUntil(m.due) < 0;
-      var label = m.completedAt ? "Completed" : m.blockedReason ? "Blocked" : dep && !dep.completedAt ? "Waiting on prerequisite" : late ? "Overdue" : "Open";
+      var label = m.completedAt ? "Completed" : m.blockedReason ? "Blocked" : dep && !dep.completedAt ? "Waiting on prerequisite" : late ? "Overdue" : m.startedAt ? "In progress" : "Open";
       var meta = (m.note ? '<div class="ccx-muted">' + esc(m.note) + '</div>' : '') + (dep ? '<div class="ccx-muted">After: ' + esc(dep.title) + '</div>' : '');
       var progress = U.pill(label,m.completedAt?"completed":m.blockedReason||late?"warn":"review") + (m.completedAt?'<div class="ccx-muted">'+esc(stamp(m.completedAt))+'</div>':m.blockedReason?'<div class="ccx-muted">'+esc(m.blockedReason)+'</div>':'');
-      var acts = active && m.owner === role && !m.completedAt ? (dep && !dep.completedAt ? "" : U.btn("Complete","deal-milestone-complete",{id:d.id,milestone:m.id},"small ghost")) + U.btn("Report delay","deal-milestone-block",{id:d.id,milestone:m.id},"small ghost") : "";
+      var acts = active && m.owner === role && !m.completedAt ? (dep && !dep.completedAt ? "" : (m.startedAt && !m.blockedReason ? "" : U.btn(m.blockedReason ? "Resume" : "Start","deal-milestone-start",{id:d.id,milestone:m.id},"small ghost")) + U.btn("Complete","deal-milestone-complete",{id:d.id,milestone:m.id},"small ghost")) + U.btn("Report delay","deal-milestone-block",{id:d.id,milestone:m.id},"small ghost") : "";
       return ["<b>"+esc(m.title)+"</b>"+meta,esc(d[m.owner].name),esc(U.date(m.due)),progress,acts];
     }));
     return h+"</section>";
@@ -198,6 +198,16 @@
       rows.push(["Draft "+v.n,esc(n.at),esc(n.body),U.pill(n.resolvedAt?"Resolved":n.addressedAt?"Addressed · awaiting confirmation":"Open",n.resolvedAt?"completed":"review"),act]);
     });});
     return h+(rows.length?U.table([{label:"Version"},{label:"Timecode"},{label:"Feedback"},{label:"Status"},{label:"Action"}],rows):'<p class="ccx-empty">No time-coded comments yet.</p>')+"</section>";
+  }
+
+  function collaborationReviewPanel(d, role) {
+    if (S.status(d).key !== "completed") return "";
+    var reviews=S.collaborationReviews(d), visible=S.visibleCollaborationReviews(d,role);
+    var h='<section class="ccx-card"><header class="ccx-sec-head"><div><h2>Collaboration reviews</h2><p class="ccx-muted">One review per participant. Both reviews are revealed after both submit. Prototype only; no public rating is published.</p></div>'+(!reviews[role]&&d[role].local?U.btn("Write review","deal-collab-review",{id:d.id},"small ghost"):"")+'</header>';
+    h+=visible.map(function(r){return '<div class="ccx-review"><b>'+esc(r.side===role?"Your review":d[r.side].name)+'</b><p>'+esc(String(r.score))+' / 5 · '+esc(stamp(r.submittedAt))+'</p><p>'+esc(r.body)+'</p></div>';}).join("");
+    if(!reviews[role])h+='<p class="ccx-muted">Your review has not been submitted.</p>';
+    if(!(reviews.creator&&reviews.business))h+='<p class="ccx-muted">Waiting for both participants to review.</p>';
+    return h+'</section>';
   }
 
   function detail(d, role) {
@@ -249,6 +259,7 @@
     h += "</section>";
 
     h += feedbackPanel(d, role);
+    h += collaborationReviewPanel(d, role);
 
     /* payments */
     var canInvoice = S.canAct(d, "creator", role) && a;
@@ -305,11 +316,17 @@
         {key:"note",label:"Details",type:"textarea"}
       ],"Add milestone",function(v){var err=S.addMilestone(d,role,v);if(err)return err;persist("Milestone added.");});
     }
-    if (name === "deal-milestone-complete" || name === "deal-milestone-block") {
-      var mid=el.dataset.milestone, block=name==="deal-milestone-block";
-      return U.form(block?"Report delay":"Complete milestone",block?"Both desks will see this delay. The contractual deadline does not change.":"This records the actual completion time.",block?[{key:"reason",label:"Delay reason",type:"textarea",required:true}]:[],block?"Record delay":"Complete",function(v){
-        var err=S.updateMilestone(d,role,mid,block?"block":"complete",v.reason);if(err)return err;persist(block?"Delay recorded.":"Milestone completed.");
+    if (name === "deal-milestone-complete" || name === "deal-milestone-block" || name === "deal-milestone-start") {
+      var mid=el.dataset.milestone, block=name==="deal-milestone-block", start=name==="deal-milestone-start";
+      return U.form(block?"Report delay":start?"Start or resume milestone":"Complete milestone",block?"Both desks will see this delay. The contractual deadline does not change.":start?"This records production progress in both desks.":"This records the actual completion time.",block?[{key:"reason",label:"Delay reason",type:"textarea",required:true}]:[],block?"Record delay":start?"Start or resume":"Complete",function(v){
+        var err=S.updateMilestone(d,role,mid,block?"block":start?"start":"complete",v.reason);if(err)return err;persist(block?"Delay recorded.":start?"Milestone in progress.":"Milestone completed.");
       });
+    }
+    if (name === "deal-collab-review") {
+      return U.form("Review this collaboration","Your review cannot be edited after submission. Both reviews are shown after both participants submit.",[
+        {key:"score",label:"Overall rating",type:"select",options:[["","Choose rating"],["5","5 — Excellent"],["4","4 — Good"],["3","3 — Satisfactory"],["2","2 — Poor"],["1","1 — Very poor"]],value:"",required:true},
+        {key:"body",label:"Professional feedback",type:"textarea",required:true}
+      ],"Submit review",function(v){var err=S.submitCollaborationReview(d,role,v);if(err)return err;persist("Review saved.");});
     }
     if (name === "deal-note-add") {
       var dn=Number(el.dataset.draft);
@@ -371,7 +388,7 @@
           if (over && !v.outOfScope) return "The included revisions are used up. Tick the box to record this as an out-of-scope change, or propose new terms first.";
           D.status = "changes"; D.feedback = v.feedback; D.outOfScope = v.outOfScope || over; D.decidedOn = S.today();
           S.log(d, "business", "Requested revisions on draft " + D.n + (D.outOfScope ? " (out of scope)" : ""), role !== "business");
-        } else { D.status = "approved"; D.decidedOn = S.today(); S.log(d, "business", "Approved draft " + D.n + " as final", role !== "business"); }
+        } else { var problem = S.approvalProblem(d); if (problem) return problem; D.status = "approved"; D.decidedOn = S.today(); S.log(d, "business", "Approved draft " + D.n + " as final", role !== "business"); }
         persist("Decision saved.");
       });
     }
