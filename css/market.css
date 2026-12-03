@@ -334,3 +334,40 @@ html,body{overflow-x:clip}
 @media (max-width:1024px){
   .fd-applybar{bottom:calc(64px + env(safe-area-inset-bottom,0px))}
 }
+/* Deals and hiring workspace: fluid filters, predictable cards and tables. */
+.fd-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr)); }
+.fd-filters .fd-q { grid-column: 1 / -1; }
+.fd-f, .fd-card, .fd-brief, .fd-grid > *, .hd-layout > *, .hd-form-grid > *,
+.hd-offer-grid > *, .fd-apply-grid > * { min-width: 0; }
+.fd-f input, .fd-f select, .fd-apply input, .fd-apply textarea, .hd-form input,
+.hd-form select, .hd-form textarea, .hd-offer input { width: 100%; min-width: 0; max-width: 100%; }
+.fd-title, .fd-terms dd, .fd-card-foot, .fd-brief, .hd-app-main, .hd-facts,
+.hd-brief, .hd-form, .hd-summary { overflow-wrap: anywhere; }
+.fd-card-foot, .hd-compare-head { flex-wrap: wrap; gap: 8px; }
+.fd-card, .fd-brief, .hd-app, .hd-form, .hd-compare { box-shadow: none; }
+.fd-brief { top: 72px; max-height: calc(100dvh - 88px); }
+.fd-brief .fd-stand { font-style: normal; }
+.hd-briefs { top: 72px; }
+.hd-table-wrap { max-width: 100%; overscroll-behavior-inline: contain; }
+.hd-brief-head h2, .fd-brief h2 { font-size: 26px; }
+@media (min-width: 761px) and (max-width: 1199px), (min-width: 1440px) {
+  .hd-layout { grid-template-columns: minmax(0, 1fr); }
+  .hd-briefs { position: static; flex-direction: row; overflow-x: auto; }
+  .hd-brief { flex: 0 0 220px; }
+}
+@media (max-width: 1024px) {
+  .hd-tabs button, .fd-back, .hd-actions .btn, .fd-apply-actions .btn { min-height: 48px; }
+  .fd-f input, .fd-f select, .fd-apply input, .fd-apply textarea,
+  .hd-form input, .hd-form textarea, .hd-form select, .hd-offer input { font-size: 16px; }
+}
+@media (max-width: 760px) {
+  .fd-brief { position: static; max-height: none; }
+  .fd-brief-in { padding: 16px 16px calc(80px + env(safe-area-inset-bottom, 0px)); }
+  .fd-applybar { bottom: calc(56px + env(safe-area-inset-bottom, 0px)); z-index: 41; }
+  .fd-applybar .btn { min-height: 48px; }
+  .fd-head h1, .fd-brief h2, .hd-brief-head h2 { font-size: 26px; }
+  .fd-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hd-app { gap: 8px; padding: 12px; }
+  .hd-tabs button { padding-inline: 8px; }
+  .hd-compare { padding: 12px; }
+}
