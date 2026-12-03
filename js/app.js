@@ -1503,10 +1503,20 @@
           ' <a href="#/plans">Plans &amp; billing</a></p></div>';
       }
     } catch (e) {}
+    /* "At a glance" dashboard (js/dashboard.js): a read-only summary of this
+       page, built from the same rows and waiting list so its counts match
+       the sections below. Empty string when the module is not loaded. */
+    var dashboardHtml = '';
+    try {
+      if (window.CHDashboard && typeof window.CHDashboard.render === 'function') {
+        dashboardHtml = window.CHDashboard.render({ isBrand: isBrand, name: idn.signedIn ? idn.name : '', rows: rows, waiting: waiting, openBriefs: openBriefCount() });
+      }
+    } catch (e) { dashboardHtml = ''; }
     var html = '<div class="view-head"><h1>Deal Room</h1>' +
       '<p class="lede">' + (isBrand
         ? 'Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; Creator Hub records what was agreed and what was reported paid.'
-        : 'Applications, pipeline, roster and usage rights — this is your side of every hire: what you applied to, what was agreed, and what is due.') + '</p></div>' + planStrip +
+        : 'Applications, pipeline, roster and usage rights — this is your side of every hire: what you applied to, what was agreed, and what is due.') + '</p></div>' + dashboardHtml +
+      planStrip +
       (drMsg ? '<p class="inline-status" role="status">' + esc(drMsg) + '</p>' : '') + draftHtml +
       '<div class="card"><p><strong>' + esc(idn.signedIn ? idn.name : 'Your workspace') + '</strong>, ' + (isBrand ? 'Business' : 'Creator') + ', Open briefs, <span data-open-briefs>' + openBriefCount() + '</span> live</p>' +
       '<p class="small muted" style="margin:0">' + activeCount + ' active applications, ' + waiting.length + ' waiting on a decision, ' + decided.length + ' decided</p>' +

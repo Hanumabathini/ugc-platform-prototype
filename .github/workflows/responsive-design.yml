@@ -6,6 +6,8 @@ on:
       - 'index.html'
       - 'js/app.js'
       - 'command-center/cc.css'
+      - 'js/dashboard.js'
+      - 'tests/dashboard.e2e.js'
       - 'tests/responsive-design.e2e.js'
       - '.github/workflows/responsive-design.yml'
   workflow_dispatch:
@@ -28,6 +30,7 @@ jobs:
           trap 'kill $!' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
           node tests/responsive-design.e2e.js
+          node tests/dashboard.e2e.js
       - name: Collect screenshots and test results
         if: always()
         uses: actions/upload-artifact@v4
