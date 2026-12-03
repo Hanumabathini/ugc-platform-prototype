@@ -1,73 +1,130 @@
 /* Locks the app until someone is signed in with Supabase Auth.
+
    Load in <head> after auth-client.js. The page stays hidden until a session is confirmed;
    with no session (or no Supabase connection yet) it goes to the log-in page.
 
    This only hides screens. What actually protects data is Row Level Security on the
    Supabase tables, which checks the signed-in user on every request. */
+
 (function () {
+
   var A = window.CH_AUTH;
+
   document.documentElement.classList.add('ch-locked');
 
   var leaving = false;
+
   function toLogin() {
+
     if (leaving) return; leaving = true;
+
     var next = A.safeNext(location.hash);
+
     location.replace(A.authUrl + '?view=login' + (next !== '#/feed' ? '&next=' + encodeURIComponent(next) : ''));
+
   }
+
   // Explicit prototype-only demo access. Never grants an authenticated session.
   // A partially configured or fully configured backend must always fail closed.
+  // The demo path opens ONLY when url AND key are both empty strings; the site
+  // is login-only once any backend configuration exists.
+
   var cfg = window.CH_AUTH_CONFIG;
+
   var demoRequested = new URLSearchParams(location.search).get('demo') === '1';
+
   if (cfg && cfg.url === '' && cfg.publishableKey === '' && !A.configured && demoRequested) {
+
     function openDemo() {
+
       A.demo = true;
+
       document.querySelectorAll('[data-auth-signout]').forEach(function (b) { b.hidden = true; });
+
       var notice = document.createElement('div');
+
       notice.setAttribute('role', 'status');
-      notice.textContent = 'Demo access · Fictional or browser-local data only · Not signed in';
-      notice.style.cssText = 'font:600 12px/1.45 system-ui,sans-serif;color:#123B40;background:#E4F2F1;padding:8px 12px;border:1px solid #85CED1;border-radius:6px;margin:0 0 12px;overflow-wrap:anywhere';
+
+      notice.textContent = 'Demo access, Fictional or browser-local data only, Not signed in';
+
+      notice.style.cssText = 'font:600 12px/1.45 system-ui,sans-serif;color:var(--deep-ocean);background:color-mix(in srgb,var(--aqua-splash) 14%,var(--cloud-white));padding:8px 16px;border:1px solid var(--aqua-splash);border-radius:8px;margin:0 0 16px;overflow-wrap:anywhere';
+
       var host = document.querySelector('#app') || document.querySelector('main') || document.body;
+
       host.prepend(notice);
+
       document.documentElement.classList.remove('ch-locked');
+
     }
+
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openDemo, {once:true});
+
     else openDemo();
+
     return;
+
   }
+
   if (!A.configured) { toLogin(); return; }
 
   var domReady = new Promise(function (r) {
+
     if (document.readyState !== 'loading') r(); else document.addEventListener('DOMContentLoaded', r);
+
   });
 
   var ready = A.client.auth.getSession().then(function (res) {
+
     var s = res.data && res.data.session;
+
     if (!s) { toLogin(); return null; }
+
     return s.user;
+
   }, function () { toLogin(); return null; });
 
   // If the session ends (signed out here or in another tab, or refresh fails), leave the app.
+
   A.client.auth.onAuthStateChange(function (event, session) {
+
     if (event === 'SIGNED_OUT' || (!session && event !== 'INITIAL_SESSION')) toLogin();
+
   });
 
   A.signOut = function () {
+
     return A.client.auth.signOut().finally(toLogin);
+
   };
 
   Promise.all([ready, domReady]).then(function (r) {
+
     var user = r[0]; if (!user) return;
+
     var meta = user.user_metadata || {};
+
     A.user = user;
+
     A.name = (meta.full_name || '').trim() || user.email;
+
     A.role = A.appRole(user);
+
     // Land in the layout chosen at signup (index.html exposes setRole; other pages ignore this).
+
     if (A.role && typeof window.setRole === 'function') window.setRole(A.role, true);
+
     document.querySelectorAll('[data-auth-signout]').forEach(function (b) {
+
       b.hidden = false;
+
       b.addEventListener('click', function () { b.disabled = true; A.signOut(); });
+
     });
+
     document.documentElement.classList.remove('ch-locked');
+
     document.dispatchEvent(new CustomEvent('ch-auth-ready', { detail: { user: user, role: A.role } }));
+
   });
+
 })();
