@@ -816,6 +816,7 @@
 
   function render() {
     if (!mount) return;
+    if (root.CCConnected && root.CCConnected.mount(mount, role, key, sub)) return;
     var map = role === "creator" ? CREATOR : BUSINESS, html, home = false;
     cover = {};
     if ((key === "earnings" && role === "creator" || key === "budget" && role === "business") && sub) html = invoiceView(sub);
