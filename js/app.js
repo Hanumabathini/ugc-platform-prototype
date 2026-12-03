@@ -1798,6 +1798,14 @@
     if (profileMount) mountProfiles(profileMount.target, profileMount.mountId, profileMount.fallback, profileMount.binder);
     if (state.route === 'feed') { try { if (typeof pfOnRoute === 'function') pfOnRoute('feed'); } catch (e) {} }
     try { renderToday(); } catch (e) {}
+    /* The right rail is shared chrome. Hide it only on the Home feed so
+       invitations, notification prefs and the open-brief count are not a
+       third column there; Notifications and Deal Room nav stay as they are. */
+    var appEl = document.querySelector('.app');
+    var railEl = $('#rail');
+    var onFeed = state.route === 'feed';
+    if (appEl) appEl.classList.toggle('app-feed', onFeed);
+    if (railEl) railEl.hidden = onFeed;
     renderRail();
     renderChrome();
     var hint = $('#searchHint');

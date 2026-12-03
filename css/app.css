@@ -47,8 +47,8 @@ h1, h2 { animation: ch-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 html.ch-locked body { visibility: hidden; }
 .app { display: grid; grid-template-columns: 264px minmax(0, 1fr) 360px; gap: 0; min-height: 100vh; width: 100%; max-width: 1600px; margin: 0 auto; align-items: start; }
 /* Wide desktops: the shell is capped at 1600px and centred — at 1920 the
-   gutters grow, the measure and the grids do not. The rail is populated
-   (see renderRail), so the width is real content, not empty space. */
+   gutters grow, the measure and the grids do not. On most pages the rail is
+   populated (see renderRail). The Home feed hides that rail (see .app-feed). */
 @media (min-width: 1600px) {
   .app { grid-template-columns: 280px minmax(0, 1fr) 384px; }
   .main { padding: 32px 32px 48px; }
@@ -588,4 +588,30 @@ textarea:focus-visible { outline: 2px solid var(--deep-ocean); outline-offset: 2
   .view-head .lede { font-size: 14px; }
   .feed-main .composer textarea { min-height: 60px; }
   .feed-main .toolbar { margin-bottom: 8px; }
+}
+
+
+/* Home feed (#/feed): hide the shared right rail (Invitations, Manage
+   notifications, Open briefs). Other routes still use it. Drop the reserved
+   rail column so no empty gap; the in-page feed column (Today, profile,
+   briefs) takes that space on wide desktops, and the posts stay a readable
+   width rather than stretching edge to edge. */
+.app.app-feed { grid-template-columns: 248px minmax(0, 1fr); }
+.app.app-feed .rail { display: none; }
+.app.app-feed .feed-layout { max-width: 1080px; }
+@media (min-width: 1440px) {
+  .app.app-feed .feed-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+  .app.app-feed .feed-side { display: flex; flex-direction: column; position: sticky; top: 32px; }
+}
+@media (min-width: 1600px) {
+  .app.app-feed { grid-template-columns: 280px minmax(0, 1fr); }
+}
+@media (max-width: 1439px) {
+  .app.app-feed { grid-template-columns: 232px minmax(0, 1fr); }
+  .app.app-feed .feed-layout { max-width: none; }
+}
+@media (max-width: 1024px) {
+  .app.app-feed { grid-template-columns: minmax(0, 1fr); }
+  .app.app-feed .feed-layout { max-width: none; }
+  .app.app-feed .feed-side { position: static; }
 }
