@@ -62,15 +62,50 @@
       return { from: m.by === s ? "me" : "them", name: m.by === s ? "You" : d[other].name, time: ago(m.at), text: m.text };
     }));
     return { id: "deal:" + d.id, dealId: d.id, cc: true, name: d[other].name + " · " + d.title, initials: initials(d[other].name), bg: "var(--deep-ocean)", headline: d.title, time: ago(lastAt), at: lastAt,
-      unread: !d.sample && msgs.some(function (m) { return m.by === other && m.at > last; }), cat: "deals", locked: !S.agreed(d), msgs: list };
+      unread: !d.sample && msgs.some(function (m) { return m.by === other && m.at > last; }), cat: "deals", locked: !(root.Market && root.Market.contactFor(d, s).shown), msgs: list };
+  }
+  /* A conversation started before any deal (Find Creators "Message"). Saved in the shared record. */
+  function directConvo(c) {
+    var msgs = c.messages || [], lastAt = msgs.length ? msgs[msgs.length - 1].at : c.createdOn;
+    return { id: "conv:" + c.id, convId: c.id, cc: true, name: c.withName, initials: initials(c.withName), bg: "var(--deep-ocean)", headline: "New conversation", time: msgs.length ? ago(lastAt) : "new", at: lastAt || "",
+      unread: false, cat: "focused", locked: true,
+      msgs: [{ from: "them", name: "Creator Hub", time: "", text: "New conversation with " + c.withName + ". Contact details stay private until you both accept the same terms and each of you chooses to share.", sys: true }].concat(msgs.map(function (m) { return { from: "me", name: "You", time: ago(m.at), text: m.text }; })) };
   }
   function syncConvos() {
     for (var i = CONVOS.length - 1; i >= 0; i--) if (CONVOS[i].cc) CONVOS.splice(i, 1);
+    /* messages typed into the built-in sample conversations, so they survive a refresh */
+    if (root.Market) CONVOS.forEach(function (c) {
+      var extra = root.Market.sampleMessages(c.id); c._base = c._base || c.msgs.length;
+      c.msgs.length = c._base; extra.forEach(function (m) { c.msgs.push({ from: "me", name: "You", time: ago(m.at), text: m.text }); });
+      if (extra.length) c.time = ago(extra[extra.length - 1].at);
+    });
     var s = side(), list = mine(s).filter(function (d) { return d[S.other(s)].local || (d.messages || []).length; }).map(function (d) { return dealConvo(d, s); });
+    if (root.Market) list = list.concat(root.Market.state().conversations.filter(function (c) { return c.side === s; }).map(directConvo));
     list.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
     for (var j = list.length - 1; j >= 0; j--) CONVOS.unshift(list[j]);
   }
   function dealOf(convoId) { return convoId && convoId.indexOf("deal:") === 0 ? D.find(convoId.slice(5)) : null; }
+  function convOf(convoId) { return convoId && convoId.indexOf("conv:") === 0 && root.Market ? root.Market.conversationById(convoId.slice(5)) : null; }
+
+  /* Agreed terms and per-person contact sharing, shown at the top of a deal thread. */
+  function consentPanel(d) {
+    var M = root.Market, s = side(), other = S.other(s), a = S.agreed(d), p = S.pending(d), c = M.consent(d);
+    var h = '<div class="ccb-terms"><p class="ccb-h">' + (a ? "Agreed: version " + a.n + " · " + money(S.termsTotal(a.terms)) : "No terms agreed yet") + "</p>";
+    if (a && p) h += '<p class="ccb-sub">Version ' + p.n + " is proposed and waiting. Version " + a.n + " stays the agreement until both sides accept the new one.</p>";
+    if (!a) { h += '<p class="ccb-sub">Contact details stay private until you both accept the same version of the terms. After that, each of you decides whether to share.</p></div>'; return h; }
+    var them = M.contactFor(d, s);
+    h += '<div class="ccb-contact"><div><b>Your contact details</b><span>' + (c[s] ? "Shared with " + esc(d[other].name) + "." : "Not shared. " + esc(d[other].name) + " cannot see them.") + "</span></div>" +
+      '<button type="button" class="btn small' + (c[s] ? " ghost" : "") + '" data-ccb-share="' + (c[s] ? "0" : "1") + '">' + (c[s] ? "Stop sharing" : "Share my contact details") + "</button></div>";
+    h += '<div class="ccb-contact"><div><b>' + esc(d[other].name) + "</b><span>" + esc(them.shown ? them.text : them.why) + "</span></div></div>";
+    return h + "</div>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-ccb-share]"); if (!b) return;
+    var d = dealOf(selConvo); if (!d || !root.Market) return;
+    var r = root.Market.shareContact(d, side(), b.dataset.ccbShare === "1");
+    if (!r.ok) { U.toast(r.msg); return; }
+    syncConvos(); origRenderConvos(); root.renderThread();
+  });
 
   function refresh() {
     try { syncNotifs(); syncConvos(); } catch (e) { return; }
@@ -108,15 +143,36 @@
     if (d && box) {
       var first = box.querySelector(".tmsg .tx");
       if (first) first.insertAdjacentHTML("beforeend", ' <a href="' + D.dealHref(wsRole(), d.id) + '">Open the deal</a>');
+      if (root.Market) box.insertAdjacentHTML("afterbegin", consentPanel(d));
+      var pill = document.getElementById("thLockPill"), seesThem = root.Market && root.Market.contactFor(d, side()).shown;
+      if (pill) { pill.className = "pill " + (seesThem ? "green" : "amber"); pill.textContent = seesThem ? d[S.other(side())].name.split(" ")[0] + " shared contact" : "Contact private"; }
+      var note = document.getElementById("threadLockNote");
+      if (note) note.textContent = root.Market && root.Market.contactFor(d, side()).shown ? "" : "Contact details stay private until both sides accept the same terms and each person chooses to share their own.";
     }
   };
   var origSend = root.sendThreadMsg;
   root.sendThreadMsg = function () {
-    var d = dealOf(selConvo);
-    if (!d) return origSend();
+    var d = dealOf(selConvo), cv = convOf(selConvo);
+    if (cv) {
+      var inp0 = document.getElementById("msgInput"), v0 = inp0.value.trim(), flag0 = document.getElementById("msgFlag");
+      if (!v0) return;
+      if (typeof LEAK_RE !== "undefined" && LEAK_RE.test(v0)) { flag0.style.display = "block"; flag0.textContent = "⚠ Blocked by the leak filter: contact details, handles and links stay private until you both accept the same terms and each person chooses to share. The message was not sent."; return; }
+      flag0.style.display = "none"; root.Market.addMessage(cv, v0); inp0.value = ""; msgSendState(); renderConvos(); renderThread();
+      U.toast(cv.withName + " is not on this device, so the message is saved here only.");
+      return;
+    }
+    if (!d) {
+      var c0 = CONVOS.filter(function (x) { return x.id === selConvo; })[0], inp1 = document.getElementById("msgInput"), v1 = inp1.value.trim();
+      if (!c0 || !v1 || !root.Market) return origSend();
+      if (c0.locked && typeof LEAK_RE !== "undefined" && LEAK_RE.test(v1)) return origSend();
+      root.Market.sampleMessages(c0.id).push({ at: new Date().toISOString(), text: v1 }); root.Market.save();
+      document.getElementById("msgFlag").style.display = "none"; inp1.value = ""; msgSendState(); renderConvos(); renderThread();
+      return;
+    }
     var inp = document.getElementById("msgInput"), v = inp.value.trim(), flag = document.getElementById("msgFlag");
     if (!v) return;
-    if (!S.agreed(d) && typeof LEAK_RE !== "undefined" && LEAK_RE.test(v)) { flag.style.display = "block"; flag.textContent = "⚠ Blocked by the leak filter: contact details, handles and links stay masked until both sides accept the same terms. The message was not sent."; return; }
+    var shared = S.agreed(d) && root.Market && root.Market.consent(d)[side()];
+    if (!shared && typeof LEAK_RE !== "undefined" && LEAK_RE.test(v)) { flag.style.display = "block"; flag.textContent = S.agreed(d) ? "⚠ Not sent: choose “Share my contact details” at the top of this thread before sending contact details, handles or links." : "⚠ Blocked by the leak filter: contact details, handles and links stay private until both sides accept the same terms and each person chooses to share. The message was not sent."; return; }
     flag.style.display = "none";
     d.messages = d.messages || []; d.messages.push({ at: new Date().toISOString(), by: side(), text: v });
     seen(d, side()).msg = new Date().toISOString();
@@ -125,37 +181,7 @@
     if (!d[S.other(side())].local) U.toast(d[S.other(side())].name + " is not on this device, so the message is saved here only.");
   };
 
-  /* Find Deals: applying creates an application (version 1 of the terms, proposed by the creator). */
-  root.applyToCamp = function (campId) {
-    if (role !== "creator") { toast("Switch to Creator to apply for a deal"); return; }
-    var camp = CAMPAIGNS.find(function (c) { return c.id === campId; }); if (!camp) return;
-    var have = st().deals.filter(function (d) { return d.feedId === camp.id && d.creator.local && !d.closed; })[0];
-    if (have) { toast("You already applied. Opening the deal."); location.hash = D.dealHref("creator", have.id); return; }
-    var fee = firstDollars(camp.budget), n = parseInt(String(camp.deliverables || "").match(/\d+/), 10) || 1;
-    D.newDealForm("creator", {
-      businessName: camp.brand, businessLocal: !!camp.mine, origin: "application", title: camp.title, campaignId: camp.ccId || "",
-      link: { feedId: camp.id },
-      terms: { deliverables: camp.deliverables || "", feeCents: fee * n, usageMonths: /12 months/.test(camp.usage) ? 12 : /6 months/.test(camp.usage) ? 6 : /90/.test(camp.usage) ? 3 : 1, usagePaid: !!camp.usage }
-    });
-    var onHash = function () {
-      if (st().deals.some(function (d) { return d.feedId === camp.id && d.creator.local; })) { camp.apps++; window.removeEventListener("hashchange", onHash); if (typeof renderFeed === "function") renderFeed(); refresh(); }
-    };
-    window.addEventListener("hashchange", onHash);
-  };
-
-  /* Post a Deal: the published brief also becomes a campaign in the Business Command Center. */
-  var origPostBrief = root.postBrief;
-  root.postBrief = function () {
-    var before = CAMPAIGNS.length;
-    origPostBrief();
-    if (CAMPAIGNS.length === before) return;
-    var camp = CAMPAIGNS[0], b = readBrief(), dl = Date.parse(b.deadline);
-    var n = parseInt(String(b.deliverables).match(/\d+/), 10) || 1;
-    var c = { id: S.uid("camp"), name: b.campaignTitle, status: "Active", objective: b.hook, product: "", audience: b.niche, requirements: b.deliverables + (b.format ? " · " + b.format : ""),
-      budgetCents: firstDollars(b.budgetRange) * n, hiringTarget: 1, deliverableQty: n, deadline: isNaN(dl) ? "" : new Date(dl).toISOString().slice(0, 10), shipping: "", feedId: camp.id };
-    st().business.campaigns.unshift(c); camp.ccId = c.id; camp.mine = true;
-    if (!S.save()) U.toast(S.error);
-  };
+  /* Find Deals applications and Post a Deal briefs are written by js/market.js into this same record. */
 
   /* Find Creators / Rehire: an offer is a real version 1 of the terms, sent from the business workspace. */
   root.offerCreator = function (cid) {
@@ -167,6 +193,10 @@
 
   root.CCBridge = {
     refresh: refresh,
+    openConversation: function (id) {
+      location.hash = "#/messaging";
+      setTimeout(function () { syncConvos(); openThread("conv:" + id); }, 80);
+    },
     openDealThread: function (id) {
       location.hash = "#/messaging";
       setTimeout(function () { syncConvos(); openThread("deal:" + id); }, 80);
