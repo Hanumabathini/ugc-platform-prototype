@@ -169,6 +169,37 @@
   }
   function findInvoice(id) { var out = null; S.state.deals.forEach(function (d) { d.invoices.forEach(function (i) { if (i.id === id) out = { d: d, i: i }; }); }); return out; }
 
+  function stamp(iso) {
+    var dt = new Date(iso); return isNaN(dt.getTime()) ? "—" : dt.toLocaleString();
+  }
+  function milestonePanel(d, role) {
+    var list = S.milestones(d).slice().sort(function(a,b) { return a.due.localeCompare(b.due); });
+    var active = S.workroomOpen(d, role), done = list.filter(function(m) { return !!m.completedAt; }).length;
+    var h = '<section class="ccx-card"><header class="ccx-sec-head"><div><h2>Shared production timeline</h2><p class="ccx-muted">Both desks read these same milestones. ' + done + ' of ' + list.length + ' completed.</p></div>' + (active ? U.btn("Add milestone", "deal-milestone-add", {id:d.id}, "small ghost") : "") + '</header>';
+    if (!list.length) return h + '<p class="ccx-empty">No production milestones yet. Add the actual project schedule once the agreement is accepted.</p></section>';
+    h += U.table([{label:"Milestone"},{label:"Owner"},{label:"Due"},{label:"Progress"},{label:"Actions"}],list.map(function(m) {
+      var dep = list.find(function(x){return x.id === m.dep;});
+      var late = !m.completedAt && S.daysUntil(m.due) < 0;
+      var label = m.completedAt ? "Completed" : m.blockedReason ? "Blocked" : dep && !dep.completedAt ? "Waiting on prerequisite" : late ? "Overdue" : "Open";
+      var meta = (m.note ? '<div class="ccx-muted">' + esc(m.note) + '</div>' : '') + (dep ? '<div class="ccx-muted">After: ' + esc(dep.title) + '</div>' : '');
+      var progress = U.pill(label,m.completedAt?"completed":m.blockedReason||late?"warn":"review") + (m.completedAt?'<div class="ccx-muted">'+esc(stamp(m.completedAt))+'</div>':m.blockedReason?'<div class="ccx-muted">'+esc(m.blockedReason)+'</div>':'');
+      var acts = active && m.owner === role && !m.completedAt ? (dep && !dep.completedAt ? "" : U.btn("Complete","deal-milestone-complete",{id:d.id,milestone:m.id},"small ghost")) + U.btn("Report delay","deal-milestone-block",{id:d.id,milestone:m.id},"small ghost") : "";
+      return ["<b>"+esc(m.title)+"</b>"+meta,esc(d[m.owner].name),esc(U.date(m.due)),progress,acts];
+    }));
+    return h+"</section>";
+  }
+  function feedbackPanel(d,role) {
+    var active = S.workroomOpen(d,role), latest = S.latestDraft(d);
+    if (!latest) return "";
+    var h = '<section class="ccx-card"><header class="ccx-sec-head"><div><h2>Time-coded review feedback</h2><p class="ccx-muted">Feedback belongs to its draft version. Creator marks it addressed; business confirms resolution. Draft media remains an external reference.</p></div>' + (active && role === "business" && latest.status === "pending" ? U.btn("Add feedback","deal-note-add",{id:d.id,draft:latest.n},"small ghost") : "") + '</header>';
+    var rows=[];
+    d.drafts.forEach(function(v){S.reviewNotes(v).forEach(function(n){
+      var act = active && !n.resolvedAt ? role==="creator"&&!n.addressedAt?U.btn("Mark addressed","deal-note-update",{id:d.id,draft:v.n,note:n.id},"small ghost"):role==="business"&&n.addressedAt?U.btn("Resolve","deal-note-update",{id:d.id,draft:v.n,note:n.id},"small ghost"):"" : "";
+      rows.push(["Draft "+v.n,esc(n.at),esc(n.body),U.pill(n.resolvedAt?"Resolved":n.addressedAt?"Addressed · awaiting confirmation":"Open",n.resolvedAt?"completed":"review"),act]);
+    });});
+    return h+(rows.length?U.table([{label:"Version"},{label:"Timecode"},{label:"Feedback"},{label:"Status"},{label:"Action"}],rows):'<p class="ccx-empty">No time-coded comments yet.</p>')+"</section>";
+  }
+
   function detail(d, role) {
     var st = S.status(d), a = S.agreed(d), p = S.pending(d), m = S.money(d), r = S.rights(d), them = S.other(role);
     var camp = d.campaignId ? S.state.business.campaigns.filter(function (c) { return c.id === d.campaignId; })[0] : null;
@@ -204,6 +235,8 @@
     }).join("") + "</ol></details>";
     h += "</section>";
 
+    h += milestonePanel(d, role);
+
     /* production */
     var used = S.revisionsUsed(d), allow = a ? a.terms.revisionsIncluded : 0;
     h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Production and review</h2></header>';
@@ -214,6 +247,8 @@
         x.status === "pending" ? U.pill("Waiting for review", "review") : x.status === "approved" ? U.pill("Approved " + U.date(x.decidedOn), "completed") : U.pill("Changes requested " + U.date(x.decidedOn), "revisions") + (x.feedback ? '<div class="ccx-muted">“' + esc(x.feedback) + "”" + (x.outOfScope ? " · out of scope" : "") + "</div>" : "")];
     })) : '<p class="ccx-empty">No drafts submitted yet.</p>';
     h += "</section>";
+
+    h += feedbackPanel(d, role);
 
     /* payments */
     var canInvoice = S.canAct(d, "creator", role) && a;
@@ -238,7 +273,7 @@
     /* close / reopen */
     h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Activity</h2><div class="ccx-actions">' +
       (d.closed ? U.btn("Reopen", "deal-reopen", { id: d.id }, "ghost") : U.btn("Mark in dispute", "deal-dispute", { id: d.id }, "ghost") + U.btn("Cancel collaboration", "deal-cancel", { id: d.id }, "ghost")) + "</div></header>";
-    h += '<ol class="ccx-log">' + d.events.slice().reverse().map(function (e) { return "<li><span>" + esc(U.date(e.at)) + "</span> <b>" + esc(d[e.by] ? d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="ccx-muted">recorded by you</i>' : "") + "</li>"; }).join("") + "</ol></section>";
+    h += '<ol class="ccx-log">' + d.events.slice().reverse().map(function (e) { return "<li><span>" + esc(stamp(e.at)) + "</span> <b>" + esc(d[e.by] ? d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="ccx-muted">recorded by you</i>' : "") + "</li>"; }).join("") + "</ol></section>";
     return h;
   }
 
@@ -260,6 +295,35 @@
   function act(name, el, role) {
     var d = find(el.dataset.id); if (!d) return;
     var them = S.other(role), today = S.today();
+    if (name === "deal-milestone-add") {
+      if (!S.workroomOpen(d,role)) return U.toast("Accept the agreement before scheduling production.");
+      return U.form("Add shared milestone","This is a production task, not a change to the agreed delivery deadline.",[
+        {key:"title",label:"Milestone name",type:"text",required:true},
+        {key:"owner",label:"Assigned owner",type:"select",options:[["creator",d.creator.name],["business",d.business.name]],value:role},
+        {key:"due",label:"Due date",type:"date",value:today,required:true},
+        {key:"dep",label:"Prerequisite",type:"select",options:[["","None"]].concat(S.milestones(d).map(function(m){return [m.id,m.title];})),value:""},
+        {key:"note",label:"Details",type:"textarea"}
+      ],"Add milestone",function(v){var err=S.addMilestone(d,role,v);if(err)return err;persist("Milestone added.");});
+    }
+    if (name === "deal-milestone-complete" || name === "deal-milestone-block") {
+      var mid=el.dataset.milestone, block=name==="deal-milestone-block";
+      return U.form(block?"Report delay":"Complete milestone",block?"Both desks will see this delay. The contractual deadline does not change.":"This records the actual completion time.",block?[{key:"reason",label:"Delay reason",type:"textarea",required:true}]:[],block?"Record delay":"Complete",function(v){
+        var err=S.updateMilestone(d,role,mid,block?"block":"complete",v.reason);if(err)return err;persist(block?"Delay recorded.":"Milestone completed.");
+      });
+    }
+    if (name === "deal-note-add") {
+      var dn=Number(el.dataset.draft);
+      return U.form("Add feedback to draft "+dn,"Identify the video timecode and the specific change.",[
+        {key:"at",label:"Timecode (mm:ss)",type:"text",required:true},
+        {key:"body",label:"Feedback",type:"textarea",required:true}
+      ],"Add comment",function(v){var err=S.addReviewNote(d,role,dn,v.at,v.body);if(err)return err;persist("Feedback added.");});
+    }
+    if (name === "deal-note-update") {
+      var version=Number(el.dataset.draft), nid=el.dataset.note;
+      return U.form(role==="creator"?"Mark feedback addressed":"Confirm feedback resolved","This updates the shared review history. It does not approve the final content.",[],role==="creator"?"Mark addressed":"Resolve",function(){
+        var err=S.updateReviewNote(d,role,version,nid);if(err)return err;persist("Feedback updated.");
+      });
+    }
     if (name === "deal-message") { if (root.CCBridge) root.CCBridge.openDealThread(d.id); return; }
     if (name === "deal-propose") return proposeForm(d, role);
     if (name === "deal-renew") {
