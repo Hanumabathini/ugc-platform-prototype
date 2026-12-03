@@ -48,35 +48,43 @@ function seed() {
         await page.goto(BASE + '/index.html#/deal-room');
         await page.waitForFunction(() => window.CCStore && window.CCStore.accountId() && window.CH_route);
         if (seeded) { await page.evaluate(seed); await page.evaluate(() => window.CH_route(true)); }
+        const go = async (hash) => { await page.evaluate(h => { if (location.hash === h) window.CH_route(true); else location.hash = h; }, hash); await page.waitForFunction(h => location.hash === h, hash); await page.waitForTimeout(120); };
+        const common = async (pg) => page.evaluate((pg) => {
+          const qa = s => Array.from(document.querySelectorAll(s));
+          const overflow = qa('.dr-page, .dr-page *').filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > document.documentElement.clientWidth + 1 && !e.closest('.dash-table-wrap, .dr-tabs ul'); }).map(e => e.className).slice(0, 3);
+          return { tabs: qa('.dr-tabs a').length, current: (document.querySelector('.dr-tabs a[aria-current="page"]') || {}).textContent || '',
+            page: (document.querySelector('.dr-page') || {}).getAttribute ? document.querySelector('.dr-page').getAttribute('data-dr-page') : '',
+            overflow, docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+        }, pg);
+        const pageCheck = async (pg, label) => {
+          const c = await common(pg);
+          check(c.tabs === 6, `${tag} ${pg}: six Deal Room tabs`);
+          check(c.page === pg && c.current.startsWith(label), `${tag} ${pg}: tab marked current (${c.current})`);
+          check(!c.docOverflow && !c.overflow.length, `${tag} ${pg}: no horizontal overflow ${c.overflow}`);
+        };
+
+        // Overview
         await page.locator('#dashRoot').waitFor({ state: 'visible' });
+        await pageCheck('overview', 'Overview');
         const r = await page.evaluate(() => {
           const q = s => document.querySelector(s), qa = s => Array.from(document.querySelectorAll(s));
           const dash = q('#dashRoot');
-          const pipeline = qa('.pipeline .stage h3').map(h => +(h.textContent.match(/\((\d+)\)/) || [0, -1])[1]);
-          const stages = qa('.dash-step-n').map(e => +e.textContent);
-          const waitingSection = (q('#drApprovals') && q('#drApprovals').parentElement.querySelector('p').textContent.match(/\d+/) || ['-1'])[0];
-          const figs = qa('.dash-fig-n').map(e => e.textContent);
-          const overflow = qa('#dashRoot, #dashRoot *').filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > document.documentElement.clientWidth + 1; }).map(e => e.className).slice(0, 3);
-          const fonts = { head: getComputedStyle(q('.dash-head')).fontFamily, body: getComputedStyle(q('.dash-note') || dash).fontFamily };
-          const tiles = qa('.dash-tile').map(a => a.getAttribute('href'));
-          const first = dash.getBoundingClientRect().top;
-          return { pipeline, stages, waitingSection, figs, overflow, fonts, tiles, first,
-            docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          return { stages: qa('.dash-step-n').map(e => +e.textContent), figs: qa('.dash-fig-n').map(e => e.textContent),
+            fonts: { head: getComputedStyle(q('.dash-head')).fontFamily, body: getComputedStyle(q('.dash-note') || dash).fontFamily },
+            tiles: qa('.dash-tile').map(a => a.getAttribute('href')), first: dash.getBoundingClientRect().top,
             tlItems: qa('.dash-tl li').length, dots: qa('.dash-dot').length, late: qa('.dash-date.late').length,
-            ledger: qa('.dash-ledger-row b').map(e => e.textContent), head: q('.dash-head').textContent,
-            cls: dash.className, needs: qa('.dash-needs-list li').length, act: qa('.dash-act li').length,
-            radius: getComputedStyle(q('.dash-card')).borderRadius };
+            ledger: qa('.dash-ledger-row b').map(e => e.textContent), head: q('.dash-head').textContent, cls: dash.className,
+            act: qa('.dash-act li').length, radius: getComputedStyle(q('.dash-card')).borderRadius,
+            links: qa('.dash-more-link').map(a => a.getAttribute('href')) };
         });
         check(r.cls.includes(role), `${tag}: ${role} layout class`);
-        check(JSON.stringify(r.stages) === JSON.stringify(r.pipeline), `${tag}: stage counts match pipeline ${r.stages} vs ${r.pipeline}`);
-        check(r.figs[1] === r.waitingSection, `${tag}: waiting figure matches approvals section (${r.figs[1]} vs ${r.waitingSection})`);
-        check(!r.docOverflow && !r.overflow.length, `${tag}: no horizontal overflow ${r.overflow}`);
         check(/Newsreader/.test(r.fonts.head) && /Inter/.test(r.fonts.body), `${tag}: fonts`);
         check(r.radius === '16px', `${tag}: 16px cards`);
         check(r.tiles.length === 8 && r.tiles.every(h => /^#\//.test(h)), `${tag}: 8 feature tiles with in-app links`);
+        check(['#/deal-room/deals', '#/deal-room/timeline', '#/deal-room/money', '#/deal-room/activity'].every(h => r.links.includes(h)), `${tag}: overview cards link to their pages ${r.links}`);
         check(r.first < 900, `${tag}: dashboard starts on the first screen (${Math.round(r.first)}px)`);
         if (seeded) {
-          check(r.tlItems >= 3 && r.dots >= 3, `${tag}: timeline shows deal dates (${r.tlItems})`);
+          check(r.tlItems >= 3 && r.dots >= 3, `${tag}: timeline preview shows deal dates (${r.tlItems})`);
           check(r.late >= 1, `${tag}: overdue invoice flagged`);
           check(/passed/.test(r.head), `${tag}: headline leads with overdue (${r.head})`);
           check(r.ledger[0] === '$2,700', `${tag}: agreed total from deal records (${r.ledger[0]})`);
@@ -85,14 +93,67 @@ function seed() {
           check(r.ledger.every(v => v === '$0'), `${tag}: empty money ledger is zero, not invented`);
           check(role === 'creator' ? r.tlItems > 0 : true, `${tag}: creator sees briefs closing soon when nothing is dated`);
         }
+
+        // Deals: counts on the overview match the pipeline and approvals here.
+        await page.locator('.dr-tabs a[href="#/deal-room/deals"]').click();
+        await page.waitForFunction(() => location.hash === '#/deal-room/deals'); await page.waitForTimeout(120);
+        await pageCheck('deals', 'Deals');
+        const d = await page.evaluate(() => ({
+          pipeline: Array.from(document.querySelectorAll('.pipeline .stage h3')).map(h => +(h.textContent.match(/\((\d+)\)/) || [0, -1])[1]),
+          waiting: (document.querySelector('#drApprovals').parentElement.querySelector('p').textContent.match(/\d+/) || ['-1'])[0],
+          badge: (document.querySelector('.dr-tab-count') || {}).textContent || '0' }));
+        check(JSON.stringify(r.stages) === JSON.stringify(d.pipeline), `${tag}: overview stages match the Deals pipeline ${r.stages} vs ${d.pipeline}`);
+        check(r.figs[1] === d.waiting, `${tag}: waiting figure matches approvals (${r.figs[1]} vs ${d.waiting})`);
+        check(d.badge.startsWith(d.waiting), `${tag}: Deals tab badge matches waiting (${d.badge})`);
+
+        // Timeline
+        await go('#/deal-room/timeline');
+        await pageCheck('timeline', 'Timeline');
+        const t = await page.evaluate(() => ({ rows: document.querySelectorAll('.dash-g-row').length, items: document.querySelectorAll('.dash-tl li[data-kind]').length,
+          chips: Array.from(document.querySelectorAll('[data-dash-kind]')).map(c => c.getAttribute('data-dash-kind')) }));
+        if (seeded) {
+          check(t.rows === 2, `${tag}: schedule has one bar per deal in production (${t.rows})`);
+          check(t.chips.includes('Invoice due'), `${tag}: filter offers each kind of date`);
+          await page.locator('[data-dash-kind="Invoice due"]').click();
+          const vis = await page.evaluate(() => Array.from(document.querySelectorAll('.dash-tl li[data-kind]')).filter(li => !li.hidden).map(li => li.getAttribute('data-kind')));
+          check(vis.length >= 1 && vis.every(k => k === 'Invoice due'), `${tag}: filter shows only invoice dates`);
+        } else {
+          check(t.rows === 0, `${tag}: empty schedule shows no invented bars`);
+        }
+
+        // Money
+        await go('#/deal-room/money');
+        await pageCheck('money', 'Money');
+        const m = await page.evaluate(() => ({ rows: document.querySelectorAll('.dash-table tbody tr').length, rights: /Usage-rights ledger/.test(document.querySelector('.dr-page').textContent) }));
+        check(m.rows === (seeded ? 3 : 0), `${tag}: one money row per agreed deal (${m.rows})`);
+        check(m.rights, `${tag}: usage-rights ledger kept on Money`);
+
+        // Activity
+        await go('#/deal-room/activity');
+        await pageCheck('activity', 'Activity');
+        const a = await page.evaluate(() => document.querySelectorAll('.dash-act li').length);
+        check(seeded ? a >= 8 : a >= 1, `${tag}: activity history lists entries (${a})`);
+
+        // Tools
+        await go('#/deal-room/tools');
+        await pageCheck('tools', 'Tools');
+        check(await page.locator('#calcBase').count() === 1, `${tag}: rate calculator kept on Tools`);
+
+        // Older links land on the right page.
+        await go('#/deal-room/earnings');
+        check((await common('money')).page === 'money', `${tag}: old earnings link opens Money`);
+
         // Tile navigation works.
+        await go('#/deal-room');
         await page.locator('.dash-tile').first().click();
         await page.waitForFunction(() => location.hash !== '#/deal-room');
         check(true, `${tag}: tile navigates`);
         if (SHOTS) {
           fs.mkdirSync(SHOTS, { recursive: true });
-          await page.goto(BASE + '/index.html#/deal-room'); await page.locator('#dashRoot').waitFor();
-          await page.locator('#dashRoot').screenshot({ path: path.join(SHOTS, `${seeded ? 'seeded' : 'empty'}-${role}-${width}.png`) });
+          for (const pg of ['', '/timeline', '/money', '/activity']) {
+            await go('#/deal-room' + pg); await page.waitForTimeout(150);
+            await page.screenshot({ path: path.join(SHOTS, `${seeded ? 'seeded' : 'empty'}-${role}-${width}-${pg.slice(1) || 'overview'}.png`), fullPage: true });
+          }
         }
         check(errors.length === 0, `${tag}: no console errors ${errors.join(' | ')}`);
         await ctx.close();

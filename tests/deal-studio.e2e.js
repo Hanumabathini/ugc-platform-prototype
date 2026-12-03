@@ -86,14 +86,14 @@ for(const w of [390,768,1280])for(const r of ['creator','brand'])for(const t of 
  if(t!=='review')await p.screenshot({path:`${out}/w${w}-${r}-${t||'overview'}.png`,fullPage:true});}
 // sample deal for a signed-out demo visitor
 await p.setViewportSize({width:1280,height:900});
-await p.goto(base+'#/deal-room');await p.waitForTimeout(600);await p.evaluate(()=>setRole('brand',true));await p.evaluate(()=>{location.hash='#/feed';});await p.waitForTimeout(200);await p.evaluate(()=>{location.hash='#/deal-room';});await p.waitForTimeout(400);
+await p.goto(base+'#/deal-room');await p.waitForTimeout(600);await p.evaluate(()=>setRole('brand',true));await p.evaluate(()=>{location.hash='#/feed';});await p.waitForTimeout(200);await p.evaluate(()=>{location.hash='#/deal-room/deals';});await p.waitForTimeout(400);
 await p.click('[data-dr-sample]');await p.waitForTimeout(400);
 ok((await p.locator('.ds-head').innerText()).includes('Sample'),'sample labelled');
 ok((await p.locator('.ds-turn h2').innerText())==='Your turn','sample brand turn');
 await p.screenshot({path:out+'/6-sample-brand.png',fullPage:true});
 await click('Review draft');await submitDialog();
 ok((await p.locator('.ds-pipe li.current strong').innerText())==='Invoice & payment','sample approve works in memory');
-await p.evaluate(()=>{location.hash='#/deal-room';});await p.waitForTimeout(300);await p.click('[data-dr-sample]');await p.waitForTimeout(300);
+await p.evaluate(()=>{location.hash='#/deal-room/deals';});await p.waitForTimeout(300);await p.click('[data-dr-sample]');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>CCStore.state.deals.filter(d=>d.sample).length)===1,'sample not duplicated');
 await p.evaluate(()=>{location.hash=location.hash+'/messages'});await p.waitForTimeout(300);ok((await p.locator('.ds-panel').innerText()).includes('switched off'),'sample messages off');
 await click('Remove sample');await submitDialog();ok(await p.evaluate(()=>CCStore.state.deals.filter(d=>d.sample).length)===0,'sample removed');

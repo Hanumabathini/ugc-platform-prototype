@@ -95,7 +95,8 @@
   }
 
   /* Dated milestones from the deal records and briefs, overdue first. */
-  function milestones(side, isBrand) {
+  function milestones(side, isBrand, back, ahead) {
+    back = back == null ? 30 : back; ahead = ahead == null ? WINDOW_DAYS : ahead;
     var S = root.CCStore, out = [], dealDeadlineByBrief = {};
     deals(side).forEach(function (d) {
       if (!S || d.closed) return;
@@ -126,7 +127,7 @@
       });
     });
     out.forEach(function (m) { m.n = daysUntil(m.on); });
-    return out.filter(function (m) { return m.n !== null && m.n >= -30 && m.n <= WINDOW_DAYS; })
+    return out.filter(function (m) { return m.n !== null && m.n >= -back && m.n <= ahead; })
       .sort(function (a, b) { return a.on < b.on ? -1 : a.on > b.on ? 1 : 0; });
   }
 
@@ -149,7 +150,8 @@
     return t;
   }
 
-  function activity(side, isBrand) {
+  function activity(side, isBrand, limit) {
+    limit = limit || 5;
     var out = [];
     deals(side).forEach(function (d) {
       (d.events || []).forEach(function (e) {
@@ -159,13 +161,18 @@
       });
     });
     out.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
-    out = out.slice(0, 5).map(function (x) { var n = daysUntil(String(x.at).slice(0, 10)); x.when = n === 0 ? 'Today' : n === -1 ? 'Yesterday' : Math.abs(n) + ' days ago'; return x; });
+    out = out.slice(0, limit).map(function (x) { x.day = String(x.at).slice(0, 10); var n = daysUntil(x.day); x.when = n === 0 ? 'Today' : n === -1 ? 'Yesterday' : Math.abs(n) + ' days ago'; return x; });
     if (out.length) return out;
     /* No deal events yet: this account's own notifications, as listed on Notifications. */
-    return (root.NOTIFICATIONS || []).slice(0, 4).map(function (n) { return { text: n.text, when: n.time, href: '#/notifications' }; });
+    return (root.NOTIFICATIONS || []).slice(0, limit).map(function (n) { return { text: n.text, when: n.time, href: '#/notifications' }; });
   }
 
   /* ---------- render ---------- */
+
+  function cardHead(id, title, sub, link) {
+    return '<div class="dash-card-head"><h3 id="' + id + '">' + esc(title) + '</h3><p>' + sub +
+      (link ? ' <a class="dash-more-link" href="' + link[0] + '">' + esc(link[1]) + '</a>' : '') + '</p></div>';
+  }
 
   function figure(n, label, note) {
     return '<div class="dash-fig"><span class="dash-fig-n">' + esc(n) + '</span><span class="dash-fig-l">' + esc(label) + '</span>' +
@@ -227,24 +234,27 @@
     return '<div class="dash-axis" aria-hidden="true"><div class="dash-axis-line">' + dots + '</div><div class="dash-ticks">' + ticks + '</div></div>';
   }
 
-  function timeline(o) {
-    var items = o.timeline;
+  function timeline(o, opt) {
+    opt = opt || {};
+    var items = opt.items || o.timeline, per = opt.per || 6;
     var groups = [
       ['Overdue', function (m) { return m.n < 0; }],
       ['This week', function (m) { return m.n >= 0 && m.n <= 6; }],
       ['Next week', function (m) { return m.n >= 7 && m.n <= 13; }],
-      ['Later this month', function (m) { return m.n >= 14; }]
+      ['Later this month', function (m) { return m.n >= 14 && m.n <= 30; }],
+      ['Next two months', function (m) { return m.n > 30 && m.n <= 60; }],
+      ['Further out', function (m) { return m.n > 60; }]
     ];
     var body;
     if (items.length) {
-      body = timelineAxis(items) + groups.map(function (g) {
+      body = (opt.full ? '' : timelineAxis(items.filter(function (m) { return m.n <= WINDOW_DAYS; }))) + groups.map(function (g) {
         var list = items.filter(g[1]); if (!list.length) return '';
-        return '<div class="dash-tl-group"><h4>' + esc(g[0]) + '</h4><ul class="dash-tl">' + list.slice(0, 6).map(function (m) {
+        return '<div class="dash-tl-group"><h4>' + esc(g[0]) + '</h4><ul class="dash-tl">' + list.slice(0, per).map(function (m) {
           var p = dateParts(m.on);
-          return '<li><span class="dash-date' + (m.n < 0 ? ' late' : '') + '"><b>' + p.day + '</b>' + esc(p.mon) + '</span>' +
+          return '<li data-kind="' + esc(m.kind) + '"><span class="dash-date' + (m.n < 0 ? ' late' : '') + '"><b>' + p.day + '</b>' + esc(p.mon) + '</span>' +
             '<span class="dash-tl-body"><span class="dash-kind">' + esc(m.kind) + ' &middot; ' + esc(relDays(m.n)) + '</span>' +
             '<a href="' + esc(m.href) + '">' + esc(m.title) + '</a><span class="dash-note">' + esc(m.note) + '</span></span></li>';
-        }).join('') + (list.length > 6 ? '<li class="dash-more">and ' + (list.length - 6) + ' more</li>' : '') + '</ul></div>';
+        }).join('') + (list.length > per ? '<li class="dash-more">and ' + (list.length - per) + ' more' + (opt.link ? ', <a href="' + opt.link[0] + '">see all</a>' : '') + '</li>' : '') + '</ul></div>';
       }).join('');
     } else if (!o.isBrand && o.soon.length) {
       body = '<p class="dash-empty-line">Nothing dated on your calendar yet. These open briefs close soonest:</p><ul class="dash-tl">' + o.soon.map(function (b) {
@@ -257,41 +267,41 @@
       body = '<p class="dash-empty-line">Nothing dated in the next four weeks. Deadlines, ship dates, invoice due dates and licence ends appear here once terms are agreed.</p>';
     }
     return '<section class="dash-card dash-timeline" aria-labelledby="dashTlH">' +
-      '<div class="dash-card-head"><h3 id="dashTlH">Timeline</h3><p>Next four weeks' + (items.length ? ', ' + plural(items.length, 'date') : '') + '</p></div>' + body + '</section>';
+      cardHead('dashTlH', opt.title || 'Timeline', (opt.sub || 'Next four weeks') + (items.length ? ', ' + plural(items.length, 'date') : ''), opt.link) + (opt.after || '') + body + '</section>';
   }
 
   function needsYou(o) {
     var list = o.waiting.slice(0, 5);
     return '<section class="dash-card dash-needs" aria-labelledby="dashNeedsH">' +
-      '<div class="dash-card-head"><h3 id="dashNeedsH">Needs you</h3><p>' + (o.waiting.length ? o.waiting.length + ' waiting' : 'Nothing waiting') + '</p></div>' +
+      cardHead('dashNeedsH', 'Needs you', o.waiting.length ? o.waiting.length + ' waiting' : 'Nothing waiting', ['#/deal-room/deals', 'Open Deals']) +
       (list.length ? '<ol class="dash-needs-list">' + list.map(function (r) {
         var href = r.dealHref || r.briefHref || '';
         return '<li><span class="dash-needs-t">' + (href ? '<a href="' + esc(href) + '">' + esc(r.brief) + '</a>' : esc(r.brief)) + '</span>' +
           '<span class="dash-note">' + esc(r.creator) + ' &middot; ' + esc(r.needs) + '</span></li>';
-      }).join('') + '</ol>' + (o.waiting.length > list.length ? '<p class="dash-note">and ' + (o.waiting.length - list.length) + ' more under Approvals waiting on you.</p>' : '')
+      }).join('') + '</ol>' + (o.waiting.length > list.length ? '<p class="dash-note">and ' + (o.waiting.length - list.length) + ' more on the Deals page.</p>' : '')
         : '<p class="dash-empty-line">When an offer, a draft or a payment needs your sign-off, it appears here first.</p>') +
       '</section>';
   }
 
-  function moneyCard(o) {
+  function moneyCard(o, link) {
     var m = o.money, base = Math.max(m.contracted, m.invoiced, 1);
     function row(label, v, note) {
       return '<div class="dash-ledger-row"><span>' + esc(label) + (note ? '<small>' + esc(note) + '</small>' : '') + '</span><b>' + esc(fmt(v)) + '</b>' +
         '<span class="dash-ledger-bar" aria-hidden="true"><span style="width:' + Math.min(100, Math.round(v / base * 100)) + '%"></span></span></div>';
     }
     return '<section class="dash-card dash-money" aria-labelledby="dashMoneyH">' +
-      '<div class="dash-card-head"><h3 id="dashMoneyH">Money</h3><p>' + (o.isBrand ? 'What you have committed' : 'What you have earned') + '</p></div>' +
-      row('Agreed', m.contracted, 'Both sides accepted') +
+      cardHead('dashMoneyH', 'Money', o.isBrand ? 'What you have committed' : 'What you have earned', link) +
+      '<div class="dash-ledger">' + row('Agreed', m.contracted, 'Both sides accepted') +
       row('Invoiced', m.invoiced, m.overdue ? fmt(m.overdue) + ' overdue' : '') +
       row('Reported paid', m.reported, 'Not yet confirmed') +
-      row('Confirmed received', m.confirmed, 'Creator confirmed') +
+      row('Confirmed received', m.confirmed, 'Creator confirmed') + '</div>' +
       '<p class="dash-fine">Payments go directly between ' + (o.isBrand ? 'you and the creator' : 'you and the business') + '. Creator Hub records them; it does not hold or move money.</p></section>';
   }
 
-  function activityCard(o) {
+  function activityCard(o, link) {
     var list = o.activity;
     return '<section class="dash-card dash-activity" aria-labelledby="dashActH">' +
-      '<div class="dash-card-head"><h3 id="dashActH">Recent activity</h3></div>' +
+      cardHead('dashActH', 'Recent activity', '', link) +
       (list.length ? '<ul class="dash-act">' + list.map(function (a) {
         return '<li><span class="dash-act-when">' + esc(a.when || '') + '</span><span>' + esc(a.text) +
           (a.title ? ' <a href="' + esc(a.href) + '">' + esc(a.title) + '</a>' : '') + '</span></li>';
@@ -311,15 +321,15 @@
       ['Find creators', '#/creators', 'Browse and invite creators.', ''],
       ['Messages', '#/messaging', 'Deal threads and invitations.', msgs ? msgs + ' unread' : 'All read'],
       ['Notifications', '#/notifications', 'Applications, signatures, deadlines.', notes ? notes + ' new' : 'All read'],
-      ['Usage rights', '#/deal-room', 'Licences you hold and when they end.', plural(licences, 'active licence')],
+      ['Usage rights', '#/deal-room/money', 'Licences you hold and when they end.', plural(licences, 'active licence')],
       ['Network', '#/network', 'Creators and brands you follow.', ''],
       ['Business plans', '#/plans', 'Your plan and what it includes.', '']
     ] : [
       ['Find deals', '#/campaigns', 'Paid briefs with budget and deadline up front.', plural(o.openBriefs, 'open brief')],
       ['Messages', '#/messaging', 'Deal threads with businesses.', msgs ? msgs + ' unread' : 'All read'],
       ['Notifications', '#/notifications', 'Offers, signatures, payments.', notes ? notes + ' new' : 'All read'],
-      ['Invoices', '#/deal-room', 'Invoice approved work, track what is paid.', plural(invoices, 'invoice')],
-      ['Usage rights', '#/deal-room', 'Where your content runs, and until when.', plural(licences, 'active licence')],
+      ['Invoices', '#/deal-room/money', 'Invoice approved work, track what is paid.', plural(invoices, 'invoice')],
+      ['Usage rights', '#/deal-room/money', 'Where your content runs, and until when.', plural(licences, 'active licence')],
       ['Profile', '#/profile', 'The page businesses see before they hire.', ''],
       ['Network', '#/network', 'Creators and brands you know.', ''],
       ['Creator plans', '#/plans', 'Free community, Pro for brand work.', '']
@@ -332,24 +342,129 @@
       }).join('') + '</ul></section>';
   }
 
-  /* ctx: { isBrand, name, rows, waiting, openBriefs } from the shell's renderDealRoom. */
+  /* ---------- Timeline page: deal schedule (one bar per deal) ---------- */
+
+  function schedule(o) {
+    var S = root.CCStore, rows = [];
+    deals(o.side).forEach(function (d) {
+      if (!S || d.closed) return;
+      var a = S.agreed(d), st = S.status(d);
+      if (!a || !a.terms || !a.terms.deadline || !(st.key === 'production' || st.key === 'review' || st.key === 'revisions')) return;
+      var start = a.accepted && (a.accepted.creator > a.accepted.business ? a.accepted.creator : a.accepted.business) || d.createdOn;
+      rows.push({ d: d, start: start || d.createdOn, end: a.terms.deadline, st: st, href: dealHref(o.side, d) });
+    });
+    if (!rows.length) {
+      return '<section class="dash-card dash-sched" aria-labelledby="dashSchedH">' + cardHead('dashSchedH', 'Deal schedule', 'Agreed work from start to deadline') +
+        '<p class="dash-empty-line">No agreed work yet. Each deal appears here as a bar from the day both sides accepted to its deadline.</p></section>';
+    }
+    var t0 = isoToday(), lo = t0, hi = t0;
+    rows.forEach(function (r) { if (r.start < lo) lo = r.start; if (r.end > hi) hi = r.end; });
+    var loD = new Date(lo + 'T12:00:00').getTime() - 2 * DAY, hiD = new Date(hi + 'T12:00:00').getTime() + 4 * DAY, span = hiD - loD;
+    function pct(iso) { return Math.max(0, Math.min(100, (new Date(iso + 'T12:00:00').getTime() - loD) / span * 100)); }
+    var todayPct = pct(t0);
+    var ticks = [], first = new Date(loD); first.setDate(first.getDate() + ((8 - first.getDay()) % 7));
+    for (var t = first.getTime(); t < hiD; t += 7 * DAY) {
+      var dt = new Date(t), iso = dt.getFullYear() + '-' + ('0' + (dt.getMonth() + 1)).slice(-2) + '-' + ('0' + dt.getDate()).slice(-2);
+      ticks.push('<span class="dash-g-tick" style="left:' + pct(iso).toFixed(2) + '%">' + esc(dateParts(iso).short) + '</span>');
+    }
+    return '<section class="dash-card dash-sched" aria-labelledby="dashSchedH">' + cardHead('dashSchedH', 'Deal schedule', plural(rows.length, 'deal') + ' in production, start to deadline') +
+      '<div class="dash-gantt"><div class="dash-g-scale" aria-hidden="true"><span class="dash-g-label"></span><span class="dash-g-track">' + ticks.join('') + '</span></div>' +
+      rows.map(function (r) {
+        var a = pct(r.start), b = pct(r.end), n = daysUntil(r.end), late = n < 0;
+        return '<div class="dash-g-row"><span class="dash-g-label"><a href="' + esc(r.href) + '">' + esc(r.d.title) + '</a><span class="dash-note">' + esc(r.st.label) + ' &middot; ' +
+          (late ? Math.abs(n) + ' days past deadline' : 'due ' + esc(dateParts(r.end).short)) + '</span></span>' +
+          '<span class="dash-g-track"><span class="dash-g-today" style="left:' + todayPct.toFixed(2) + '%"></span>' +
+          '<span class="dash-g-bar' + (late ? ' late' : '') + '" style="left:' + a.toFixed(2) + '%;width:' + Math.max(2, b - a).toFixed(2) + '%" title="' + esc(dateParts(r.start).short + ' to ' + dateParts(r.end).short) + '"></span></span></div>';
+      }).join('') + '<p class="dash-fine"><span class="dash-g-key"></span> Today. A darker bar means the deadline has passed.</p></div></section>';
+  }
+
+  function timelinePage(o) {
+    var items = milestones(o.side, o.isBrand, 60, 120);
+    var kinds = [];
+    items.forEach(function (m) { if (kinds.indexOf(m.kind) < 0) kinds.push(m.kind); });
+    var chips = items.length ? '<div class="dash-filter" role="group" aria-label="Show dates of one kind">' +
+      ['All'].concat(kinds).map(function (k, i) {
+        return '<button type="button" class="dash-chip" data-dash-kind="' + esc(k) + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' + esc(k) + '</button>';
+      }).join('') + '</div>' : '';
+    return '<div class="dash ' + o.side + ' dash-page" id="dashRoot">' +
+      '<header class="dash-page-head"><h2>Timeline</h2><p>Every dated milestone across your deals and briefs, from two months back to four months ahead.</p></header>' +
+      schedule(o) + timeline(o, { items: items, per: 50, full: true, title: 'All dates', sub: 'Overdue first, then by week', after: chips }) +
+      '</div>';
+  }
+
+  /* ---------- Money page: one row per deal ---------- */
+
+  function moneyPage(o) {
+    var S = root.CCStore, list = deals(o.side).filter(function (d) { return S && S.agreed(d); });
+    var other = o.isBrand ? 'creator' : 'business';
+    var table = list.length ? '<div class="dash-table-wrap"><table class="dash-table"><caption class="sr-only">Money by deal</caption><thead><tr><th scope="col">Deal</th><th scope="col">' + (o.isBrand ? 'Creator' : 'Business') + '</th>' +
+      '<th scope="col" class="num">Agreed</th><th scope="col" class="num">Invoiced</th><th scope="col" class="num">Reported paid</th><th scope="col" class="num">Confirmed</th><th scope="col">Next step</th></tr></thead><tbody>' +
+      list.map(function (d) {
+        var m = S.money(d), next = '';
+        try { next = root.CCDeals.nextStep ? root.CCDeals.nextStep(d, o.side).text : S.status(d).label; } catch (e) { next = S.status(d).label; }
+        return '<tr><th scope="row"><a href="' + esc(dealHref(o.side, d)) + '">' + esc(d.title) + '</a></th><td data-label="' + (o.isBrand ? 'Creator' : 'Business') + '">' + esc((d[other] && d[other].name) || '') + '</td>' +
+          '<td class="num" data-label="Agreed">' + esc(fmt(m.contracted)) + '</td><td class="num" data-label="Invoiced">' + esc(fmt(m.invoiced)) + (m.overdue ? '<span class="dash-note">' + esc(fmt(m.overdue)) + ' overdue</span>' : '') + '</td>' +
+          '<td class="num" data-label="Reported paid">' + esc(fmt(m.reported)) + '</td><td class="num" data-label="Confirmed">' + esc(fmt(m.confirmed)) + '</td><td data-label="Next step">' + esc(next) + '</td></tr>';
+      }).join('') + '</tbody></table></div>'
+      : '<p class="dash-empty-line">No agreed deals yet. Each deal gets a row here once both sides accept the same terms.</p>';
+    return '<div class="dash ' + o.side + ' dash-page" id="dashRoot">' +
+      '<header class="dash-page-head"><h2>Money</h2><p>' + (o.isBrand ? 'What you agreed to pay, what creators invoiced, and what you reported paid.' : 'What you agreed, what you invoiced, and what you confirmed received.') + '</p></header>' +
+      '<div class="dash-grid dash-grid-money">' + moneyCard(o) +
+      '<section class="dash-card" aria-labelledby="dashByDealH">' + cardHead('dashByDealH', 'By deal', plural(list.length, 'agreed deal')) + table + '</section></div></div>';
+  }
+
+  /* ---------- Activity page: grouped by day ---------- */
+
+  function activityPage(o) {
+    var list = activity(o.side, o.isBrand, 60), days = [], byDay = {};
+    list.forEach(function (a) { var k = a.day || a.when || ''; if (!byDay[k]) { byDay[k] = []; days.push(k); } byDay[k].push(a); });
+    var body = list.length ? days.map(function (k) {
+      var label = /^\d{4}-/.test(k) ? (byDay[k][0].when + ', ' + new Date(k + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })) : k;
+      return '<div class="dash-tl-group"><h4>' + esc(label) + '</h4><ul class="dash-act">' + byDay[k].map(function (a) {
+        return '<li><span class="dash-act-when">' + esc(a.title ? 'Deal' : 'Update') + '</span><span>' + esc(a.text) + (a.title ? ' <a href="' + esc(a.href) + '">' + esc(a.title) + '</a>' : '') + '</span></li>';
+      }).join('') + '</ul></div>';
+    }).join('') : '<p class="dash-empty-line">Nothing yet. Accepted terms, drafts and payments are logged here as they happen.</p>';
+    return '<div class="dash ' + o.side + ' dash-page" id="dashRoot">' +
+      '<header class="dash-page-head"><h2>Activity</h2><p>Everything that happened on your deals, newest first. Both sides see the same record.</p></header>' +
+      '<section class="dash-card dash-activity" aria-labelledby="dashActH">' + cardHead('dashActH', 'History', plural(list.length, 'entry', 'entries')) + body + '</section></div>';
+  }
+
+  /* ctx: { page, isBrand, name, rows, waiting, openBriefs } from the shell's renderDealRoom. */
   function render(ctx) {
     try {
       var isBrand = !!ctx.isBrand, side = isBrand ? 'business' : 'creator';
       var o = {
         isBrand: isBrand, side: side, name: ctx.name || '',
         rows: ctx.rows || [], waiting: ctx.waiting || [], openBriefs: ctx.openBriefs || 0,
-        timeline: milestones(side, isBrand), money: moneyTotals(side), activity: activity(side, isBrand)
+        timeline: milestones(side, isBrand), money: moneyTotals(side), activity: activity(side, isBrand, 4)
       };
       o.soon = isBrand ? [] : closingSoon();
       o.ownBriefs = isBrand ? myBriefs(true).length : 0;
+      if (ctx.page === 'timeline') return timelinePage(o);
+      if (ctx.page === 'money') return moneyPage(o);
+      if (ctx.page === 'activity') return activityPage(o);
       return '<div class="dash ' + side + '" id="dashRoot">' + masthead(o) + stageTrack(o) +
-        '<div class="dash-grid"><div class="dash-col">' + timeline(o) + activityCard(o) + '</div>' +
-        '<div class="dash-col">' + needsYou(o) + moneyCard(o) + '</div></div>' + tiles(o) + '</div>';
+        '<div class="dash-grid"><div class="dash-col">' + needsYou(o) + timeline(o, { per: 3, link: ['#/deal-room/timeline', 'Full timeline'] }) + '</div>' +
+        '<div class="dash-col">' + moneyCard(o, ['#/deal-room/money', 'Open Money']) + activityCard(o, ['#/deal-room/activity', 'All activity']) + '</div></div>' + tiles(o) + '</div>';
     } catch (e) {
       return '';
     }
   }
 
-  root.CHDashboard = { render: render, _milestones: milestones };
+  /* Timeline page filter: show one kind of date at a time. Visual only. */
+  function bind(root0) {
+    var chips = root0.querySelectorAll('[data-dash-kind]');
+    Array.prototype.forEach.call(chips, function (c) {
+      c.addEventListener('click', function () {
+        var k = c.getAttribute('data-dash-kind');
+        Array.prototype.forEach.call(chips, function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+        Array.prototype.forEach.call(root0.querySelectorAll('.dash-tl li[data-kind]'), function (li) { li.hidden = k !== 'All' && li.getAttribute('data-kind') !== k; });
+        Array.prototype.forEach.call(root0.querySelectorAll('.dash-tl-group'), function (g) {
+          g.hidden = !g.querySelector('li[data-kind]:not([hidden])');
+        });
+      });
+    });
+  }
+
+  root.CHDashboard = { render: render, bind: bind, _milestones: milestones };
 })(typeof window !== 'undefined' ? window : globalThis);

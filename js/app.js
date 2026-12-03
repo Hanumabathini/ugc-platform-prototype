@@ -1447,7 +1447,8 @@
      part of platform administration (Admin). The hiring desk itself
      (post a brief, review applicants, send an offer) lives at #/brief
      via window.HD. */
-  function renderDealRoom() {
+  function renderDealRoom(page) {
+    page = drPage(page);
     var isBrand = getRole() === 'brand';
     var idn = getIdentity();
     var seedApps = window.APPLICATIONS || [];
@@ -1495,20 +1496,21 @@
     var dashboardHtml = '';
     try {
       if (window.CHDashboard && typeof window.CHDashboard.render === 'function') {
-        dashboardHtml = window.CHDashboard.render({ isBrand: isBrand, name: idn.signedIn ? idn.name : '', rows: rows, waiting: waiting, openBriefs: openBriefCount() });
+        dashboardHtml = window.CHDashboard.render({ page: page, isBrand: isBrand, name: idn.signedIn ? idn.name : '', rows: rows, waiting: waiting, openBriefs: openBriefCount() });
       }
     } catch (e) { dashboardHtml = ''; }
-    var html = '<div class="view-head"><h1>Deal Room</h1>' +
+    var head = '<div class="view-head"><h1>Deal Room</h1>' +
       '<p class="lede">' + (isBrand
         ? 'Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; Creator Hub records what was agreed and what was reported paid.'
-        : 'Applications, pipeline, roster and usage rights — this is your side of every hire: what you applied to, what was agreed, and what is due.') + '</p></div>' + dashboardHtml +
-      planStrip +
-      (drMsg ? '<p class="inline-status" role="status">' + esc(drMsg) + '</p>' : '') + draftHtml +
+        : 'Applications, pipeline, roster and usage rights — this is your side of every hire: what you applied to, what was agreed, and what is due.') + '</p></div>';
+    var statusHtml = (drMsg ? '<p class="inline-status" role="status">' + esc(drMsg) + '</p>' : '');
+    var partSummary = planStrip +
+      draftHtml +
       '<div class="card"><p><strong>' + esc(idn.signedIn ? idn.name : 'Your workspace') + '</strong>, ' + (isBrand ? 'Business' : 'Creator') + ', Open briefs, <span data-open-briefs>' + openBriefCount() + '</span> live</p>' +
       '<p class="small muted" style="margin:0">' + activeCount + ' active applications, ' + waiting.length + ' waiting on a decision, ' + decided.length + ' decided</p>' +
       (isBrand ? '<p style="margin:12px 0 0"><a href="#/deal-room/job-posts">Job posts</a> — the briefs your applications and offers draw from, with their applicants.</p>' : '') +
-      '<p style="margin:12px 0 0">Each deal opens as its own workspace: agreement, review desk, timeline, payments, Work History and results. <button class="btn small ghost" type="button" data-dr-sample>Open a sample deal</button></p>' + '</div>' +
-      '<div class="dr-layout">' +
+      '<p style="margin:12px 0 0">Each deal opens as its own workspace: agreement, review desk, timeline, payments, Work History and results. <button class="btn small ghost" type="button" data-dr-sample>Open a sample deal</button></p>' + '</div>';
+    var partDeals = '<div class="dr-layout">' +
       '<section aria-labelledby="drActive"><div class="section-head"><h2 id="drActive">Active work</h2><p>' + rows.length + ' open items</p></div><div class="card"><ul class="list">' +
       rows.map(function (r) {
         var d = workhubState.decisions[r.key];
@@ -1548,15 +1550,43 @@
             var briefCell = r.dealHref ? '<a href="' + r.dealHref + '">' + esc(r.brief) + '</a>' : (r.briefHref ? '<a href="' + r.briefHref + '">' + esc(r.brief) + '</a>' : esc(r.brief));
             return '<p class="small" style="margin:0 0 8px"><b>' + esc(r.creator) + '</b><br>' + briefCell + '</p>';
           }).join('') : '<p class="small muted">Nothing here yet.</p>') + '</div>';
-      }).join('') + '</div></section>' +
-      '<section class="section"><div class="section-head"><h2>Usage-rights ledger</h2><p>Renew extends the window at the price from the original offer.</p></div>' +
+      }).join('') + '</div></section>';
+    var partRights = '<section class="section"><div class="section-head"><h2>Usage-rights ledger</h2><p>Renew extends the window at the price from the original offer.</p></div>' +
       '<div class="card">' + (window.DONE || []).map(function (d) {
         return '<div class="kv"><span>' + esc(d.t || '') + ' — ' + esc(d.c || '') + '</span><b>' + esc(d.f || '') + '</b></div>';
-      }).join('') + '<p class="small muted" style="margin:12px 0 0">Completed collaborations count only finished Digital Handshakes. View counts on creator cards are labelled self-reported.</p></div></section>' +
-      '<section class="section"><div class="section-head"><h2>Rate calculator</h2><p>Base rate + usage window + exclusivity + extras.</p></div>' + calculatorCard() + '</section>';
-    return html;
+      }).join('') + '<p class="small muted" style="margin:12px 0 0">Completed collaborations count only finished Digital Handshakes. View counts on creator cards are labelled self-reported.</p></div></section>';
+    var partCalc = '<section class="section"><div class="section-head"><h2>Rate calculator</h2><p>Base rate + usage window + exclusivity + extras.</p></div>' + calculatorCard() + '</section>';
+    /* Multi-page Deal Room: each page is its own route (#/deal-room/<page>)
+       under one tab bar. Every earlier section is kept, on the page it
+       belongs to: Overview = the at-a-glance dashboard; Deals = summary,
+       active work, approvals, decisions and the pipeline; Timeline, Money
+       and Activity = the dashboard's full views (Money also carries the
+       usage-rights ledger); Tools = the rate calculator and job posts. */
+    var body;
+    if (page === 'deals') body = partSummary + partDeals;
+    else if (page === 'money') body = dashboardHtml + partRights;
+    else if (page === 'tools') body = (isBrand ? '<div class="card"><p style="margin:0"><a href="#/deal-room/job-posts">Job posts</a> — the briefs your applications and offers draw from, with their applicants.</p></div>' : '') + partCalc;
+    else body = dashboardHtml;
+    return head + drTabs(page, waiting.length) + statusHtml + '<div class="dr-page" data-dr-page="' + page + '">' + body + '</div>';
+  }
+  var DR_PAGES = [['overview', 'Overview'], ['deals', 'Deals'], ['timeline', 'Timeline'], ['money', 'Money'], ['activity', 'Activity'], ['tools', 'Tools']];
+  /* Older Deal Room links (from the retired Command Center app) land on the
+     page that now holds that content. */
+  function drPage(p) {
+    p = String(p || '');
+    var alias = { applications: 'deals', shortlist: 'deals', agreements: 'deals', 'agreed-work': 'deals', pipeline: 'deals', earnings: 'money', invoices: 'money', rights: 'money', calculator: 'tools' };
+    if (alias[p]) return alias[p];
+    return DR_PAGES.some(function (x) { return x[0] === p; }) ? p : 'overview';
+  }
+  function drTabs(page, waitingCount) {
+    return '<nav class="dr-tabs" aria-label="Deal Room pages"><ul>' + DR_PAGES.map(function (x) {
+      var href = x[0] === 'overview' ? '#/deal-room' : '#/deal-room/' + x[0];
+      var badge = x[0] === 'deals' && waitingCount ? ' <span class="dr-tab-count">' + waitingCount + '<span class="sr-only"> waiting on you</span></span>' : '';
+      return '<li><a href="' + href + '"' + (x[0] === page ? ' aria-current="page"' : '') + '>' + x[1] + badge + '</a></li>';
+    }).join('') + '</ul></nav>';
   }
   function bindDealRoom(root) {
+    try { if (window.CHDashboard && typeof window.CHDashboard.bind === 'function') window.CHDashboard.bind(root); } catch (e) {}
     $all('[data-dr-sample]', root).forEach(function (b) { b.addEventListener('click', function () { try { if (window.CCDeals && window.CCDeals.openSample) window.CCDeals.openSample(ccRole()); } catch (e) {} }); });
     $all('[data-dr-approve]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-dr-approve'); workhubState.decisions[id] = 'approved'; writeUser('dealroom.v1', workhubState); var a = (window.APPLICATIONS || []).filter(function (x) { return x.id === id; })[0]; drStatus = 'Approved — ' + (a ? a.brief + ' — ' + a.creator : 'decision recorded') + '.'; route(true); }); });
     $all('[data-dr-decline]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-dr-decline'); workhubState.decisions[id] = 'declined'; writeUser('dealroom.v1', workhubState); var a = (window.APPLICATIONS || []).filter(function (x) { return x.id === id; })[0]; drStatus = 'Declined — ' + (a ? a.brief + ' — ' + a.creator : 'decision recorded') + '.'; route(true); }); });
@@ -1972,7 +2002,7 @@
           html = renderJobPostsList();
           binder = bindJobPostDetail;
         } else {
-          html = renderDealRoom();
+          html = renderDealRoom(drTab);
           binder = bindDealRoom;
         }
       }

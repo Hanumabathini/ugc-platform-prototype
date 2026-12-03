@@ -80,7 +80,7 @@
 
 /* Money ledger */
 .dash-ledger-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--line-1); align-items: baseline; }
-.dash-ledger-row:first-of-type { border-top: 0; padding-top: 0; }
+.dash-ledger-row:first-child { border-top: 0; padding-top: 0; }
 .dash-ledger-row > span:first-child { font-size: 15px; font-weight: 600; }
 .dash-ledger-row small { display: block; font-size: 13px; font-weight: 400; color: var(--muted-ink); }
 .dash-ledger-row b { font-family: var(--font-display); font-size: 23px; font-weight: 600; color: var(--deep-ocean); font-variant-numeric: tabular-nums; }
@@ -147,4 +147,76 @@
 }
 @media (max-width: 760px) {
   .dash-grid { gap: 16px; }
+}
+
+/* ---------- Multi-page Deal Room: tab bar ---------- */
+.dr-tabs { margin: 0 0 24px; border-bottom: 1px solid var(--line-1); }
+.dr-tabs ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.dr-tabs ul::-webkit-scrollbar { display: none; }
+.dr-tabs a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; font-size: 15px; font-weight: 600; color: var(--muted-ink); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
+.dr-tabs a:hover { color: var(--deep-ocean); }
+.dr-tabs a[aria-current="page"] { color: var(--deep-ocean); border-bottom-color: var(--deep-ocean); }
+.dr-tabs a:focus-visible { outline: 2px solid var(--muted-teal); outline-offset: -2px; border-radius: 8px; }
+.dr-tab-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--deep-ocean); color: var(--cloud-white); font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (prefers-reduced-motion: reduce) { .dr-tabs a { transition: none; } }
+
+/* Page heads inside the Deal Room */
+.dash-page-head h2 { font-family: var(--font-display); font-size: 30px; margin: 0 0 4px; color: var(--deep-ocean); }
+.dash-page-head p { margin: 0; color: var(--muted-ink); max-width: 66ch; }
+.dash-more-link { font-size: 14px; margin-left: 8px; white-space: nowrap; }
+
+/* Timeline filter chips */
+.dash-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.dash-chip { min-height: 36px; padding: 6px 14px; border-radius: 18px; border: 1px solid var(--line-2); background: var(--cloud-white); color: var(--deep-ocean); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+.dash-chip:hover { background: var(--tint-1); }
+.dash-chip[aria-pressed="true"] { background: var(--deep-ocean); border-color: var(--deep-ocean); color: var(--cloud-white); }
+.dash-chip:focus-visible { outline: 2px solid var(--muted-teal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dash-chip { transition: none; } }
+
+/* Deal schedule (Gantt) */
+.dash-gantt { display: grid; gap: 0; }
+.dash-g-scale, .dash-g-row { display: grid; grid-template-columns: minmax(160px, 30%) minmax(0, 1fr); gap: 16px; align-items: center; }
+.dash-g-row { padding: 12px 0; border-top: 1px solid var(--line-1); }
+.dash-g-scale .dash-g-track { position: relative; height: 20px; }
+.dash-g-tick { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; color: var(--muted-ink); white-space: nowrap; }
+.dash-g-label { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dash-g-row .dash-g-track { position: relative; height: 28px; background: var(--tint-1); border-radius: 8px; }
+.dash-g-bar { position: absolute; top: 7px; height: 14px; border-radius: 7px; background: var(--muted-teal); }
+.dash-g-bar.late { background: var(--deep-ocean); }
+.dash-g-today { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--graphite); border-radius: 1px; }
+.dash-g-key { display: inline-block; width: 2px; height: 12px; background: var(--graphite); vertical-align: -1px; margin-right: 4px; }
+
+/* Money by deal */
+.dash-grid-money { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 761px) {
+  .dash-grid-money .dash-ledger { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; }
+  .dash-grid-money .dash-ledger-row { border-top: 0; padding: 0; }
+}
+.dash-table-wrap { overflow-x: auto; }
+.dash-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.dash-table th, .dash-table td { text-align: left; padding: 12px 8px; border-top: 1px solid var(--line-1); vertical-align: top; }
+.dash-table thead th { border-top: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-teal); padding-top: 0; }
+.dash-table tbody th { font-weight: 600; }
+.dash-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dash-table td:last-child { color: var(--muted-ink); font-size: 14px; min-width: 180px; }
+
+@media (max-width: 1180px) {
+  .dash-grid-money { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .dr-tabs { margin: 0 -16px 16px; padding: 0 16px; }
+  .dash-page-head h2 { font-size: 26px; }
+  .dash-g-scale { display: none; }
+  .dash-g-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dash-table thead { display: none; }
+  .dash-table, .dash-table tbody, .dash-table tr, .dash-table th, .dash-table td { display: block; width: 100%; }
+  .dash-table tr { border-top: 1px solid var(--line-1); padding: 12px 0; }
+  .dash-table tr:first-child { border-top: 0; padding-top: 0; }
+  .dash-table th, .dash-table td { border: 0; padding: 2px 0; }
+  .dash-table td { display: flex; justify-content: space-between; gap: 16px; }
+  .dash-table td::before { content: attr(data-label); color: var(--muted-ink); font-size: 14px; }
+  .dash-table td:last-child { display: block; min-width: 0; }
+  .dash-table td:last-child::before { display: block; }
+  .dash-table .num { text-align: right; }
 }
