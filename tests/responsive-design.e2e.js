@@ -37,6 +37,9 @@ const inspect = ['.app','.main','#view','.feed-layout','.feed-main','.pf','.pf-h
         const url = new URL('/index.html?demo=1#/feed',base).href;
         await page.goto(url,{waitUntil:'domcontentloaded'});
         await page.waitForFunction(() => !document.documentElement.classList.contains('ch-locked') && typeof window.CH_setRole === 'function');
+        assert.equal(await page.locator('#demoBanner').count(),1,'One explicit prototype disclosure');
+        assert.equal(await page.getByText('Demo access', {exact:false}).count(),1,'Demo disclosure must not be duplicated');
+        assert.match(await page.locator('#demoBanner').innerText(),/Not signed in.*Fictional samples/);
         async function run(route,marker,role) {
           const name = width+'x'+height+' '+role+' '+route;
           const startErrors = errors.length;
