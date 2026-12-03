@@ -193,12 +193,102 @@
      other party is not on this device and the action is being recorded on their behalf. */
   function canAct(d, side, role) { return role === side || !d[side].local; }
 
+  /* Shared workroom extensions. Prototype-only; real permissions must be enforced on the server. */
+  function milestones(d) { return Array.isArray(d.milestones) ? d.milestones : []; }
+  function workroomOpen(d, role) { return SIDES.indexOf(role) !== -1 && d[role] && d[role].local && !d.closed && !!agreed(d) && status(d).key !== "completed"; }
+  function validDate(s) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var date = new Date(s + "T00:00:00Z"); return !isNaN(date.getTime()) && date.toISOString().slice(0,10) === s; }
+  function addMilestone(d, role, v) {
+    if (!workroomOpen(d, role)) return "An active accepted agreement is required.";
+    var title = String(v.title || "").trim(), deadline = String(v.due || ""), owner = v.owner, dep = v.dep || "";
+    if (!title || title.length > 120) return "Enter a milestone name of up to 120 characters.";
+    if (SIDES.indexOf(owner) === -1 || !validDate(deadline)) return "Choose an owner and a valid date.";
+    var agreedDeadline = agreed(d).terms.deadline;
+    if (agreedDeadline && deadline > agreedDeadline) return "Milestone is after the agreed delivery date. Propose changed agreement terms first.";
+    var list = milestones(d), preceding = list.find(function(x) { return x.id === dep; });
+    if (dep && (!preceding || preceding.due > deadline)) return "Choose an existing prerequisite due on or before this milestone.";
+    if (!Array.isArray(d.milestones)) d.milestones = [];
+    d.milestones.push({ id: uid("milestone"), title: title, owner: owner, due: deadline, dep: dep, createdBy: role, createdAt: nowStamp(), completedAt: "", blockedReason: "", note: String(v.note || "").trim().slice(0,1000) });
+    log(d, role, "Added milestone: " + title + " · due " + deadline + " · " + owner, false);
+    return "";
+  }
+  function updateMilestone(d, role, id, action, reason) {
+    if (!workroomOpen(d, role)) return "This collaboration is not open for milestone updates.";
+    var list = milestones(d), m = list.find(function(x) { return x.id === id; });
+    if (!m || m.owner !== role) return "Only the assigned owner can update this milestone.";
+    if (m.completedAt) return "This milestone is already completed.";
+    if (action === "start") {
+      if (m.dep && !list.some(function(x) { return x.id === m.dep && x.completedAt; })) return "Complete the prerequisite first.";
+      if (m.startedAt && !m.blockedReason) return "This milestone is already in progress.";
+      m.startedAt = m.startedAt || nowStamp(); m.blockedReason = ""; log(d, role, "Started milestone: " + m.title, false);
+    } else if (action === "block") {
+      reason = String(reason || "").trim();
+      if (!reason || reason.length > 500) return "Enter a delay reason of up to 500 characters.";
+      m.blockedReason = reason; log(d, role, "Blocked milestone: " + m.title + " — " + reason, false);
+    } else if (action === "complete") {
+      if (m.dep && !list.some(function(x) { return x.id === m.dep && x.completedAt; })) return "Complete the prerequisite first.";
+      m.completedAt = nowStamp(); m.blockedReason = ""; log(d, role, "Completed milestone: " + m.title, false);
+    } else return "Unknown milestone action.";
+    return "";
+  }
+  function reviewNotes(draft) { return Array.isArray(draft.reviewNotes) ? draft.reviewNotes : []; }
+  function addReviewNote(d, role, n, at, body) {
+    if (!workroomOpen(d, role) || role !== "business") return "Only the business can add review feedback on an active deal.";
+    var draft = latestDraft(d);
+    if (!draft || draft.n !== n || draft.status !== "pending") return "Only the current pending draft accepts new comments.";
+    at = String(at || "").trim(); body = String(body || "").trim();
+    if (!/^\d{1,3}:[0-5]\d$/.test(at)) return "Use a video timestamp such as 00:12.";
+    if (!body || body.length > 1000) return "Enter feedback of up to 1000 characters.";
+    if (!Array.isArray(draft.reviewNotes)) draft.reviewNotes = [];
+    draft.reviewNotes.push({ id: uid("note"), at: at, body: body, createdAt: nowStamp(), addressedAt: "", resolvedAt: "" });
+    log(d, role, "Added feedback at " + at + " on draft " + n, false);
+    return "";
+  }
+  function updateReviewNote(d, role, n, id) {
+    if (!workroomOpen(d, role)) return "This collaboration is closed.";
+    var draft = d.drafts.find(function(x) { return x.n === n; }), note = draft && reviewNotes(draft).find(function(x) { return x.id === id; });
+    if (!note || note.resolvedAt) return "This comment is not open.";
+    if (role === "creator" && !note.addressedAt) {
+      note.addressedAt = nowStamp(); log(d, role, "Marked feedback at " + note.at + " on draft " + n + " addressed", false);
+    } else if (role === "business" && note.addressedAt) {
+      note.resolvedAt = nowStamp(); log(d, role, "Resolved feedback at " + note.at + " on draft " + n, false);
+    } else return "The creator must address feedback before the business resolves it.";
+    return "";
+  }
+
+  function unresolvedNotes(d) {
+    return d.drafts.reduce(function(total,v){ return total + reviewNotes(v).filter(function(n){return !n.resolvedAt;}).length; },0);
+  }
+  function approvalProblem(d) {
+    return unresolvedNotes(d) ? "Resolve the open time-coded feedback before final approval." : "";
+  }
+  function collaborationReviews(d) {
+    return d.collaborationReviews && typeof d.collaborationReviews === "object" ? d.collaborationReviews : {};
+  }
+  function submitCollaborationReview(d, role, v) {
+    if (SIDES.indexOf(role) === -1 || !d[role] || !d[role].local || status(d).key !== "completed") return "Only a participant in a completed collaboration can review.";
+    var reviews = collaborationReviews(d);
+    if (reviews[role]) return "You already submitted a review for this collaboration.";
+    var score = Number(v.score), body = String(v.body || "").trim();
+    if (!Number.isInteger(score) || score < 1 || score > 5 || !body || body.length > 1000) return "Choose a rating from 1 to 5 and provide feedback of up to 1000 characters.";
+    if (!d.collaborationReviews) d.collaborationReviews = {};
+    d.collaborationReviews[role] = { score:score, body:body, submittedAt:nowStamp() };
+    log(d,role,"Submitted a post-collaboration review",false);
+    return "";
+  }
+  function visibleCollaborationReviews(d, role) {
+    if (SIDES.indexOf(role) === -1 || !d[role] || !d[role].local) return [];
+    var reviews = collaborationReviews(d), both = !!(reviews.creator && reviews.business);
+    return SIDES.filter(function(s){return reviews[s] && (s === role || both);}).map(function(s){return {side:s,score:reviews[s].score,body:reviews[s].body,submittedAt:reviews[s].submittedAt};});
+  }
+
   root.CCStore = {
     KEY: KEY, load: load, save: save, get state() { return state; }, get error() { return loadError; },
     uid: uid, today: today, addDays: addDays, addMonths: addMonths, daysUntil: daysUntil, toCents: toCents, fmt: fmt, centsToInput: centsToInput, sum: sum, nowStamp: nowStamp,
     SIDES: SIDES, other: other, termsTotal: termsTotal, current: current, agreed: agreed, pending: pending, bothAccepted: bothAccepted,
     newDeal: newDeal, propose: propose, accept: accept, log: log, latestDraft: latestDraft, revisionsUsed: revisionsUsed, approvedOn: approvedOn,
     money: money, status: status, isActive: isActive, rights: rights, onTime: onTime, dealsFor: dealsFor, canAct: canAct, emptyState: emptyState,
+    milestones: milestones, workroomOpen: workroomOpen, addMilestone: addMilestone, updateMilestone: updateMilestone, reviewNotes: reviewNotes, addReviewNote: addReviewNote, updateReviewNote: updateReviewNote,
+    unresolvedNotes: unresolvedNotes, approvalProblem: approvalProblem, collaborationReviews: collaborationReviews, submitCollaborationReview: submitCollaborationReview, visibleCollaborationReviews: visibleCollaborationReviews,
     _setState: function (s) { state = s; }
   };
 })(typeof window !== "undefined" ? window : globalThis);

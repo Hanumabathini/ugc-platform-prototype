@@ -70,7 +70,18 @@
     });
     list.forEach(function (d) {
       var a = S.agreed(d), p = S.pending(d), k = S.status(d).key, r = S.rights(d), L = S.latestDraft(d), who = d.business.name;
+      if (k === "completed" && !S.collaborationReviews(d).creator) ev.push({ at:S.approvedOn(d)||S.today(),kind:"Collaboration review",who:who,text:"Review your collaboration with "+who,meta:d.title+" · completed work and confirmed payment",href:D.dealHref(role,d.id),cta:"Write review" });
       if (p && !p.accepted.creator && !d.closed) ev.push({ at: p.proposedOn, kind: "Offer", who: who, text: who + " sent an offer: " + d.title, meta: "Version " + p.n + " · " + S.fmt(S.termsTotal(p.terms)) + " · waiting for your answer", href: D.dealHref(role, d.id), cta: "Review offer" });
+      if (!d.closed && k !== "completed") {
+        S.milestones(d).forEach(function(m) {
+          if (m.completedAt || (!m.blockedReason && (m.owner !== "creator" || !within(m.due,14)))) return;
+          ev.push({at:m.due,kind:m.blockedReason?"Milestone blocked":"Milestone",who:who,text:m.title,meta:(m.owner==="creator"?"Your task":"Business task")+" · "+d.title+(m.blockedReason?" · "+m.blockedReason:" · due "+U.rel(m.due)),href:D.dealHref(role,d.id),cta:"Open workroom"});
+        });
+        d.drafts.forEach(function(v) {
+          var open=S.reviewNotes(v).filter(function(n){return !n.addressedAt&&!n.resolvedAt;});
+          if(open.length) ev.push({at:S.today(),kind:"Review feedback",who:who,text:plural(open.length,"comment")+" to address on draft "+v.n,meta:d.title,href:D.dealHref(role,d.id),cta:"Review feedback"});
+        });
+      }
       if (k === "revisions") ev.push({ at: L.decidedOn, kind: "Revisions", who: who, text: who + " asked for a revision", meta: L.feedback ? "“" + L.feedback + "”" : "See draft " + L.n, href: D.dealHref(role, d.id), cta: "Open" });
       if (a && (k === "production" || k === "revisions") && within(a.terms.deadline, 14)) ev.push({ at: a.terms.deadline, kind: "Delivery", who: who, text: d.title + " due to " + who, meta: "Final delivery " + U.rel(a.terms.deadline) + (L ? " · draft " + L.n + " " + (L.status === "pending" ? "in review" : L.status) : ""), href: D.dealHref(role, d.id), cta: "Open" });
       if (r && r.end && r.daysLeft >= 0 && r.daysLeft <= 30) ev.push({ at: r.end, kind: "Rights", who: who, text: who + "'s licence ends " + U.rel(r.end), meta: d.title + " · a renewal is new income", href: D.dealHref(role, d.id), cta: "Propose renewal" });
@@ -91,7 +102,7 @@
   }
   function creatorOverview() {
     var P = creatorPulse(), ev = P.ev, t = P.t, c = st().creator, inv = allInvoices(deals());
-    var urgent = ["Overdue", "Offer", "Revisions", "Payment"];
+    var urgent = ["Overdue", "Offer", "Revisions", "Payment", "Milestone blocked", "Review feedback", "Collaboration review"];
     var needs = ev.filter(function (e) { return urgent.indexOf(e.kind) > -1 || S.daysUntil(e.at) < 0; });
     var next = ev.filter(function (e) { return needs.indexOf(e) < 0; });
     cover.title = "Your studio, " + st().people.creator;
@@ -510,7 +521,18 @@
     var list = deals(), rowsA = [];
     list.forEach(function (d) {
       var p = S.pending(d), k = S.status(d).key, a = S.agreed(d), L = S.latestDraft(d);
+      if (k === "completed" && !S.collaborationReviews(d).business) rowsA.push(["Collaboration review","Share feedback",d,"Completed work and confirmed payment",S.approvedOn(d)||S.today(),"Write review"]);
       if (p && !p.accepted.business && !d.closed) rowsA.push(["Agreement", "Who is the right creator?", d, (d.versions.length === 1 && d.origin === "application" ? "Application" : "Version " + p.n) + " · " + S.fmt(S.termsTotal(p.terms)), p.proposedOn, "Review terms"]);
+      if (!d.closed && k !== "completed") {
+        S.milestones(d).forEach(function(m) {
+          if (m.completedAt || (!m.blockedReason && (m.owner !== "business" || !within(m.due,14)))) return;
+          rowsA.push([m.blockedReason?"Milestone blocked":"Milestone",m.owner==="business"?"Your task":"Creator task",d,m.title+(m.blockedReason?" · "+m.blockedReason:" · due "+U.rel(m.due)),m.due,"Open workroom"]);
+        });
+        d.drafts.forEach(function(v) {
+          var addressed=S.reviewNotes(v).filter(function(n){return n.addressedAt&&!n.resolvedAt;});
+          if(addressed.length) rowsA.push(["Review feedback","Confirm resolved comments",d,plural(addressed.length,"comment")+" addressed on draft "+v.n,S.today(),"Review feedback"]);
+        });
+      }
       if (k === "review") rowsA.push(["Review", "Will it meet the brief?", d, "Draft " + L.n + " waiting for review", L.submittedOn, "Review draft"]);
       if (a && (k === "production" || k === "revisions") && (within(a.terms.deadline, 7) || shipDelayed(d))) rowsA.push(["Delivery risk", "Can they deliver on time?", d, shipDelayed(d) ? "Product not shipped" : "Final delivery due " + U.rel(a.terms.deadline), shipDelayed(d) ? (d.shipping.shipBy || a.terms.deadline) : a.terms.deadline, "Open"]);
     });
@@ -794,6 +816,7 @@
 
   function render() {
     if (!mount) return;
+    if (root.CCConnected && root.CCConnected.mount(mount, role, key, sub)) return;
     var map = role === "creator" ? CREATOR : BUSINESS, html, home = false;
     cover = {};
     if ((key === "earnings" && role === "creator" || key === "budget" && role === "business") && sub) html = invoiceView(sub);

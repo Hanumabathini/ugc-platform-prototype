@@ -102,4 +102,93 @@ t("addMonths clamps to month end", () => {
   assert.strictEqual(S.addMonths("2026-01-31", 1), "2026-02-28");
   assert.strictEqual(S.addMonths("2026-11-15", 3), "2027-02-15");
 });
+
+t("workroom milestones require an accepted agreement and a valid owner and date", () => {
+  const d=setup(); const v={title:"Script",owner:"creator",due:"2098-12-20"};
+  assert.notStrictEqual(S.addMilestone(d,"creator",v),"");
+  S.propose(d,terms(),"business"); S.accept(d,"creator");
+  assert.notStrictEqual(S.addMilestone(d,"creator",{...v,due:"2098-02-30"}),"");
+  assert.notStrictEqual(S.addMilestone(d,"creator",{...v,due:"2099-01-02"}),"");
+  assert.notStrictEqual(S.addMilestone(d,"creator",{...v,owner:"unknown"}),"");
+  assert.strictEqual(S.addMilestone(d,"creator",v),"");
+  assert.strictEqual(S.milestones(d).length,1);
+});
+t("both desks see the same timeline; owners and prerequisites are enforced", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  assert.strictEqual(S.addMilestone(d,"business",{title:"Ship",owner:"business",due:"2098-12-18"}),"");
+  const a=S.milestones(d)[0];
+  assert.strictEqual(S.addMilestone(d,"creator",{title:"Film",owner:"creator",due:"2098-12-21",dep:a.id}),"");
+  const b=S.milestones(d)[1];
+  assert.notStrictEqual(S.updateMilestone(d,"creator",a.id,"complete"),"");
+  assert.notStrictEqual(S.updateMilestone(d,"creator",b.id,"complete"),"");
+  assert.strictEqual(S.updateMilestone(d,"business",a.id,"block","Carrier delayed"),"");
+  assert.strictEqual(a.blockedReason,"Carrier delayed");
+  assert.strictEqual(S.updateMilestone(d,"business",a.id,"complete"),"");
+  assert.strictEqual(S.updateMilestone(d,"creator",b.id,"complete"),"");
+  assert.ok(b.completedAt); assert.strictEqual(a.blockedReason,"");
+  assert.notStrictEqual(S.updateMilestone(d,"creator",b.id,"complete"),"");
+  assert.strictEqual(S.dealsFor("creator").find(x=>x.id===d.id),S.dealsFor("business").find(x=>x.id===d.id));
+  assert.ok(S.save()); S.load(); assert.ok(S.milestones(S.state.deals.find(x=>x.id===d.id))[1].completedAt);
+});
+t("review comments are version-specific and require independent resolution", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  d.drafts.push({n:1,status:"pending",submittedOn:"2026-12-01"});
+  assert.notStrictEqual(S.addReviewNote(d,"creator",1,"00:03","Hook"),"");
+  assert.notStrictEqual(S.addReviewNote(d,"business",1,"00:99","Hook"),"");
+  assert.strictEqual(S.addReviewNote(d,"business",1,"00:03","Improve hook"),"");
+  const note=S.reviewNotes(d.drafts[0])[0];
+  assert.notStrictEqual(S.updateReviewNote(d,"business",1,note.id),"");
+  assert.strictEqual(S.updateReviewNote(d,"creator",1,note.id),"");
+  assert.ok(note.addressedAt); assert.strictEqual(note.resolvedAt,"");
+  assert.strictEqual(S.updateReviewNote(d,"business",1,note.id),"");
+  assert.ok(note.resolvedAt); assert.strictEqual(d.drafts[0].status,"pending");
+  d.drafts[0].status="changes";d.drafts.push({n:2,status:"pending",submittedOn:"2026-12-02"});
+  assert.notStrictEqual(S.addReviewNote(d,"business",1,"00:04","Old draft"),"");
+  assert.strictEqual(S.reviewNotes(d.drafts[1]).length,0);
+  d.closed="cancelled";
+  assert.notStrictEqual(S.addReviewNote(d,"business",2,"00:04","Closed"),"");
+});
+
+
+t("milestones can start, block, and resume without losing the original start time", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  assert.strictEqual(S.addMilestone(d,"creator",{title:"Film",owner:"creator",due:"2098-12-20"}),"");
+  const m=S.milestones(d)[0];
+  assert.notStrictEqual(S.updateMilestone(d,"business",m.id,"start"),"");
+  assert.strictEqual(S.updateMilestone(d,"creator",m.id,"start"),"");
+  const started=m.startedAt; assert.ok(started);
+  assert.notStrictEqual(S.updateMilestone(d,"creator",m.id,"start"),"");
+  assert.strictEqual(S.updateMilestone(d,"creator",m.id,"block","Product delayed"),"");
+  assert.strictEqual(S.updateMilestone(d,"creator",m.id,"start"),"");
+  assert.strictEqual(m.startedAt,started); assert.strictEqual(m.blockedReason,"");
+});
+t("final approval cannot silently bypass unresolved time-coded feedback", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  d.drafts.push({n:1,status:"pending"});
+  assert.strictEqual(S.addReviewNote(d,"business",1,"00:03","Improve hook"),"");
+  assert.notStrictEqual(S.approvalProblem(d),"");
+  const n=S.reviewNotes(d.drafts[0])[0];
+  S.updateReviewNote(d,"creator",1,n.id);
+  assert.notStrictEqual(S.approvalProblem(d),"");
+  S.updateReviewNote(d,"business",1,n.id);
+  assert.strictEqual(S.approvalProblem(d),"");
+});
+t("collaboration reviews require confirmed completion, are single submission and reveal after both", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:5,body:"Good"}),"");
+  d.drafts.push({n:1,status:"approved",decidedOn:"2026-12-01"});
+  d.invoices.push({amountCents:60000,reportedOn:"2026-12-01",confirmedOn:""});
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:5,body:"Good"}),"");
+  d.invoices[0].confirmedOn="2026-12-02";
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:6,body:"Bad score"}),"");
+  assert.strictEqual(S.submitCollaborationReview(d,"creator",{score:5,body:"Clear brief"}),"");
+  assert.strictEqual(S.visibleCollaborationReviews(d,"business").length,0);
+  assert.strictEqual(S.visibleCollaborationReviews(d,"creator").length,1);
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:4,body:"Duplicate"}),"");
+  assert.strictEqual(S.submitCollaborationReview(d,"business",{score:4,body:"Good work"}),"");
+  assert.strictEqual(S.visibleCollaborationReviews(d,"creator").length,2);
+  assert.strictEqual(S.visibleCollaborationReviews(d,"business").length,2);
+  assert.ok(S.save()); S.load(); assert.strictEqual(S.visibleCollaborationReviews(S.state.deals.find(x=>x.id===d.id),"creator").length,2);
+});
+
 console.log(n + " tests passed");
