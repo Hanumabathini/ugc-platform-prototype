@@ -145,7 +145,7 @@ function profileHTML(p){
  const orgs=[];if(creator){(p.completed||[]).slice(0,2).forEach(c=>{if(c.brand)orgs.push(c.brand)})}else if(p.company&&p.company.name)orgs.push(p.company.name);
  const B=pfBrands();
  let actions='';
- if(own)actions='<a class="pf-btn primary" href="#/join" onclick="editProfile(1)">'+PF_IC.edit+' Edit profile</a><button class="pf-btn" onclick="editProfile('+(creator?3:2)+')">'+PF_IC.plus+' Add section</button>'+(creator?'<a class="pf-btn quiet" href="#/campaigns">Find deals</a>':'<a class="pf-btn quiet" href="#/brief">Post a deal</a>');
+ if(own)actions='<a class="pf-btn primary" href="#/join" onclick="editProfile(1)">'+PF_IC.edit+' Edit profile</a><button class="pf-btn" onclick="editProfile('+(creator?3:2)+')">'+PF_IC.plus+' Add section</button>'+(creator?'<a class="pf-btn quiet" href="#/campaigns">Find deals</a>':'<a class="pf-btn quiet" href="#/brief">Post a deal</a>')+(window.Plans?Plans.profileAction(role):'');
  else if(role==='brand')actions='<button class="pf-btn primary" onclick="messageCreator(\''+p.id+'\')">Message</button><button class="pf-btn" onclick="offerCreator(\''+p.id+'\')">Invite to a deal</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
  else actions='<button class="pf-btn primary" onclick="pfConnect(\''+p.id+'\',this)">'+(PF_CONN[p.id]?'Pending':'+ Connect')+'</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
  let h='<div class="pf"><div class="pf-main">';

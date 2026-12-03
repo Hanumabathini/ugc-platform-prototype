@@ -788,7 +788,7 @@
       line = (n ? plural(n, "decision") + " waiting" : "No decisions waiting") + " · " + plural(act.length, "active campaign");
       totals = '<dl class="ccx-totals">' + [["Active budgets", sum(act, "budgetCents")], ["Committed", t.contracted], ["Invoiced, unpaid", t.open], ["Reported paid", t.reported], ["Confirmed paid", t.confirmed]].map(function (x) { return "<div><dt>" + esc(x[0]) + "</dt><dd>" + S.fmt(x[1]) + "</dd></div>"; }).join("") + "</dl>";
     }
-    var tabs = '<nav class="ccx-tabs" aria-label="Command Center sections">' + TABS[role].map(function (x) { return '<a href="#/workspace/' + x[0] + '"' + (x[0] === key ? ' aria-current="page"' : "") + ">" + esc(x[1]) + "</a>"; }).join("") + "</nav>";
+    var tabs = '<nav class="ccx-tabs" aria-label="Command Center sections">' + TABS[role].map(function (x) { return '<a href="#/workspace/' + x[0] + '"' + (x[0] === key ? ' aria-current="page"' : "") + ">" + esc(x[1]) + (root.Plans ? root.Plans.ccMark(role, x[0]) : "") + "</a>"; }).join("") + "</nav>";
     return '<header class="ccx-cover"><div class="ccx-cover-in"><div class="ccx-id"><span class="ccx-avatar large" aria-hidden="true">' + esc(initials(name)) + '</span><div><p class="ccx-kicker">' + (isC ? "Creator" : "Business") + " Command Center</p>" + (isHome ? "<h1>" + esc(cover.title || name) + "</h1>" : '<p class="ccx-cover-name">' + esc(name) + "</p>") + '<p class="ccx-cover-line">' + esc(line) + "</p></div></div>" + totals + tabs + "</div></header>";
   }
 
@@ -801,7 +801,8 @@
       var d = D.find(sub);
       html = d && d[role].local ? D.detail(d, role) : head("Deal not found", "It may have been removed, or it belongs to the other workspace.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">All deals</a>');
     } else if (sub && key !== "campaigns") html = head("Page not found", "This link does not match a record.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">Back</a>');
-    else { if (!map[key]) key = "overview"; home = key === "overview"; html = map[key](); }
+    else { if (!map[key]) key = "overview"; home = key === "overview"; html = (root.Plans && root.Plans.ccLocked(role, key)) || map[key](); }
+    if (sub && root.Plans) { var lock = root.Plans.ccLocked(role, key); if (lock) html = lock; }
     mount.innerHTML = '<div class="ccx ' + role + (home ? " home" : "") + '">' + coverHTML() + '<div class="ccx-page">' + banner() + html + "</div></div>";
   }
 

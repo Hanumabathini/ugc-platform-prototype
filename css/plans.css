@@ -1,0 +1,85 @@
+/* Creator Plans / Business Plans page, Pro markers and the upgrade dialog.
+   Five palette colors only, Inter for UI, Newsreader for headings, 16px cards, hairlines, no motion. */
+.plx{--p-ink:var(--graphite,#20282C);--p-head:var(--deep-ocean,#123B40);--p-card:var(--cloud-white,#F5F8F7);
+  --p-muted:color-mix(in srgb,var(--graphite,#20282C) 78%,var(--cloud-white,#F5F8F7));
+  --p-line:color-mix(in srgb,var(--graphite,#20282C) 13%,var(--cloud-white,#F5F8F7));
+  --p-tint:color-mix(in srgb,var(--aqua-splash,#85CED1) 16%,var(--cloud-white,#F5F8F7));
+  max-width:1040px;margin:0 auto;color:var(--p-ink);font-family:"Inter",system-ui,sans-serif}
+.plx *{box-sizing:border-box}
+.plx-kicker{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--deep-ocean,#123B40)}
+.plx-head{padding:8px 0 20px;border-bottom:1px solid var(--p-line);margin-bottom:20px}
+.plx-head h1{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:40px;line-height:1.1;letter-spacing:-.015em;color:var(--p-head);margin:0;max-width:20ch}
+.plx-stand{font-size:17px;line-height:1.55;color:var(--p-muted);margin:12px 0 0;max-width:62ch}
+.plx-billing{background:var(--p-tint);border:1px solid var(--p-line);border-radius:16px;padding:12px 16px;font-size:14px;margin-bottom:20px}
+.plx-billing b{color:var(--p-head)}
+
+.plx-cards{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.plx-cards.business{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:1400px){.plx-cards.business{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.plx-card{background:var(--p-card);border:1px solid var(--p-line);border-radius:16px;box-shadow:0 1px 2px rgba(32,40,44,.05),0 4px 14px rgba(32,40,44,.05);padding:20px;display:flex;flex-direction:column}
+.plx-card.current{border-color:var(--muted-teal,#397D80);box-shadow:inset 0 0 0 1px var(--muted-teal,#397D80)}
+.plx-card header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plx-card h3{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:22px;color:var(--p-head);margin:0}
+.plx-price{margin:12px 0 0;color:var(--p-muted);font-size:14px}
+.plx-price b{font-size:28px;font-weight:700;color:var(--p-head);letter-spacing:-.01em}
+.plx-proposed{margin:2px 0 0;font-size:12.5px;color:var(--p-muted)}
+.plx-lede{margin:14px 0 8px;font-weight:600;color:var(--p-head)}
+.plx-card ul{margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.5;flex:1}
+.plx-card li{margin:4px 0}
+.plx-current{margin:0;text-align:center;font-weight:600;font-size:14px;color:var(--p-head);padding:9px 0;border-top:1px solid var(--p-line)}
+
+.plx-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 18px;border-radius:999px;font:600 15px/1.2 "Inter",system-ui,sans-serif;border:1.5px solid var(--muted-teal,#397D80);color:var(--deep-ocean,#123B40);background:var(--cloud-white,#F5F8F7);cursor:pointer;text-decoration:none}
+.ccx .plx-btn,.plx .plx-btn{text-decoration:none}
+.plx-price b.tbd{font-size:20px}
+.plx-btn:hover{background:color-mix(in srgb,var(--aqua-splash,#85CED1) 16%,var(--cloud-white,#F5F8F7));text-decoration:none}
+.plx-btn.primary{background:var(--muted-teal,#397D80);color:var(--cloud-white,#F5F8F7)}
+.plx-btn.primary:hover{background:var(--deep-ocean,#123B40);border-color:var(--deep-ocean,#123B40)}
+.plx-btn.quiet{border-color:transparent;background:transparent}
+.plx-btn:focus-visible{outline:2px solid var(--deep-ocean,#123B40);outline-offset:2px}
+.plx-card .plx-btn{width:100%}
+
+.plx-sec{margin-top:36px}
+.plx-sec h2{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:26px;color:var(--p-head);margin:0 0 12px}
+.plx-tablewrap{overflow-x:auto;border:1px solid var(--p-line);border-radius:16px;background:var(--p-card)}
+.plx-tablewrap:focus-visible{outline:2px solid var(--deep-ocean,#123B40);outline-offset:2px}
+.plx-table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.45}
+.plx-table th,.plx-table td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--p-line)}
+.plx-table tbody tr:last-child th,.plx-table tbody tr:last-child td{border-bottom:0}
+.plx-table thead th{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--p-head);background:var(--p-tint)}
+.plx-table tbody th{font-weight:600;color:var(--p-head);width:30%}
+.plx-table td.no{color:var(--p-muted)}
+.plx-always p{margin:0 0 10px;max-width:62ch;line-height:1.55}
+.plx-always ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.plx-always li{border:1px solid var(--p-line);border-radius:999px;padding:6px 12px;font-size:13.5px;background:var(--p-card)}
+
+/* Quiet plan marker beside a tab, button or plan name. Never placed on a person. */
+.plx-mark{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid currentColor;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em;line-height:1.4;vertical-align:1px;opacity:.85}
+.plx-card .plx-mark{opacity:1;color:var(--deep-ocean,#123B40)}
+
+/* Locked Command Center tab: same page, short honest panel. Uses Command Center tokens for dark mode. */
+.plx-lock{background:var(--x-card,#F5F8F7);border:1px solid var(--x-line,#d8dcdc);border-radius:16px;box-shadow:var(--x-shadow,none);padding:28px;max-width:720px;color:var(--x-ink,#20282C)}
+.plx-lock .plx-kicker{color:var(--x-head,#123B40)}
+.plx-lock h2{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:28px;line-height:1.15;color:var(--x-head,#123B40);margin:0}
+.plx-lock .plx-stand{color:var(--x-muted,#4d5356)}
+.plx-lock ul{margin:16px 0;padding-left:18px;line-height:1.6}
+.plx-free{margin:0 0 18px;padding:10px 14px;border-radius:12px;background:var(--x-tint,#e4f1f1);font-size:14px}
+.plx-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.plx-note{margin:12px 0 0;font-size:13px;color:var(--x-muted,var(--p-muted,#4d5356))}
+@media (prefers-color-scheme:dark){
+  .ccx .plx-lock .plx-btn:not(.primary){background:transparent;color:var(--cloud-white,#F5F8F7);border-color:var(--aqua-splash,#85CED1)}
+}
+
+/* Upgrade dialog */
+.plx-ask{border:1px solid color-mix(in srgb,var(--graphite,#20282C) 13%,var(--cloud-white,#F5F8F7));border-radius:16px;padding:28px;max-width:520px;width:calc(100% - 32px);background:var(--cloud-white,#F5F8F7);color:var(--graphite,#20282C);font-family:"Inter",system-ui,sans-serif;box-shadow:0 14px 30px rgba(32,40,44,.13)}
+.plx-ask::backdrop{background:rgba(18,59,64,.45)}
+.plx-ask h2{font-family:"Newsreader",Georgia,serif;font-weight:600;font-size:26px;line-height:1.15;color:var(--deep-ocean,#123B40);margin:0}
+.plx-ask .plx-stand{font-size:15.5px;color:color-mix(in srgb,var(--graphite,#20282C) 78%,var(--cloud-white,#F5F8F7));margin-bottom:18px}
+
+@media (max-width:640px){
+  .plx-head h1{font-size:30px}
+  .plx-stand{font-size:16px}
+  .plx-cards,.plx-cards.business{grid-template-columns:1fr}
+  .plx-table{min-width:560px}
+  .plx-lock{padding:20px}
+  .plx-lock h2{font-size:24px}
+}

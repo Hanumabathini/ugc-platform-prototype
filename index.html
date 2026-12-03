@@ -965,6 +965,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 
 </style>
 <link rel="stylesheet" href="css/profiles.css">
+<link rel="stylesheet" href="css/plans.css">
 </head>
 <body>
 <div class="proto-banner">PROTOTYPE — Demo only. All people, brands, rates, and contacts are fictional.</div>
@@ -1000,10 +1001,10 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 </nav>
 <div class="side-spacer"></div>
 <div class="pro-upsell">
- <span class="pu-tag">CREATOR HUB PRO</span>
- <h4>See who is looking at your work</h4>
- <p>Profile viewers, saved posts, unlimited applications and renewal alerts — for creators and brands.</p>
- <a class="btn" href="#/pricing">Try Pro free</a>
+ <span class="pu-tag">BUSINESS PLANS</span>
+ <h4>Post your first brief</h4>
+ <p>Meet creators for free, and pay when you post a brief. Billing isn't live yet.</p>
+ <a class="btn" href="#/pricing">See Business Plans</a>
 </div>
 <details class="account-menu"><summary class="side-user"><span class="avatar" style="width:38px;height:38px;background:var(--aqua-600);font-size:14px">YO</span><span style="flex:1;min-width:0"><span class="su-name" id="workspaceName">You · Demo Brand Manager</span><br><span class="su-sub" id="workspaceSubtitle">Business · Pro</span></span><span aria-hidden="true">⌃</span></summary><div class="account-actions"><a class="navitem" href="#/profile" data-nav="profile">View Profile</a><button class="navitem" type="button" id="accountSwitch">Switch to Creator</button></div></details>
 </aside>
@@ -1307,17 +1308,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 </section>
 
 <!-- ================= PLANS & BILLING ================= -->
-<section id="pricing" class="page-section">
-<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px"><div><h1>Plans &amp; billing</h1><p class="muted" style="margin:4px 0 0">Switch plans, toggle billing, manage your creator subscription — changes apply instantly.</p></div>
-<div class="roleToggle" role="group" aria-label="Billing cycle"><button id="cycleMonthly" class="on" onclick="setCycle('monthly')">Monthly</button><button id="cycleAnnual" onclick="setCycle('annual')">Annual · save 20%</button></div></div>
-<h2 id="brandPlanTitle" style="margin:6px 0 10px;font-size:20px">Business plans</h2>
-<div class="grid3" id="brandPlans"></div>
-<h2 id="creatorPlanTitle" style="margin:6px 0 10px;font-size:20px">Creator plans</h2>
-<div class="grid2" id="creatorPlans" style="align-items:start"></div>
-<h2 style="margin:22px 0 10px;font-size:20px">Billing summary</h2>
-<div class="card" style="padding:16px"><div id="billSummary"></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn greyo small" onclick="toast('Payment setup is unavailable in this prototype')">Update card</button><button class="btn greyo small" onclick="downloadInvoice()">Download last invoice</button><button class="btn greyo small" onclick="toast('No actual billing history in this prototype')">View history</button></div></div>
-</section>
+<section id="pricing" class="page-section"><div id="plansRoot"></div></section>
 </main>
 <footer class="sitefoot"><div class="li-wrap" style="text-align:center"><a href="#/feed">About</a> · <a href="#/notifications">Help Center</a> · <a href="#/pricing">Privacy &amp; Terms</a> · <a href="#/campaigns">Advertising</a> · <a href="#/pricing">Business Services</a><div class="footbrand" style="margin-top:6px"><span class="logosq">CH</span> Creator Hub © 2026 · The content market</div></div></footer>
 </div><!-- /.maincol -->
@@ -1355,6 +1346,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 <div class="toast" id="toast"></div>
 <script src="command-center/cc-store.js"></script><script src="command-center/cc-ui.js"></script><script src="command-center/cc-deals.js"></script><script src="command-center/cc-app.js"></script>
 <script src="js/profiles.js"></script>
+<script src="js/plans.js"></script>
 <script>
 const DURATION_DAYS={'30 days':30,'90 days':90,'6 months':180,'12 months':365};
 const LOCK_IC='<svg class="lk" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4zm3.1-9H8.9V6a3.1 3.1 0 1 1 6.2 0v2z"/></svg>';
@@ -1365,15 +1357,15 @@ function syncWorkspace(){document.body.dataset.mode=role;
  document.querySelectorAll('[data-workspace]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.workspace===role)));
  document.querySelectorAll('[data-for]').forEach(e=>e.hidden=e.dataset.for!==role);
  document.getElementById('workspaceName').textContent=role==='creator'?'You · Demo Creator':'You · Demo Brand Manager';
- document.getElementById('workspaceSubtitle').textContent=role==='creator'?'Creator · Pro':'Business · Pro';
+ document.getElementById('workspaceSubtitle').textContent=planSubtitle();
  document.getElementById('accountSwitch').textContent=role==='creator'?'Switch to Business':'Switch to Creator';
  document.getElementById('searchInput').placeholder=role==='creator'?'Search deals, creators, brands…':'Search creators, skills, deals…';
  document.querySelectorAll('#feed .board-head a[href="#/brief"],#campaigns a[href="#/brief"]').forEach(a=>{a.hidden=role==='creator';a.textContent='+ Post a Deal'});
  document.querySelector('#campaigns h1').textContent=role==='creator'?'Find Deals':'Deal Room';
- document.querySelector('#businessWorkspace h1').textContent='Manage Deals';document.getElementById('businessWorkspace').hidden=role!=='brand';document.getElementById('creatorWorkspace').hidden=role!=='creator';renderCurrentProfile();renderHomeProfile();document.querySelector('#pricing h1').textContent=role==='creator'?'Creator Plans':'Business Plans';document.querySelector('.account-actions a').textContent=role==='creator'?'Creator Profile':'Business Profile';document.querySelector('.side-nav a[data-nav="pricing"]').lastChild.textContent=role==='creator'?'Creator Plans':'Business Plans';for(const id of ['brandPlans','brandPlanTitle'])document.getElementById(id).hidden=role!=='brand';for(const id of ['creatorPlans','creatorPlanTitle'])document.getElementById(id).hidden=role!=='creator';document.querySelector('#pricing h1').nextElementSibling.textContent='Manage your '+(role==='creator'?'creator':'business')+' subscription.';
+ document.querySelector('#businessWorkspace h1').textContent='Manage Deals';document.getElementById('businessWorkspace').hidden=role!=='brand';document.getElementById('creatorWorkspace').hidden=role!=='creator';renderCurrentProfile();renderHomeProfile();document.querySelector('.account-actions a').textContent=role==='creator'?'Creator Profile':'Business Profile';document.querySelector('.side-nav a[data-nav="pricing"]').lastChild.textContent=role==='creator'?'Creator Plans':'Business Plans';
  document.querySelectorAll('#roleBrand').forEach(b=>b.textContent='Business');
  document.querySelectorAll('#roleCreator').forEach(b=>b.textContent='Creator');
- const menu=document.querySelector('.account-menu');if(menu)menu.open=false;updateLock();renderPlans();renderCreatorWorkspace();renderFeed();renderCreatorFeed();const creator=role==='creator';const share=document.querySelector('#feed .sw-open');share.querySelector('b').textContent=creator?'Share your work':'Share a business update';share.querySelector('span').textContent=creator?'Share your latest work, creative insights or professional milestones…':'Share brand news, industry insights or team achievements…';const cf=document.getElementById('creatorFeed');if(cf&&cf.previousElementSibling)cf.previousElementSibling.hidden=creator;const mc=document.getElementById('myCamps');if(mc)mc.parentElement.hidden=creator;const upsell=document.querySelector('.pro-upsell');upsell.querySelector('.pu-tag').textContent=creator?'CREATOR HUB PRO':'CREATOR HUB BUSINESS';upsell.querySelector('h4').textContent=creator?'Discover more brand deals':'Find the right creative talent';upsell.querySelector('p').textContent=creator?'Discover opportunities and manage your collaborations.':'Find creators and manage hiring and usage rights.';const comp=document.querySelector('#composerOverlay .mhead');if(comp){const name=comp.querySelector('div[style*="font-weight:700"]');if(name)name.textContent=creator?'You · Demo Creator':'You · Demo Brand Manager';const sub=comp.querySelector('.small.muted');if(sub)sub.textContent=creator?'Independent content creator':'Brand Partnerships · Fern & Field';}document.getElementById('workspaceSubtitle').textContent=creator?'Creator · '+(planState.creator==='free'?'Free':'Pro'):'Business · '+BRAND_PLANS.find(p=>p.id===planState.brand).name;
+ const menu=document.querySelector('.account-menu');if(menu)menu.open=false;updateLock();renderPlans();renderCreatorWorkspace();renderFeed();renderCreatorFeed();const creator=role==='creator';const share=document.querySelector('#feed .sw-open');share.querySelector('b').textContent=creator?'Share your work':'Share a business update';share.querySelector('span').textContent=creator?'Share your latest work, creative insights or professional milestones…':'Share brand news, industry insights or team achievements…';const cf=document.getElementById('creatorFeed');if(cf&&cf.previousElementSibling)cf.previousElementSibling.hidden=creator;const mc=document.getElementById('myCamps');if(mc)mc.parentElement.hidden=creator;const upsell=document.querySelector('.pro-upsell');upsell.querySelector('.pu-tag').textContent=creator?'CREATOR PRO':'BUSINESS PLANS';upsell.querySelector('h4').textContent=creator?'Ready for brand work?':'Post your first brief';upsell.querySelector('p').textContent=creator?'Creator Pro is where you apply to briefs, agree terms and get paid. Billing isn\'t live yet.':'Meet creators for free, and pay when you post a brief. Billing isn\'t live yet.';upsell.querySelector('a').textContent=creator?'See Creator Plans':'See Business Plans';const comp=document.querySelector('#composerOverlay .mhead');if(comp){const name=comp.querySelector('div[style*="font-weight:700"]');if(name)name.textContent=creator?'You · Demo Creator':'You · Demo Brand Manager';const sub=comp.querySelector('.small.muted');if(sub)sub.textContent=creator?'Independent content creator':'Brand Partnerships · Fern & Field';}document.getElementById('workspaceSubtitle').textContent=planSubtitle();
 }
 function switchWorkspace(r){setRole(r);location.hash='#/feed';}
 document.querySelectorAll('[data-workspace]').forEach(b=>b.addEventListener('click',()=>switchWorkspace(b.dataset.workspace)));
@@ -1485,26 +1477,10 @@ function calcRate(){const base=+document.getElementById('calcBase').value||0;con
  document.getElementById('calcOut').innerHTML=h;return total}
 function useCalcInOffer(){document.getElementById('offFee').value=document.getElementById('calcBase').value;document.getElementById('offCount').value=Math.min(5,+document.getElementById('calcCount').value||3);const d=+document.getElementById('calcUsage').value;document.getElementById('offUsage').value=d===30?'30 days':d===90?'90 days':d===180?'6 months':'12 months';calcOffer();location.hash='#/campaigns';setTimeout(()=>document.getElementById('offerBox').scrollIntoView({behavior:'smooth'}),80)}
 /* ============ PLANS ============ */
-let planState={brand:'single',creator:'free',cycle:'monthly',cycles:{brand:'monthly',creator:'monthly'}};
-const BRAND_PLANS=[
-{id:'post',name:'Pay per post',monthly:null,annual:null,per:'per post',feats:['1 live campaign at a time','Live 30 days per post','Gated chat + Digital Handshake','0% commission — pay creators direct']},
-{id:'single',name:'Single Campaign',monthly:149,annual:119,per:'/mo',feats:['Unlimited posts for 1 brand','Monthly post cap $299 value included','Roster rehire + usage ledger','Renewal alerts 30 / 14 / 7 days']},
-{id:'agency',name:'Agency Seat',monthly:299,annual:239,per:'/mo',feats:['Up to 20 brands in one workspace','Shared pipeline + team seats','Cross-brand creator roster','Priority shortlists']}];
-const CREATOR_PLANS=[
-{id:'free',name:'Creator Free',monthly:0,annual:0,per:'',feats:['Browse all campaigns','First application free','Masked profile + portfolio clips']},
-{id:'pro',name:'Creator Pro',monthly:24,annual:19,per:'/mo',feats:['Unlimited applications','Featured badge on your card','Multi-niche profile links','Renewal alerts on your deals']}];
-function planPrice(p){if(p.monthly===null)return'$79';const v=planState.cycle==='annual'?p.annual:p.monthly;return'$'+v}
-function setCycle(c){planState.cycles[role]=c;planState.cycle=c;document.getElementById('cycleMonthly').classList.toggle('on',c==='monthly');document.getElementById('cycleAnnual').classList.toggle('on',c==='annual');renderPlans();toast(c==='annual'?'Annual billing — prices drop 20%':'Monthly billing')}
-function selectPlan(kind,id){if(kind!==role)return;planState[kind]=id;renderPlans();const all=kind==='brand'?BRAND_PLANS:CREATOR_PLANS;toast('Plan switched to '+all.find(p=>p.id===id).name)}
-function renderPlans(){planState.cycle=planState.cycles[role];document.getElementById('cycleMonthly').classList.toggle('on',planState.cycle==='monthly');document.getElementById('cycleAnnual').classList.toggle('on',planState.cycle==='annual');
- document.getElementById('brandPlans').innerHTML=BRAND_PLANS.map(p=>{const cur=planState.brand===p.id;return'<div class="card" style="padding:16px;'+(cur?'border-color:var(--accent)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">'+p.name+'</h3>'+(cur?'<span class="pill blue">Current plan</span>':'')+'</div><p style="margin:8px 0"><b style="font-size:22px">'+planPrice(p)+'</b> <span class="muted small">'+(p.monthly===null?'per post':p.per+(planState.cycle==='annual'&&p.monthly?' · billed annually':''))+'</span></p><ul style="margin:0 0 12px;padding-left:18px" class="small">'+p.feats.map(f=>'<li style="margin:3px 0">'+f+'</li>').join('')+'</ul><button class="btn '+(cur?'ghost':'dark')+'" style="width:100%;justify-content:center" '+(cur?'disabled':'')+' onclick="selectPlan(\'brand\',\''+p.id+'\')">'+(cur?'Current plan':'Switch to '+p.name)+'</button></div>'}).join('');
- document.getElementById('creatorPlans').innerHTML=CREATOR_PLANS.map(p=>{const cur=planState.creator===p.id;return'<div class="card" style="padding:16px;'+(cur?'border-color:var(--accent)':'')+'"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">'+p.name+'</h3>'+(cur?'<span class="pill blue">Current plan</span>':'')+'</div><p style="margin:8px 0"><b style="font-size:22px">'+planPrice(p)+'</b> <span class="muted small">'+(p.monthly===0?'forever':p.per+(planState.cycle==='annual'&&p.monthly?' · billed annually':''))+'</span></p><ul style="margin:0 0 12px;padding-left:18px" class="small">'+p.feats.map(f=>'<li style="margin:3px 0">'+f+'</li>').join('')+'</ul><button class="btn '+(cur?'ghost':'dark')+'" style="width:100%;justify-content:center" '+(cur?'disabled':'')+' onclick="selectPlan(\'creator\',\''+p.id+'\')">'+(cur?'Current plan':(p.id==='pro'?'Upgrade to Pro':'Switch to Free'))+'</button></div>'}).join('');
- const bp=BRAND_PLANS.find(p=>p.id===planState.brand);const cp=CREATOR_PLANS.find(p=>p.id===planState.creator);
- const bAmt=bp.monthly===null?79:(planState.cycle==='annual'?bp.annual:bp.monthly);const cAmt=cp.monthly===0?0:(planState.cycle==='annual'?cp.annual:cp.monthly);
- const posts=CAMPAIGNS.filter(c=>c.mine).length+1;
- const p=role==='brand'?bp:cp,price=role==='brand'?bAmt:cAmt;document.getElementById('billSummary').innerHTML='<p><b>'+p.name+'</b> · '+(p.monthly===null?'$79 per post':p.monthly===0?'Free':'$'+price+'/month')+'</p><p>Billing cycle: '+planState.cycle+'</p><p class="muted small">Prototype only — no payment collected.</p>';
-}
-function downloadInvoice(){toast('No real invoice is available in the prototype');}
+/* Plan data, the plans page and Pro markers live in js/plans.js (matrix approved 2026-12-03). No billing: previews only. */
+function planSubtitle(){if(!window.Plans)return role==='creator'?'Creator':'Business';const p=Plans.plan(role);return (role==='creator'?'Creator · ':'Business · ')+p.name.replace(/^Creator /,'')+(p.id!=='free'?' preview':'')}
+function renderPlans(){if(window.Plans)Plans.render(document.getElementById('plansRoot'),role)}
+window.addEventListener('creatorhub:plan',function(e){renderPlans();const s=document.getElementById('workspaceSubtitle');if(s)s.textContent=planSubtitle();if(window.CC&&/^#\/workspace\//.test(location.hash))CC.refresh();if(typeof renderCurrentProfile==='function'&&/^#\/profile/.test(location.hash))renderCurrentProfile();toast(e.detail.plan==='free'?'Back on the free plan':'Previewing '+Plans.plan(e.detail.kind==='creator'?'creator':'brand').name+' on this device. Billing isn\'t live yet.')});
 /* ============ APPLICATIONS ============ */
 let APPLICATIONS=[
 {id:'a1',campId:'c2',creatorId:'priya',note:'I run day 1 / 7 / 30 testing diaries — a natural fit for a 30-day serum story.',ask:220,status:'New'},
@@ -1515,7 +1491,7 @@ function appShortlist(i){if(role!=='brand')return;const a=APPLICATIONS[i];a.stat
 function appMessage(i){if(role!=='brand')return;const a=APPLICATIONS[i];const camp=CAMPAIGNS.find(x=>x.id===a.campId);if(!camp)return;camp.creatorId=a.creatorId;selectedCamp=camp;offer={brandSigned:false,creatorSigned:false};syncOfferOptions();location.hash='#/campaigns';setTimeout(()=>{renderFeed();document.getElementById('dealChat').scrollIntoView({behavior:'smooth'})},60);toast('Thread opened with '+CREATORS.find(x=>x.id===a.creatorId).name)}
 function appDecline(i){if(role!=='brand')return;APPLICATIONS[i].status='Declined';renderApps();toast('Application declined')}
 function renderCreatorWorkspace(){const rows=APPLICATIONS.filter(a=>a.demoOwner);document.getElementById('creatorApplications').innerHTML=rows.length?rows.map(a=>'<p>'+esc(CAMPAIGNS.find(c=>c.id===a.campId)?.title||'Deal')+' · '+esc(a.status)+'</p>').join(''):'<p class="muted small">No applications yet.</p>';const deals=PIPE[3].filter(d=>d.demoOwner);document.getElementById('creatorAccepted').innerHTML=deals.length?deals.map(d=>'<p>'+esc(d.t)+' · '+esc(d.f)+'</p>').join(''):'<p class="muted small">No accepted deals yet.</p>'}
-function applyToCamp(campId){if(role!=='creator'){toast('Switch to Creator to apply for a deal');return}const camp=CAMPAIGNS.find(c=>c.id===campId);if(!camp)return;const cand=CREATORS.find(c=>c.id==='jules');if(APPLICATIONS.some(a=>a.campId===campId&&a.demoOwner)){toast('You already applied to this deal');return}if(!cand){toast('Every creator has already applied to this one');return}APPLICATIONS.unshift({id:'a'+Date.now(),demoOwner:true,campId:campId,creatorId:cand.id,note:'Applying from the live feed — my portfolio clips and rate are on my card.',ask:cand.rate,status:'New'});camp.apps++;renderFeed();renderApps();renderCreatorWorkspace();toast('Application sent — view My Deals')}
+function applyToCamp(campId){if(role!=='creator'){toast('Switch to Creator to apply for a deal');return}if(window.Plans&&!Plans.paid('creator')){Plans.askUpgrade('apply');return}const camp=CAMPAIGNS.find(c=>c.id===campId);if(!camp)return;const cand=CREATORS.find(c=>c.id==='jules');if(APPLICATIONS.some(a=>a.campId===campId&&a.demoOwner)){toast('You already applied to this deal');return}if(!cand){toast('Every creator has already applied to this one');return}APPLICATIONS.unshift({id:'a'+Date.now(),demoOwner:true,campId:campId,creatorId:cand.id,note:'Applying from the live feed — my portfolio clips and rate are on my card.',ask:cand.rate,status:'New'});camp.apps++;renderFeed();renderApps();renderCreatorWorkspace();toast('Application sent — view My Deals')}
 /* ============ LEDGER ============ */
 let LEDGER=[
 {who:'Tara O. × Fern & Field',days:90,left:7,renew:135},
@@ -1529,7 +1505,7 @@ function renewLedger(i){if(role!=='brand')return;const l=LEDGER[i];l.left+=l.day
    ============================================================ */
 const SVG_GLOBE='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm7 6h-3a15.6 15.6 0 0 0-1.3-3.4A8 8 0 0 1 19 8zM12 4a14 14 0 0 1 1.9 4h-3.8A14 14 0 0 1 12 4zM4.3 14a8.2 8.2 0 0 1 0-4h3.3a16.7 16.7 0 0 0 0 4H4.3zM5 16h2.9a15.6 15.6 0 0 0 1.3 3.4A8 8 0 0 1 5 16zm2.9-8H5a8 8 0 0 1 4.2-3.4A15.6 15.6 0 0 0 7.9 8zM12 20a14 14 0 0 1-1.9-4h3.8A14 14 0 0 1 12 20zm2.3-6H9.7a14.6 14.6 0 0 1 0-4h4.6a14.6 14.6 0 0 1 0 4zm.5 5.4A15.6 15.6 0 0 0 16.1 16H19a8 8 0 0 1-4.2 3.4zM16.4 14a16.7 16.7 0 0 0 0-4H19.7a8.2 8.2 0 0 1 0 4h-3.3zm0-6a15.6 15.6 0 0 0-1.3-3.4A8 8 0 0 1 19 8h-2.6z"/></svg>';
 const SVG_SHIELD='<span class="verified" title="Verified"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span>';
-const SVG_PREM='<span class="propill">PRO</span>';
+const SVG_PREM=''; /* no paid badges on people (plans matrix, 2026-12-03) */
 const SVG_DOTS='<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 const SVG_X='<svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
 const RX={
@@ -1755,7 +1731,7 @@ let NOTIFS=[
 {cat:'posts',unread:true,time:'12m',ini:'JF',bg:'var(--aqua-600)',html:'<b>Jules F.</b> and <b>485 others</b> reacted to your post about pricing usage windows.',sub:'486 reactions • 31 comments'},
 {cat:'jobs',unread:true,time:'1h',ini:'G',bg:'var(--graphite)',sq:1,html:'<b>GlowLab</b> posted a new campaign: <b>Vitamin C serum — 30-day diary, 3 cuts</b>. $250/video · paid usage 90 days.',action:'jobs'},
 {cat:'mentions',unread:true,time:'2h',ini:'TO',bg:'var(--deep-ocean)',html:'<b>Tara O.</b> mentioned you in a comment: “clearest brief I have worked from all year — every term agreed before filming.”'},
-{cat:'posts',unread:true,time:'3h',ini:'YO',bg:'var(--aqua-600)',html:'Your <b>Pro</b> benefit is ready: see which brands viewed your profile this week, and what they searched for.',sub:'premium'},
+
 {cat:'jobs',unread:false,time:'5h',ini:'N',bg:'var(--graphite)',sq:1,html:'<b>NorthPeak</b> is hiring reviewers for a travel gear follow-up series. $300/video · paid usage 30 days.',action:'jobs'},
 {cat:'mentions',unread:false,time:'8h',ini:'DP',bg:'var(--graphite)',html:'<b>Dev P.</b> mentioned you in a post about honest week-later follow-ups and fair usage windows.'},
 {cat:'posts',unread:false,time:'1d',ini:'MR',bg:'var(--aqua-800)',html:'<b>Maya R.</b> and <b>88 others</b> reacted to your comment in the Fitness UGC thread.',sub:'89 reactions • 6 comments'}];
