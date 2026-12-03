@@ -672,9 +672,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 .hub-toggle button.on{background:var(--accent);color:var(--cloud-white)}
 
 /* Command Center nested navigation */
-.cc-menu{width:100%;min-width:0}.cc-top{display:flex;align-items:center;gap:3px}.cc-top .cc-main{flex:1;min-width:0}.cc-top button{border:0;background:transparent;color:var(--rail-ink);cursor:pointer;font-size:16px;min-width:32px;min-height:36px;border-radius:7px}.cc-top button:hover,.cc-top button:focus-visible{background:var(--rail-2)}.cc-links{margin:5px 0 7px 15px;padding:2px 0 2px 13px;border-left:1px solid var(--rail-3);display:flex;flex-direction:column;gap:2px}.cc-links a{color:var(--rail-ink);font-size:13px;padding:8px 9px;border-radius:7px;text-decoration:none;line-height:1.35}.cc-links a:hover,.cc-links a.active{color:var(--cloud-white);background:var(--rail-2)}.cc-links a.active{box-shadow:inset 2px 0 var(--aqua-300)}.cc-menu [hidden]{display:none!important}
 #workspace.cc-active .hub-toggle,#workspace.cc-active #hubCreatorRoot .tabbar{display:none}#ccExtra{padding:8px 0 24px}#ccExtra .cc-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}#ccExtra .cc-line:last-child{border-bottom:0}#ccExtra .cc-line>div:first-child{flex:1;min-width:150px;overflow-wrap:anywhere}#ccExtra h1{margin-bottom:5px}#ccExtra .cc-controls{display:flex;gap:6px;flex-wrap:wrap}#ccExtra .cc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-@media(max-width:1020px){.cc-menu{width:100%}.cc-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
 </style><style id="hubDashboardCSS">
 #hubDashboard{
         --paper:var(--cloud-white);
@@ -994,7 +992,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 <a class="navitem" href="#/messaging" data-nav="messaging"><svg viewBox="0 0 24 24"><path d="M21 3H3a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13l5 4V5a2 2 0 0 0-2-2zM7 9h10v1.5H7V9zm0 4h7v1.5H7V13z"/></svg>Messages<span class="bdg" id="msgBadge">3</span></a>
 <a class="navitem" href="#/notifications" data-nav="notifications"><svg viewBox="0 0 24 24"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4 18.5h16l-2-3zM12 22a2.6 2.6 0 0 0 2.6-2.6H9.4A2.6 2.6 0 0 0 12 22z"/></svg>Notifications<span class="bdg" id="notifBadge">4</span></a>
 <div class="side-label">Workspace</div>
-<div class="cc-menu"><div class="cc-top"><a class="navitem cc-main" href="#/workspace/overview" data-nav="workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Command Center</a><button type="button" id="ccExpand" aria-label="Expand Command Center" aria-expanded="false" aria-controls="ccLinks">⌄</button></div><div id="ccLinks" hidden><div class="cc-links" data-for="creator" hidden><a href="#/workspace/overview" data-cc="overview">Overview</a><a href="#/workspace/content" data-cc="content">Content Planner</a><a href="#/workspace/my-deals" data-cc="my-deals">My Deals</a><a href="#/workspace/relationships" data-cc="relationships">Brand Relationships</a><a href="#/workspace/earnings" data-cc="earnings">Earnings & Invoices</a><a href="#/workspace/services" data-cc="services">My Services</a><a href="#/workspace/analytics" data-cc="analytics">Analytics</a><a href="#/workspace/rights" data-cc="rights">Rights & Renewals</a></div><div class="cc-links" data-for="brand"><a href="#/workspace/overview" data-cc="overview">Overview</a><a href="#/workspace/campaigns" data-cc="campaigns">Campaign Manager</a><a href="#/workspace/roster" data-cc="roster">Creator Roster</a><a href="#/workspace/manage-deals" data-cc="manage-deals">Manage Deals</a><a href="#/workspace/approvals" data-cc="approvals">Review & Approvals</a><a href="#/workspace/assets" data-cc="assets">Asset Library</a><a href="#/workspace/budget" data-cc="budget">Budget & Payments</a><a href="#/workspace/performance" data-cc="performance">Performance</a><a href="#/workspace/rights" data-cc="rights">Rights & Renewals</a></div></div></div>
+<a class="navitem" href="#/workspace/overview" data-nav="workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/></svg>Command Center</a>
 
 <a class="navitem" href="#/pricing" data-nav="pricing"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4v-6h16v6zM4 8h16v2H4z"/></svg>Plans &amp; billing</a>
 </nav>
@@ -3045,15 +3043,13 @@ var hubBizRoot = document.getElementById("hubBizRoot");
 
 
     /* Command Center: workspace/<module>[/<record>] routes render from command-center/cc-app.js. */
-    var ccPanel=$("ccExtra"),ccLinks=$("ccLinks"),ccExpand=$("ccExpand");
+    var ccPanel=$("ccExtra");
     var ccCreatorKeys=["overview","content","my-deals","relationships","earnings","services","analytics","rights"];
     var ccBrandKeys=["overview","campaigns","roster","manage-deals","approvals","assets","budget","performance","rights"];
     function ccKey(){var m=(location.hash||"").match(/^#\/workspace\/([a-z-]+)(?:\/([A-Za-z0-9_-]+))?$/);return m?m[1]:"";}
     function ccSub(){var m=(location.hash||"").match(/^#\/workspace\/[a-z-]+\/([A-Za-z0-9_-]+)$/);return m?m[1]:"";}
-    function ccSetOpen(open){ccLinks.hidden=!open;ccExpand.setAttribute("aria-expanded",String(open));ccExpand.setAttribute("aria-label",(open?"Collapse":"Expand")+" Command Center");ccExpand.textContent=open?"⌃":"⌄";}
-    ccExpand.addEventListener("click",function(){ccSetOpen(ccLinks.hidden);});
-    function ccRoute(){var k=ccKey(),ws=$("workspace"),keys=role==="creator"?ccCreatorKeys:ccBrandKeys;ccPanel.hidden=true;ws.classList.toggle("cc-active",!!k);document.querySelectorAll("[data-cc]").forEach(function(a){var on=!!k&&a.dataset.cc===k&&!a.parentElement.hidden;a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
-      if(!k){if((location.hash||"")==="#/workspace")setHubMode("deals");return;}if(!keys.includes(k)){location.hash="#/workspace/overview";return;}ccSetOpen(true);
+    function ccRoute(){var k=ccKey(),ws=$("workspace"),keys=role==="creator"?ccCreatorKeys:ccBrandKeys;ccPanel.hidden=true;ws.classList.toggle("cc-active",!!k);
+      if(!k){if((location.hash||"")==="#/workspace")setHubMode("deals");return;}if(!keys.includes(k)){location.hash="#/workspace/overview";return;}
       /* Every Command Center module renders from the shared collaboration store in command-center/. */
       setHubMode("dash");hubCreatorRoot.hidden=true;hubBizRoot.hidden=true;ccPanel.hidden=false;
       if(window.CC)window.CC.render(ccPanel,role,k,ccSub());else ccPanel.innerHTML='<p class="muted" style="padding:24px">The Command Center scripts did not load. Check that the command-center folder was deployed with this page.</p>';
