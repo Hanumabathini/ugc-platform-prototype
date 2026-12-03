@@ -58,3 +58,22 @@ test("activity subscriptions listen to insert only and can be removed",async()=>
  f.listeners[0]({new:{secret:"not displayed"}});assert.equal(changes,1);
  stop();assert.deepEqual(f.calls.at(-1),["removeChannel",true]);
 });
+
+test("media uploads reserve immutable paths, restrict types and never use public URLs",async()=>{
+ const f=fake(),uploads=[];
+ f.client.rpc=async(name,args)=>{f.calls.push([name,args]);return {data:name==="workroom_reserve_media"?milestone:null,error:null};};
+ f.client.storage={from(bucket){assert.equal(bucket,"creator-hub-workroom");return {upload:async(key,file,opts)=>{uploads.push([key,file,opts]);return {data:{path:key},error:null};},download:async(key)=>{uploads.push(["download",key]);return {data:new Blob(["sample"]),error:null};}};}};
+ const s=createService(f.client);
+ const file={name:"video.mp4",type:"video/mp4",size:10};
+ await assert.rejects(s.reserveAndUpload(agreement,file),/Sign in required/);
+ await s.authenticate();
+ await assert.rejects(s.reserveAndUpload(agreement,{...file,type:"text/html"}),/Unsupported file/);
+ await assert.rejects(s.reserveAndUpload(agreement,{...file,size:52428801}),/Unsupported file/);
+ assert.equal(await s.reserveAndUpload(agreement,file),milestone);
+ assert.deepEqual(f.calls[0],["workroom_reserve_media",{target_agreement:agreement,file_name:"video.mp4",file_type:"video/mp4",file_bytes:10}]);
+ assert.deepEqual(uploads[0],[agreement+"/"+milestone,file,{upsert:false,contentType:"video/mp4"}]);
+ await s.shareMedia(milestone);
+ assert.deepEqual(f.calls[1],["workroom_share_media",{target_asset:milestone}]);
+ const b=await s.downloadMedia(agreement,milestone);assert.equal(await b.text(),"sample");
+ assert.deepEqual(uploads[1],["download",agreement+"/"+milestone]);
+});
