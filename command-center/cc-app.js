@@ -17,7 +17,7 @@
   /* Editorial header: kicker, one headline, a standfirst that carries the argument, and a dateline. */
   function head(title, standfirst, actions, opts) {
     opts = opts || {};
-    return '<header class="ccx-head"><div class="ccx-head-text"><p class="ccx-kicker">' + esc(opts.kicker || (role === "creator" ? "Creator · Command Center" : "Business · Command Center")) + "</p><h1>" + esc(title) + "</h1>" + (standfirst ? '<p class="ccx-sub">' + esc(standfirst) + "</p>" : "") +
+    return '<header class="ccx-head"><div class="ccx-head-text">' + (opts.kicker ? '<p class="ccx-kicker">' + esc(opts.kicker) + "</p>" : "") + "<h1>" + esc(title) + "</h1>" + (standfirst ? '<p class="ccx-sub">' + esc(standfirst) + "</p>" : "") +
       (opts.byline ? '<p class="ccx-byline">' + esc(opts.byline) + "</p>" : "") + "</div>" + (actions ? '<div class="ccx-actions">' + actions + "</div>" : "") + "</header>";
   }
   function dateline() { return "Updated " + U.date(S.today()) + " · from records saved in this browser"; }
@@ -58,47 +58,63 @@
   /* =====================================================================
      CREATOR
      ===================================================================== */
-  /* Creator layout: a personal, single-column page. The work and its dates lead; money follows as a ledger. */
-  function creatorOverview() {
-    var list = deals(), t = moneyTotals(list), c = st().creator, inv = allInvoices(list), ev = [];
+  /* Studio profile, creator: identity on the cover; "Needs you" and "Coming up" in the main column; money, audience,
+     licences and capacity in the sidebar. Every item comes from a saved record. */
+  function creatorEvents() {
+    var list = deals(), c = st().creator, inv = allInvoices(list), ev = [];
     inv.forEach(function (x) {
       if (x.i.confirmedOn) return;
-      if (x.i.reportedOn) ev.push({ at: x.i.reportedOn, kind: "Payment", text: x.d.business.name + " reports paying " + x.i.number + " · " + S.fmt(x.i.amountCents), meta: "Confirm when it arrives", href: D.dealHref(role, x.d.id) });
-      else if (within(x.i.dueOn, 7)) ev.push({ at: x.i.dueOn, kind: "Invoice", text: x.d.business.name + " · " + x.i.number + " · " + S.fmt(x.i.amountCents), meta: S.daysUntil(x.i.dueOn) < 0 ? "Overdue" : "Due", href: D.dealHref(role, x.d.id) });
+      var who = x.d.business.name;
+      if (x.i.reportedOn) ev.push({ at: x.i.reportedOn, kind: "Payment", who: who, text: who + " reports paying " + x.i.number, meta: S.fmt(x.i.amountCents) + " · confirm when it arrives in your account", href: D.dealHref(role, x.d.id), cta: "Confirm" });
+      else if (within(x.i.dueOn, 7)) { var late = S.daysUntil(x.i.dueOn) < 0, ch = D.chaseStep(x.i); ev.push({ at: x.i.dueOn, kind: late ? "Overdue" : "Invoice", who: who, text: late ? who + " hasn't paid " + x.i.number : x.i.number + " is due from " + who, meta: S.fmt(x.i.amountCents) + (late ? " · " + plural(-S.daysUntil(x.i.dueOn), "day") + " overdue" + (ch ? " · day-" + ch.day + " reminder ready" : "") : " · due " + U.rel(x.i.dueOn)), href: "#/workspace/earnings/" + x.i.id, cta: late ? "Send reminder" : "View" }); }
     });
     list.forEach(function (d) {
-      var a = S.agreed(d), p = S.pending(d), k = S.status(d).key, r = S.rights(d), L = S.latestDraft(d);
-      if (p && !p.accepted.creator && !d.closed) ev.push({ at: p.proposedOn, kind: "Offer", text: d.business.name + " · " + d.title, meta: "Version " + p.n + " · " + S.fmt(S.termsTotal(p.terms)) + " waiting for your answer", href: D.dealHref(role, d.id) });
-      if (k === "revisions") ev.push({ at: L.decidedOn, kind: "Revisions", text: d.title, meta: d.business.name + " asked: " + (L.feedback || "see draft " + L.n), href: D.dealHref(role, d.id) });
-      if (a && (k === "production" || k === "revisions") && within(a.terms.deadline, 14)) ev.push({ at: a.terms.deadline, kind: "Delivery", text: d.title, meta: "Final delivery to " + d.business.name, href: D.dealHref(role, d.id) });
-      if (r && r.end && r.daysLeft >= 0 && r.daysLeft <= 30) ev.push({ at: r.end, kind: "Rights", text: d.business.name + " licence ends", meta: d.title + " · a renewal is new income", href: D.dealHref(role, d.id) });
+      var a = S.agreed(d), p = S.pending(d), k = S.status(d).key, r = S.rights(d), L = S.latestDraft(d), who = d.business.name;
+      if (p && !p.accepted.creator && !d.closed) ev.push({ at: p.proposedOn, kind: "Offer", who: who, text: who + " sent an offer: " + d.title, meta: "Version " + p.n + " · " + S.fmt(S.termsTotal(p.terms)) + " · waiting for your answer", href: D.dealHref(role, d.id), cta: "Review offer" });
+      if (k === "revisions") ev.push({ at: L.decidedOn, kind: "Revisions", who: who, text: who + " asked for a revision", meta: L.feedback ? "“" + L.feedback + "”" : "See draft " + L.n, href: D.dealHref(role, d.id), cta: "Open" });
+      if (a && (k === "production" || k === "revisions") && within(a.terms.deadline, 14)) ev.push({ at: a.terms.deadline, kind: "Delivery", who: who, text: d.title + " due to " + who, meta: "Final delivery " + U.rel(a.terms.deadline) + (L ? " · draft " + L.n + " " + (L.status === "pending" ? "in review" : L.status) : ""), href: D.dealHref(role, d.id), cta: "Open" });
+      if (r && r.end && r.daysLeft >= 0 && r.daysLeft <= 30) ev.push({ at: r.end, kind: "Rights", who: who, text: who + "'s licence ends " + U.rel(r.end), meta: d.title + " · a renewal is new income", href: D.dealHref(role, d.id), cta: "Propose renewal" });
     });
-    c.content.forEach(function (x) { if (x.stage !== "posted" && x.due && within(x.due, 14)) ev.push({ at: x.due, kind: "Content", text: x.title, meta: stageName(x.stage) + (x.kind === "sponsored" ? " · sponsored" : ""), href: "#/workspace/content" }); });
-    c.brands.forEach(function (b) { if (b.followUp && within(b.followUp, 7) && b.stage !== "Won" && b.stage !== "Lost") ev.push({ at: b.followUp, kind: "Follow-up", text: b.name, meta: b.stage + (b.notes ? " · " + b.notes : ""), href: "#/workspace/relationships" }); });
+    c.content.forEach(function (x) { if (x.stage !== "posted" && x.due && within(x.due, 14)) ev.push({ at: x.due, kind: "Content", who: x.platform || "Post", text: x.title, meta: stageName(x.stage) + (x.kind === "sponsored" ? " · sponsored" : " · organic"), href: "#/workspace/content", cta: "Planner" }); });
+    c.brands.forEach(function (b) { if (b.followUp && within(b.followUp, 7) && b.stage !== "Won" && b.stage !== "Lost") ev.push({ at: b.followUp, kind: "Follow-up", who: b.name, text: "Follow up with " + b.name, meta: b.stage + (b.notes ? " · " + b.notes : ""), href: "#/workspace/relationships", cta: "Brands" }); });
     ev.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
-    var late = ev.filter(function (e) { return S.daysUntil(e.at) < 0 && e.kind !== "Offer" && e.kind !== "Revisions" && e.kind !== "Payment"; });
-    var now = ev.filter(function (e) { return late.indexOf(e) < 0; });
+    return ev;
+  }
+  function creatorPulse() {
+    var ev = creatorEvents(), t = moneyTotals(deals());
     var dueWeek = ev.filter(function (e) { return (e.kind === "Delivery" || e.kind === "Content") && within(e.at, 7) && S.daysUntil(e.at) >= 0; }).length;
-    var overdueFrom = Array.from(new Set(inv.filter(function (x) { return !x.i.reportedOn && !x.i.confirmedOn && S.daysUntil(x.i.dueOn) < 0; }).map(function (x) { return x.d.business.name; })));
-    var headline = t.overdue ? S.fmt(t.overdue) + " is overdue from " + overdueFrom.join(" and ") : dueWeek ? plural(dueWeek, "delivery") .replace("deliverys", "deliveries") + " due this week" : ev.length ? "Your week, in order" : "Nothing needs you today";
-    var offers = ev.filter(function (e) { return e.kind === "Offer"; }).length, revs = ev.filter(function (e) { return e.kind === "Revisions"; }).length;
-    var stand = [offers ? plural(offers, "offer") + " waiting for your answer" : "", revs ? plural(revs, "revision request") : "", dueWeek + " of your " + c.capacityPerWeek + "-a-week capacity booked" + (dueWeek > c.capacityPerWeek ? ", so you are over capacity" : "")].filter(Boolean).join(", ") + ".";
-    var h = head(headline, stand.charAt(0).toUpperCase() + stand.slice(1), U.btn("New deal", "new-deal"), { byline: dateline() });
-    function rows(items) {
-      return '<ol class="ccx-timeline">' + items.map(function (e) {
-        return '<li><time datetime="' + esc(e.at) + '">' + esc(U.date(e.at).replace(/, \d{4}$/, "")) + '<span>' + esc(U.rel(e.at)) + '</span></time><div><p class="ccx-kicker">' + esc(e.kind) + '</p><a href="' + esc(e.href) + '">' + esc(e.text) + "</a><p class=\"ccx-muted\">" + esc(e.meta) + "</p></div></li>";
-      }).join("") + "</ol>";
-    }
-    if (late.length) h += '<section class="ccx-section"><h2>Late</h2>' + rows(late) + "</section>";
-    h += '<section class="ccx-section"><h2>Open and coming up</h2>' + (now.length ? rows(now) : '<p class="ccx-empty">Nothing dated in the next two weeks. Add content in the Content Planner or a deal when you apply.</p>') + "</section>";
-    h += '<section class="ccx-section"><h2>Money</h2><p class="ccx-muted">Each line is a separate state. Nothing counts as earned until you confirm it arrived.</p>' + ledger([
-      ["Potential", "Leads and offers not yet accepted", t.potential + sum(c.brands.filter(function (b) { return b.stage !== "Won" && b.stage !== "Lost"; }), "potentialCents")],
-      ["Contracted, not invoiced", "Accepted agreements you can invoice", t.notInvoiced],
-      ["Invoiced, unpaid", t.overdue ? S.fmt(t.overdue) + " of it overdue" : "Nothing overdue", t.open],
-      ["Reported paid", "The brand says it paid; confirm when it arrives", t.reported],
-      ["Received this month", "Confirmed by you", sum(inv.filter(function (x) { return monthKey(x.i.confirmedOn) === monthKey(S.today()); }).map(function (x) { return x.i; }), "amountCents")]
-    ]) + '<p><a href="#/workspace/earnings">All invoices and income</a></p></section>';
-    return h;
+    var offers = ev.filter(function (e) { return e.kind === "Offer"; }).length;
+    return { ev: ev, t: t, dueWeek: dueWeek, offers: offers, line: [t.overdue ? S.fmt(t.overdue) + " is overdue" : "", plural(dueWeek, "delivery").replace("deliverys", "deliveries") + " this week", offers ? plural(offers, "offer") + " waiting" : ""].filter(Boolean).join(" · ") };
+  }
+  function eventRow(e) {
+    return '<li class="ccx-post"><span class="ccx-avatar" aria-hidden="true">' + esc(initials(e.who)) + '</span><div><p class="ccx-kicker">' + esc(e.kind) + " · " + esc(U.date(e.at).replace(/, \d{4}$/, "")) + '</p><a href="' + esc(e.href) + '">' + esc(e.text) + '</a><p class="ccx-muted">' + esc(e.meta) + '</p></div><a class="ccx-btn small' + (e.kind === "Overdue" || e.kind === "Offer" || e.kind === "Payment" ? "" : " ghost") + '" href="' + esc(e.href) + '">' + esc(e.cta) + "</a></li>";
+  }
+  function creatorOverview() {
+    var P = creatorPulse(), ev = P.ev, t = P.t, c = st().creator, inv = allInvoices(deals());
+    var urgent = ["Overdue", "Offer", "Revisions", "Payment"];
+    var needs = ev.filter(function (e) { return urgent.indexOf(e.kind) > -1 || S.daysUntil(e.at) < 0; });
+    var next = ev.filter(function (e) { return needs.indexOf(e) < 0; });
+    cover.title = "Your studio, " + st().people.creator;
+    var h = '<div class="ccx-cols"><div class="ccx-main">';
+    h += '<section class="ccx-card"><header class="ccx-card-head"><h2>Needs you</h2>' + U.btn("New deal", "new-deal", {}, "small") + "</header>" + (needs.length ? '<ol class="ccx-posts">' + needs.map(eventRow).join("") + "</ol>" : '<p class="ccx-empty">Nothing needs you right now. Offers, revision requests, overdue invoices and reported payments appear here.</p>') + "</section>";
+    h += '<section class="ccx-card"><header class="ccx-card-head"><h2>Coming up</h2><a href="#/workspace/content">Content Planner</a></header>' + (next.length ? '<ol class="ccx-posts">' + next.map(eventRow).join("") + "</ol>" : '<p class="ccx-empty">Nothing dated in the next two weeks. Add content in the Content Planner or a deal when you apply.</p>') + "</section>";
+    var posted = c.content.filter(function (x) { return x.stage === "posted"; }).sort(function (a, b) { return (a.postedOn || "") < (b.postedOn || "") ? 1 : -1; }).slice(0, 4);
+    h += '<section class="ccx-card"><header class="ccx-card-head"><h2>Recent work</h2><a href="#/workspace/content">All work</a></header>' + (posted.length ? '<div class="ccx-work">' + posted.map(function (x) { var d = x.dealId ? D.find(x.dealId) : null; return '<figure><div class="ccx-frame" aria-hidden="true">' + esc((x.platform || "Post").toUpperCase()) + "</div><figcaption><b>" + esc(x.title) + "</b>" + tag(x) + '<span class="ccx-muted">' + esc((d ? "For " + d.business.name : x.kind === "sponsored" ? "Sponsored" : "Organic") + (x.postedOn ? " · " + U.date(x.postedOn).replace(/, \d{4}$/, "") : "")) + "</span></figcaption></figure>"; }).join("") + "</div>" : '<p class="ccx-empty">Nothing posted yet. Content you move to Posted builds your portfolio here.</p>') + "</section>";
+    h += '</div><aside class="ccx-side">';
+    var received = sum(inv.filter(function (x) { return monthKey(x.i.confirmedOn) === monthKey(S.today()); }).map(function (x) { return x.i; }), "amountCents");
+    h += '<section class="ccx-card"><p class="ccx-kicker">Received this month</p><p class="ccx-big">' + S.fmt(received) + '</p><p class="ccx-muted">Counted only when you confirm it arrived.</p>' + ledger([
+      ["Invoiced, unpaid", t.overdue ? S.fmt(t.overdue) + " overdue" : "Nothing overdue", t.open],
+      ["Reported paid", "Brand says it paid", t.reported],
+      ["Contracted, not invoiced", "Ready to invoice", t.notInvoiced],
+      ["Potential", "Offers and leads", t.potential + sum(c.brands.filter(function (b) { return b.stage !== "Won" && b.stage !== "Lost"; }), "potentialCents")]
+    ]) + '<p class="ccx-card-foot"><a href="#/workspace/earnings">Earnings and invoices</a></p></section>';
+    var snaps = (c.social || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }), seen = {};
+    var acct = snaps.filter(function (x) { if (seen[x.platform]) return false; seen[x.platform] = 1; return true; });
+    h += '<section class="ccx-card"><p class="ccx-kicker">Audience · entered by you</p>' + (acct.length ? '<dl class="ccx-ledger ccx-plain">' + acct.map(function (x) { return "<div><dt>" + esc(x.platform) + "<span>" + esc(U.date(x.date)) + "</span></dt><dd>" + (x.followers || 0).toLocaleString("en-US") + (x.views ? " · " + (x.engagements / x.views * 100).toFixed(1) + "%" : "") + "</dd></div>"; }).join("") + "</dl>" : '<p class="ccx-empty">No social stats yet.</p>') + '<p class="ccx-card-foot"><a href="#/workspace/analytics">Analytics and media kit</a></p></section>';
+    var lic = deals().map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.r.end && x.r.daysLeft >= 0 && x.r.daysLeft <= 60; }).sort(function (a, b) { return a.r.end < b.r.end ? -1 : 1; });
+    h += '<section class="ccx-card"><p class="ccx-kicker">Licences ending</p>' + (lic.length ? '<dl class="ccx-ledger ccx-plain">' + lic.map(function (x) { return "<div><dt>" + dealLink(x.d, x.d.business.name) + "<span>" + esc(x.d.title) + "</span></dt><dd>" + esc(U.rel(x.r.end)) + "</dd></div>"; }).join("") + "</dl>" : '<p class="ccx-empty">No licences end in the next 60 days.</p>') + "</section>";
+    h += '<section class="ccx-card"><p class="ccx-kicker">Capacity this week</p><p class="ccx-big">' + P.dueWeek + " of " + c.capacityPerWeek + '</p><p class="ccx-muted">' + (P.dueWeek > c.capacityPerWeek ? "Over capacity. Move a date or say no to new work." : "Deliveries and content due in the next 7 days.") + "</p>" + U.btn("Change capacity", "cap-edit", {}, "small ghost") + "</section>";
+    return h + "</aside></div>";
   }
   /* A money ledger: label, explanation, amount. Used only in the creator layout. */
   function ledger(rows) {
@@ -483,44 +499,51 @@
     var a = S.agreed(d);
     return (d.shipping.shipBy && S.daysUntil(d.shipping.shipBy) < 0) || (a.terms.deadline && within(a.terms.deadline, 7));
   }
-  /* Business layout: a working ledger. Spend totals, the campaign board, the pipeline band, a decision table, renewals. */
+  /* Business layout: campaigns as a dense table. */
   function campaignBoard(list) {
     return U.table([{ label: "Campaign" }, { label: "Status" }, { label: "Budget", num: true }, { label: "Committed", num: true }, { label: "Paid", num: true }, { label: "Hired" }, { label: "Assets" }, { label: "Deadline" }], list.map(function (c) {
       var s = campaignStats(c), over = c.budgetCents && s.t.contracted > c.budgetCents;
       return ['<a href="#/workspace/campaigns/' + esc(c.id) + '">' + esc(c.name) + "</a>" + tag(c) + (s.delayed ? " " + U.pill(plural(s.delayed, "delayed shipment"), "warn") : ""), esc(c.status), S.fmt(c.budgetCents), (over ? '<span class="ccx-due">' : "") + S.fmt(s.t.contracted) + (over ? "</span>" : ""), S.fmt(s.t.confirmed), s.hired + " / " + (c.hiringTarget || 0), s.approved + " / " + (c.deliverableQty || 0), esc(U.date(c.deadline))];
     }), "No campaigns yet. A campaign holds the brief and budget that offers draw from.");
   }
-  function businessOverview() {
-    var list = deals(), b = st().business, t = moneyTotals(list), inv = allInvoices(list);
-    var active = b.campaigns.filter(function (c) { return c.status === "Active"; });
-    var allocated = sum(active, "budgetCents"), rowsA = [];
+  function decisions() {
+    var list = deals(), rowsA = [];
     list.forEach(function (d) {
       var p = S.pending(d), k = S.status(d).key, a = S.agreed(d), L = S.latestDraft(d);
-      if (p && !p.accepted.business && !d.closed) rowsA.push(["Agreement", "Who is the right creator?", d, (d.versions.length === 1 && d.origin === "application" ? "Application" : "Version " + p.n) + " · " + S.fmt(S.termsTotal(p.terms)), p.proposedOn]);
-      if (k === "review") rowsA.push(["Review", "Will it meet the brief?", d, "Draft " + L.n + " submitted", L.submittedOn]);
-      if (a && (k === "production" || k === "revisions") && (within(a.terms.deadline, 7) || shipDelayed(d))) rowsA.push(["Delivery risk", "Can they deliver on time?", d, shipDelayed(d) ? "Product not shipped" : "Final delivery due", shipDelayed(d) ? (d.shipping.shipBy || a.terms.deadline) : a.terms.deadline]);
+      if (p && !p.accepted.business && !d.closed) rowsA.push(["Agreement", "Who is the right creator?", d, (d.versions.length === 1 && d.origin === "application" ? "Application" : "Version " + p.n) + " · " + S.fmt(S.termsTotal(p.terms)), p.proposedOn, "Review terms"]);
+      if (k === "review") rowsA.push(["Review", "Will it meet the brief?", d, "Draft " + L.n + " waiting for review", L.submittedOn, "Review draft"]);
+      if (a && (k === "production" || k === "revisions") && (within(a.terms.deadline, 7) || shipDelayed(d))) rowsA.push(["Delivery risk", "Can they deliver on time?", d, shipDelayed(d) ? "Product not shipped" : "Final delivery due " + U.rel(a.terms.deadline), shipDelayed(d) ? (d.shipping.shipBy || a.terms.deadline) : a.terms.deadline, "Open"]);
     });
-    inv.forEach(function (x) { if (!x.i.reportedOn && !x.i.confirmedOn && within(x.i.dueOn, 7)) rowsA.push(["Payment", "What do we owe?", x.d, x.i.number + " · " + S.fmt(x.i.amountCents), x.i.dueOn]); });
+    allInvoices(list).forEach(function (x) { if (!x.i.reportedOn && !x.i.confirmedOn && within(x.i.dueOn, 7)) rowsA.push(["Payment", "What do we owe?", x.d, x.i.number + " · " + S.fmt(x.i.amountCents) + " due " + U.rel(x.i.dueOn), x.i.dueOn, "Pay and report"]); });
     rowsA.sort(function (a, c) { return a[4] < c[4] ? -1 : 1; });
-    var h = head(rowsA.length ? plural(rowsA.length, "item") + " need a decision" : "No decisions waiting", S.fmt(t.contracted) + " committed against " + S.fmt(allocated) + " in active budgets; " + S.fmt(t.confirmed) + " confirmed received by creators.", U.btn("New offer", "new-deal") + U.btn("New campaign", "camp-add", {}, "ghost"));
-    h += U.strip([
-      { label: "Active budgets", value: S.fmt(allocated), note: plural(active.length, "active campaign") },
-      { label: "Committed", value: S.fmt(t.contracted), note: "Accepted agreements" },
-      { label: "Invoiced, unpaid", value: S.fmt(t.open), note: t.overdue ? S.fmt(t.overdue) + " overdue" : "Nothing overdue" },
-      { label: "Reported paid", value: S.fmt(t.reported), note: "Awaiting creator confirmation" },
-      { label: "Confirmed paid", value: S.fmt(t.confirmed), note: "Confirmed by creators" }
-    ]);
-    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Campaign board</h2><a href="#/workspace/campaigns">Campaign Manager</a></header>' + campaignBoard(active.length ? active : b.campaigns) + "</section>";
+    return rowsA;
+  }
+  function decisionRow(r) {
+    return '<li class="ccx-post"><span class="ccx-avatar" aria-hidden="true">' + esc(initials(r[2].creator.name)) + '</span><div><p class="ccx-kicker">' + esc(r[0]) + " · " + esc(U.date(r[4]).replace(/, \d{4}$/, "")) + "</p>" + dealLink(r[2], r[2].creator.name + " · " + r[2].title) + tag(r[2]) + '<p class="ccx-muted">' + esc(r[3]) + " · " + esc(r[1]) + '</p></div><a class="ccx-btn small' + (S.daysUntil(r[4]) < 0 ? "" : " ghost") + '" href="' + D.dealHref(role, r[2].id) + '">' + esc(r[5]) + "</a></li>";
+  }
+  /* Studio profile, business: spend totals live on the cover; campaigns as cards with their open issues,
+     then the decision list, the pipeline band, renewals and creators worth hiring again. */
+  function businessOverview() {
+    var b = st().business, rowsA = decisions(), list = deals();
+    var active = b.campaigns.filter(function (c) { return c.status === "Active"; });
+    var shown = (active.length ? active : b.campaigns).slice(0, 4);
+    cover.title = st().people.business;
+    var h = '<section class="ccx-block"><header class="ccx-sec-head"><h2>Campaigns</h2><span>' + U.btn("New campaign", "camp-add", {}, "small ghost") + ' <a href="#/workspace/campaigns">Campaign Manager</a></span></header>';
+    h += shown.length ? '<div class="ccx-camps">' + shown.map(function (c) {
+      var s = campaignStats(c), pct = c.budgetCents ? Math.min(100, Math.round(s.t.contracted / c.budgetCents * 100)) : 0, over = c.budgetCents && s.t.contracted > c.budgetCents;
+      var issues = rowsA.filter(function (r) { return r[2].campaignId === c.id; }).slice(0, 3);
+      var people = Array.from(new Set(s.deals.map(function (d) { return d.creator.name; })));
+      return '<article class="ccx-card ccx-camp"><p class="ccx-kicker">' + esc(c.status) + " campaign" + tag(c) + '</p><h3><a href="#/workspace/campaigns/' + esc(c.id) + '">' + esc(c.name) + '</a></h3><div class="ccx-meter" role="img" aria-label="' + pct + ' percent of budget committed"><span style="width:' + pct + '%"></span></div><p class="ccx-muted">' + (over ? "<b>Over budget:</b> " : "") + S.fmt(s.t.contracted) + " committed of " + S.fmt(c.budgetCents) + (c.deadline ? " · deadline " + esc(U.date(c.deadline).replace(/, \d{4}$/, "")) : "") + "</p>" +
+        (people.length ? '<div class="ccx-faces">' + people.slice(0, 6).map(function (n) { return '<span class="ccx-avatar small" title="' + esc(n) + '">' + esc(initials(n)) + "</span>"; }).join("") + '<span class="ccx-muted">' + s.hired + " of " + (c.hiringTarget || 0) + " hired · " + s.approved + " of " + (c.deliverableQty || 0) + " assets approved</span></div>" : '<p class="ccx-muted">No creators yet.</p>') +
+        (issues.length ? '<dl class="ccx-ledger ccx-plain">' + issues.map(function (r) { return "<div><dt>" + esc(r[0]) + "<span>" + esc(r[3]) + "</span></dt><dd>" + dealLink(r[2], r[2].creator.name) + "</dd></div>"; }).join("") + "</dl>" : '<p class="ccx-card-foot ccx-muted">Nothing waiting on you.</p>') + "</article>";
+    }).join("") + "</div>" : '<p class="ccx-empty">No campaigns yet. A campaign holds the brief and budget that offers draw from.</p>';
+    h += "</section>";
+    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Needs a decision</h2>' + U.btn("New offer", "new-deal", {}, "small") + "</header>" + (rowsA.length ? '<ol class="ccx-posts ccx-card">' + rowsA.map(decisionRow).join("") + "</ol>" : '<p class="ccx-empty">Nothing needs a decision. Offers, drafts, at-risk deliveries and payments due within 7 days appear here.</p>') + "</section>";
     h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Pipeline</h2><a href="#/workspace/manage-deals">Manage Deals</a></header>' + band() + "</section>";
-    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Needs a decision</h2></header>' + U.table([{ label: "Date" }, { label: "Type" }, { label: "Creator and deal" }, { label: "Detail" }, { label: "Answers" }], rowsA.map(function (r) {
-      return [esc(U.date(r[4])) + '<div class="ccx-muted">' + esc(U.rel(r[4])) + "</div>", U.pill(r[0], S.daysUntil(r[4]) < 0 ? "warn" : ""), dealLink(r[2]) + '<div class="ccx-muted">' + esc(r[2].creator.name) + "</div>", esc(r[3]), '<span class="ccx-muted">' + esc(r[1]) + "</span>"];
-    }), "Nothing needs a decision. Offers, drafts, at-risk deliveries and payments due within 7 days appear here.") + "</section>";
     var ren = list.map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.r.end && x.r.daysLeft <= 60 && x.r.daysLeft >= -30; }).sort(function (a, c) { return a.r.end < c.r.end ? -1 : 1; });
-    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Renewals</h2><a href="#/workspace/rights">Rights and Renewals</a></header>' + U.table([{ label: "Ends" }, { label: "Alert" }, { label: "Creator and deal" }, { label: "Paid ads" }], ren.map(function (x) {
-      return [esc(U.date(x.r.end)) + '<div class="ccx-muted">' + esc(U.rel(x.r.end)) + "</div>", U.pill(x.r.daysLeft < 0 ? "Expired" : x.r.daysLeft <= 30 ? "Expires within 30 days" : "Within 60 days", x.r.daysLeft <= 30 ? "warn" : ""), dealLink(x.d) + '<div class="ccx-muted">' + esc(x.d.creator.name) + "</div>", x.r.terms.usagePaid ? "Licensed" : "Not licensed"];
-    }), "No licences end in the next 60 days.") + "</section>";
     var re = rehireCandidates();
-    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Hire again</h2><a href="#/workspace/roster">Creator Roster</a></header>' + (re.length ? U.table([{ label: "Creator" }, { label: "Record" }], re.map(function (r) { return [esc(r.name), esc(r.done + " completed, every first draft on time")]; })) : '<p class="ccx-empty">Creators appear here after a completed collaboration with on-time first drafts.</p>') + "</section>";
+    h += '<div class="ccx-camps"><section class="ccx-card"><header class="ccx-card-head"><h2>Renewals</h2><a href="#/workspace/rights">Rights and Renewals</a></header>' + (ren.length ? '<dl class="ccx-ledger ccx-plain">' + ren.map(function (x) { return "<div><dt>" + dealLink(x.d, x.d.creator.name) + "<span>" + esc(x.d.title + " · paid ads " + (x.r.terms.usagePaid ? "licensed" : "not licensed")) + "</span></dt><dd>" + esc(x.r.daysLeft < 0 ? "Expired " + U.rel(x.r.end) : "Ends " + U.date(x.r.end).replace(/, \d{4}$/, "")) + "</dd></div>"; }).join("") + "</dl>" : '<p class="ccx-empty">No licences end in the next 60 days.</p>') + "</section>";
+    h += '<section class="ccx-card"><header class="ccx-card-head"><h2>Hire again</h2><a href="#/workspace/roster">Creator Roster</a></header>' + (re.length ? '<dl class="ccx-ledger ccx-plain">' + re.map(function (r) { return "<div><dt>" + esc(r.name) + "<span>" + esc(plural(r.done, "completed collaboration")) + "</span></dt><dd>Every first draft on time</dd></div>"; }).join("") + "</dl>" : '<p class="ccx-empty">Creators appear here after a completed collaboration with on-time first drafts.</p>') + "</section></div>";
     return h;
   }
   function creatorHistory(name) {
@@ -750,16 +773,36 @@
   var CREATOR = { overview: creatorOverview, content: contentPlanner, "my-deals": dealList, relationships: relationships, earnings: earnings, services: services, analytics: analytics, rights: rightsView };
   var BUSINESS = { overview: businessOverview, campaigns: campaigns, roster: roster, "manage-deals": dealList, approvals: approvals, assets: assets, budget: budget, performance: performance, rights: rightsView };
 
+  /* The Studio profile shell: a Deep Ocean cover with identity, the week's pulse and tabs; the module below. */
+  var cover = {};
+  var TABS = {
+    creator: [["overview", "Overview"], ["content", "Content"], ["my-deals", "Deals"], ["relationships", "Brands"], ["earnings", "Earnings"], ["services", "Services"], ["analytics", "Analytics"], ["rights", "Rights"]],
+    business: [["overview", "Overview"], ["campaigns", "Campaigns"], ["roster", "Roster"], ["manage-deals", "Deals"], ["approvals", "Approvals"], ["assets", "Assets"], ["budget", "Budget"], ["performance", "Performance"], ["rights", "Rights"]]
+  };
+  function initials(n) { var w = String(n || "?").replace(/[^A-Za-z0-9& ]/g, " ").split(/\s+/).filter(function (x) { return x && x !== "&"; }); return ((w[0] || "?").charAt(0) + (w[1] ? w[1].charAt(0) : (w[0] || "").charAt(1))).toUpperCase(); }
+  function coverHTML() {
+    var isC = role === "creator", name = isC ? st().people.creator : st().people.business, isHome = key === "overview" && !sub, line, totals = "";
+    if (isC) line = creatorPulse().line;
+    else {
+      var t = moneyTotals(deals()), n = decisions().length, act = st().business.campaigns.filter(function (c) { return c.status === "Active"; });
+      line = (n ? plural(n, "decision") + " waiting" : "No decisions waiting") + " · " + plural(act.length, "active campaign");
+      totals = '<dl class="ccx-totals">' + [["Active budgets", sum(act, "budgetCents")], ["Committed", t.contracted], ["Invoiced, unpaid", t.open], ["Reported paid", t.reported], ["Confirmed paid", t.confirmed]].map(function (x) { return "<div><dt>" + esc(x[0]) + "</dt><dd>" + S.fmt(x[1]) + "</dd></div>"; }).join("") + "</dl>";
+    }
+    var tabs = '<nav class="ccx-tabs" aria-label="Command Center sections">' + TABS[role].map(function (x) { return '<a href="#/workspace/' + x[0] + '"' + (x[0] === key ? ' aria-current="page"' : "") + ">" + esc(x[1]) + "</a>"; }).join("") + "</nav>";
+    return '<header class="ccx-cover"><div class="ccx-cover-in"><div class="ccx-id"><span class="ccx-avatar large" aria-hidden="true">' + esc(initials(name)) + '</span><div><p class="ccx-kicker">' + (isC ? "Creator" : "Business") + " Command Center</p>" + (isHome ? "<h1>" + esc(cover.title || name) + "</h1>" : '<p class="ccx-cover-name">' + esc(name) + "</p>") + '<p class="ccx-cover-line">' + esc(line) + "</p></div></div>" + totals + tabs + "</div></header>";
+  }
+
   function render() {
     if (!mount) return;
-    var map = role === "creator" ? CREATOR : BUSINESS, html;
+    var map = role === "creator" ? CREATOR : BUSINESS, html, home = false;
+    cover = {};
     if ((key === "earnings" && role === "creator" || key === "budget" && role === "business") && sub) html = invoiceView(sub);
     else if ((key === "my-deals" || key === "manage-deals") && sub) {
       var d = D.find(sub);
       html = d && d[role].local ? D.detail(d, role) : head("Deal not found", "It may have been removed, or it belongs to the other workspace.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">All deals</a>');
     } else if (sub && key !== "campaigns") html = head("Page not found", "This link does not match a record.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">Back</a>');
-    else html = (map[key] || map.overview)();
-    mount.innerHTML = '<div class="ccx ' + role + '"><div class="ccx-page">' + banner() + html + "</div></div>";
+    else { if (!map[key]) key = "overview"; home = key === "overview"; html = map[key](); }
+    mount.innerHTML = '<div class="ccx ' + role + (home ? " home" : "") + '">' + coverHTML() + '<div class="ccx-page">' + banner() + html + "</div></div>";
   }
 
   function onClick(e) {
