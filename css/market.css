@@ -175,3 +175,10 @@ body[data-mode='creator'] .fd-head-actions a[href='#/brief']{display:none}
   .fd-terms>div:nth-child(3){border-left:0}
   .fd-terms>div:nth-child(n+3){border-top:1px solid var(--line)}
 }
+
+/* Feedback motion only (meghana, 2026-12-03): short, confirms that an action worked; nothing decorative. */
+@keyframes fbIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes fbMark{from{box-shadow:0 0 0 3px var(--muted-teal)}to{box-shadow:0 0 0 0 transparent}}
+#toast{animation:fbIn .18s ease-out}
+.fb-just{animation:fbIn .2s ease-out,fbMark .9s ease-out}
+@media (prefers-reduced-motion:reduce){#toast,.fb-just{animation:none}}

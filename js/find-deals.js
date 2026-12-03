@@ -153,7 +153,7 @@
     ui.msg = "";
     render();
     if (root.toast) root.toast(r.existing ? "You already applied to this brief." : "Application sent to " + M.brief(ui.sel).brand + ". It is saved and stays after a refresh.");
-    var box = el("fdApply"); if (box) box.scrollIntoView({ block: "nearest" });
+    var box = el("fdApply"); if (box) { box.classList.add("fb-just"); box.scrollIntoView({ block: "nearest" }); }
   }
 
   document.addEventListener("click", function (e) {

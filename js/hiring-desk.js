@@ -168,7 +168,7 @@
     var r = M.sendOffer(f.dataset.app, { fee: el("hdFee").value, usageFee: el("hdUsageFee").value, deadline: el("hdDue").value, usageMonths: el("hdMonths").value });
     if (!r.ok) { ui.msg = r.msg; el("hdOfferMsg").textContent = r.msg; return; }
     var a = M.state().applications.filter(function (x) { return x.id === f.dataset.app; })[0];
-    ui.offerFor = ""; ui.msg = ""; render();
+    ui.offerFor = ""; ui.msg = ""; render(); var row = document.querySelector('[data-compare="' + f.dataset.app + '"]'); row = row && row.closest(".hd-app"); if (row) row.classList.add("fb-just");
     if (root.toast) root.toast("Offer sent to " + (M.creatorOf(a).full || M.creatorOf(a).name) + ". You are still on this brief.");
   }
 
