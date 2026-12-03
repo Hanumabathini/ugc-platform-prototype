@@ -175,8 +175,12 @@
   /* Find Creators / Shortlist: an offer is a real version 1 of the terms,
      sent from the business side. Role switching lives in Settings only:
      a creator is told where to switch, never flipped here. */
-  root.offerCreator = function (cid) {
-    if (side() !== "business") { U.toast("Switch to Business in Settings to send an offer"); return; }
+  root.offerCreator = function (cid, btn) {
+    if (side() !== "business") {
+      /* Inline, next to the button that was clicked (no toast popups). */
+      if (btn && btn.parentNode) { var s = btn.nextElementSibling; if (!s || !s.classList || !s.classList.contains("inline-status")) { s = document.createElement("span"); s.className = "inline-status"; s.setAttribute("role", "status"); btn.parentNode.insertBefore(s, btn.nextSibling); } s.textContent = "Switch to Business in Settings to send an offer"; }
+      return;
+    }
     var list = root.CREATORS || [];
     var c = list.filter(function (x) { return x.id === cid; })[0];
     var r = c ? st().business.roster.filter(function (x) { return x.name.toLowerCase() === c.name.toLowerCase(); })[0] : null;

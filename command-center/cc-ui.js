@@ -180,14 +180,9 @@ else out[f.key] = parseInt(raw, 10); }
     form(title, text, [], yes, function () { onYes(); });
   }
 
-  function toast(msg) {
-    var t = document.getElementById("ccx-toast");
-
-    if (!t) { t = document.createElement("div"); t.id = "ccx-toast"; t.className = "ccx-toast"; t.setAttribute("role", "status"); document.body.appendChild(t);
-}
-
-    t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 3200);
-  }
+  /* Inline feedback (no toast popups): writes into the #ccxStatus line the
+     deal detail renders, when one is on the page. */
+  function status(msg) { var el = document.getElementById("ccxStatus"); if (el) el.textContent = msg; }
 
   function download(name, text, type) {
     var blob = new Blob([text], { type: type || "text/csv" }), a = document.createElement("a");
@@ -208,6 +203,6 @@ false; });
   }
 
   root.CCUI = { esc: esc, date: date, rel: rel, pill: pill, strip: strip, queue: queue, table: table, btn: btn, filterBar: filterBar, bars: bars, form: form,
-confirmBox: confirmBox, closeModal: closeModal, toast: toast, download: download, csv: csv, copy: copy };
+confirmBox: confirmBox, closeModal: closeModal, status: status, download: download, csv: csv, copy: copy };
 
 })(window);

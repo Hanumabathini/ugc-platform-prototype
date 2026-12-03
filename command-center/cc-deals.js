@@ -12,6 +12,11 @@
 
   var AI = [["none", "Not permitted"], ["approval", "Only with written approval per use"], ["permitted", "Permitted"]];
 
+  /* One-shot inline confirmation for the last action, shown by detail() on
+     the next render (and by the shell's Deal Room overview, via
+     window.CH_dealRoomStatus). No toast popups. */
+  var notice = "";
+
   function aiLabel(v) { var f = AI.filter(function (x) { return x[0] === v; })[0]; return f ? f[1] : "Not stated"; }
 
   function sideName(d, side) { return d[side].name + (d[side].local ? "" : ""); }
@@ -272,6 +277,11 @@ return out; }
     h += '<header class="ccx-head"><div><h1>' + esc(d.title) + '</h1><p class="ccx-muted">' + esc(d.creator.name) + " × " + esc(d.business.name) + (job && role === "business" ? ', <a href="#/deal-room/job-posts/' + esc(job.id) + '">' + esc(job.title) + "</a>" : "") + "</p></div>" + '<div class="ccx-actions">' +
 U.pill(st.label, st.key) + U.btn("Message " + d[them].name, "deal-message", { id: d.id }, "small ghost") + "</div></header>";
 
+    /* Inline status line (no toast popups): carries the last action's
+       confirmation, and is the target for U.status() guard messages. */
+    h += '<p class="inline-status" id="ccxStatus" role="status">' + esc(notice) + "</p>";
+    notice = "";
+
     if (!d[them].local) h += '<p class="ccx-note">' + esc(d[them].name) + " is not on this device. Their steps can be recorded by you and are marked “recorded by you” in the activity log.</p>";
 
     else h += '<p class="ccx-note">Only you and the other party can see this record. Switch roles in Settings to act as the other party.</p>';
@@ -386,7 +396,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
 
   function find(id) { return S.state.deals.filter(function (d) { return d.id === id; })[0]; }
 
-  function persist(msg) { if (!S.save()) U.toast(S.error); else if (msg) U.toast(msg); if (root.CC && typeof root.CC.refresh === "function") root.CC.refresh(); }
+  function persist(msg) { if (!S.save()) notice = S.error; else if (msg) notice = msg; try { root.CH_dealRoomStatus = notice; } catch (e) {} if (typeof root.CH_route === "function") { try { root.CH_route(true); } catch (e) {} } else if (root.CC && typeof root.CC.refresh === "function") root.CC.refresh(); }
 
   function proposeForm(d, role, base, title) {
     var a = S.agreed(d), c = S.current(d);
@@ -425,7 +435,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
 
       var side = el.dataset.side || (name === "deal-accept-other" ? them : role);
 
-      if (!S.canAct(d, side, role)) return U.toast("Switch roles in Settings to accept as " + d[side].name + ".");
+      if (!S.canAct(d, side, role)) return U.status("Switch roles in Settings to accept as " + d[side].name + ".");
 
       return U.form("Accept version " + p.n, (side === role ? "You are accepting" : "You are recording that " + d[side].name + " accepted") + " these terms. Total " + S.fmt(S.termsTotal(p.terms)) + ".", [], "Accept version " + p.n, function () {
         var r = S.accept(d, side, side !== role); if (!r.ok) return r.msg; persist("Version " + p.n + " accepted.");
@@ -457,9 +467,9 @@ persist("Shipment recorded.");
     }
 
     if (name === "deal-draft") {
-      if (!S.agreed(d)) return U.toast("Drafts open once both parties accept the same version.");
+      if (!S.agreed(d)) return U.status("Drafts open once both parties accept the same version.");
 
-      var L = S.latestDraft(d); if (L && L.status === "pending") return U.toast("Draft " + L.n + " is still waiting for review.");
+      var L = S.latestDraft(d); if (L && L.status === "pending") return U.status("Draft " + L.n + " is still waiting for review.");
 
       return U.form("Submit draft " + (d.drafts.length + 1), "Creator Hub does not host media yet. Add the file name or the link where the business can view it.", [
         { key: "ref", label: "File name or link", type: "text", required: true }, { key: "date", label: "Submitted on", type: "date", value: today, required:
@@ -498,7 +508,7 @@ value: false }
     }
 
     if (name === "deal-invoice") {
-      var ag2 = S.agreed(d); if (!ag2) return U.toast("Invoices open once both parties accept the same version.");
+      var ag2 = S.agreed(d); if (!ag2) return U.status("Invoices open once both parties accept the same version.");
 
       var pf = profile(), mm = S.money(d), hasDeposit = ag2.terms.depositCents && !d.invoices.some(function (i) { return i.kind === "Deposit"; });
 
@@ -591,7 +601,7 @@ persist("Receipt confirmed.");
     }
 
     if (name === "inv-chase" && inv) {
-      var step = chaseStep(inv); if (!step) return U.toast("No reminder is due for this invoice yet.");
+      var step = chaseStep(inv); if (!step) return U.status("No reminder is due for this invoice yet.");
 
       var text = chaseText(d, inv, step);
 
@@ -688,7 +698,7 @@ return [j.id, j.title]; }));
 
       st.deals.unshift(d);
 
-      if (!S.save()) U.toast(S.error); else U.toast("Version 1 sent.");
+      if (!S.save()) return S.error; notice = "Version 1 sent.";
 
       location.hash = dealHref(role, d.id);
     });

@@ -31,6 +31,9 @@
 
   var cover = { title: "" };
 
+  /* One-shot inline confirmation, shown in banner() on the next render. */
+  var notice = "";
+
   var TABS = {
     creator: [["overview", "Overview"], ["applications", "Applications"], ["shortlisted", "Shortlisted"], ["agreed-work", "Agreed Work"],
 ["messages", "Messages"], ["earnings", "Earnings"], ["rights", "Rights"]],
@@ -109,7 +112,7 @@ esc(title) + "</h1>" + (standfirst ? '<p class="ccx-sub">' + esc(standfirst) + "
 
   function crudRemove(list, id) { var i = list.findIndex(function (x) { return x.id === id; }); if (i > -1) list.splice(i, 1); }
 
-  function saveAndRender(msg) { if (!S.save()) U.toast(S.error); else if (msg) U.toast(msg); render(); }
+  function saveAndRender(msg) { if (!S.save()) notice = S.error; else if (msg) notice = msg; render(); }
 
   function jobPostOf(id) { return id ? S.jobPostById(id) : null; }
 
@@ -123,7 +126,9 @@ st().business[k].some(function (x) { return x.sample; }); });
 
     var empty = st().deals.length < 5 && (st().business.jobPosts || []).length < 3;
 
-    var h = '<div class="ccx-banner">' + (S.error ? "<b>" + esc(S.error) + "</b> " : "") + (S.accountId() ? "Saved under your account only. Deal Room has no server yet, so records are not shared with other accounts or devices." : "Sign in to load your Deal Room. Nothing here is shared across accounts.");
+    var n = notice; notice = "";
+
+    var h = '<div class="ccx-banner">' + (n ? "<b>" + esc(n) + "</b> " : "") + (S.error ? "<b>" + esc(S.error) + "</b> " : "") + (S.accountId() ? "Saved under your account only. Deal Room has no server yet, so records are not shared with other accounts or devices." : "Sign in to load your Deal Room. Nothing here is shared across accounts.");
 
     if (hasSample) h += " Sample records are loaded and marked in lists. " + U.btn("Remove sample records", "sample-clear", {}, "small ghost");
 
@@ -1052,7 +1057,7 @@ D.detail(d, role); }
 
       var w = window.open("", "_blank");
 
-      if (!w) { U.toast("Allow pop-ups to print this invoice."); return; }
+      if (!w) { notice = "Allow pop-ups to print this invoice."; render(); return; }
 
       w.document.write(invoiceHTML(el.dataset.inv));
 
@@ -1070,7 +1075,7 @@ D.detail(d, role); }
     if (name === "inv-copy") {
       var f2 = D.findInvoice(el.dataset.inv); if (!f2) return;
 
-      U.copy(D.invoiceText(f2.d, f2.i)).then(function (ok) { U.toast(ok ? "Invoice copied." : "Copy failed in this browser."); });
+      U.copy(D.invoiceText(f2.d, f2.i)).then(function (ok) { notice = ok ? "Invoice copied." : "Copy failed in this browser."; render(); });
 
       return;
     }
