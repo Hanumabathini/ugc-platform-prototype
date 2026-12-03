@@ -615,31 +615,6 @@
       return '<button type="button" class="reaction" data-post="' + esc(p.id) + '" data-kind="' + esc(k) + '" aria-pressed="' + pressed + '">' + esc(k) + ' <span>' + count + '</span></button>';
     }).join('');
   }
-  /* Home side column: real store data only — the first live briefs, unread
-     counts and invitations waiting. It populates the right of the Home
-     column so the page uses its full width (FIX 1), instead of one narrow
-     feed column ending in a dead band. */
-  function feedSideHtml() {
-    var open = [];
-    try {
-      if (window.Market && typeof window.Market.filter === 'function') open = window.Market.filter({}) || [];
-      else open = (window.CAMPAIGNS || []).filter(function (c) { return c && (c.status === 'live' || c.status === 'open'); });
-    } catch (e) { open = []; }
-    var unreadMsg = (window.THREADS || []).reduce(function (n, t) { return n + (Number(t && t.unread) || 0); }, 0);
-    var unreadNotif = (window.NOTIFICATIONS || []).filter(function (n) { return n && !n.read; }).length;
-    var pending = (window.INVITATIONS || []).filter(function (i) { return networkState.ignored.indexOf(i.id) === -1 && networkState.accepted.indexOf(i.id) === -1; }).length;
-    var top = open.slice(0, 3);
-    return '<section class="card" aria-labelledby="feedSideBriefs"><h2 id="feedSideBriefs">Open briefs, ' + open.length + ' live</h2>' +
-      (top.length ? '<ul class="list">' + top.map(function (b) {
-        return '<li><span style="flex:1;min-width:0"><b>' + esc(b.title || '') + '</b><br><span class="small muted">' + esc(b.brand || '') + '</span></span><a class="btn small ghost" href="#/campaigns/' + encodeURIComponent(b.id || '') + '">View</a></li>';
-      }).join('') + '</ul>' : '<p class="small muted">No open briefs right now.</p>') +
-      '<p style="margin:12px 0 0"><a href="#/campaigns">Browse the board</a></p></section>' +
-      '<section class="card" aria-labelledby="feedSideCatch"><h2 id="feedSideCatch">Needs your attention</h2>' +
-      '<div class="stat-row"><span>Unread messages</span><b>' + unreadMsg + '</b></div>' +
-      '<div class="stat-row"><span>Unread notifications</span><b>' + unreadNotif + '</b></div>' +
-      '<div class="stat-row"><span>Invitations waiting</span><b>' + pending + '</b></div>' +
-      '<p style="margin:12px 0 0"><a href="#/notifications">All notifications</a></p></section>';
-  }
   function renderFeed() {
     var posts = visiblePosts();
     var idn = getIdentity();
@@ -679,7 +654,7 @@
         (reported ? '<p class="small muted" style="margin:8px 0 0">You reported this post. Our team reviews reports — the post stays hidden from you either way.</p>' : '') +
         '</article>';
     }).join('');
-    html += '</section></div><aside class="feed-side" aria-label="Today, your profile and open briefs"><div id="today"></div><div id="homeProfile"></div>' + feedSideHtml() + '</aside></div>';
+    html += '</section></div></div>';
     return html;
   }
   function bindFeed(root) {

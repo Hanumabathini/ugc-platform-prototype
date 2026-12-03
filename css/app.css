@@ -591,27 +591,20 @@ textarea:focus-visible { outline: 2px solid var(--deep-ocean); outline-offset: 2
 }
 
 
-/* Home feed (#/feed): hide the shared right rail (Invitations, Manage
-   notifications, Open briefs). Other routes still use it. Drop the reserved
-   rail column so no empty gap; the in-page feed column (Today, profile,
-   briefs) takes that space on wide desktops, and the posts stay a readable
-   width rather than stretching edge to edge. */
+/* Home feed (#/feed): a single centered column (title, composer, sort,
+   posts). Hide the shared right rail and do not render an in-page side
+   column. Other routes still use the rail. Left nav is unchanged.
+   HC-06.01: preserve the approved single-column feed at every breakpoint. */
 .app.app-feed { grid-template-columns: 248px minmax(0, 1fr); }
 .app.app-feed .rail { display: none; }
-.app.app-feed .feed-layout { max-width: 1080px; }
-@media (min-width: 1440px) {
-  .app.app-feed .feed-layout { grid-template-columns: minmax(0, 1fr) 320px; }
-  .app.app-feed .feed-side { display: flex; flex-direction: column; position: sticky; top: 32px; }
-}
+.app.app-feed #view { max-width: 720px; width: 100%; margin-inline: auto; }
+.app.app-feed .feed-layout { grid-template-columns: minmax(0, 1fr); max-width: none; }
 @media (min-width: 1600px) {
   .app.app-feed { grid-template-columns: 280px minmax(0, 1fr); }
 }
 @media (max-width: 1439px) {
   .app.app-feed { grid-template-columns: 232px minmax(0, 1fr); }
-  .app.app-feed .feed-layout { max-width: none; }
 }
 @media (max-width: 1024px) {
   .app.app-feed { grid-template-columns: minmax(0, 1fr); }
-  .app.app-feed .feed-layout { max-width: none; }
-  .app.app-feed .feed-side { position: static; }
 }
