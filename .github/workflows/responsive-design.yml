@@ -10,6 +10,8 @@ on:
       - 'tests/deal-studio.e2e.js'
       - 'tests/report-desk.test.js'
       - 'tests/fixtures/**'
+      - 'js/dashboard.js'
+      - 'tests/dashboard.e2e.js'
       - 'tests/responsive-design.e2e.js'
       - '.github/workflows/responsive-design.yml'
   workflow_dispatch:
@@ -34,6 +36,7 @@ jobs:
           node tests/responsive-design.e2e.js
           node tests/report-desk.test.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
+          node tests/dashboard.e2e.js
       - name: Collect screenshots and test results
         if: always()
         uses: actions/upload-artifact@v4
