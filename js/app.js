@@ -508,6 +508,23 @@
           else { a.textContent = 'Find Deals'; a.setAttribute('href', '#/campaigns'); a.setAttribute('data-route', 'campaigns'); }
         }
       });
+      /* Mobile discovery follows the same role as desktop; it is a route,
+         not an authorization decision. Keep the profile menu synchronized. */
+      var isBusiness = getRole() === 'brand';
+      var dealRoute = isBusiness ? 'brief' : 'campaigns';
+      var dealLabel = isBusiness ? 'Post a Brief' : 'Find Deals';
+      var dealLink = $('#topDealLink');
+      if (dealLink) {
+        dealLink.textContent = dealLabel;
+        dealLink.href = '#/' + dealRoute;
+        if (state.route === dealRoute || (!isBusiness && state.route === 'campaignDetail')) dealLink.setAttribute('aria-current', 'page');
+        else dealLink.removeAttribute('aria-current');
+      }
+      $all('.mobile-menu-nav a').forEach(function (a) {
+        var href = a.getAttribute('href');
+        if (href === '#/brief' || href === '#/campaigns') { a.href = '#/' + dealRoute; a.textContent = dealLabel; }
+        if (href === '#/plans') a.textContent = isBusiness ? 'Business Plans' : 'Creator Plans';
+      });
       $all('.nav a[data-route]').forEach(function (a) {
         var r = a.getAttribute('data-route');
         if (r === state.route || (state.route === 'campaignDetail' && r === 'campaigns')) a.setAttribute('aria-current', 'page');
