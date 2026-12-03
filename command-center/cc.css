@@ -390,3 +390,46 @@ li:nth-child(3))){grid-column:auto}
 .ccx-btn,.ccx-chip,.ccx-queue a{transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.ccx-btn,.ccx-chip,.ccx-queue a{transition:none}}
 html,body{overflow-x:clip}
+/* Deal Room: retain agreement/ledger semantics; adapt the presentation. */
+.ccx, .ccx-page, .ccx-card, .ccx-section, .ccx-block, .ccx-cols > *,
+.ccx-totals > *, .ccx-strip > *, .ccx-band > *, .ccx-post-card, .ccx-dialog,
+.ccx-field, .ccx-list > li > * { min-width: 0; }
+.ccx-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.ccx-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.ccx-strip { grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); }
+.ccx-posts-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.ccx-head, .ccx-q-text, .ccx-fig, .ccx-tile, .ccx-log, .ccx-kv dd,
+.ccx-timeline > li > *, .ccx-ledger dd, .ccx-post-card, .ccx-invoice { overflow-wrap: anywhere; }
+.ccx-list > li { flex-wrap: wrap; }
+.ccx-list > li > span:first-child { min-width: 0; }
+.ccx-review > div { min-width: min(100%, 240px); }
+.ccx-table-wrap { max-width: 100%; overscroll-behavior-inline: contain; }
+.ccx-tabs { scrollbar-width: auto; }
+.ccx-btn { min-height: 40px; max-width: 100%; white-space: normal; text-align: center; }
+.ccx-pill { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.ccx-search { max-width: 100%; min-width: 0; }
+.ccx-card, .ccx-tile { box-shadow: none; }
+.ccx:not(.home) .ccx-page { display: block; } /* maintain reading and tab order */
+.ccx-cols { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1200px) and (max-width: 1439px), (min-width: 1520px) {
+  .ccx-cols { grid-template-columns: minmax(0, 1fr) 280px; }
+}
+@media (max-width: 1024px) {
+  .ccx-btn, .ccx-chip, .ccx-tabs > *, .ccx-search, .ccx-check { min-height: 48px; }
+  .ccx-field input, .ccx-field select, .ccx-field textarea, .ccx-search { font-size: 16px; }
+  .ccx-field input, .ccx-field select { min-height: 48px; }
+}
+@media (max-width: 760px) {
+  .ccx-page { padding: 16px 0 24px; }
+  .ccx-card { padding: 16px; }
+  .ccx-terms > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ccx-totals, .ccx-band { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ccx-fig-value { font-size: 20px; }
+  .ccx-q-meta { white-space: normal; overflow-wrap: anywhere; }
+  .ccx-dialog { padding: 20px 16px; }
+  .ccx-modal { padding: calc(16px + env(safe-area-inset-top, 0px)) 12px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .ccx-field.half { flex-basis: 100%; min-width: 0; }
+  .ccx-invoice header { flex-wrap: wrap; }
+  .ccx-invoice header dl { min-width: 0; }
+  .ccx-btn.small { text-align: center; }
+}
