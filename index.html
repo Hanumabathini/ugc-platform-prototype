@@ -659,18 +659,19 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
    type kicker and a serif hook line, then the body, full-bleed photos and a quiet action row. */
 #feed .hf{max-width:640px;margin:0 auto;width:100%}
 .hf-head{padding:6px 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line2)}
-.hf-head h1{font-size:38px;line-height:1.1;letter-spacing:-.015em;margin:2px 0 10px;max-width:560px}
-.hf-stand{font-size:16px;line-height:1.55;color:var(--muted);margin:0;max-width:560px}
+.hf-head h1{font-size:38px;line-height:1.1;letter-spacing:-.015em;margin:2px 0 10px;text-wrap:balance}
+.hf-stand{font-size:16px;line-height:1.55;color:var(--muted);margin:0;max-width:600px}
 #feed #homeProfile:not(:empty){margin-bottom:14px}
 .hf-compose{padding:14px 16px;margin-bottom:22px}
 .hf-compose-row{display:flex;gap:12px;align-items:center}
 .hf-start{flex:1;min-width:0;text-align:left;background:var(--bg-soft);border:1px solid var(--line);border-radius:999px;padding:12px 18px;font-size:14.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hf-start:hover{border-color:var(--accent);background:var(--cloud-white)}
-.hf-compose-acts{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 0 56px}
+.hf-compose-acts{display:flex;flex-wrap:wrap;gap:2px;margin:10px 0 0 -8px}
 #hfComposeKinds{display:contents}
-.hf-act{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+.hf-act{display:inline-flex;align-items:center;gap:6px;padding:7px 8px;white-space:nowrap;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--ink2)}
 .hf-act:hover{background:var(--accent-wash);color:var(--accent-deep)}
 .hf-act svg{width:17px;height:17px;fill:var(--accent)}
+.hf-photo{flex-shrink:0;padding:10px 10px}
 .hf-bar{display:flex;align-items:flex-end;gap:12px;border-bottom:1px solid var(--line2)}
 .hf-tabs{display:flex;gap:22px}
 #feed .ftab{background:none;border:0;border-radius:0;padding:10px 0;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--muted);font-size:14.5px;font-weight:600}
@@ -678,6 +679,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 #feed .ftab:hover{color:var(--ink)}
 #feed .sortby{margin-left:auto;padding-bottom:11px}
 .hf-topics{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.hf-topic{white-space:nowrap;flex-shrink:0}
 .hf-topic{padding:6px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--cloud-white);font-size:13px;font-weight:600;color:var(--ink2)}
 .hf-topic:hover{border-color:var(--accent)}
 .hf-topic.on{background:var(--deep-ocean);border-color:var(--deep-ocean);color:var(--cloud-white)}
@@ -724,7 +726,17 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 #feed .comments{border-top:1px solid var(--line)}
 #feed .recblock{padding:18px 20px 10px}
 #feed .recblock h3{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:600;margin:0 0 4px}
+@media(min-width:1440px){#feed .hf{max-width:700px}.hf-head h1{font-size:44px}.hf-stand{font-size:17px}#feed .pbody{font-size:16px}.hf-hook{font-size:23px}}
 @media(max-width:760px){.hf-head h1{font-size:31px}}
+@media(max-width:680px){
+ .hf-topics,.hf-compose-acts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .hf-topics{margin-left:-14px;margin-right:-14px;padding:0 14px 4px}
+ .hf-topics::-webkit-scrollbar,.hf-compose-acts::-webkit-scrollbar{display:none}
+ .hf-compose-acts{margin-right:-16px;padding-right:16px}
+ .hf-act{flex-shrink:0}
+}
+@media(max-width:420px){.hf-photo span{display:none}}
+@media(max-width:360px){.hf-compose-row>.avatar{display:none}}
 @media(max-width:560px){
  .hf-head h1{font-size:28px}
  .hf-stand{font-size:15px}
@@ -732,7 +744,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
  #feed .pmedia,#feed .post-photos{margin-left:-14px;margin-right:-14px}
  #feed .pmedia img{max-height:480px}
  .hf-hook{font-size:19px}
- .hf-compose-acts{margin-left:0}
+ .hf-compose-acts{margin-left:-8px}
  .hf-start{white-space:normal;border-radius:16px;padding:10px 14px}
  #feed .actbtn{flex-direction:column;gap:2px;font-size:12px;padding:8px 2px}
  #feed .recblock{padding:16px 14px 8px}
@@ -1098,10 +1110,10 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
    <div class="hf-compose-row">
     <span class="avatar" style="width:44px;height:44px;background:var(--aqua-600);font-size:15px">YO</span>
     <button class="hf-start" onclick="openComposer()" id="hfPrompt">What are you making, learning or celebrating?</button>
+    <button class="hf-act hf-photo" aria-label="Add photos" title="Add photos" onclick="openPhotoComposer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 10.5A1.5 1.5 0 1 1 10 9a1.5 1.5 0 0 1-1.5 1.5zM5 18l3.5-5 2.5 3 3.5-5L19 18H5z"/></svg><span>Photo</span></button>
    </div>
    <div class="hf-compose-acts">
     <span id="hfComposeKinds"></span>
-    <button class="hf-act" onclick="openPhotoComposer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 10.5A1.5 1.5 0 1 1 10 9a1.5 1.5 0 0 1-1.5 1.5zM5 18l3.5-5 2.5 3 3.5-5L19 18H5z"/></svg>Add photos</button>
    </div>
   </div>
 
@@ -1659,7 +1671,7 @@ const REC_PEOPLE=[
 let recFollowing={},recExpanded=false;
 let feedTab='foryou',feedSort='top',feedKind='';
 const POST_KINDS={story:'Behind the work',lesson:'Lesson',milestone:'Milestone',ask:'Ask the community',together:'Made together'};
-const KIND_FILTERS=[['','Everything'],['story','Behind the work'],['lesson','Lessons'],['milestone','Milestones'],['ask','Questions'],['together','Made together']];
+const KIND_FILTERS=[['','All'],['story','Behind the work'],['lesson','Lessons'],['milestone','Milestones'],['ask','Questions'],['together','Made together']];
 function composeKinds(){return role==='creator'?['story','lesson','milestone','ask']:['together','lesson','ask']}
 function renderHomeChrome(){const creator=role==='creator';
  const stand=document.getElementById('hfStand');if(stand)stand.textContent=creator?'The life behind the content: what people are making, what they learned, the milestones they hit and the questions they are still working out. Brands are here too, as members, not billboards.':'Your brand is a member here, not an advertiser. Share the people, places and stories behind your collaborations, and let the creators and customers who make them real take the spotlight.';
@@ -1720,7 +1732,7 @@ function renderPosts(){
  if(feedKind)list=list.filter(p=>p.kind===feedKind);
  if(feedSort==='top')list=list.slice().sort((a,b)=>b.reactions-a.reactions);
  const el=document.getElementById('postList');
- if(!list.length){el.innerHTML='<div class="card" style="padding:20px;text-align:center" ><b>Nothing here yet</b><p class="muted small">'+(feedKind?'Nothing like this in this view yet. Choose “Everything”, or be the first to share one.':'Follow creators and brands to fill your Network feed, or switch to “For you”.')+'</p></div>';return}
+ if(!list.length){el.innerHTML='<div class="card" style="padding:20px;text-align:center" ><b>Nothing here yet</b><p class="muted small">'+(feedKind?'Nothing like this in this view yet. Choose “All”, or be the first to share one.':'Follow creators and brands to fill your Network feed, or switch to “For you”.')+'</p></div>';return}
  let h='';list.forEach((p,i)=>{h+=postHTML(p);if(i===1&&!feedKind)h+=recHTML()});
  el.innerHTML=h;
 }
