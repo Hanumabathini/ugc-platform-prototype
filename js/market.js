@@ -489,13 +489,13 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
     st.sampleApplications.forEach(function (a) { a.status = "applied"; a.shortlisted = false; a.dealId = ""; });
   }
 
-  /* ---------- business pricing: first brief free, then Single Campaign ---------- */
+  /* ---------- business pricing: Founding Cohort (first N hires free) ---------- */
 
   var BRIEFS_CREATED_KEY = "creatorhub.business.briefsCreated";
 
-  /* Per-account key for the published-brief count (first brief free). The old
-     device-wide key is adopted once, then removed, so one account's free brief
-     is never spent by another account on the same device. */
+  /* Per-account key for the published-brief count. The old device-wide key
+     is adopted once, then removed, so one account's count is never spent by
+     another account on the same device. */
   function briefsCreatedKey() {
     var uid = currentUserId();
     return uid ? "creatorhub.business." + uid + ".briefsCreated" : BRIEFS_CREATED_KEY;
@@ -528,16 +528,19 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
   }
 
   /* Pricing for the NEXT brief. No payment is processed anywhere: this only
-     states the price. First brief $0; after that Single Campaign $149 US /
-     ₹1,999 India. */
+     states the Phase 1 Founding Cohort line. Prefer Plans.nextBriefLine when
+     the plan module is loaded (it tracks hires, not briefs posted). */
   function nextBriefPricing() {
-    var n = briefsCreatedCount();
-    return {
-      count: n, free: n === 0, priceUSD: 149, priceINR: 1999,
-      line: n === 0
-        ? "Your first brief is free. No payment is taken."
-        : "Single Campaign — $149 (US) / ₹1,999 (India) for this brief. No payment is taken here."
-    };
+    try {
+      if (root.Plans && typeof root.Plans.nextBriefLine === "function") {
+        var line = root.Plans.nextBriefLine();
+        if (line) {
+          var p = root.Plans.getPlan();
+          return { count: p.hires || 0, free: !!p.foundingHiresRemaining, line: line };
+        }
+      }
+    } catch (e) {}
+    return { count: 0, free: true, line: "Founding Cohort — your first 5 hires are free. No payment is taken." };
   }
 
   /* ---------- briefs ---------- */
@@ -808,6 +811,12 @@ b.ccId || "", origin: "application" });
      version on their existing deal (or an acceptance when the terms are the same); for anyone
      else it starts a new deal record with version 1 proposed by the business. */
   function sendOffer(appId, o) {
+
+    try {
+      if (root.Plans && typeof root.Plans.canHire === "function" && !root.Plans.canHire()) {
+        return { ok: false, msg: (root.Plans.hireBlockReason && root.Plans.hireBlockReason()) || "The Founding Cohort hire cap has been reached." };
+      }
+    } catch (e) {}
 
     var a = m().applications.filter(function (x) { return x.id === appId; })[0];
 

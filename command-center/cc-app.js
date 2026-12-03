@@ -614,7 +614,7 @@ esc(initials(r.d.creator.name)) + '</span><div><p class="ccx-muted">' + esc(U.da
 
     h += "</section>";
 
-    h += '<p class="ccx-muted">Pricing: your first brief is free. After that, a Single Campaign is $149 US / ₹1,999 India. Creators always use Deal Room free.</p>';
+    h += '<p class="ccx-muted">Pricing: Founding Cohort — your first 5 hires are free. Creators always use Deal Room free.</p>';
 
     var ren = list.map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.r.end && x.r.daysLeft <= 60 && x.r.daysLeft >=
 -30; }).sort(function (a, c) { return a.r.end < c.r.end ? -1 : 1; });
@@ -658,7 +658,7 @@ U.rel(x.r.end) : "Ends " + U.date(x.r.end).replace(/, \d{4}$/, "")) + "</dd></di
 
     h += U.filterBar("status", [["all", "All"], ["Open", "Open"], ["Closed", "Closed"]], f);
 
-    h += list.length ? '<div class="ccx-posts-grid">' + list.map(jobPostCard).join("") + "</div>" : '<p class="ccx-empty">No job posts yet. Your first brief is free; after that, a Single Campaign is $149 US / ₹1,999 India.</p>';
+    h += list.length ? '<div class="ccx-posts-grid">' + list.map(jobPostCard).join("") + "</div>" : '<p class="ccx-empty">No job posts yet. Founding Cohort — your first 5 hires are free.</p>';
 
     return h;
   }
@@ -694,7 +694,7 @@ j.id }, "ghost") + U.btn("New offer for this job", "new-deal", {}, ""), { byline
 
     j = j || { title: "", brief: "", deliverables: "", feeCents: 0, deadline: "", status: "Open" };
 
-    U.form(isNew ? "New job post" : "Edit job post", "Your first brief is free. After that, a Single Campaign is $149 US / ₹1,999 India.", [
+    U.form(isNew ? "New job post" : "Edit job post", "Founding Cohort — your first 5 hires are free.", [
       { key: "title", label: "Job title", type: "text", value: j.title, required: true },
       { key: "brief", label: "Brief", type: "textarea", value: j.brief, required: true, help: "What should the creator make, for whom, and to what standard?" },
       { key: "deliverables", label: "Deliverables", type: "text", value: j.deliverables, help: "For example: 1 video, 30 seconds, vertical." },

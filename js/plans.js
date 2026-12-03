@@ -2,75 +2,57 @@
    THE single plan source. Every surface that gates, prices or displays a
    plan reads it from here — never from a second copy of the tier map.
 
-   Tier / feature map (strategy report, Deliverable 3 product spec +
-   Deliverable 4 pricing, Dec 3 2026 — prices are test hypotheses):
-   - Creators (founder decision, 2026-12-03, overrides the strategy report):
-     Creator Free = community (profile, feed, network, messages, browse briefs).
-     Creator Pro = brand work (applying, offers, handshakes, deal tools, saved
-     searches, insights). Proposed $19–29/mo, not final. Verification and
-     search ranking are never paid.
-   - Businesses: free first brief → Single Campaign $149 US / ₹1,999 India
-     (ONE active brief) → Agency Seat $249 US / ₹9,999 India (multiple
-     active briefs + advanced talent search + saved shortlists + shared
-     seats). NO paywall is shown before the first hire — the conversion
-     moment is after the free brief converts to a hire.
-   - Billing screen: current plan, free-brief status, upgrade to Single
-     Campaign / Agency Seat, invoices, cancel.
+   Phase 1 follows the strategy case study (not a later override):
+   - Creators are 100% free to create portfolio profiles, apply to briefs,
+     and complete Digital Handshakes. There is no daily apply cap and no
+     Creator Pro gate on applying or handshakes.
+   - Businesses join a Founding Cohort: the first FOUNDING_COHORT_HIRE_CAP
+     hires (completed Digital Handshakes) are free. That cap is the only
+     Phase 1 limit; it replaces "first brief free, then $149".
+   - Phase 2 (month 4+) Creator Premium and Business/Agency workspace
+     subscriptions are described as coming later. Nothing is for sale in
+     this prototype. No checkout, no upgrade buttons, no paywall CTAs.
 
    Honesty rules (no fake checkout — Stripe is not wired):
-   - An upgrade records the plan change locally and says so in plain copy:
-     billing is wired at conversion; no payment is taken here.
-   - Creator Pro has no buy button: "Preview Creator Pro" records a local
-     preview with honest copy, never a purchase.
-   - A locked feature always shows a CLEAR upgrade path to the Plans page —
-     never a dead end, never a fake button, never "Payment setup is
-     unavailable" (that string does not exist anywhere in the rebuild).
+   - Locked Phase 2 features point at Plans with "coming later" copy —
+     never a dead end, never a buy button, never a fake charge.
    - No escrow, no payments, no transaction commission, no payout
      processing; direct pay only.
 
-   Storage: one per-account document, namespaced by Supabase user id — the
-   same scheme as every other per-user store:
+   Storage: one per-account document, namespaced by Supabase user id —
      creatorhub.u.<uid>.plan.v1
-   ('anon' when nobody is signed in). Defaults: creator Free; business
-   free-first-brief, driven by the existing briefsCreatedCount. */
+   ('anon' when nobody is signed in). */
 
 (function (root) {
   'use strict';
 
-  var FREE_APPLICATIONS_PER_DAY = 5; /* Strategy §3f spam rule: max 5
-    applications per day per creator in the pilot. Free is limited; Pro is
-    unlimited. */
-  var AGENCY_ACTIVE_BRIEF_CAP = 10; /* "Multiple active briefs" — a sanity
-    cap, shown as "multiple", not as a number, in UI copy. */
+  /* Single configurable cap: first N completed Digital Handshakes are
+     free for a business in the Founding Cohort. */
+  var FOUNDING_COHORT_HIRE_CAP = 5;
 
   var PLANS = {
     creator: {
       free: {
-        id: 'free', name: 'Creator Free', price: 'Free',
-        blurb: 'Your place in the community: profile, feed, network and messages. Browse every open brief.',
-        features: ['Public profile with portfolio', 'Home feed, Network and Messages', 'Browse every open brief', 'Rate calculator']
+        id: 'free', name: 'Creator', price: 'Free',
+        blurb: 'Create a portfolio, apply to briefs and complete Digital Handshakes — 100% free in Phase 1.',
+        features: ['Public profile with portfolio', 'Apply to every open brief', 'Digital Handshake and private deal rooms', 'Direct pay from brands, 0% commission']
       },
-      pro: {
-        id: 'pro', name: 'Creator Pro', price: '$19–29 a month',
-        blurb: 'Proposed price, not final. Where brand work happens: apply to briefs, agree terms and get paid.',
-        features: ['Apply to briefs and receive offers', 'Digital Handshake agreements', 'Deals, usage ledger and payment tracking', 'Saved searches and alerts', 'Profile insights (when traffic makes them meaningful)']
+      premium: {
+        id: 'premium', name: 'Creator Premium', price: 'Coming later (month 4+)',
+        blurb: 'A job-seeker upgrade. Nothing is for sale in Phase 1.',
+        features: ['Profile view analytics (which brands viewed your portfolio)', 'Priority application placement', 'Direct pitch credits for unposted briefs', 'Automated usage-rights expiry alerts']
       }
     },
     business: {
-      free: {
-        id: 'free', name: 'Free first brief', price: 'Free',
-        blurb: 'Your first paid brief costs nothing. Post it, review applicants, send an offer — the full hiring flow, free.',
-        features: ['1 brief, ever, free', 'Unlimited applications on it', 'Digital Handshake on every deal', 'Usage-rights ledger included']
+      founding: {
+        id: 'founding', name: 'Founding Cohort', price: 'Free — first 5 hires',
+        blurb: 'Post structured briefs, shortlist creators and complete Digital Handshakes. Your first 5 hires are free.',
+        features: ['Post structured briefs', 'Review applicants and send offers', 'Digital Handshake on every deal', 'First 5 hires free', '0% commission — you pay creators directly']
       },
-      single: {
-        id: 'single', name: 'Single Campaign', price: '$149 US / ₹1,999 India',
-        blurb: 'For your next brief after the free one. One campaign, one fixed price, no commission on what you pay the creator.',
-        features: ['1 active brief at a time', 'Unlimited applications', 'Side-by-side creator comparison', 'Usage-rights ledger included']
-      },
-      agency: {
-        id: 'agency', name: 'Agency Seat', price: '$249 US / ₹9,999 India',
-        blurb: 'For teams hiring across several briefs at once. Multiple active briefs, advanced talent search, saved shortlists and shared seats.',
-        features: ['Multiple active briefs', 'Advanced talent search', 'Saved shortlists', 'Shared hiring seats', 'Everything in Single Campaign']
+      workspace: {
+        id: 'workspace', name: 'Business & Agency workspace', price: 'Coming later (month 4+)',
+        blurb: 'A hiring-team upgrade. Nothing is for sale in Phase 1.',
+        features: ['Unlimited active briefs', 'Advanced cross-border and format search filters', 'Multi-seat team permissions (Hiring Owner, Reviewer, Final Approver)', 'Client-ready shortlist exports', 'Exclusivity tracking']
       }
     }
   };
@@ -128,13 +110,15 @@
     } catch (e) { return 0; }
   }
   function hiresCount() {
-    /* A hire = a deal with terms accepted by both sides. Counted from the
-       shared Deal Room record for this account only. */
+    /* A hire = a deal with terms accepted by both sides, for this account
+       only. Sample / seeded records do not count toward the Founding Cohort cap. */
     try {
       if (!root.CCStore || !root.CCStore.state) return 0;
-      var deals = root.CCStore.state.deals || [];
+      var side = role() === 'brand' ? 'business' : 'creator';
+      var deals = (typeof root.CCStore.dealsFor === 'function') ? root.CCStore.dealsFor(side) : (root.CCStore.state.deals || []);
       var n = 0;
       deals.forEach(function (d) {
+        if (!d || d.sample) return;
         try { if (root.CCStore.agreed && root.CCStore.agreed(d)) n++; } catch (e) {}
       });
       return n;
@@ -148,78 +132,88 @@
     } catch (e) { return 0; }
   }
 
+
   /* ---------------- the plan ---------------- */
+  function foundingCap() { return FOUNDING_COHORT_HIRE_CAP; }
+  function foundingRemaining(hires) { return Math.max(0, FOUNDING_COHORT_HIRE_CAP - (hires || 0)); }
+
   function getPlan() {
     var doc = readDoc();
     var rk = roleKey();
-    var tier = doc[rk + 'Tier'] || 'free';
-    if (rk === 'creator' && tier !== 'free' && tier !== 'pro') tier = 'free';
-    if (rk === 'business' && ['free', 'single', 'agency'].indexOf(tier) === -1) tier = 'free';
-    var created = briefsCreatedCount();
-    var freeUsed = created > 0;
+    var hires = hiresCount();
+    var remaining = rk === 'business' ? foundingRemaining(hires) : null;
+    var tier = rk === 'business' ? 'founding' : 'free';
     var out = {
       role: rk,
       tier: tier,
-      plan: PLANS[rk][tier],
-      freeBriefUsed: freeUsed,
-      freeBriefAvailable: !freeUsed,
-      briefsPosted: created,
+      phase: 1,
+      plan: PLANS[rk][tier === 'founding' ? 'founding' : 'free'],
+      briefsPosted: briefsCreatedCount(),
       activeBriefs: rk === 'business' ? activeBriefsCount() : 0,
-      hires: hiresCount(),
+      hires: hires,
+      foundingHireCap: FOUNDING_COHORT_HIRE_CAP,
+      foundingHiresRemaining: remaining,
       applicationsToday: rk === 'creator' ? applicationsToday() : 0,
-      /* meghana, 2026-12-03: Creator Free is the community; applying is Creator Pro. */
-      applicationsRemaining: rk === 'creator' ? (tier === 'pro' ? Infinity : 0) : Infinity,
+      applicationsRemaining: Infinity,
       proWaitlist: !!doc.proWaitlist,
       proWaitlistedAt: doc.proWaitlistedAt || null,
       seats: Array.isArray(doc.seats) ? doc.seats : [],
-      upgradedAt: doc[rk + 'UpgradedAt'] || null
+      upgradedAt: null
     };
     out.canPostBrief = canPostBrief(out);
+    out.canHire = canHire(out);
     out.postBriefBlock = postBriefBlockReason(out);
+    out.hireBlock = hireBlockReason(out);
     return out;
   }
 
   function canPostBrief(plan) {
     plan = plan || getPlan();
     if (plan.role !== 'business') return true;
-    if (plan.tier === 'agency') return plan.activeBriefs < AGENCY_ACTIVE_BRIEF_CAP;
-    if (plan.tier === 'single') return plan.activeBriefs < 1;
-    return plan.briefsPosted < 1; /* free: the one free first brief, ever */
+    return (plan.hires || 0) < FOUNDING_COHORT_HIRE_CAP;
+  }
+  function canHire(plan) {
+    plan = plan || getPlan();
+    if (plan.role !== 'business') return true;
+    return (plan.hires || 0) < FOUNDING_COHORT_HIRE_CAP;
+  }
+  function cohortCapMessage() {
+    return 'The Founding Cohort includes your first ' + FOUNDING_COHORT_HIRE_CAP +
+      ' hires. A Business & Agency workspace subscription is coming later (month 4+) and is not for sale yet.';
   }
   function postBriefBlockReason(plan) {
     plan = plan || getPlan();
     if (plan.role !== 'business' || canPostBrief(plan)) return null;
-    if (plan.tier === 'free') return 'Your free first brief has been used. Upgrade to Single Campaign ($149 US / ₹1,999 India) for your next brief — or Agency Seat ($249 US / ₹9,999 India) for several at once. See Plans.';
-    if (plan.tier === 'single') return 'Single Campaign covers 1 active brief at a time. Close or finish your open brief, or upgrade to Agency Seat ($249 US / ₹9,999 India) for multiple active briefs. See Plans.';
-    return 'Agency Seat covers multiple active briefs. Finish or close one to post another. See Plans.';
+    return cohortCapMessage();
+  }
+  function hireBlockReason(plan) {
+    plan = plan || getPlan();
+    if (plan.role !== 'business' || canHire(plan)) return null;
+    return cohortCapMessage();
   }
   function nextBriefLine() {
     var p = getPlan();
     if (p.role !== 'business') return '';
-    if (p.tier === 'agency') return 'Agency Seat — multiple active briefs. No payment is taken here.';
-    if (p.tier === 'single') return 'Single Campaign — $149 (US) / ₹1,999 (India) for this brief. No payment is taken here.';
-    return p.freeBriefAvailable
-      ? 'Your first brief is free. No payment is taken.'
-      : 'Your free first brief has been used — the next brief is a Single Campaign ($149 US / ₹1,999 India). No payment is taken here.';
+    if (!canPostBrief(p)) return cohortCapMessage();
+    var used = p.hires;
+    var left = p.foundingHiresRemaining;
+    return 'Founding Cohort — your first ' + FOUNDING_COHORT_HIRE_CAP + ' hires are free. ' +
+      used + ' of ' + FOUNDING_COHORT_HIRE_CAP + ' used, ' + left + ' remaining. No payment is taken.';
   }
 
   /* ---------------- gates ---------------- */
-  function canApply() {
-    var p = getPlan();
-    if (p.role !== 'creator') return true;
-    return p.tier === 'pro';
-  }
-  function applyBlockReason() {
-    var p = getPlan();
-    if (canApply()) return null;
-    return 'Applying to brand deals is part of Creator Pro. Creator Free is your place in the community; Creator Pro is where brand work happens. Billing is not live yet, so turning Pro on is a preview on this device and nothing is charged.';
-  }
-  function canAdvancedSearch() { var p = getPlan(); return p.role === 'business' && p.tier === 'agency'; }
-  function canSavedSearches() { var p = getPlan(); return p.role === 'creator' && p.tier === 'pro'; }
-  function canInsights() { var p = getPlan(); return p.role === 'creator' && p.tier === 'pro'; }
-  function canSharedSeats() { var p = getPlan(); return p.role === 'business' && p.tier === 'agency'; }
+  /* Phase 1: creators apply and complete Digital Handshakes with no paywall
+     and no daily cap. These functions stay on the public API so callers
+     keep working; they never block a creator. */
+  function canApply() { return true; }
+  function applyBlockReason() { return null; }
+  /* Phase 2 features — visible as "coming later", not for sale, not unlockable. */
+  function canAdvancedSearch() { return false; }
+  function canSavedSearches() { return false; }
+  function canInsights() { return false; }
+  function canSharedSeats() { return false; }
 
-  /* ---------------- saved searches (Creator Pro) ---------------- */
+  /* ---------------- saved searches (Phase 2 — stored, not sold) ---------------- */
   function savedSearches() {
     var doc = readDoc();
     return Array.isArray(doc.savedSearches) ? doc.savedSearches : [];
@@ -238,7 +232,7 @@
     writeDoc(doc);
   }
 
-  /* ---------------- shared seats (Agency Seat) ---------------- */
+  /* ---------------- shared seats (Phase 2 — stored, not sold) ---------------- */
   function addSeat(name, email) {
     var doc = readDoc();
     doc.seats = Array.isArray(doc.seats) ? doc.seats : [];
@@ -252,9 +246,9 @@
     writeDoc(doc);
   }
 
-  /* ---------------- plan changes (honest: recorded locally, no payment taken) ---------------- */
+  /* ---------------- plan changes (kept for stored docs; Phase 1 UI never sells a plan) ---------------- */
   function upgradeBusiness(tier) {
-    if (tier !== 'single' && tier !== 'agency') return { ok: false, msg: 'Choose Single Campaign or Agency Seat.' };
+    if (tier !== 'single' && tier !== 'agency') return { ok: false, msg: 'Phase 2 workspace plans are not for sale yet.' };
     var doc = readDoc();
     doc.businessTier = tier;
     doc.businessUpgradedAt = todayStr();
@@ -262,15 +256,14 @@
     return { ok: true, plan: getPlan() };
   }
   function cancelBusiness() {
-    /* Back to the free tier. The free first brief stays used if it was
-       used — cancelling never re-grants a free brief. */
+    /* Back to the Founding Cohort record. Completing this never re-grants hires. */
     var doc = readDoc();
     doc.businessTier = 'free';
     doc.businessUpgradedAt = null;
     writeDoc(doc);
     return { ok: true, plan: getPlan() };
   }
-  /* Creator Pro preview: recorded locally with honest copy. No payment is taken. */
+  /* Legacy preview helpers: Phase 1 does not offer Creator Premium for sale. */
   function upgradeCreator() {
     var doc = readDoc();
     doc.creatorTier = 'pro';
@@ -307,11 +300,13 @@
 
   root.Plans = {
     PLANS: PLANS,
-    FREE_APPLICATIONS_PER_DAY: FREE_APPLICATIONS_PER_DAY,
+    FOUNDING_COHORT_HIRE_CAP: FOUNDING_COHORT_HIRE_CAP,
     getPlan: getPlan,
     currentRole: role,
     canPostBrief: canPostBrief,
+    canHire: canHire,
     postBriefBlockReason: postBriefBlockReason,
+    hireBlockReason: hireBlockReason,
     nextBriefLine: nextBriefLine,
     canApply: canApply,
     applyBlockReason: applyBlockReason,

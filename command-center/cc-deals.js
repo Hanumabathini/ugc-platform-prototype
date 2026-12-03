@@ -629,14 +629,33 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
 
   function persist(msg) { if (!S.save()) notice = S.error; else if (msg) notice = msg; try { root.CH_dealRoomStatus = notice; } catch (e) {} if (typeof root.CH_route === "function") { try { root.CH_route(true); } catch (e) {} } else if (root.CC && typeof root.CC.refresh === "function") root.CC.refresh(); }
 
+  /* Starting a new hire (version 1) is blocked once the Founding Cohort
+     cap is reached. In-flight agreements that already have a version may
+     still be revised and completed. */
+  function foundingHireBlocked(role, inFlight) {
+    if (role !== "business" || inFlight) return null;
+    try {
+      if (root.Plans && typeof root.Plans.canHire === "function" && !root.Plans.canHire()) {
+        return (root.Plans.hireBlockReason && root.Plans.hireBlockReason()) || "The Founding Cohort hire cap has been reached.";
+      }
+    } catch (e) {}
+    return null;
+  }
+
   function proposeForm(d, role, base, title) {
     var a = S.agreed(d), c = S.current(d);
+
+    var cap = foundingHireBlocked(role, !!c);
+    if (cap) { if (typeof U.status === "function") U.status(cap); return; }
 
     var t = base || (c ? c.terms : emptyTerms());
 
     U.form(title || (c ? "Propose changes" : "Send terms"), c ? "Any change creates a new version. The other party must accept it; the accepted version stays binding until then." : "Version 1 of the Digital Handshake. You accept it by sending it.", termFields(t), "Send version " + (d.versions.length + 1), function
 (v) {
       var terms = pickTerms(v), err = checkTerms(terms); if (err) return err;
+
+      var cap2 = foundingHireBlocked(role, !!c);
+      if (cap2) return cap2;
 
       var side = role, onBehalf = false;
 
@@ -898,6 +917,9 @@ type: "textarea", required: true }], name === "deal-cancel" ? "Cancel collaborat
   function newDealForm(role, prefill) {
     prefill = prefill || {};
 
+    var newHireBlock = foundingHireBlocked(role, false);
+    if (newHireBlock) { if (typeof U.status === "function") U.status(newHireBlock); return; }
+
     var st = S.state, fields = [];
 
     if (role === "creator") {
@@ -959,6 +981,8 @@ return [j.id, j.title]; }));
       }
 
       if (o.shippingRequired && !o.shipBy) return "Enter the date the product will ship by.";
+
+      var cap3 = foundingHireBlocked(role, false); if (cap3) return cap3;
 
       var d = S.newDeal(o); if (prefill.link) Object.assign(d, prefill.link); S.propose(d, terms, role, false);
 

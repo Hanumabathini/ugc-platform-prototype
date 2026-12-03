@@ -17,19 +17,22 @@ the **Digital Handshake** — the core trust mechanic — is signed by both side
 - **No escrow, no payout processing, no transaction commission.** Businesses pay creators
   directly, on the terms accepted in the Digital Handshake. Creator Hub records what was agreed
   and what was reported paid — it never holds money.
-- **Creators free at launch.** Creators join, build a profile, and apply to briefs free — up to 5 applications a day.
-  Creator Pro ($29 US / ₹999/mo) is a month-4+ test, gated on proven hires, and is not for sale at launch.
+- **Creators free in Phase 1.** Creators join, build a profile, apply to briefs, and complete
+  Digital Handshakes 100% free. There is no daily apply cap and no paywall on applying or handshakes.
+  Creator Premium is coming later (month 4+) and is not for sale yet.
 
 ## Pricing
 
+Phase 1 follows the strategy case study. Nothing is for sale in this prototype.
+
 | Plan | Price |
 | --- | --- |
-| First business brief | Free |
-| Single Campaign | $149 US / ₹1,999 India |
-| Agency Seat | $249 US / ₹9,999 India |
-| Creator Pro | $29 US / ₹999/mo — month-4+ test, gated on proven hires |
+| Creator | Free — profile, apply, Digital Handshake |
+| Founding Cohort (businesses) | Free — first 5 hires (configurable in `js/plans.js` as `FOUNDING_COHORT_HIRE_CAP`) |
+| Creator Premium | Coming later (month 4+) — not for sale |
+| Business & Agency workspace | Coming later (month 4+) — not for sale |
 
-One paid side at launch: businesses only. No payments are wired up in the prototype.
+No payments are wired up in the prototype. Businesses pay creators directly; Creator Hub takes no commission.
 
 ## Surfaces
 
@@ -134,7 +137,7 @@ page or component.
 | Data | `localStorage` demo data, per browser | Supabase backend |
 | Auth | Real Supabase Auth (PKCE) | Same — already real |
 | Payments | None — direct pay only, nothing wired up | Direct pay only; no escrow, no payout processing, no commission |
-| Pricing enforcement | Copy only | Billing for Single Campaign ($149 / ₹1,999) after the free first brief |
+| Pricing enforcement | Founding Cohort hire cap (first 5 hires free); creators uncapped and free | Phase 2 subscriptions, not for sale yet |
 | Admin console | UI surface | Real roles, permissions, moderation, audit log |
 
 ## Tests

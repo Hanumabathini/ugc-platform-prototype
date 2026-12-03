@@ -8,10 +8,9 @@
    Scope: the search and filters here cover open briefs ONLY. Feed search is the shell's
    job; nothing on this surface reads or writes feed results.
 
-   Applying to a brief is free for creators — and plan-gated: Free allows
-   5 applications a day (strategy §3f spam rule), Creator Pro is unlimited.
-   Saved searches and alerts are a Creator Pro feature: Free sees the lock
-   with the upgrade path to Plans, never a dead end. See js/plans.js.
+   Applying to a brief is free for creators in Phase 1 — no daily cap, no
+   Creator Pro gate. Saved searches and alerts are a Phase 2 Creator Premium
+   feature, described as coming later and not for sale. See js/plans.js.
 
    Role switching lives in Settings only: this surface never flips the role
    itself. A business viewer who wants to apply is pointed at Settings. */
@@ -163,27 +162,13 @@
         '<div class="fd-apply-actions">' + (d ? '<a class="btn" href="' + root.CCDeals.dealHref("creator", d.id) + '">Open the deal</a><button type="button" class="btn ghost" data-msg-deal="' + h(d.id) + '">Message ' + h(b.brand) + "</button>" : "") +
         (d && S.agreed(d) ? "" : '<button type="button" class="btn ghost" data-withdraw="' + h(mine.id) + '">Withdraw</button>') + "</div></div>";
     }
-    /* Plan gate (meghana, 2026-12-03): applying is part of Creator Pro. On Free
-       the form is replaced by the upgrade path — never a dead end, never a fake button. */
-    try {
-      if (root.Plans && typeof root.Plans.canApply === "function" && !root.Plans.canApply()) {
-        return '<div class="fd-apply"><p class="fd-apply-h">Applying is part of Creator Pro</p><p>' + h(root.Plans.applyBlockReason ? root.Plans.applyBlockReason() : "Applying to brand deals is part of Creator Pro.") + '</p><p><a class="btn" href="#/plans">See Creator Plans</a></p></div>';
-      }
-    } catch (e) {}
     var suggested = Math.round(b.budgetMaxCents / 100);
-    var remainingNote = "";
-    try {
-      if (root.Plans && typeof root.Plans.getPlan === "function") {
-        var gp = root.Plans.getPlan();
-        if (gp.role === "creator" && gp.tier === "pro") remainingNote = '<p class="fd-fine">Creator Pro preview on this device. Billing is not live yet.</p>';
-      }
-    } catch (e) {}
     return '<form class="fd-apply" id="fdApply" novalidate><p class="fd-apply-h">Apply to ' + h(b.brand) + "</p>" +
       '<div class="fd-apply-grid"><label for="fdAsk">Your rate per video ($)</label><input id="fdAsk" name="ask" inputmode="decimal" value="' + suggested + '" aria-describedby="fdApplyMsg">' +
       '<label for="fdTurn">Turnaround (days)</label><input id="fdTurn" name="turn" inputmode="numeric" value="7" aria-describedby="fdApplyMsg"></div>' +
       '<label for="fdNote">Why you fit this brief</label><textarea id="fdNote" name="note" rows="3" placeholder="Your angle, a past video that fits, when you can film" aria-describedby="fdApplyMsg"></textarea>' +
       '<p class="fd-apply-msg" id="fdApplyMsg" role="alert">' + h(ui.msg) + "</p>" +
-      '<button class="btn" type="submit">Send application</button>' + remainingNote +
+      '<button class="btn" type="submit">Send application</button>' +
       '<p class="fd-fine">Applying is not an agreement. ' + h(b.brand) + " sees your rate and note; your contact details stay private until you both accept the same terms and you choose to share them.</p></form>";
   }
 
@@ -216,9 +201,8 @@
     var b = ui.sel ? M.brief(ui.sel) : null;
     var open = narrow() && !!b;
     var band = M.BANDS.filter(function (x) { return x.id === ui.band; })[0];
-    /* Saved searches: a Creator Pro feature. Pro sees the list + save;
-       Free sees the lock with the upgrade path. Businesses never see this
-       row — saved searches are a creator tool. */
+    /* Saved searches: a Phase 2 Creator Premium feature, shown as coming
+       later. Businesses never see this row — saved searches are a creator tool. */
     var savedHtml = "";
     try {
       if (isCreator() && root.Plans) {
@@ -228,7 +212,7 @@
             (saved.length ? saved.map(function (s) { return '<span class="fd-saved-item"><button type="button" class="linkbtn" data-load-search="' + h(s.id) + '">' + h(s.name) + '</button> <button type="button" class="linkbtn" data-del-search="' + h(s.id) + '" aria-label="Delete saved search ' + h(s.name) + '">✕</button></span>'; }).join(" ") : '<span class="small muted">None yet — save the filters above.</span>') +
             ' <button type="button" class="btn small ghost" data-save-search="1">Save this search</button></div>';
         } else {
-          savedHtml = '<div class="fd-saved"><span class="small">Saved searches and alerts are a Creator Pro feature. <a href="#/plans">See Plans</a></span></div>';
+          savedHtml = '<div class="fd-saved"><span class="small">Saved searches and alerts are part of Creator Premium, coming later (month 4+). Nothing is for sale in Phase 1. <a href="#/plans">See Plans</a></span></div>';
         }
       }
     } catch (e) {}
@@ -240,7 +224,7 @@
       '<div class="fd-grid"><div class="fd-list">' +
       (list.length ? list.map(card).join("") : '<div class="fd-none"><p><b>No open briefs match.</b></p><p>Try a wider budget band or another niche.</p><button type="button" class="btn ghost" data-clear="1">Clear filters</button></div>') +
       '</div><aside class="fd-brief" aria-label="Brief">' + briefView(b) + "</aside></div>" +
-      (open && isCreator() && !M.myApplication(b.id) ? '<div class="fd-applybar"><span>' + h(M.budgetLabel(b)) + '</span><button type="button" class="btn" data-goapply="1">' + (root.Plans && typeof root.Plans.canApply === "function" && !root.Plans.canApply() ? "Apply with Pro" : "Apply") + '</button></div>' : "");
+      (open && isCreator() && !M.myApplication(b.id) ? '<div class="fd-applybar"><span>' + h(M.budgetLabel(b)) + '</span><button type="button" class="btn" data-goapply="1">Apply</button></div>' : "");
     var t = el("liveCount"); if (t) t.textContent = list.length;
   }
 
@@ -289,16 +273,7 @@
     if (ui.sel) ui.lastOpen = ui.sel;
   }
 
-  /* Plan gate, checked before the store writes anything: Free allows 5
-     applications a day; Pro is unlimited. */
   function submitApply(form) {
-    try {
-      if (root.Plans && typeof root.Plans.canApply === "function" && !root.Plans.canApply()) {
-        ui.msg = root.Plans.applyBlockReason ? root.Plans.applyBlockReason() : "Applying to brand deals is part of Creator Pro.";
-        render();
-        return;
-      }
-    } catch (e) {}
     var r = M.apply(ui.sel, { ask: form.ask.value, turnaround: form.turn.value, note: form.note.value });
     if (!r.ok) { ui.msg = r.msg; var p = el("fdApplyMsg"); if (p) p.textContent = r.msg; var bad = /rate/.test(r.msg) ? form.ask : form.note; bad.setAttribute("aria-invalid", "true"); bad.focus(); return; }
     ui.msg = r.existing ? "You already applied to this brief." : "Application sent to " + M.brief(ui.sel).brand + ". It is saved and stays after a refresh.";

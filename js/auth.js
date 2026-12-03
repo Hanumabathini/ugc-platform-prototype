@@ -230,7 +230,7 @@
 
       $('signupStandfirst').textContent = biz
 
-        ? 'Your brand hires here, through the people who run it. Your first brief is free.'
+        ? 'Your brand hires here, through the people who run it. The Founding Cohort includes your first 5 hires free.'
 
         : 'Your profile is how brands that fit your work find you — and how you set your terms.';
 

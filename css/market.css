@@ -274,7 +274,7 @@ var(--line)}
 
 .hd-empty p{margin:0 0 8px}
 
-/* Business pricing line: first brief free, then Single Campaign $149 / ₹1,999. */
+/* Business pricing line: Founding Cohort, first 5 hires free. */
 .hd-price{margin:0 0 16px;padding:16px;border:1px solid var(--deep-ocean);border-radius:16px;background:var(--tint-1);font-size:17px;line-height:1.5;max-width:66ch}
 
 .hd-form{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%}

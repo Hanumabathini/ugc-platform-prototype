@@ -521,7 +521,7 @@
       return;
     }
     storeWrite(SETTINGS_KEY, s);
-    audit('settings.update', 'Workspace settings saved: platform “' + s.platformName + '”, support ' + s.supportEmail + ', ' + s.defaultCurrency + ' / ' + s.defaultRegion + ', free first brief ' + (s.freeFirstBrief ? 'on' : 'off') + '.', currentActor(), '');
+    audit('settings.update', 'Workspace settings saved: platform “' + s.platformName + '”, support ' + s.supportEmail + ', ' + s.defaultCurrency + ' / ' + s.defaultRegion + ', founding cohort ' + (s.freeFirstBrief ? 'on' : 'off') + '.', currentActor(), '');
     $('settings-saved').textContent = 'Saved, ' + fmtTime(new Date().toISOString());
   }
 

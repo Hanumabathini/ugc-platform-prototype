@@ -24,13 +24,11 @@
                         seeded CAMPAIGNS array (same shape profiles.js uses:
                         {id, brand, slug, title, niche, budget, videos,
                         usage, deadline, deliverables, status}).
-     js/plans.js     — window.Plans, THE single plan source (tier map from
-                        the strategy report: creators Free, Pro $29/₹999 a
-                        later test; businesses free first brief → Single
-                        Campaign $149/₹1,999 → Agency Seat $249/₹9,999).
-                        Per-account plan, application limits, brief limits,
-                        locked-feature gates. No fake checkout: upgrades are
-                        recorded locally, billing wired at conversion.
+     js/plans.js     — window.Plans, THE single plan source (Phase 1 case
+                        study: creators 100% free to apply and handshake;
+                        businesses Founding Cohort, first 5 hires free.
+                        Phase 2 plans are described as coming later and are
+                        not for sale).
      js/hiring-desk.js — window.HD = {render, ui, payLine, openMessage,
                         pricingLine}; HD.render() paints into #hdRoot and is
                         the Post-a-Deal surface (#/brief).
@@ -482,10 +480,10 @@
         ? (idn.role === 'brand' ? 'Business, ' + (idn.company || 'your brand') : 'Creator')
         : 'Sign in to see your name here';
       var promoTitle = $('#promoTitle'), promoText = $('#promoText');
-      if (promoTitle) promoTitle.textContent = getRole() === 'brand' ? 'Your first brief is free' : 'Free for creators';
+      if (promoTitle) promoTitle.textContent = getRole() === 'brand' ? 'Founding Cohort' : 'Free for creators';
       if (promoText) promoText.textContent = getRole() === 'brand'
-        ? 'Post your first paid brief at no cost. After that, a Single Campaign is $149 US / ₹1,999 India — Agency Seat $249 US / ₹9,999 India for several briefs at once.'
-        : 'Join, build a profile and apply to briefs free — up to 5 applications a day. Creator Pro ($29 US / ₹999/mo) is a later test, after hires are proven.';
+        ? 'Your first 5 hires are free in the Founding Cohort. A Business & Agency workspace subscription is coming later (month 4+) and is not for sale yet.'
+        : 'Join, build a profile, apply to briefs and complete Digital Handshakes — 100% free in Phase 1. Creator Premium is coming later (month 4+) and is not for sale yet.';
       var msgCount = (window.THREADS || []).reduce(function (n, t) { return n + (Number(t.unread) || 0); }, 0);
       var notifCount = (window.NOTIFICATIONS || []).filter(function (n) { return !n.read; }).length;
       var mc = $('#msgCount'); if (mc) { mc.textContent = msgCount; mc.hidden = msgCount === 0; }
@@ -523,7 +521,7 @@
       $all('.mobile-menu-nav a').forEach(function (a) {
         var href = a.getAttribute('href');
         if (href === '#/brief' || href === '#/campaigns') { a.href = '#/' + dealRoute; a.textContent = dealLabel; }
-        if (href === '#/plans') a.textContent = isBusiness ? 'Business Plans' : 'Creator Plans';
+        if (href === '#/plans') a.textContent = 'Plans';
       });
       $all('.nav a[data-route]').forEach(function (a) {
         var r = a.getAttribute('data-route');
@@ -719,10 +717,10 @@
      from the market.js store (Market.filter / Market.brief / Market.apply),
      so the board, the hiring desk and the Deal Room all read one store:
      the full niche list, budget bands to $1,199, Maya's $200 x 3 = $600
-     via Market.quote, no Verified pill, per-account privacy. Applying is
-     plan-gated (Free: 5 applications a day; Pro: unlimited) — see
-     js/plans.js and js/find-deals.js. The rate calculator stays below the
-     board. There is no second board renderer in this file. */
+     via Market.quote, no Verified pill, per-account privacy. In Phase 1,
+     creators apply and complete Digital Handshakes free, with no daily cap
+     — see js/plans.js and js/find-deals.js. The rate calculator stays below
+     the board. There is no second board renderer in this file. */
   /* Starts as '' (not null): on the first visit to the board the shell search
      is empty, and Find Deals must keep the filters it restored from its own
      session storage instead of having them wiped to ''. */
@@ -830,9 +828,8 @@
     var bands = creatorBands();
     var band = bands.filter(function (x) { return x.id === state.rateBand; })[0];
     if (band) list = list.filter(function (c) { var r = Number(c.rate) || 0; return r * 100 >= band.min && r * 100 <= band.max; });
-    /* Advanced talent search is an Agency Seat feature (businesses only).
-       Everyone else sees the controls locked, with the upgrade path — never
-       a dead end. When unlocked, niche + turnaround actually filter. */
+    /* Advanced talent search is a Phase 2 Business & Agency workspace feature.
+       In Phase 1 the controls are visible as coming later, never a buy path. */
     var advOn = false, advNiche = state.advNiche || '', advTurn = state.advTurn || '';
     try { advOn = window.Plans && typeof window.Plans.canAdvancedSearch === 'function' && window.Plans.canAdvancedSearch(); } catch (e) {}
     if (getRole() === 'brand' && advOn) {
@@ -848,11 +845,11 @@
       bands.map(function (b) { return '<option value="' + esc(b.id) + '"' + (b.id === state.rateBand ? ' selected' : '') + '>' + esc(b.label.replace(' per video', '')) + '</option>'; }).join('') +
       '</select><span class="spacer"></span><span class="small muted">' + list.length + ' creator' + (list.length === 1 ? '' : 's') + (band ? ' at ' + esc(band.label.replace(' per video', '')) + ' per video' : '') + '</span></div>';
     if (getRole() === 'brand') {
-      html += '<div class="card" style="margin-bottom:16px"><h2 style="font-size:23px;margin:0 0 8px">Advanced search <span class="small muted">(Agency Seat)</span></h2>' +
+      html += '<div class="card" style="margin-bottom:16px"><h2 style="font-size:23px;margin:0 0 8px">Advanced search <span class="small muted">(coming later)</span></h2>' +
         (advOn
           ? '<div class="toolbar" style="margin:0"><label for="advNiche">Niche</label><select id="advNiche"><option value="">Any niche</option>' + niches.map(function (n) { return '<option value="' + esc(n.toLowerCase()) + '"' + (advNiche === n.toLowerCase() ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>' +
             '<label for="advTurn">Turnaround</label><select id="advTurn"><option value="">Any turnaround</option><option value="3"' + (advTurn === '3' ? ' selected' : '') + '>3 days or faster</option><option value="5"' + (advTurn === '5' ? ' selected' : '') + '>5 days or faster</option><option value="7"' + (advTurn === '7' ? ' selected' : '') + '>7 days or faster</option></select></div>'
-          : '<p class="small" style="margin:0">Filter by niche and turnaround, and search the full directory, with the Agency Seat ($249 US / ₹9,999 India). <a href="#/plans">See plans and upgrade</a></p>') +
+          : '<p class="small" style="margin:0">Advanced filters (niche, turnaround, format and location) are part of the Business &amp; Agency workspace, coming later (month 4+). Nothing is for sale in Phase 1. <a href="#/plans">See Plans</a></p>') +
         '</div>';
     }
     if (!list.length) html += '<div class="empty"><b>No creators match that search.</b>' + (band ? 'Try a wider rate band.' : 'Clear the search to see everyone.') + '</div>';
@@ -1040,17 +1037,12 @@
     if (at) at.addEventListener('change', function () { state.advTurn = at.value || ''; route(true); var n3 = document.getElementById('advTurn'); if (n3) n3.focus(); });
   }
 
-  /* ---------------- Plans & billing ----------------
-     The billing screen: the REAL current plan from js/plans.js (the single
-     plan source), free-brief status, the upgrade path, invoices, cancel.
-     Upgrades are recorded locally with honest copy — no Stripe checkout is
-     wired, so no payment is taken here; billing is wired at conversion.
-     Creator Pro (meghana, 2026-12-03) unlocks brand work; its button turns on
-     a local preview only, with honest copy. Locked features always link here, never to a dead end. */
+  /* Plans: Phase 1 current plans, Phase 2 described as coming later.
+     Nothing is for sale — no upgrade, preview, or checkout buttons. */
   function planCard(plan, current, cta) {
     return '<article class="card plan"><h3>' + esc(plan.name) + '</h3><p class="price">' + esc(plan.price) + '</p><p>' + esc(plan.blurb) + '</p>' +
       '<ul>' + plan.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-      (current ? '<p><span class="tag">Current plan</span></p>' : '') + (cta || '') + '</article>';
+      (current ? '<p><span class="tag">Current plan</span></p>' : '<p><span class="tag">Coming later</span></p>') + (cta || '') + '</article>';
   }
   function renderPlans() {
     var p = null;
@@ -1062,49 +1054,42 @@
     var isBiz = p.role === 'business';
     var head = '<div class="view-head"><h1>Plans &amp; billing</h1>' +
       '<p class="lede">' + (isBiz
-        ? 'One paid side at launch: businesses. Your current plan is <b>' + esc(p.plan.name) + '</b> — ' + esc(p.plan.price) + '.'
-        : 'Belong for free. Go Pro when you are ready for brand work. Your current plan is <b>' + esc(p.plan.name) + '</b>' + (p.tier === 'pro' ? ' (preview on this device).' : ' — profile, feed, network and messages.')) + '</p></div>';
+        ? 'Phase 1 is the Founding Cohort: your first ' + (p.foundingHireCap || 5) + ' hires are free. A Business &amp; Agency workspace subscription is coming later (month 4+) and is not for sale yet.'
+        : 'Creators are 100% free in Phase 1 — create a profile, apply to briefs and complete Digital Handshakes. Creator Premium is coming later (month 4+) and is not for sale yet.') + '</p></div>';
     if (!isBiz) {
-      var pro = window.Plans.PLANS.creator.pro;
       return head +
-        '<section aria-labelledby="creatorPlans"><div class="section-head"><h2 id="creatorPlans">Creator plans</h2><p>Creator Free is the community. Creator Pro is where you apply, agree terms and get paid. Verification and search ranking are never paid.</p></div><div class="plan-grid">' +
-        planCard(window.Plans.PLANS.creator.free, p.tier === 'free', '<p><a class="btn ghost" href="#/campaigns">Browse live briefs</a></p>') +
-        planCard(pro, p.tier === 'pro',
-          p.tier === 'pro' ? '<p class="small muted">Previewing Creator Pro on this device. Nothing is charged.</p><p><button class="btn small ghost" type="button" data-pro-cancel>Switch back to Creator Free</button></p>'
-          : '<p><button class="btn" type="button" data-pro-upgrade>Preview Creator Pro</button></p><p class="small muted">Billing is not live yet, so nothing is charged. The preview is recorded on this device only.</p>') +
+        '<section aria-labelledby="creatorPlans"><div class="section-head"><h2 id="creatorPlans">Creator plans</h2><p>Phase 1 is free. Phase 2 is listed so you can see what is coming — nothing is for sale.</p></div><div class="plan-grid">' +
+        planCard(window.Plans.PLANS.creator.free, true, '<p><a class="btn" href="#/campaigns">Browse live briefs</a></p>') +
+        planCard(window.Plans.PLANS.creator.premium, false, '<p class="small muted">Coming later (month 4+). Nothing is for sale in Phase 1.</p>') +
         '</div></section>' +
         '<section class="section" aria-labelledby="creatorUsage"><div class="section-head"><h2 id="creatorUsage">Your usage</h2></div>' +
-        '<div class="card"><div class="kv"><span>Applications today</span><b>' + (p.tier === 'pro' ? p.applicationsToday : 'Applying is part of Creator Pro') + '</b></div>' +
+        '<div class="card"><div class="kv"><span>Applications today</span><b>' + p.applicationsToday + '</b></div>' +
         '<div class="kv"><span>Completed hires (Digital Handshakes)</span><b>' + p.hires + '</b></div>' +
         '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — creators are paid directly by businesses</b></div>' +
-        '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. Creator Pro prices are proposals, not final.</p></div></section>';
+        '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. Applying and completing a Digital Handshake stay free in Phase 1.</p></div></section>';
     }
     var invoices = [];
     try { invoices = window.Plans.invoices() || []; } catch (e) {}
+    var cap = p.foundingHireCap || 5;
+    var left = p.foundingHiresRemaining == null ? cap : p.foundingHiresRemaining;
     return head +
-      '<section aria-labelledby="bizPlans"><div class="section-head"><h2 id="bizPlans">Business plans</h2><p>Free first brief, then Single Campaign, then Agency Seat.</p></div><div class="plan-grid">' +
-      planCard(window.Plans.PLANS.business.free, p.tier === 'free',
-        p.freeBriefAvailable ? '<p><a class="btn" href="#/brief">Post your first brief — free</a></p>'
-        : '<p class="small muted">Your free first brief has been used.</p>') +
-      planCard(window.Plans.PLANS.business.single, p.tier === 'single',
-        p.tier === 'single' ? '<p><span class="tag">Current plan</span></p>'
-        : '<p><button class="btn" type="button" data-plan-upgrade="single">Upgrade to Single Campaign</button></p><p class="small muted">Recorded here; no payment is taken — billing is wired at conversion.</p>') +
-      planCard(window.Plans.PLANS.business.agency, p.tier === 'agency',
-        p.tier === 'agency' ? '<p><span class="tag">Current plan</span></p>'
-        : '<p><button class="btn" type="button" data-plan-upgrade="agency">Upgrade to Agency Seat</button></p><p class="small muted">Recorded here; no payment is taken — billing is wired at conversion.</p>') +
+      '<section aria-labelledby="bizPlans"><div class="section-head"><h2 id="bizPlans">Business plans</h2><p>The Founding Cohort is live. Phase 2 workspace features are listed so you can see what is coming — nothing is for sale.</p></div><div class="plan-grid">' +
+      planCard(window.Plans.PLANS.business.founding, true,
+        p.canPostBrief ? '<p><a class="btn" href="#/brief">Post a brief</a></p>'
+        : '<p class="small muted">' + esc(p.postBriefBlock || 'The Founding Cohort hire cap has been reached.') + '</p>') +
+      planCard(window.Plans.PLANS.business.workspace, false, '<p class="small muted">Coming later (month 4+). Nothing is for sale in Phase 1.</p>') +
       '</div></section>' +
-      '<section class="section" aria-labelledby="billingSummary"><div class="section-head"><h2 id="billingSummary">Billing summary</h2></div>' +
+      '<section class="section" aria-labelledby="billingSummary"><div class="section-head"><h2 id="billingSummary">Founding Cohort usage</h2></div>' +
       '<div class="card"><div class="kv"><span>Current plan</span><b>' + esc(p.plan.name) + ', ' + esc(p.plan.price) + '</b></div>' +
-      '<div class="kv"><span>Free first brief</span><b>' + (p.freeBriefAvailable ? 'Still available' : 'Used') + '</b></div>' +
+      '<div class="kv"><span>Free hires used</span><b>' + p.hires + ' of ' + cap + '</b></div>' +
+      '<div class="kv"><span>Free hires remaining</span><b>' + left + '</b></div>' +
       '<div class="kv"><span>Briefs posted (this account)</span><b>' + p.briefsPosted + '</b></div>' +
-      '<div class="kv"><span>Active briefs right now</span><b>' + p.activeBriefs + (p.tier === 'free' ? ' of 1 free' : p.tier === 'single' ? ' of 1' : ' (multiple)') + '</b></div>' +
-      '<div class="kv"><span>Completed hires</span><b>' + p.hires + '</b></div>' +
-      '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — creators are paid directly by businesses</b></div>' +
-      '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. When billing lands, charges and receipts will live here.</p>' +
-      (p.tier !== 'free' ? '<p><button class="btn ghost" type="button" data-plan-cancel>Cancel ' + esc(p.plan.name) + ' — back to the free tier</button></p><p class="small muted">Cancelling returns you to the free tier. Your free first brief stays used; your briefs, shortlists and deals are untouched.</p>' : '') +
+      '<div class="kv"><span>Active briefs right now</span><b>' + p.activeBriefs + '</b></div>' +
+      '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — you pay creators directly</b></div>' +
+      '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. A Business &amp; Agency workspace subscription is coming later and is not for sale yet.</p>' +
       '</div></section>' +
       '<section class="section" aria-labelledby="invoices"><div class="section-head"><h2 id="invoices">Invoices</h2></div>' +
-      '<div class="card">' + (invoices.length ? invoices.map(function (inv) { return '<div class="kv"><span>' + esc(inv.number || '') + '</span><b>' + esc(inv.amount || '') + '</b></div>'; }).join('') : '<p class="small muted" style="margin:0">No invoices yet. Billing starts at your first paid plan — invoices will appear here when checkout is wired, and never before a charge exists.</p>') + '</div></section>';
+      '<div class="card">' + (invoices.length ? invoices.map(function (inv) { return '<div class="kv"><span>' + esc(inv.number || '') + '</span><b>' + esc(inv.amount || '') + '</b></div>'; }).join('') : '<p class="small muted" style="margin:0">No invoices yet. Nothing is for sale in Phase 1, so no platform charges will appear here.</p>') + '</div></section>';
   }
   function bindPlans(root) {
     $all('[data-plan-upgrade]', root).forEach(function (b) {
@@ -1296,7 +1281,7 @@
       '<p class="lede">What do you need made, and by when? One brief per job; applications and offers draw from it.</p></div>' +
       '<p><button class="btn" type="button" data-act="new-job-post">New job post</button> <a class="btn ghost" href="#/deal-room">Back to the Deal Room</a></p>';
     if (!posts.length) {
-      h += '<div class="empty"><b>No job posts yet.</b>Your first brief is free; after that, a Single Campaign is $149 US / ₹1,999 India.</div>';
+      h += '<div class="empty"><b>No job posts yet.</b>Founding Cohort — your first 5 hires are free.</div>';
       return h;
     }
     h += '<div class="ccx-posts-grid">' + posts.map(function (j) {
@@ -1383,7 +1368,7 @@
     if (!U || !S) return;
     var isNew = !j;
     j = j || { title: '', brief: '', deliverables: '', feeCents: 0, deadline: '', status: 'Open' };
-    U.form(isNew ? 'New job post' : 'Edit job post', 'Your first brief is free. After that, a Single Campaign is $149 US / ₹1,999 India.', [
+    U.form(isNew ? 'New job post' : 'Edit job post', 'Founding Cohort — your first 5 hires are free.', [
       { key: 'title', label: 'Job title', type: 'text', value: j.title, required: true },
       { key: 'brief', label: 'Brief', type: 'textarea', value: j.brief, required: true, help: 'What should the creator make, for whom, and to what standard?' },
       { key: 'deliverables', label: 'Deliverables', type: 'text', value: j.deliverables, help: 'For example: 1 video, 30 seconds, vertical.' },
@@ -1491,18 +1476,17 @@
         '<p class="small muted" style="margin:8px 0">Saved ' + esc(calcDraft.createdOn || '') + '. ' + (isBrand ? 'Send it to open the offer form with these terms filled in.' : 'Offers are sent by businesses — open the brief to apply with these numbers.') + '</p>' +
         '<p style="margin:0">' + (isBrand ? '<button class="btn small" type="button" data-dr-send-draft="1">Send offer</button> ' : (calcDraft.briefId ? '<a class="btn small" href="#/campaigns/' + esc(calcDraft.briefId) + '">Open the brief</a> ' : '')) + '<button class="btn small ghost" type="button" data-dr-discard-draft="1">Discard draft</button></p></div>';
     }
-    /* Current plan, in the open, with the upgrade path — the Deal Room
-       respects plan limits where they apply (brief limits, application
-       limits) instead of silently capping anything. */
+    /* Current Phase 1 plan, in the open. The Deal Room respects the
+       Founding Cohort hire cap instead of silently capping anything. */
     var planStrip = '';
     try {
       if (window.Plans && typeof window.Plans.getPlan === 'function') {
         var pp = window.Plans.getPlan();
         planStrip = '<div class="card"><p style="margin:0"><strong>Your plan: ' + esc(pp.plan.name) + '</strong>, ' + esc(pp.plan.price) + ' — ' +
           (pp.role === 'business'
-            ? (pp.freeBriefAvailable ? 'your first brief is still free.' : pp.tier === 'free' ? 'your free first brief has been used.' : pp.tier === 'single' ? '1 active brief at a time.' : 'multiple active briefs.') + ' ' + pp.activeBriefs + ' active brief' + (pp.activeBriefs === 1 ? '' : 's') + ', ' + pp.hires + ' hire' + (pp.hires === 1 ? '' : 's') + '.'
-            : (pp.tier === 'pro' ? pp.applicationsToday + ' application' + (pp.applicationsToday === 1 ? '' : 's') + ' today, ' + pp.hires + ' hire' + (pp.hires === 1 ? '' : 's') + '.' : 'applying to brand deals is part of Creator Pro.')) +
-          ' <a href="#/plans">Plans &amp; billing</a></p></div>';
+            ? pp.hires + ' of ' + (pp.foundingHireCap || 5) + ' free hires used, ' + (pp.foundingHiresRemaining == null ? '' : pp.foundingHiresRemaining + ' remaining.')
+            : 'applying and Digital Handshakes are free in Phase 1. ' + pp.hires + ' hire' + (pp.hires === 1 ? '' : 's') + '.') +
+          ' <a href="#/plans">Plans</a></p></div>';
       }
     } catch (e) {}
     /* "At a glance" dashboard (js/dashboard.js): a read-only summary of this
@@ -1618,22 +1602,21 @@
   }
 
   /* ---------------- Post a Deal (brief form) ----------------
-     Fallback when the hiring desk is not loaded. Posting is plan-gated:
-     free first brief, then Single Campaign (1 active), then Agency Seat
-     (multiple) — a blocked post shows the upgrade path, never a dead end. */
+     Fallback when the hiring desk is not loaded. Posting is gated by the
+     Founding Cohort hire cap in js/plans.js. */
   function renderPostBrief() {
     var posted = billingState();
-    var line = 'Your first brief is free.';
+    var line = 'Founding Cohort — your first 5 hires are free.';
     var block = null;
     try {
       if (window.Plans && typeof window.Plans.nextBriefLine === 'function') line = window.Plans.nextBriefLine();
       if (window.Plans && typeof window.Plans.postBriefBlockReason === 'function') block = window.Plans.postBriefBlockReason();
     } catch (e) {}
-    if (!line) line = posted.briefsPosted === 0 ? 'Your first brief is free.' : 'Single Campaign: $149 US / ₹1,999 India.';
+    if (!line) line = 'Founding Cohort — your first 5 hires are free.';
     return '<div class="view-head"><h1>Post a Deal</h1>' +
       '<p class="lede">Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; Creator Hub records what was agreed and what was reported paid.</p></div>' +
       '<div class="card"><p><strong>' + esc(line) + '</strong> <span class="muted">No payments are wired up in the prototype — this saves the brief in this browser.</span></p>' +
-      (block ? '<p><a class="btn" href="#/plans">See plans and upgrade</a></p><p class="small">' + esc(block) + '</p>' : '') +
+      (block ? '<p><a class="btn ghost" href="#/plans">See Plans</a></p><p class="small">' + esc(block) + '</p>' : '') +
       '<form id="briefForm" novalidate><div class="field" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label for="bfTitle" style="font-weight:600">Brief title</label><input type="text" id="bfTitle" required maxlength="120" placeholder="e.g. Shelf reset in a real entryway"></div>' +
       '<div class="field" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label for="bfBrand" style="font-weight:600">Brand</label><input type="text" id="bfBrand" required maxlength="120" placeholder="Your brand name"></div>' +
       '<div class="field" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label for="bfBudget" style="font-weight:600">Budget per brief ($)</label><input type="number" id="bfBudget" min="0" step="10" value="400"></div>' +
@@ -1648,12 +1631,10 @@
       var title = ($('#bfTitle', root) || {}).value || '';
       var brand = ($('#bfBrand', root) || {}).value || '';
       if (!title.trim() || !brand.trim()) { var m = $('#briefMsg', root); if (m) m.textContent = 'A title and a brand name are required.'; return; }
-      /* Plan gate: the free first brief, then Single Campaign (1 active),
-         then Agency Seat (multiple). A blocked post points at Plans. */
       try {
         if (window.Plans && typeof window.Plans.canPostBrief === 'function' && !window.Plans.canPostBrief()) {
           var mm = $('#briefMsg', root);
-          if (mm) mm.textContent = window.Plans.postBriefBlockReason() || 'This plan cannot post another brief right now — see Plans.';
+          if (mm) mm.textContent = window.Plans.postBriefBlockReason() || 'The Founding Cohort hire cap has been reached — see Plans.';
           return;
         }
       } catch (e) {}
@@ -1746,9 +1727,8 @@
     } catch (e) {}
     var role = getRole();
     var canSignOut = !!(window.CH_AUTH && typeof window.CH_AUTH.signOut === 'function');
-    /* Current plan (from the single plan source) and, for Agency Seat
-       businesses, shared hiring seats. Seats are Agency-only: anyone else
-       sees the locked state with the upgrade path, never a dead end. */
+    /* Current Phase 1 plan. Shared seats are a Phase 2 workspace feature,
+       shown as coming later — nothing is for sale. */
     var planHtml = '';
     try {
       if (window.Plans && typeof window.Plans.getPlan === 'function') {
@@ -1756,10 +1736,11 @@
         planHtml = '<section class="section" aria-labelledby="setPlan"><div class="section-head"><h2 id="setPlan">Plan</h2></div>' +
           '<div class="card"><div class="kv"><span>Current plan</span><b>' + esc(pp.plan.name) + ', ' + esc(pp.plan.price) + '</b></div>' +
           (pp.role === 'business'
-            ? '<div class="kv"><span>Free first brief</span><b>' + (pp.freeBriefAvailable ? 'Still available' : 'Used') + '</b></div>' +
+            ? '<div class="kv"><span>Free hires used</span><b>' + pp.hires + ' of ' + (pp.foundingHireCap || 5) + '</b></div>' +
+              '<div class="kv"><span>Free hires remaining</span><b>' + (pp.foundingHiresRemaining == null ? '—' : pp.foundingHiresRemaining) + '</b></div>' +
               '<div class="kv"><span>Active briefs</span><b>' + pp.activeBriefs + '</b></div>'
-            : '<div class="kv"><span>Applications today</span><b>' + (pp.tier === 'pro' ? pp.applicationsToday : 'Applying is part of Creator Pro') + '</b></div>') +
-          '<p style="margin:12px 0 0"><a href="#/plans">Plans &amp; billing</a></p></div></section>';
+            : '<div class="kv"><span>Applications today</span><b>' + pp.applicationsToday + '</b></div>') +
+          '<p style="margin:12px 0 0"><a href="#/plans">Plans</a></p></div></section>';
       }
     } catch (e) {}
     var seatsHtml = '';
@@ -1768,7 +1749,7 @@
         var sp = window.Plans.getPlan();
         if (sp.role === 'business') {
           if (window.Plans.canSharedSeats()) {
-            seatsHtml = '<section class="section" aria-labelledby="setSeats"><div class="section-head"><h2 id="setSeats">Shared seats</h2><p>Agency Seat — people on your team who can hire with you.</p></div>' +
+            seatsHtml = '<section class="section" aria-labelledby="setSeats"><div class="section-head"><h2 id="setSeats">Shared seats</h2><p>People on your team who can hire with you.</p></div>' +
               '<div class="card">' +
               (sp.seats.length ? '<ul class="list">' + sp.seats.map(function (s) {
                 return '<li><span style="flex:1"><b>' + esc(s.name) + '</b><br><span class="small muted">' + esc(s.email) + '</span></span><button class="btn small ghost" type="button" data-seat-remove="' + esc(s.id) + '">Remove</button></li>';
@@ -1777,8 +1758,8 @@
               '<div class="field" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label for="seatEmail" style="font-weight:600">Work email</label><input type="email" id="seatEmail" maxlength="120" autocomplete="off"></div>' +
               '<p class="small" id="seatMsg" role="status"></p><button class="btn" type="button" id="seatAdd">Add seat</button></div></section>';
           } else {
-            seatsHtml = '<section class="section" aria-labelledby="setSeats"><div class="section-head"><h2 id="setSeats">Shared seats</h2><p>Agency Seat only.</p></div>' +
-              '<div class="card"><p style="margin:0">Shared hiring seats come with the Agency Seat ($249 US / ₹9,999 India). <a href="#/plans">See plans and upgrade</a></p></div></section>';
+            seatsHtml = '<section class="section" aria-labelledby="setSeats"><div class="section-head"><h2 id="setSeats">Shared seats</h2><p>Coming later (month 4+).</p></div>' +
+              '<div class="card"><p style="margin:0">Shared hiring seats are part of the Business &amp; Agency workspace, coming later (month 4+). Nothing is for sale in Phase 1. <a href="#/plans">See Plans</a></p></div></section>';
           }
         }
       }

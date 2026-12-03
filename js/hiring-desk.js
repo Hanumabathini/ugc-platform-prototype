@@ -5,12 +5,11 @@
    offers become versioned agreements in the Deal Room deal record. Payments stay direct:
    this page only shows what the business reported and what the creator confirmed.
 
-   Pricing: the first brief is free, then Single Campaign $149 (US) / ₹1,999 (India) per brief,
-   then Agency Seat $249 (US) / ₹9,999 (India) for multiple active briefs. Posting is
-   plan-gated in js/plans.js: free posts 1 brief ever, Single 1 active at a time, Agency
-   multiple. A blocked post shows the upgrade path to Plans, never a dead end.
-   No payment is processed here; the price is shown so the business knows what comes next.
-   Creators use the board free (5 applications a day; Pro unlimited, later). */
+   Pricing: Phase 1 Founding Cohort — the first 5 hires (completed Digital
+   Handshakes) are free. The cap lives in js/plans.js (FOUNDING_COHORT_HIRE_CAP).
+   A blocked post or offer explains that a Business & Agency workspace is
+   coming later and is not for sale. No payment is processed here.
+   Creators use the board 100% free in Phase 1, with no daily apply cap. */
 
 (function (root) {
 
@@ -158,17 +157,12 @@
 
   var REQUIRED = ["brand", "title", "niche", "count", "deliverables", "budgetMin", "deadline", "payTerms", "email"];
 
-  /* First brief free, then Single Campaign $149 US / ₹1,999 India, then
-     Agency Seat $249 US / ₹9,999 India. The count is tracked in
-     localStorage by the store; no payment is processed here. The plan
-     module (js/plans.js) is the source when it is loaded, so an Agency
-     Seat never sees a Single Campaign price. */
   function pricingLine() {
     try {
       if (root.Plans && typeof root.Plans.nextBriefLine === "function") { var l = root.Plans.nextBriefLine(); if (l) return l; }
     } catch (e) {}
     if (M.nextBriefPricing) return M.nextBriefPricing().line;
-    return "Your first brief is free. No payment is taken.";
+    return "Founding Cohort — your first 5 hires are free. No payment is taken.";
   }
 
   function draft() {
@@ -242,17 +236,13 @@
   function publish(f) {
     var v = readForm(f); ui.draft = v; ui.errors = validate(v);
     if (Object.keys(ui.errors).length) { render(); var s = el("hdSummary"); if (s) s.focus(); return; }
-    /* Plan gate: free posts 1 brief ever, Single 1 active at a time,
-       Agency multiple. A blocked post shows the upgrade path, never a
-       dead end — the message renders above the form. */
     try {
       if (root.Plans && typeof root.Plans.canPostBrief === "function" && !root.Plans.canPostBrief()) {
-        ui.msg = (root.Plans.postBriefBlockReason ? root.Plans.postBriefBlockReason() : "This plan cannot post another brief right now — see Plans.");
+        ui.msg = (root.Plans.postBriefBlockReason ? root.Plans.postBriefBlockReason() : "The Founding Cohort hire cap has been reached — see Plans.");
         render();
         return;
       }
     } catch (e) {}
-    var wasFree = M.nextBriefPricing ? M.nextBriefPricing().free : true;
     var res = M.postBrief(v);
     if (!res.ok) { ui.errors = { budgetMin: res.msg }; render(); return; }
     /* Audit log (admin console): guarded — a no-op unless admin.js is loaded. */
@@ -260,7 +250,10 @@
     ui.draft = null; ui.preview = false; ui.tab = "briefs"; ui.brief = res.brief.id; ui.compare = []; keep();
     var tp = null;
     try { tp = root.Plans && typeof root.Plans.getPlan === "function" ? root.Plans.getPlan() : null; } catch (e) {}
-    ui.msg = tp && tp.tier === "agency" ? "Published — Agency Seat covers this brief. Creators can apply from Find Deals now." : wasFree ? "Published — your first brief was free. Creators can apply from Find Deals now." : "Published. Single Campaign $149 / ₹1,999 — no payment was taken here. Creators can apply from Find Deals now.";
+    var left = tp && tp.foundingHiresRemaining != null ? tp.foundingHiresRemaining : null;
+    ui.msg = left == null
+      ? "Published. Creators can apply from Find Deals now."
+      : "Published — Founding Cohort, " + left + " of " + (tp.foundingHireCap || 5) + " free hires remaining. Creators can apply from Find Deals now.";
     render();
   }
 
