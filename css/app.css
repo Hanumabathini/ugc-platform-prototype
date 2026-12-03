@@ -16,6 +16,8 @@ body {
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
+/* Form controls don't inherit the page font by default; without this some buttons fall back to Arial. */
+button, input, select, textarea { font-family: inherit; }
 a { color: var(--deep-ocean); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-2); }
 a:hover { text-decoration-color: var(--deep-ocean); }
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
