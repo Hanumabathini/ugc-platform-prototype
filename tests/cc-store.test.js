@@ -149,4 +149,46 @@ t("review comments are version-specific and require independent resolution", () 
   assert.notStrictEqual(S.addReviewNote(d,"business",2,"00:04","Closed"),"");
 });
 
+
+t("milestones can start, block, and resume without losing the original start time", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  assert.strictEqual(S.addMilestone(d,"creator",{title:"Film",owner:"creator",due:"2098-12-20"}),"");
+  const m=S.milestones(d)[0];
+  assert.notStrictEqual(S.updateMilestone(d,"business",m.id,"start"),"");
+  assert.strictEqual(S.updateMilestone(d,"creator",m.id,"start"),"");
+  const started=m.startedAt; assert.ok(started);
+  assert.notStrictEqual(S.updateMilestone(d,"creator",m.id,"start"),"");
+  assert.strictEqual(S.updateMilestone(d,"creator",m.id,"block","Product delayed"),"");
+  assert.strictEqual(S.updateMilestone(d,"creator",m.id,"start"),"");
+  assert.strictEqual(m.startedAt,started); assert.strictEqual(m.blockedReason,"");
+});
+t("final approval cannot silently bypass unresolved time-coded feedback", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  d.drafts.push({n:1,status:"pending"});
+  assert.strictEqual(S.addReviewNote(d,"business",1,"00:03","Improve hook"),"");
+  assert.notStrictEqual(S.approvalProblem(d),"");
+  const n=S.reviewNotes(d.drafts[0])[0];
+  S.updateReviewNote(d,"creator",1,n.id);
+  assert.notStrictEqual(S.approvalProblem(d),"");
+  S.updateReviewNote(d,"business",1,n.id);
+  assert.strictEqual(S.approvalProblem(d),"");
+});
+t("collaboration reviews require confirmed completion, are single submission and reveal after both", () => {
+  const d=setup(); S.propose(d,terms(),"business"); S.accept(d,"creator");
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:5,body:"Good"}),"");
+  d.drafts.push({n:1,status:"approved",decidedOn:"2026-12-01"});
+  d.invoices.push({amountCents:60000,reportedOn:"2026-12-01",confirmedOn:""});
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:5,body:"Good"}),"");
+  d.invoices[0].confirmedOn="2026-12-02";
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:6,body:"Bad score"}),"");
+  assert.strictEqual(S.submitCollaborationReview(d,"creator",{score:5,body:"Clear brief"}),"");
+  assert.strictEqual(S.visibleCollaborationReviews(d,"business").length,0);
+  assert.strictEqual(S.visibleCollaborationReviews(d,"creator").length,1);
+  assert.notStrictEqual(S.submitCollaborationReview(d,"creator",{score:4,body:"Duplicate"}),"");
+  assert.strictEqual(S.submitCollaborationReview(d,"business",{score:4,body:"Good work"}),"");
+  assert.strictEqual(S.visibleCollaborationReviews(d,"creator").length,2);
+  assert.strictEqual(S.visibleCollaborationReviews(d,"business").length,2);
+  assert.ok(S.save()); S.load(); assert.strictEqual(S.visibleCollaborationReviews(S.state.deals.find(x=>x.id===d.id),"creator").length,2);
+});
+
 console.log(n + " tests passed");
