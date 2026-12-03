@@ -70,6 +70,7 @@
     });
     list.forEach(function (d) {
       var a = S.agreed(d), p = S.pending(d), k = S.status(d).key, r = S.rights(d), L = S.latestDraft(d), who = d.business.name;
+      if (k === "completed" && !S.collaborationReviews(d).creator) ev.push({ at:S.approvedOn(d)||S.today(),kind:"Collaboration review",who:who,text:"Review your collaboration with "+who,meta:d.title+" · completed work and confirmed payment",href:D.dealHref(role,d.id),cta:"Write review" });
       if (p && !p.accepted.creator && !d.closed) ev.push({ at: p.proposedOn, kind: "Offer", who: who, text: who + " sent an offer: " + d.title, meta: "Version " + p.n + " · " + S.fmt(S.termsTotal(p.terms)) + " · waiting for your answer", href: D.dealHref(role, d.id), cta: "Review offer" });
       if (!d.closed && k !== "completed") {
         S.milestones(d).forEach(function(m) {
@@ -101,7 +102,7 @@
   }
   function creatorOverview() {
     var P = creatorPulse(), ev = P.ev, t = P.t, c = st().creator, inv = allInvoices(deals());
-    var urgent = ["Overdue", "Offer", "Revisions", "Payment", "Milestone blocked", "Review feedback"];
+    var urgent = ["Overdue", "Offer", "Revisions", "Payment", "Milestone blocked", "Review feedback", "Collaboration review"];
     var needs = ev.filter(function (e) { return urgent.indexOf(e.kind) > -1 || S.daysUntil(e.at) < 0; });
     var next = ev.filter(function (e) { return needs.indexOf(e) < 0; });
     cover.title = "Your studio, " + st().people.creator;
@@ -520,6 +521,7 @@
     var list = deals(), rowsA = [];
     list.forEach(function (d) {
       var p = S.pending(d), k = S.status(d).key, a = S.agreed(d), L = S.latestDraft(d);
+      if (k === "completed" && !S.collaborationReviews(d).business) rowsA.push(["Collaboration review","Share feedback",d,"Completed work and confirmed payment",S.approvedOn(d)||S.today(),"Write review"]);
       if (p && !p.accepted.business && !d.closed) rowsA.push(["Agreement", "Who is the right creator?", d, (d.versions.length === 1 && d.origin === "application" ? "Application" : "Version " + p.n) + " · " + S.fmt(S.termsTotal(p.terms)), p.proposedOn, "Review terms"]);
       if (!d.closed && k !== "completed") {
         S.milestones(d).forEach(function(m) {
