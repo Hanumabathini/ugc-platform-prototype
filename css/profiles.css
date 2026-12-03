@@ -286,9 +286,9 @@ a.pf-tile:hover{box-shadow:var(--shadow-lg);text-decoration:none}
 
 .hp-me .who{flex:1;min-width:0}
 
-.hp-me .who a{font-weight: 600;font-size:16px;color:var(--graphite)}
+.hp-me .who a{font-weight: 600;font-size:16px;color:var(--graphite);overflow-wrap:break-word}
 
-.hp-me .who .h{font-size:13.5px;color:var(--muted-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-me .who .h{font-size:13.5px;color:var(--muted-ink);overflow-wrap:break-word}
 
 .hp-me .pf-meter{margin:8px 0 4px;max-width:340px}
 

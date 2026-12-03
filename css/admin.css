@@ -175,7 +175,7 @@ code {
 
 
 .admin-main h1 {
-  font-size: 72px;
+  font-size: 30px;
   font-weight: 600;
   margin-bottom: 24px;
 }
@@ -650,7 +650,7 @@ code {
   }
 
   .admin-main h1 {
-    font-size: 40px;
+    font-size: 26px;
   }
 
   .admin-detail-list {

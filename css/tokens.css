@@ -24,7 +24,9 @@
   --shadow: 0 1px 2px rgba(32, 40, 44, 0.05), 0 4px 14px rgba(32, 40, 44, 0.05);
 
   /* Type — Newsreader display serif + Inter body.
-     Scale (px): 17 / 23 / 30 / 40 / 54 / 72. Lead headlines use 54 or 72. */
+     Scale (px): 17 / 23 / 30 / 40 / 54 / 72. App view-heads use 30px
+     (Operate ratio 1.125–1.2); 54/72 is display scale for auth/landing
+     heroes only. */
   --font-display: "Newsreader", Georgia, serif;
   --font-body: "Inter", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif;
   --text-body: 17px;

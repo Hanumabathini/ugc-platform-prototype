@@ -15,8 +15,6 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
-  /* Room for the docked messaging bar so it never covers page content. */
-  padding-bottom: 64px;
 }
 a { color: var(--deep-ocean); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--line-2); }
 a:hover { text-decoration-color: var(--deep-ocean); }
@@ -31,6 +29,8 @@ p { margin: 0 0 16px; max-width: 66ch; }
 .lede { font-family: var(--font-display); font-size: var(--text-lede); line-height: 1.45; color: var(--muted-ink); max-width: 66ch; }
 .muted { color: var(--muted-ink); }
 .small { font-size: 14px; }
+/* Small muted inline feedback, used with role="status" next to controls. */
+.inline-status { font-size: 13px; color: var(--muted-ink); }
 .nowrap { white-space: nowrap; }
 
 /* Headings-only entrance. One motion rule for the whole shell. */
@@ -105,6 +105,27 @@ html.ch-locked body { visibility: hidden; }
 
 /* ---------- Main column ---------- */
 .main { padding: 32px 32px 48px; min-width: 0; width: 100%; }
+/* Topbar: sticky Messages highlight, first child of <main>. Always visible,
+   desktop and mobile; the unread badge (#topMsgCount) is wired by JS and
+   the page works with or without it (hidden until a count exists). */
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; justify-content: flex-end;
+  align-items: center; gap: 8px; padding: 8px 0; margin-bottom: 24px;
+  background: var(--cloud-white); border-bottom: 1px solid var(--line-1);
+}
+.topbar a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  padding: 4px 8px; border-radius: 8px; color: var(--graphite);
+  text-decoration: none; font-size: 15px; font-weight: 500;
+}
+.topbar a:hover { background: var(--tint-1); }
+.topbar a svg { width: 18px; height: 18px; flex-shrink: 0; }
+.topbar a svg * { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.topbar .count {
+  min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px;
+  background: var(--deep-ocean); color: var(--cloud-white); font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+}
 /* The view fills the main column end to end; only running text inside it is
    capped at the 66ch body measure (see p / .lede above), never the page. */
 #view { min-width: 0; width: 100%; }
@@ -114,7 +135,10 @@ html.ch-locked body { visibility: hidden; }
 }
 .demo-banner b { display: block; margin-bottom: 4px; }
 .view-head { margin-bottom: 32px; }
-.view-head h1 { font-size: var(--text-h1); }
+/* App view-heads are editorial app scale (Operate ratio): Newsreader 600,
+   30px desktop / 26px mobile, not the 54-72px display scale. The display
+   scale applies only to auth/landing heroes. */
+.view-head h1 { font-size: 30px; line-height: 1.15; text-wrap: balance; }
 .view-head .lede { margin-bottom: 0; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 24px; }
 .toolbar .spacer { flex: 1; }
@@ -172,6 +196,13 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
 .composer { display: flex; gap: 8px; align-items: flex-start; }
 .composer textarea { flex: 1; min-height: 72px; resize: vertical; }
 .post { padding: 24px; }
+/* Feed posts are flat rows with hairline dividers, not rounded bordered
+   shadowed cards. */
+.feed-main .post {
+  border: 0; border-bottom: 1px solid var(--line-1); border-radius: 0;
+  box-shadow: none; padding: 24px 0; margin-bottom: 0;
+}
+.feed-main .post:first-of-type { border-top: 1px solid var(--line-1); }
 .post-head { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
 .post-head .who { min-width: 0; }
 .post-head .who b { display: block; font-size: 15px; }
@@ -281,17 +312,6 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
 .settings-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .settings-layout .section { padding: 0; border-top: 0; }
 
-/* ---------- Docked messaging bar (never overlaps content) ---------- */
-.msg-dock {
-  position: fixed; right: 16px; bottom: 0; z-index: 30; width: 320px; max-width: calc(100vw - 32px);
-  background: var(--cloud-white); border: 1px solid var(--line-2); border-bottom: 0;
-  border-radius: 16px 16px 0 0; box-shadow: var(--shadow);
-}
-.msg-dock header { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
-.msg-dock header b { flex: 1; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msg-dock header button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--deep-ocean); cursor: pointer; padding: 4px 8px; }
-.msg-dock .dock-body { border-top: 1px solid var(--line-1); padding: 16px; max-height: 320px; overflow-y: auto; }
-
 /* ---------- Plans & calculator ---------- */
 .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
 .plan { display: flex; flex-direction: column; gap: 8px; }
@@ -345,7 +365,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
 .skip-link:focus { transform: translateY(0); }
 
 /* ---------- Interactive feedback: 150ms, named properties only ---------- */
-.btn, .nav a, .menu button, .thread-row, .brief h3 a, .mobile-menu-nav a { transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
+.btn, .nav a, .menu button, .thread-row, .brief h3 a, .mobile-menu-nav a, .topbar a { transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
 @media (prefers-reduced-motion: reduce) {
   .btn, .nav a, .menu button, .thread-row, .brief h3 a, .mobile-menu-nav a, .skip-link { transition: none; }
 }
@@ -379,8 +399,6 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
   .main { padding-bottom: calc(48px + 64px + env(safe-area-inset-bottom, 0px)); }
   .rail { padding-bottom: calc(48px + 64px + env(safe-area-inset-bottom, 0px)); }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
-  /* The docked messaging bar sits above the tab bar, never under it. */
-  .msg-dock { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (hover: hover) and (pointer: fine) {
   .tabbar a:hover { color: var(--deep-ocean); background: var(--tint-1); }
@@ -390,35 +408,28 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
   .tabbar a { transition: none; }
 }
 
-/* ---------- Phones: edge-to-edge rows, not floating cards ----------
-   The desktop card kit (rounded card + soft shadow + 16px gutters) shrunk
-   to one column is the single biggest AI tell on a phone. On phones the
-   app is full-bleed: cards become hairline-separated rows, text chrome
-   keeps a 16px inset, headings drop to the mobile size. */
+/* ---------- Phones: cards again, de-shadowed ----------
+   The full-bleed-rows treatment is reverted: phones use the card
+   arrangement again, de-shadowed editorially — flat, hairline borders,
+   no shadow, Cloud White surfaces on a Cloud White canvas. */
 @media (max-width: 760px) {
-  .main { padding: 24px 0 calc(24px + 56px + env(safe-area-inset-bottom, 0px)); }
-  .rail { display: block; padding: 0 0 calc(24px + 56px + env(safe-area-inset-bottom, 0px)); }
+  .main { padding: 24px 16px calc(24px + 56px + env(safe-area-inset-bottom, 0px)); }
+  .rail { display: block; padding: 0 16px calc(24px + 56px + env(safe-area-inset-bottom, 0px)); }
   body { padding-bottom: 0; }
-  .view-head, .demo-banner, .app-foot { margin-left: 16px; margin-right: 16px; }
-  #view > .toolbar, #view > .empty, #view > .chip-row, #view > .active-filter { margin-left: 16px; margin-right: 16px; }
   .view-head { margin-bottom: 24px; }
-  .view-head h1 { font-size: var(--text-h3); }
+  .view-head h1 { font-size: 26px; }
   .view-head .lede { font-size: var(--text-body); }
   .demo-banner { padding: 12px 16px; margin-bottom: 24px; }
-  .section { padding: 32px 16px; }
-  .section .card { margin-left: -16px; margin-right: -16px; }
-  .dr-layout .section, .network-layout .section, .notif-layout .section, .settings-layout .section { padding: 0 16px; }
-  .card { border: 0; border-bottom: 1px solid var(--line-1); border-radius: 0; box-shadow: none; margin-bottom: 0; padding: 16px; }
+  .section { padding: 32px 0; }
+  .dr-layout .section, .network-layout .section, .notif-layout .section, .settings-layout .section { padding: 0; }
+  .card { border: 1px solid var(--line-1); border-radius: 16px; box-shadow: none; margin-bottom: 16px; padding: 16px; }
+  .feed-main .post { padding: 16px 0; }
   .brief-grid, .creator-grid, .plan-grid, .pipeline { display: block; }
-  .feed-side { gap: 0; }
   .search-box input { height: 44px; }
   .page { padding: 24px 16px 64px; }
   .page header.site { padding: 24px 16px 0; }
   .page-hero h1 { font-size: var(--text-h2); }
   .page h2 { font-size: var(--text-h3); }
-  /* The docked messaging bar is desktop chrome — on phones, messages live
-     in the full Messages view behind the tab bar. */
-  .msg-dock { display: none; }
   /* 44px touch targets on every small control. */
   .reaction { min-height: 44px; }
   .menu-btn { min-width: 44px; height: 44px; }
