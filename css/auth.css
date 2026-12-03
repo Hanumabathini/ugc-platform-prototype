@@ -172,7 +172,7 @@ input[aria-invalid=true]{border-color:var(--deep-ocean);box-shadow:0 0 0 1px var
 
 .au-foot{border-top:1px solid var(--line-1);padding:16px 24px;font-size:13px;color:var(--muted-ink);text-align:center}
 
-@media (max-width:560px){h1{font-size:54px}.standfirst{font-size:17px}main.au{padding-top:32px}.au-top{padding:16px}}
+@media (max-width:560px){h1{font-size:40px}.standfirst{font-size:17px}main.au{padding-top:32px}.au-top{padding:16px}.pw-toggle{height:44px;top:2px}}
 
 .btn,.role,.pw-toggle{transition:background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
 @media (prefers-reduced-motion:reduce){.btn,.role,.pw-toggle{transition:none}}

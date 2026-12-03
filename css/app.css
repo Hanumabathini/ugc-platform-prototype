@@ -336,14 +336,8 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
   .feed-side { position: static; }
 }
 @media (max-width: 760px) {
-  .app { grid-template-columns: 1fr; }
-  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line-1); }
-  .main { padding: 32px 16px 48px; }
-  .rail { grid-column: 1; padding: 0 16px 48px; }
   .msg-layout { grid-template-columns: 1fr; }
   .calc { grid-template-columns: 1fr; }
-  h1, .view-head h1 { font-size: var(--text-h2); }
-  .page-hero h1 { font-size: var(--text-h1); }
 }
 
 /* ---------- Skip link (Vercel a11y) ---------- */
@@ -368,10 +362,18 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
   .tabbar a { flex: 1 1 0; min-width: 0; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px 4px; color: var(--muted-ink); text-decoration: none; font-size: 12px; font-weight: 500; position: relative; touch-action: manipulation; transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out); }
   .tabbar a svg { width: 18px; height: 18px; flex-shrink: 0; }
   .tabbar a svg * { stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .tabbar a[aria-current="page"] { color: var(--deep-ocean); font-weight: 600; }
+  .tabbar a[aria-current="page"] { color: var(--deep-ocean); font-weight: 600; background: var(--tint-1); }
+  .tabbar a[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 3px; border-radius: 0 0 3px 3px; background: var(--muted-teal); }
   .tabbar .tab-badge { position: absolute; top: 4px; left: calc(50% + 4px); min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--deep-ocean); color: var(--cloud-white); font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
-  /* The sidebar nav moves to the tab bar; the Profile menu carries the rest. */
+  /* The sidebar nav moves to the tab bar; the Profile menu carries the rest.
+     Tablets: the sidebar holds no nav at all, so it collapses to a single-row
+     top strip (brand + search) and the content gets the full width. */
   .sidebar .nav { display: none; }
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line-1); padding: 8px 16px; gap: 12px; flex-direction: row; align-items: center; }
+  .search-box { flex: 1; min-width: 0; }
+  .sidebar .promo, .sidebar-foot, .search-hint, .sidebar [data-auth-signout] { display: none; }
+  .rail { grid-column: 1; }
   .mobile-menu { display: block; }
   /* Content never hides under the bar: bar height (56px) + margin + safe area. */
   .main { padding-bottom: calc(48px + 64px + env(safe-area-inset-bottom, 0px)); }
@@ -380,17 +382,48 @@ select:focus, input:focus, textarea:focus { border-color: var(--muted-teal); out
   /* The docked messaging bar sits above the tab bar, never under it. */
   .msg-dock { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
 }
-@media (max-width: 760px) {
-  /* The top strip keeps brand, search and sign-out; promo and identity
-     move to the Profile tab's menu. */
-  .sidebar .promo, .sidebar-foot { display: none; }
-}
 @media (hover: hover) and (pointer: fine) {
   .tabbar a:hover { color: var(--deep-ocean); background: var(--tint-1); }
   .mobile-menu-nav a:hover { background: var(--tint-1); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tabbar a { transition: none; }
+}
+
+/* ---------- Phones: edge-to-edge rows, not floating cards ----------
+   The desktop card kit (rounded card + soft shadow + 16px gutters) shrunk
+   to one column is the single biggest AI tell on a phone. On phones the
+   app is full-bleed: cards become hairline-separated rows, text chrome
+   keeps a 16px inset, headings drop to the mobile size. */
+@media (max-width: 760px) {
+  .main { padding: 24px 0 calc(24px + 56px + env(safe-area-inset-bottom, 0px)); }
+  .rail { display: block; padding: 0 0 calc(24px + 56px + env(safe-area-inset-bottom, 0px)); }
+  body { padding-bottom: 0; }
+  .view-head, .demo-banner, .app-foot { margin-left: 16px; margin-right: 16px; }
+  #view > .toolbar, #view > .empty, #view > .chip-row, #view > .active-filter { margin-left: 16px; margin-right: 16px; }
+  .view-head { margin-bottom: 24px; }
+  .view-head h1 { font-size: var(--text-h3); }
+  .view-head .lede { font-size: var(--text-body); }
+  .demo-banner { padding: 12px 16px; margin-bottom: 24px; }
+  .section { padding: 32px 16px; }
+  .section .card { margin-left: -16px; margin-right: -16px; }
+  .dr-layout .section, .network-layout .section, .notif-layout .section, .settings-layout .section { padding: 0 16px; }
+  .card { border: 0; border-bottom: 1px solid var(--line-1); border-radius: 0; box-shadow: none; margin-bottom: 0; padding: 16px; }
+  .brief-grid, .creator-grid, .plan-grid, .pipeline { display: block; }
+  .feed-side { gap: 0; }
+  .search-box input { height: 44px; }
+  .page { padding: 24px 16px 64px; }
+  .page header.site { padding: 24px 16px 0; }
+  .page-hero h1 { font-size: var(--text-h2); }
+  .page h2 { font-size: var(--text-h3); }
+  /* The docked messaging bar is desktop chrome — on phones, messages live
+     in the full Messages view behind the tab bar. */
+  .msg-dock { display: none; }
+  /* 44px touch targets on every small control. */
+  .reaction { min-height: 44px; }
+  .menu-btn { min-width: 44px; height: 44px; }
+  .chip { min-height: 44px; padding: 8px 12px; }
+  .btn.small { min-height: 44px; }
 }
 
 html, body { overflow-x: clip; }

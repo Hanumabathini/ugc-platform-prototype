@@ -628,7 +628,7 @@ code {
   }
 
   .admin-sidebar {
-    padding: 32px;
+    padding: 16px;
     gap: 16px;
   }
 
@@ -646,11 +646,11 @@ code {
   }
 
   .admin-main {
-    padding: 32px 32px 64px;
+    padding: 24px 16px 64px;
   }
 
   .admin-main h1 {
-    font-size: 54px;
+    font-size: 40px;
   }
 
   .admin-detail-list {
