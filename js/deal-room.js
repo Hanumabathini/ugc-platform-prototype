@@ -104,7 +104,7 @@
     return '<section class="dr-card" aria-labelledby="drUpH"><header class="dr-sec"><h2 id="drUpH">Next 14 days</h2><p><a href="#/deal-room/calendar">Calendar</a></p></header>' +
       (ms.length ? '<ul class="dr-dates">' + ms.slice(0, 8).map(function (m) {
         return '<li class="' + (m.overdue ? "late" : "") + '"><span class="dr-date">' + esc(D.shortDate(m.date)) + "</span><span><b>" + esc(m.label) + '</b> <a href="' + esc(H(role, m.dealId, "timeline")) + '">' + esc(m.title) + "</a><small>" +
-          esc(m.overdue ? "Overdue by " + plural(-m.daysLeft, "day") : m.daysLeft === 0 ? "Today" : "In " + plural(m.daysLeft, "day")) + ", end of day " + esc(D.tzCity(m.tz)) + " time</small></span></li>";
+          esc(m.overdue ? "Overdue by " + plural(-m.daysLeft, "day") : m.daysLeft === 0 ? "Today" : "In " + plural(m.daysLeft, "day")) + ", end of day " + esc(D.tzName(m.tz)) + "</small></span></li>";
       }).join("") + "</ul>" : '<p class="ccx-empty">No dated milestones in the next two weeks. Dates come from signed Handshakes.</p>') + "</section>";
   }
 
@@ -294,7 +294,7 @@
       return x.kind === "review" ? ["Review window +" + x.days + " days", esc(d.business.name), "One-time review extension", U.pill("Applied " + U.date(x.requestedOn), "completed")] :
         [esc(D.fieldLabel(x.field)) + ": " + esc(D.shortDate(x.from)) + " to " + esc(D.shortDate(x.to)), esc(d[x.by].name), esc(x.reason), U.pill(x.status + (x.decidedOn ? " " + U.date(x.decidedOn) : ""), x.status === "approved" ? "completed" : x.status === "pending" ? "review" : "")];
     })) : '<p class="ccx-empty">No date changes requested.</p>';
-    return '<div class="dr-grid2"><section class="dr-card"><header class="dr-sec"><h2>Milestones</h2><p>All dates are end of day in ' + esc(D.tzCity(D.tz(d))) + " time (" + esc(D.tzShort(D.tz(d))) + ")</p></header>" + list +
+    return '<div class="dr-grid2"><section class="dr-card"><header class="dr-sec"><h2>Milestones</h2><p>All dates are end of day in ' + esc(D.tzName(D.tz(d))) + (D.tzCity(D.tz(d)) === D.tzShort(D.tz(d)) ? "" : " (" + esc(D.tzShort(D.tz(d))) + ")") + "</p></header>" + list +
       (a && !d.closed ? '<div class="dr-row">' + U.btn("Ask to move a date", "deal-ext-request", { id: d.id }, "small ghost") + "</div>" : "") + "</section>" +
       '<section class="dr-card"><header class="dr-sec"><h2>Date changes</h2><p>Mutual only: one side asks, the other approves or declines.</p></header>' + hist + "</section></div>" + C().secActivity(d);
   }
@@ -367,7 +367,7 @@
       .filter(function (r) { return r.items.some(function (i) { return i.date >= from && i.date <= to; }); });
     var tz = D.settings().timezone, late = ms.filter(function (x) { return x.overdue; }).length;
     var people = []; dealList(role).forEach(function (d) { var n = D.counterpart(d, role); if (people.indexOf(n) < 0) people.push(n); });
-    return titleCard("Calendar", "Every dated milestone across your deals. Each date is end of day in the deal's own time zone; you are viewing in " + D.tzCity(tz) + " time.", figN(late), late === 1 ? "overdue milestone" : "overdue milestones") + sampleBar(role) +
+    return titleCard("Calendar", "Every dated milestone across your deals. Each date is end of day in the deal's own time zone; you are viewing in " + D.tzName(tz) + ".", figN(late), late === 1 ? "overdue milestone" : "overdue milestones") + sampleBar(role) +
       '<form class="dr-filters" data-dr-filter="calendar"><input type="hidden" name="m" value="' + esc(f.m || "") + '"><label>' + (role === "business" ? "Creator" : "Brand") + ' <select name="who"><option value="">Anyone</option>' + people.map(function (p) { return "<option" + (f.who === p ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("") + "</select></label>" +
       '<label class="ccx-check"><input type="checkbox" name="open" value="1"' + (f.open ? " checked" : "") + "><span>Open milestones only</span></label>" + '<button type="button" class="ccx-btn small ghost" data-dr="ics"' + (ms.length ? "" : " disabled") + ">Download calendar file (.ics)</button></form>" +
       '<div id="drChartGantt" class="dr-chart-slot" data-chart="gantt"><div class="dr-skel" aria-hidden="true"></div></div>' +
