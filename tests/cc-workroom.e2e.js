@@ -11,7 +11,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "..");
 const server = http.createServer((req, res) => {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.end('<!doctype html><html lang="en"><head><title>Workroom test fixture</title></head><body><main id="workroom"></main></body></html>');
+  res.end('<!doctype html><html lang="en"><head><title>Workroom test fixture</title></head><body><main id="workroom" class="ccx"></main></body></html>');
 });
 (async () => {
   let browser;
@@ -24,6 +24,7 @@ const server = http.createServer((req, res) => {
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(url);
     const boot = async () => {
+      await page.addStyleTag({path:path.join(root,"command-center","cc.css")});
       for (const file of ["cc-store.js","cc-ui.js","cc-deals.js"]) {
         await page.addScriptTag({path:path.join(root,"command-center",file)});
       }
@@ -95,9 +96,11 @@ const server = http.createServer((req, res) => {
     assert.match(await text(),/Film demonstration/);
     assert.match(await text(),/1 of 1 completed/);
     assert.match(await text(),/Resolved/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),"mobile layout must not overflow viewport");
     await page.setViewportSize({width:1440,height:900});
     await role("business");
     assert.match(await text(),/Improve the opening hook/);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),"desktop layout must not overflow viewport");
     assert.deepEqual(errors,[]);
     console.log("PASS: browser-local milestone, role handoff, feedback resolution, reload, mobile and desktop rendering fixture");
   } finally {
