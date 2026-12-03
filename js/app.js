@@ -917,6 +917,12 @@
         var t = (window.THREADS || []).find(function (x) { return x.id === state.threadId; });
         if (t) { t.unread = 0; writeUser('threads.v1', window.THREADS); }
         renderChrome(); route(true);
+        /* Phones: the thread list stacks above the conversation — take the
+           reader to the thread they just opened. */
+        if (window.matchMedia && window.matchMedia('(max-width: 760px)').matches) {
+          var mt = document.querySelector('.msg-thread');
+          if (mt) mt.scrollIntoView();
+        }
       });
     });
     var send = $('#msgSend', root);
