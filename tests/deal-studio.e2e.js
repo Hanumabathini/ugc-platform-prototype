@@ -98,5 +98,10 @@ ok(await p.evaluate(()=>CCStore.state.deals.filter(d=>d.sample).length)===1,'sam
 await p.evaluate(()=>{location.hash=location.hash+'/messages'});await p.waitForTimeout(300);ok((await p.locator('.ds-panel').innerText()).includes('switched off'),'sample messages off');
 await click('Remove sample');await submitDialog();ok(await p.evaluate(()=>CCStore.state.deals.filter(d=>d.sample).length)===0,'sample removed');
 ok(/#\/deal-room$/.test(await p.evaluate(()=>location.hash)),'back to tracker after remove');
+// signed out: a deal URL after a refresh explains why and offers a new sample
+await p.click('[data-dr-sample]');await p.waitForTimeout(300);const sh=await p.evaluate(()=>location.hash);
+await p.reload();await p.waitForTimeout(700);
+ok((await p.locator('#view').innerText()).includes('not saved after a refresh'),'signed-out lost deal explained');
+await p.click('#view [data-dr-sample]');await p.waitForTimeout(400);ok(await p.locator('.ds-head').count()===1,'new sample opens from lost-deal page');
 ok(errs.length===0,'console errors: '+errs.join(' | '));
 console.log(`${pass} passed, ${fail} failed`);await b.close();process.exit(fail?1:0);})();
