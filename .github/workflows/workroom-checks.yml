@@ -25,3 +25,4 @@ jobs:
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
       - run: npx --no-install playwright install --with-deps chromium
       - run: node tests/cc-workroom.e2e.js
+      - run: node tests/cc-connected.e2e.js
