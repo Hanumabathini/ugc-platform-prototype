@@ -150,7 +150,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   await go('#/feed');
 
-  check((await page.textContent('#homeProfile')).includes('Robin Vale'), 'Home shows your profile card with strength');
+  // Home is a single column (HC-06.01): no side profile card; the profile lives on #/profile.
+  check(await page.locator('#homeProfile, .feed-side').count() === 0, 'Home has no side profile column');
 
   // Edit keeps data
 
