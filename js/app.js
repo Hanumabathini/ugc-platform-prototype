@@ -1142,14 +1142,14 @@
      must parse these sub-routes instead of rendering the tracker overview.
      Deal actions (data-act="deal-*"/"inv-*") dispatch to CCDeals.act with
      the shell's role mapped to the Deal Room's 'business'/'creator'. */
-  function renderDealDetail(id) {
+  function renderDealDetail(id, tab) {
     var d = null;
     try { if (window.CCDeals && typeof window.CCDeals.find === 'function') d = window.CCDeals.find(id); } catch (e) {}
     if (!d) {
       return '<div class="view-head"><h1>Deal not found</h1>' +
         '<p class="lede">It may have been removed, or it belongs to another account. <a href="#/deal-room">Back to the Deal Room</a>.</p></div>';
     }
-    try { return window.CCDeals.detail(d, ccRole()); }
+    try { return window.CCDeals.detail(d, ccRole(), tab || ''); }
     catch (e) {
       return '<div class="view-head"><h1>Deal not found</h1>' +
         '<p class="lede">This deal could not be opened. <a href="#/deal-room">Back to the Deal Room</a>.</p></div>';
@@ -1184,6 +1184,8 @@
         } catch (e) {}
       });
     });
+    /* Results tab: report import and channel filter (deal workspace). */
+    try { if (window.CCDeals && typeof window.CCDeals.bind === 'function') window.CCDeals.bind(root, ccRole()); } catch (e) {}
   }
 
   /* ---------------- Deal Room tracker: seeded + market applications ----------------
@@ -1507,7 +1509,8 @@
       (drMsg ? '<p class="inline-status" role="status">' + esc(drMsg) + '</p>' : '') + draftHtml +
       '<div class="card"><p><strong>' + esc(idn.signedIn ? idn.name : 'Your workspace') + '</strong>, ' + (isBrand ? 'Business' : 'Creator') + ', Open briefs, <span data-open-briefs>' + openBriefCount() + '</span> live</p>' +
       '<p class="small muted" style="margin:0">' + activeCount + ' active applications, ' + waiting.length + ' waiting on a decision, ' + decided.length + ' decided</p>' +
-      (isBrand ? '<p style="margin:12px 0 0"><a href="#/deal-room/job-posts">Job posts</a> — the briefs your applications and offers draw from, with their applicants.</p>' : '') + '</div>' +
+      (isBrand ? '<p style="margin:12px 0 0"><a href="#/deal-room/job-posts">Job posts</a> — the briefs your applications and offers draw from, with their applicants.</p>' : '') +
+      '<p style="margin:12px 0 0">Each deal opens as its own workspace: agreement, review desk, timeline, payments, Work History and results. <button class="btn small ghost" type="button" data-dr-sample>Open a sample deal</button></p>' + '</div>' +
       '<div class="dr-layout">' +
       '<section aria-labelledby="drActive"><div class="section-head"><h2 id="drActive">Active work</h2><p>' + rows.length + ' open items</p></div><div class="card"><ul class="list">' +
       rows.map(function (r) {
@@ -1557,6 +1560,7 @@
     return html;
   }
   function bindDealRoom(root) {
+    $all('[data-dr-sample]', root).forEach(function (b) { b.addEventListener('click', function () { try { if (window.CCDeals && window.CCDeals.openSample) window.CCDeals.openSample(ccRole()); } catch (e) {} }); });
     $all('[data-dr-approve]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-dr-approve'); workhubState.decisions[id] = 'approved'; writeUser('dealroom.v1', workhubState); var a = (window.APPLICATIONS || []).filter(function (x) { return x.id === id; })[0]; drStatus = 'Approved — ' + (a ? a.brief + ' — ' + a.creator : 'decision recorded') + '.'; route(true); }); });
     $all('[data-dr-decline]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-dr-decline'); workhubState.decisions[id] = 'declined'; writeUser('dealroom.v1', workhubState); var a = (window.APPLICATIONS || []).filter(function (x) { return x.id === id; })[0]; drStatus = 'Declined — ' + (a ? a.brief + ' — ' + a.creator : 'decision recorded') + '.'; route(true); }); });
     /* Market rows: Approve opens the Digital Handshake acceptance for the
@@ -1957,9 +1961,13 @@
            its applicants, and #/deal-room/job-posts on the list.
            Anything else renders the tracker overview. */
         var drTab = parsed.param || '';
-        var drId = (parsed.rest || '').split('/').filter(Boolean)[0] || '';
+        var drParts = (parsed.rest || '').split('/').filter(Boolean);
+        var drId = drParts[0] || '';
         if ((drTab === 'agreements' || drTab === 'agreed-work') && drId) {
-          html = renderDealDetail(drId);
+          /* #/deal-room/agreements/<id>/<tab>: the deal workspace tab
+             (overview, agreement, review, messages, timeline, finance,
+             history, results); no tab = overview. */
+          html = renderDealDetail(drId, drParts[1] || '');
           binder = bindDealDetail;
         } else if (drTab === 'invoice' && drId) {
           html = renderDealInvoice(drId);

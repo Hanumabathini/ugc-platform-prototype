@@ -1,0 +1,104 @@
+/* Creator Hub Deal Room: the deal workspace (ported from the Deal Room Studio prototype).
+   Uses only the five palette tokens through the .ccx variables in command-center/cc.css.
+   Muted Teal is the one accent. No decorative motion. */
+
+.ccx.ds{background:transparent;padding:0;max-width:1120px}
+.ds .ccx-back{display:inline-block;margin-bottom:16px;font-size:14px}
+.ds-eyebrow{font-size:13px;font-weight:600;color:var(--x-muted);margin:0 0 4px;letter-spacing:.01em}
+.ds-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.ds-head h1{font-size:30px;line-height:1.1;margin:0 0 4px}
+.ds-head .ccx-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ds .inline-status:empty{display:none}
+.ds .inline-status{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--x-accent)}
+
+/* Your turn */
+.ds-turn{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--x-card);border:1px solid var(--x-line);
+  border-left:4px solid var(--x-line);border-radius:16px;padding:16px 24px;margin:8px 0 16px}
+.ds-turn.mine{background:var(--x-tint);border-color:transparent;border-left-color:var(--x-accent)}
+.ds-turn h2{font-family:"Inter",system-ui,sans-serif;font-size:17px;font-weight:700;margin:0 0 2px;color:var(--x-head)}
+.ds-turn p{margin:0;color:var(--x-ink)}
+
+/* Pipeline */
+.ds-pipe{background:var(--x-card);border:1px solid var(--x-line);border-radius:16px;margin-bottom:16px;overflow:hidden}
+.ds-pipe ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.ds-pipe li{border-top:3px solid var(--x-line);min-width:0}
+.ds-pipe li+li{border-left:1px solid var(--x-line)}
+.ds-pipe li.passed{border-top-color:var(--x-tint-2)}
+.ds-pipe li.current{border-top-color:var(--x-accent);background:var(--x-tint)}
+.ds-pipe a{display:block;padding:12px 16px;text-decoration:none!important;color:var(--x-ink)}
+.ds-pipe a:hover{background:var(--x-tint)}
+.ds-pipe a:focus-visible{outline:2px solid var(--x-accent);outline-offset:-2px}
+.ds-pipe strong{display:block;font-size:15px;color:var(--x-head)}
+.ds-step{display:none}
+.ds-hint{display:block;font-size:13px;color:var(--x-muted);line-height:1.35;margin-top:2px}
+
+/* Tabs */
+.ds-tabs{border-bottom:1px solid var(--x-line);margin-bottom:16px;overflow-x:auto;scrollbar-width:thin}
+.ds-tabs ul{list-style:none;margin:0;padding:0;display:flex;gap:4px;white-space:nowrap}
+.ds-tabs a{display:block;padding:10px 12px;font-size:15px;font-weight:600;color:var(--x-muted)!important;text-decoration:none!important;border-bottom:3px solid transparent;margin-bottom:-1px}
+.ds-tabs a:hover{color:var(--x-head)!important}
+.ds-tabs a[aria-current="page"]{color:var(--x-head)!important;border-bottom-color:var(--x-accent)}
+.ds-tabs a:focus-visible{outline:2px solid var(--x-accent);outline-offset:-2px;border-radius:8px}
+
+/* Overview */
+.ds-cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.ds-cols .ccx-card{margin-bottom:16px}
+.ds .ccx-strip{margin:8px 0 16px}
+.ds-summary h2{font-size:23px;margin-bottom:12px}
+.ds-summary h3{font-size:15px;font-weight:700;margin:16px 0 8px;padding-top:16px;border-top:1px solid var(--x-line)}
+.ds-meta{margin:0;display:grid;gap:8px}
+.ds-meta div{display:flex;justify-content:space-between;gap:16px;font-size:14px}
+.ds-meta dt{color:var(--x-muted)}
+.ds-meta dd{margin:0;font-weight:600;text-align:right}
+.ds-people{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ds-people li{display:flex;align-items:center;gap:12px}
+.ds-people .ccx-avatar{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--x-tint);color:var(--x-head);font-size:13px;font-weight:700;flex:none}
+.ds-people small{display:block;color:var(--x-muted);font-size:13px}
+
+/* Review desk */
+.ds-latest{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;border:1px solid var(--x-line);border-radius:12px;padding:16px;margin-bottom:16px;background:var(--x-tint)}
+.ds-latest p{margin:0 0 6px}
+.ds-quote{font-style:italic}
+.ds .ccx-card h3{font-size:17px;font-weight:700;margin:16px 0 8px}
+
+/* Work History */
+.ds-workcard{border:1px solid var(--x-line);border-radius:16px;padding:24px;margin-bottom:16px;background:var(--x-card);max-width:520px}
+.ds-workcard h3{font-family:"Newsreader",Georgia,serif;font-size:23px!important;margin:0 0 8px!important;color:var(--x-head)}
+
+/* Results */
+.ds-file{position:relative;cursor:pointer}
+.ds-file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.ds-file:focus-within{outline:2px solid var(--x-accent);outline-offset:2px}
+.ds-results .ds-meta,.ds .ccx-card>.ds-meta{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:8px 0 16px}
+.ds .ccx-card>.ds-meta div{flex-direction:column;gap:2px}
+.ds .ccx-card>.ds-meta dd{text-align:left}
+.ds-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ds-select{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-right:auto}
+.ds-select select{font:inherit;font-weight:400;padding:6px 10px;border:1px solid var(--x-line);border-radius:10px;background:var(--x-card);color:var(--x-ink)}
+.ds-funnel{display:grid;gap:8px;margin-bottom:8px}
+.ds-frow{display:grid;grid-template-columns:200px minmax(0,1fr) 90px 64px;gap:12px;align-items:center;font-size:14px}
+.ds-frow small{display:block;color:var(--x-muted);font-size:12px}
+.ds-fbar{height:10px;border-radius:999px;background:var(--x-tint);overflow:hidden}
+.ds-fbar i{display:block;height:100%;background:var(--x-accent);border-radius:999px}
+.ds-frow .num{text-align:right}
+
+@media (max-width:1000px){
+  .ds-cols{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .ds-head h1{font-size:26px}
+  .ds-turn{padding:16px}
+  .ds-turn .ccx-btn{width:100%}
+  /* Pipeline collapses to five short segments with only the current step named. */
+  .ds-pipe ol{grid-template-columns:repeat(5,1fr)}
+  .ds-pipe li+li{border-left:0}
+  .ds-pipe a{padding:8px 6px;text-align:center}
+  .ds-pipe strong,.ds-pipe .ds-hint{display:none}
+  .ds-pipe .ds-step{display:block;font-size:13px;font-weight:700;color:var(--x-muted)}
+  .ds-pipe li.current{grid-column:auto}
+  .ds-pipe li.current .ds-step{color:var(--x-head)}
+  .ds-frow{grid-template-columns:minmax(0,1fr) 72px 56px}
+  .ds-fbar{grid-column:1/-1;grid-row:2}
+}
+.ds-pipe-now{display:none;margin:0;padding:8px 16px 12px;font-size:14px;border-top:1px solid var(--x-line)}
+@media (max-width:720px){.ds-pipe-now{display:block}}
