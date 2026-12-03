@@ -126,11 +126,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   await page.click('.ob-nav .pf-btn.primary');
 
-  await page.fill('.ob-port input >> nth=0', 'Thirty days with one serum');
+  await page.fill('#ob-portfolio-0-title', 'Thirty days with one serum');
 
-  await page.fill('.ob-port input >> nth=1', 'javascript:alert(1)');
+  await page.fill('#ob-portfolio-0-link', 'javascript:alert(1)');
 
-  await page.click('.ob-nav .pf-btn.primary');
+  await page.click('.ob-nav .pf-btn.primary'); // to Experience & partners
+
+  await page.click('.ob-nav .pf-btn.primary'); // publish
 
   await page.waitForTimeout(250);
 
@@ -140,7 +142,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   check(own.includes('Robin Vale') && own.includes('$220'), 'published name and rate render on profile');
 
-  check(await page.locator('#pfRoot a.pf-tile').count() === 0, 'non-http portfolio link is not rendered as a link');
+  check(await page.locator('#pfRoot a.pf-wk-link').count() === 0, 'non-http portfolio link is not rendered as a link');
 
   await page.reload(); await page.waitForTimeout(300);
 
