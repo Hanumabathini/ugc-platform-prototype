@@ -51,7 +51,15 @@
 
       var host = document.querySelector('#app') || document.querySelector('main') || document.body;
 
-      host.prepend(notice);
+      // Reuse the app's existing disclosure instead of stacking two banners.
+      // Only presentation changes: demo/session checks above are unchanged.
+      var existing = document.getElementById('demoBanner');
+      if (existing) {
+        existing.setAttribute('role', 'status');
+        existing.textContent = 'Demo access · Not signed in. Fictional samples and browser-local data only.';
+      } else {
+        host.prepend(notice);
+      }
 
       document.documentElement.classList.remove('ch-locked');
 
