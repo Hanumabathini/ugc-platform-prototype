@@ -1595,33 +1595,6 @@
     return false;
   }
 
-  /* ---------------- right rail ---------------- */
-  function renderRail() {
-    var rail = $('#rail');
-    if (!rail) return;
-    try {
-      var pending = (window.INVITATIONS || []).filter(function (i) { return networkState.ignored.indexOf(i.id) === -1 && networkState.accepted.indexOf(i.id) === -1; });
-      rail.innerHTML =
-        '<section class="card" aria-labelledby="railInvites"><h2 id="railInvites">Invitations (' + pending.length + ')</h2>' +
-        (pending.length ? pending.map(function (i) {
-          return '<div class="invite"><span class="avatar" aria-hidden="true">' + esc(initialsOf(i.name)) + '</span>' +
-            '<span class="who"><b>' + esc(i.name) + ' wants to connect</b><span>' + esc(i.detail) + '</span><span>' + esc(i.mutual || '') + '</span></span>' +
-            '<span class="actions"><button class="btn small" type="button" data-rail-accept="' + esc(i.id) + '">Accept</button><button class="btn small ghost" type="button" data-rail-ignore="' + esc(i.id) + '">Ignore</button></span></div>';
-        }).join('') : '<p class="small muted">No invitations waiting.</p>') + '</section>' +
-        '<section class="card" aria-labelledby="railNotif"><h2 id="railNotif">Manage notifications</h2>' +
-        '<p class="small" style="margin:0 0 8px">' + (window.NOTIFICATIONS || []).filter(function (n) { return !n.read; }).length + ' unread notifications.</p>' +
-        [['applications', 'New applications'], ['handshakes', 'Handshake signatures'], ['briefs', 'Brief deadlines']].map(function (pair) {
-          return '<label class="notif-pref"><span>' + pair[1] + '</span><input type="checkbox" data-rail-pref="' + pair[0] + '"' + (notifPrefs[pair[0]] ? ' checked' : '') + '></label>';
-        }).join('') +
-        '<p style="margin:8px 0 0"><a href="#/notifications">All notifications</a></p></section>' +
-        '<section class="card" aria-labelledby="railBriefs"><h2 id="railBriefs">Open briefs, <span data-open-briefs>' + openBriefCount() + '</span> live</h2>' +
-        '<p class="small" style="margin:0 0 8px">' + openBriefCount() + ' paid briefs are live right now, with budget, deliverables, deadline and paid usage up front.</p>' +
-        '<p style="margin:0"><a href="#/campaigns">Browse the board</a></p></section>';
-      $all('[data-rail-accept]', rail).forEach(function (b) { b.addEventListener('click', function () { networkState.accepted.push(b.getAttribute('data-rail-accept')); writeUser('network.v1', networkState); renderChrome(); renderRail(); }); });
-      $all('[data-rail-ignore]', rail).forEach(function (b) { b.addEventListener('click', function () { networkState.ignored.push(b.getAttribute('data-rail-ignore')); writeUser('network.v1', networkState); renderChrome(); renderRail(); }); });
-      $all('[data-rail-pref]', rail).forEach(function (c) { c.addEventListener('change', function () { notifPrefs[c.getAttribute('data-rail-pref')] = c.checked; writeUser('notif-prefs.v1', notifPrefs); }); });
-    } catch (e) { /* rail must never break the page */ }
-  }
 
   /* ---------------- router ---------------- */
   function parseHash() {
@@ -1773,15 +1746,11 @@
     if (profileMount) mountProfiles(profileMount.target, profileMount.mountId, profileMount.fallback, profileMount.binder);
     if (state.route === 'feed') { try { if (typeof pfOnRoute === 'function') pfOnRoute('feed'); } catch (e) {} }
     try { renderToday(); } catch (e) {}
-    /* The right rail is shared chrome. Hide it only on the Home feed so
-       invitations, notification prefs and the open-brief count are not a
-       third column there; Notifications and Deal Room nav stay as they are. */
+    /* No right rail on any route (HC-06.01, HC-17.06): invitations live on
+       Network, notification settings on Notifications, open briefs on the
+       Campaigns board. The Home feed keeps its narrower centred column. */
     var appEl = document.querySelector('.app');
-    var railEl = $('#rail');
-    var onFeed = state.route === 'feed';
-    if (appEl) appEl.classList.toggle('app-feed', onFeed);
-    if (railEl) railEl.hidden = onFeed;
-    renderRail();
+    if (appEl) appEl.classList.toggle('app-feed', state.route === 'feed');
     renderChrome();
     var hint = $('#searchHint');
     if (hint && !state.search) hint.textContent = 'Search ' + currentSurfaceLabel() + '.';
