@@ -1149,6 +1149,15 @@
     var d = null;
     try { if (window.CCDeals && typeof window.CCDeals.find === 'function') d = window.CCDeals.find(id); } catch (e) {}
     if (!d) {
+      /* Signed out, nothing is saved (the store's no-account-no-save rule), so a
+         sample deal is gone after a refresh or in a new tab. Say so, and offer a new one. */
+      var signedOut = false;
+      try { signedOut = !(window.CCStore && window.CCStore.accountId && window.CCStore.accountId()); } catch (e) {}
+      if (signedOut) {
+        return '<div class="view-head"><h1>This deal was not kept</h1>' +
+          '<p class="lede">You are not signed in, so deals, including sample deals, are not saved after a refresh or in a new tab.</p>' +
+          '<p><button class="btn" type="button" data-dr-sample>Open a sample deal</button> <a class="btn ghost" href="#/deal-room">Back to the Deal Room</a></p></div>';
+      }
       return '<div class="view-head"><h1>Deal not found</h1>' +
         '<p class="lede">It may have been removed, or it belongs to another account. <a href="#/deal-room">Back to the Deal Room</a>.</p></div>';
     }
@@ -1187,6 +1196,7 @@
         } catch (e) {}
       });
     });
+    $all('[data-dr-sample]', root).forEach(function (b) { b.addEventListener('click', function () { try { if (window.CCDeals && window.CCDeals.openSample) window.CCDeals.openSample(ccRole()); } catch (e) {} }); });
     /* Results tab: report import and channel filter (deal workspace). */
     try { if (window.CCDeals && typeof window.CCDeals.bind === 'function') window.CCDeals.bind(root, ccRole()); } catch (e) {}
   }
