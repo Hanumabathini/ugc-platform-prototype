@@ -41,7 +41,7 @@
     return {
       schema: SCHEMA,
       people: { creator: "Demo Creator", business: "Demo Brand" },
-      creator: { capacityPerWeek: 3, brands: [], services: [], content: [], templates: [] },
+      creator: { capacityPerWeek: 3, brands: [], services: [], content: [], templates: [], social: [], profile: {} },
       business: { campaigns: [], roster: [], assets: [], performance: [] },
       deals: []
     };

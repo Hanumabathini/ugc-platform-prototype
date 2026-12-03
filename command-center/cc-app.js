@@ -14,9 +14,13 @@
   function them(d) { return d[S.other(role)].name; }
   function within(iso, days) { var n = S.daysUntil(iso); return n !== null && n <= days; }
   function filt(name, def) { return filters[role + ":" + key + ":" + name] || def; }
-  function head(title, question, actions) {
-    return '<header class="ccx-head"><div><p class="ccx-eyebrow">' + (role === "creator" ? "Creator" : "Business") + " Command Center</p><h1>" + esc(title) + "</h1>" + (question ? '<p class="ccx-sub">' + esc(question) + "</p>" : "") + "</div>" + (actions ? '<div class="ccx-actions">' + actions + "</div>" : "") + "</header>";
+  /* Editorial header: kicker, one headline, a standfirst that carries the argument, and a dateline. */
+  function head(title, standfirst, actions, opts) {
+    opts = opts || {};
+    return '<header class="ccx-head"><div class="ccx-head-text"><p class="ccx-kicker">' + esc(opts.kicker || (role === "creator" ? "Creator · Command Center" : "Business · Command Center")) + "</p><h1>" + esc(title) + "</h1>" + (standfirst ? '<p class="ccx-sub">' + esc(standfirst) + "</p>" : "") +
+      (opts.byline ? '<p class="ccx-byline">' + esc(opts.byline) + "</p>" : "") + "</div>" + (actions ? '<div class="ccx-actions">' + actions + "</div>" : "") + "</header>";
   }
+  function dateline() { return "Updated " + U.date(S.today()) + " · from records saved in this browser"; }
   function rate(num, den, unit) {
     if (den < MIN_SAMPLE) return { value: "Not enough history", note: den + " of " + MIN_SAMPLE + " " + (unit || "records") + " needed" };
     return { value: Math.round(num / den * 100) + "%", note: num + " of " + den + " " + (unit || "records") };
@@ -42,7 +46,7 @@
 
   /* ---------- the storage / sample banner ---------- */
   function banner() {
-    var hasSample = st().deals.some(function (d) { return d.sample; }) || ["brands", "services", "content", "templates"].some(function (k) { return st().creator[k].some(function (x) { return x.sample; }); }) || ["campaigns", "roster", "assets", "performance"].some(function (k) { return st().business[k].some(function (x) { return x.sample; }); });
+    var hasSample = st().deals.some(function (d) { return d.sample; }) || ["brands", "services", "content", "templates", "social"].some(function (k) { return (st().creator[k] || []).some(function (x) { return x.sample; }); }) || ["campaigns", "roster", "assets", "performance"].some(function (k) { return st().business[k].some(function (x) { return x.sample; }); });
     var empty = st().deals.length < 5 && st().creator.brands.length < 5 && st().business.campaigns.length < 3;
     var h = '<div class="ccx-banner">' + (S.error ? "<b>" + esc(S.error) + "</b> " : "") + "Saved in this browser only. Creator Hub has no server yet, so records are not shared with other people or devices.";
     if (hasSample) h += " Sample records are loaded and marked in lists. " + U.btn("Remove sample records", "sample-clear", {}, "small ghost");
@@ -54,40 +58,51 @@
   /* =====================================================================
      CREATOR
      ===================================================================== */
+  /* Creator layout: a personal, single-column page. The work and its dates lead; money follows as a ledger. */
   function creatorOverview() {
-    var list = deals(), t = moneyTotals(list), c = st().creator, inv = allInvoices(list);
-    var activeDeals = list.filter(S.isActive);
-    var dueSoon = [];
-    activeDeals.forEach(function (d) { var a = S.agreed(d); if (a && a.terms.deadline && within(a.terms.deadline, 7)) dueSoon.push({ text: d.title + " · final delivery", meta: U.rel(a.terms.deadline), href: D.dealHref(role, d.id), at: a.terms.deadline }); });
-    c.content.forEach(function (x) { if (x.stage !== "posted" && x.due && within(x.due, 7)) dueSoon.push({ text: x.title + " · " + stageName(x.stage), meta: U.rel(x.due), href: "#/workspace/content", at: x.due }); });
-    dueSoon.sort(function (a, b) { return a.at < b.at ? -1 : 1; });
-    var load = c.content.filter(function (x) { return x.stage !== "posted" && x.due && within(x.due, 7) && S.daysUntil(x.due) >= 0; }).length + activeDeals.filter(function (d) { var a = S.agreed(d); return a && within(a.terms.deadline, 7) && S.daysUntil(a.terms.deadline) >= 0; }).length;
-
-    var h = head("Overview", "What needs you today, who owes you money and what is coming up.", U.btn("New deal", "new-deal"));
-    h += U.strip([
-      { label: "Potential", value: S.fmt(t.potential + sum(c.brands.filter(function (b) { return b.stage !== "Won" && b.stage !== "Lost"; }), "potentialCents")), note: "Leads and open negotiations" },
-      { label: "Contracted, not invoiced", value: S.fmt(t.notInvoiced), note: "Accepted agreements" },
-      { label: "Invoiced, unpaid", value: S.fmt(t.open), note: t.overdue ? S.fmt(t.overdue) + " overdue" : "Nothing overdue" },
-      { label: "Reported paid", value: S.fmt(t.reported), note: "Confirm when it arrives" },
-      { label: "Received this month", value: S.fmt(sum(inv.filter(function (x) { return monthKey(x.i.confirmedOn) === monthKey(S.today()); }).map(function (x) { return x.i; }), "amountCents")), note: "Confirmed by you" }
-    ]);
-    h += '<div class="ccx-grid">';
-    h += U.queue({ title: "Who owes me money?", question: "Overdue invoices and payments the business says it sent.", empty: "No overdue invoices or unconfirmed payments.", items:
-      inv.filter(function (x) { return !x.i.confirmedOn && (x.i.reportedOn || S.daysUntil(x.i.dueOn) < 0); }).map(function (x) {
-        return { text: x.d.business.name + " · " + x.i.number + " · " + S.fmt(x.i.amountCents), meta: x.i.reportedOn ? "reported paid, confirm receipt" : "due " + U.rel(x.i.dueOn), href: D.dealHref(role, x.d.id) };
-      }) });
-    h += U.queue({ title: "What must I deliver?", question: "Deliveries and content due in the next 7 days, and anything late.", empty: "Nothing due in the next 7 days.", items: dueSoon });
-    h += U.queue({ title: "Revision requests", question: "Drafts a brand sent back with changes.", empty: "No open revision requests.", items:
-      list.filter(function (d) { return S.status(d).key === "revisions"; }).map(function (d) { var L = S.latestDraft(d); return { text: d.title + " · " + d.business.name, meta: "draft " + L.n + (L.outOfScope ? ", out of scope" : ""), href: D.dealHref(role, d.id) }; }) });
-    h += U.queue({ title: "Offers waiting for me", question: "Invitations and new terms that need your answer.", empty: "No offers waiting for your answer.", items:
-      list.filter(function (d) { var p = S.pending(d); return p && !p.accepted.creator && !d.closed; }).map(function (d) { var p = S.pending(d); return { text: d.business.name + " · " + d.title, meta: "version " + p.n + " · " + S.fmt(S.termsTotal(p.terms)), href: D.dealHref(role, d.id) }; }) });
-    h += U.queue({ title: "Brand follow-ups", question: "Which brands should I contact again?", empty: "No follow-ups due.", items:
-      c.brands.filter(function (b) { return b.followUp && within(b.followUp, 0) && b.stage !== "Won" && b.stage !== "Lost"; }).map(function (b) { return { text: b.name + " · " + b.stage, meta: "follow-up " + U.rel(b.followUp), href: "#/workspace/relationships" }; }) });
-    h += U.queue({ title: "Rights expiring", question: "Licences ending in the next 30 days: a chance to negotiate renewal fees.", empty: "No licences end in the next 30 days.", items:
-      list.map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.r.end && x.r.daysLeft >= 0 && x.r.daysLeft <= 30; }).map(function (x) { return { text: x.d.business.name + " · " + x.d.title, meta: "ends " + U.rel(x.r.end), href: D.dealHref(role, x.d.id) }; }) });
-    h += "</div>";
-    h += '<section class="ccx-card ccx-cap"><h3>Production capacity</h3><p>' + load + " deliveries due in the next 7 days against your capacity of " + c.capacityPerWeek + " per week. " + (load > c.capacityPerWeek ? "<b>You are over capacity this week.</b> Consider moving a deadline before accepting new work." : "You have room for " + (c.capacityPerWeek - load) + " more.") + ' <a href="#/workspace/services">Change capacity</a></p></section>';
+    var list = deals(), t = moneyTotals(list), c = st().creator, inv = allInvoices(list), ev = [];
+    inv.forEach(function (x) {
+      if (x.i.confirmedOn) return;
+      if (x.i.reportedOn) ev.push({ at: x.i.reportedOn, kind: "Payment", text: x.d.business.name + " reports paying " + x.i.number + " · " + S.fmt(x.i.amountCents), meta: "Confirm when it arrives", href: D.dealHref(role, x.d.id) });
+      else if (within(x.i.dueOn, 7)) ev.push({ at: x.i.dueOn, kind: "Invoice", text: x.d.business.name + " · " + x.i.number + " · " + S.fmt(x.i.amountCents), meta: S.daysUntil(x.i.dueOn) < 0 ? "Overdue" : "Due", href: D.dealHref(role, x.d.id) });
+    });
+    list.forEach(function (d) {
+      var a = S.agreed(d), p = S.pending(d), k = S.status(d).key, r = S.rights(d), L = S.latestDraft(d);
+      if (p && !p.accepted.creator && !d.closed) ev.push({ at: p.proposedOn, kind: "Offer", text: d.business.name + " · " + d.title, meta: "Version " + p.n + " · " + S.fmt(S.termsTotal(p.terms)) + " waiting for your answer", href: D.dealHref(role, d.id) });
+      if (k === "revisions") ev.push({ at: L.decidedOn, kind: "Revisions", text: d.title, meta: d.business.name + " asked: " + (L.feedback || "see draft " + L.n), href: D.dealHref(role, d.id) });
+      if (a && (k === "production" || k === "revisions") && within(a.terms.deadline, 14)) ev.push({ at: a.terms.deadline, kind: "Delivery", text: d.title, meta: "Final delivery to " + d.business.name, href: D.dealHref(role, d.id) });
+      if (r && r.end && r.daysLeft >= 0 && r.daysLeft <= 30) ev.push({ at: r.end, kind: "Rights", text: d.business.name + " licence ends", meta: d.title + " · a renewal is new income", href: D.dealHref(role, d.id) });
+    });
+    c.content.forEach(function (x) { if (x.stage !== "posted" && x.due && within(x.due, 14)) ev.push({ at: x.due, kind: "Content", text: x.title, meta: stageName(x.stage) + (x.kind === "sponsored" ? " · sponsored" : ""), href: "#/workspace/content" }); });
+    c.brands.forEach(function (b) { if (b.followUp && within(b.followUp, 7) && b.stage !== "Won" && b.stage !== "Lost") ev.push({ at: b.followUp, kind: "Follow-up", text: b.name, meta: b.stage + (b.notes ? " · " + b.notes : ""), href: "#/workspace/relationships" }); });
+    ev.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+    var late = ev.filter(function (e) { return S.daysUntil(e.at) < 0 && e.kind !== "Offer" && e.kind !== "Revisions" && e.kind !== "Payment"; });
+    var now = ev.filter(function (e) { return late.indexOf(e) < 0; });
+    var dueWeek = ev.filter(function (e) { return (e.kind === "Delivery" || e.kind === "Content") && within(e.at, 7) && S.daysUntil(e.at) >= 0; }).length;
+    var overdueFrom = Array.from(new Set(inv.filter(function (x) { return !x.i.reportedOn && !x.i.confirmedOn && S.daysUntil(x.i.dueOn) < 0; }).map(function (x) { return x.d.business.name; })));
+    var headline = t.overdue ? S.fmt(t.overdue) + " is overdue from " + overdueFrom.join(" and ") : dueWeek ? plural(dueWeek, "delivery") .replace("deliverys", "deliveries") + " due this week" : ev.length ? "Your week, in order" : "Nothing needs you today";
+    var offers = ev.filter(function (e) { return e.kind === "Offer"; }).length, revs = ev.filter(function (e) { return e.kind === "Revisions"; }).length;
+    var stand = [offers ? plural(offers, "offer") + " waiting for your answer" : "", revs ? plural(revs, "revision request") : "", dueWeek + " of your " + c.capacityPerWeek + "-a-week capacity booked" + (dueWeek > c.capacityPerWeek ? ", so you are over capacity" : "")].filter(Boolean).join(", ") + ".";
+    var h = head(headline, stand.charAt(0).toUpperCase() + stand.slice(1), U.btn("New deal", "new-deal"), { byline: dateline() });
+    function rows(items) {
+      return '<ol class="ccx-timeline">' + items.map(function (e) {
+        return '<li><time datetime="' + esc(e.at) + '">' + esc(U.date(e.at).replace(/, \d{4}$/, "")) + '<span>' + esc(U.rel(e.at)) + '</span></time><div><p class="ccx-kicker">' + esc(e.kind) + '</p><a href="' + esc(e.href) + '">' + esc(e.text) + "</a><p class=\"ccx-muted\">" + esc(e.meta) + "</p></div></li>";
+      }).join("") + "</ol>";
+    }
+    if (late.length) h += '<section class="ccx-section"><h2>Late</h2>' + rows(late) + "</section>";
+    h += '<section class="ccx-section"><h2>Open and coming up</h2>' + (now.length ? rows(now) : '<p class="ccx-empty">Nothing dated in the next two weeks. Add content in the Content Planner or a deal when you apply.</p>') + "</section>";
+    h += '<section class="ccx-section"><h2>Money</h2><p class="ccx-muted">Each line is a separate state. Nothing counts as earned until you confirm it arrived.</p>' + ledger([
+      ["Potential", "Leads and offers not yet accepted", t.potential + sum(c.brands.filter(function (b) { return b.stage !== "Won" && b.stage !== "Lost"; }), "potentialCents")],
+      ["Contracted, not invoiced", "Accepted agreements you can invoice", t.notInvoiced],
+      ["Invoiced, unpaid", t.overdue ? S.fmt(t.overdue) + " of it overdue" : "Nothing overdue", t.open],
+      ["Reported paid", "The brand says it paid; confirm when it arrives", t.reported],
+      ["Received this month", "Confirmed by you", sum(inv.filter(function (x) { return monthKey(x.i.confirmedOn) === monthKey(S.today()); }).map(function (x) { return x.i; }), "amountCents")]
+    ]) + '<p><a href="#/workspace/earnings">All invoices and income</a></p></section>';
     return h;
+  }
+  /* A money ledger: label, explanation, amount. Used only in the creator layout. */
+  function ledger(rows) {
+    return '<dl class="ccx-ledger">' + rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "<span>" + esc(r[1]) + "</span></dt><dd>" + S.fmt(r[2]) + "</dd></div>"; }).join("") + "</dl>";
   }
   function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
   function sum(arr, k) { return arr.reduce(function (t, x) { return t + (Number(x[k]) || 0); }, 0); }
@@ -95,22 +110,27 @@
   /* ---------- Content Planner ---------- */
   var STAGES = [["idea", "Idea"], ["script", "Scripting"], ["film", "Filming"], ["edit", "Editing"], ["ready", "Ready to post"], ["posted", "Posted"]];
   function stageName(k) { var s = STAGES.filter(function (x) { return x[0] === k; })[0]; return s ? s[1] : k; }
+  /* Creator layout: content as one dated timeline, then the idea bank, then posted work as a portfolio. */
   function contentPlanner() {
     var c = st().creator, f = filt("kind", "all");
     var items = c.content.filter(function (x) { return f === "all" || x.kind === f; });
-    var h = head("Content Planner", "What content must I deliver today? Sponsored and organic work in one production pipeline.", U.btn("Add content", "content-add") + U.btn("Add template", "tpl-add", {}, "ghost"));
+    var h = head("Content Planner", "What must I make, and by when? Sponsored and organic work on one timeline, newest deadline first.", U.btn("Add content", "content-add") + U.btn("Add template", "tpl-add", {}, "ghost"), { byline: dateline() });
     h += U.filterBar("kind", [["all", "All"], ["sponsored", "Sponsored"], ["organic", "Organic"]], f);
-    var agenda = items.filter(function (x) { return x.stage !== "posted" && x.due && within(x.due, 14); }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
-    h += '<section class="ccx-card"><h3>Next 14 days</h3>' + (agenda.length ? '<ul class="ccx-agenda">' + agenda.map(function (x) { return "<li><span class=\"ccx-date" + (S.daysUntil(x.due) < 0 ? " late" : "") + '">' + esc(U.date(x.due)) + "</span> " + esc(x.title) + " · " + esc(stageName(x.stage)) + (x.kind === "sponsored" ? " " + U.pill("Sponsored") : "") + "</li>"; }).join("") + "</ul>" : '<p class="ccx-empty">Nothing scheduled in the next 14 days.</p>') + "</section>";
-    h += '<div class="ccx-board">' + STAGES.map(function (sg) {
-      var col = items.filter(function (x) { return x.stage === sg[0]; });
-      return '<section class="ccx-col"><h3>' + esc(sg[1]) + ' <span class="ccx-count">' + col.length + "</span></h3>" + (col.length ? col.map(function (x) {
-        var d = x.dealId ? D.find(x.dealId) : null, i = STAGES.findIndex(function (s) { return s[0] === x.stage; });
-        return '<article class="ccx-item"><b>' + esc(x.title) + "</b>" + tag(x) + '<div class="ccx-muted">' + esc([x.kind === "sponsored" ? "Sponsored" : "Organic", x.platform, x.stage === "posted" ? (x.postedOn ? "posted " + U.date(x.postedOn) : "") : x.due ? "due " + U.date(x.due) : ""].filter(Boolean).join(" · ")) + "</div>" + (d ? '<div class="ccx-muted">Deal: ' + dealLink(d) + "</div>" : "") +
-          '<div class="ccx-item-acts">' + (i < STAGES.length - 1 ? U.btn("Move to " + STAGES[i + 1][1], "content-next", { id: x.id }, "small ghost") : "") + U.btn("Edit", "content-edit", { id: x.id }, "small ghost") + "</div></article>";
-      }).join("") : '<p class="ccx-empty">' + (sg[0] === "idea" ? "Your idea bank is empty." : "Nothing here.") + "</p>") + "</section>";
-    }).join("") + "</div>";
-    h += '<section class="ccx-card"><h3>Script and caption templates</h3>' + (c.templates.length ? '<div class="ccx-tpls">' + c.templates.map(function (t) { return '<article class="ccx-item"><b>' + esc(t.name) + "</b>" + tag(t) + " " + U.pill(t.kind) + '<pre class="ccx-pre">' + esc(t.body) + '</pre><div class="ccx-item-acts">' + U.btn("Copy", "tpl-copy", { id: t.id }, "small ghost") + U.btn("Edit", "tpl-edit", { id: t.id }, "small ghost") + U.btn("Remove", "tpl-remove", { id: t.id }, "small ghost") + "</div></article>"; }).join("") + "</div>" : '<p class="ccx-empty">No templates yet. Save the hooks and caption structures you reuse.</p>') + "</section>";
+    var work = items.filter(function (x) { return x.stage !== "posted" && x.stage !== "idea"; }).sort(function (a, b) { return (a.due || "9999") < (b.due || "9999") ? -1 : 1; });
+    h += '<section class="ccx-section"><h2>In production</h2>' + (work.length ? '<ol class="ccx-timeline">' + work.map(function (x) {
+      var d = x.dealId ? D.find(x.dealId) : null, i = STAGES.findIndex(function (s) { return s[0] === x.stage; });
+      return '<li><time' + (x.due ? ' datetime="' + esc(x.due) + '"' : "") + ">" + (x.due ? esc(U.date(x.due).replace(/, \d{4}$/, "")) + "<span" + (S.daysUntil(x.due) < 0 ? ' class="late"' : "") + ">" + esc(U.rel(x.due)) + "</span>" : "No date") + '</time><div><p class="ccx-kicker">' + esc(stageName(x.stage)) + (x.kind === "sponsored" ? " · Sponsored" : "") + "</p><b>" + esc(x.title) + "</b>" + tag(x) +
+        '<p class="ccx-muted">' + esc(x.platform || "") + (d ? (x.platform ? " · " : "") + "Deal: " + dealLink(d) : "") + "</p>" +
+        '<div class="ccx-item-acts">' + U.btn("Move to " + STAGES[i + 1][1], "content-next", { id: x.id }, "small ghost") + U.btn("Edit", "content-edit", { id: x.id }, "small ghost") + "</div></div></li>";
+    }).join("") + "</ol>" : '<p class="ccx-empty">Nothing in production. Move an idea forward or add content.</p>') + "</section>";
+    var ideas = items.filter(function (x) { return x.stage === "idea"; });
+    h += '<section class="ccx-section"><h2>Idea bank</h2>' + (ideas.length ? '<ul class="ccx-list">' + ideas.map(function (x) { return "<li><span><b>" + esc(x.title) + "</b>" + tag(x) + (x.notes ? '<span class="ccx-muted"> · ' + esc(x.notes) + "</span>" : "") + "</span><span>" + U.btn("Start scripting", "content-next", { id: x.id }, "small ghost") + U.btn("Edit", "content-edit", { id: x.id }, "small ghost") + "</span></li>"; }).join("") + "</ul>" : '<p class="ccx-empty">Your idea bank is empty.</p>') + "</section>";
+    var posted = items.filter(function (x) { return x.stage === "posted"; }).sort(function (a, b) { return (a.postedOn || "") < (b.postedOn || "") ? 1 : -1; });
+    h += '<section class="ccx-section"><h2>Posted work</h2><p class="ccx-muted">Your portfolio of record. Views are not shown because no social account is connected.</p>' + (posted.length ? '<div class="ccx-portfolio">' + posted.map(function (x) {
+      var d = x.dealId ? D.find(x.dealId) : null;
+      return '<figure><div class="ccx-frame" aria-hidden="true">' + esc((x.platform || "Post").toUpperCase()) + "</div><figcaption><b>" + esc(x.title) + "</b>" + tag(x) + '<span class="ccx-muted">' + esc([x.kind === "sponsored" ? "Sponsored" : "Organic", x.postedOn ? "posted " + U.date(x.postedOn) : ""].filter(Boolean).join(" · ")) + "</span>" + (d ? "<span>For " + dealLink(d, d.business.name) + "</span>" : "") + U.btn("Edit", "content-edit", { id: x.id }, "small ghost") + "</figcaption></figure>";
+    }).join("") + "</div>" : '<p class="ccx-empty">Nothing posted yet. Items you move to Posted appear here.</p>') + "</section>";
+    h += '<section class="ccx-section"><h2>Script and caption templates</h2>' + (c.templates.length ? c.templates.map(function (t) { return '<article class="ccx-tpl"><p class="ccx-kicker">' + esc(t.kind) + "</p><b>" + esc(t.name) + "</b>" + tag(t) + '<pre class="ccx-pre">' + esc(t.body) + '</pre><div class="ccx-item-acts">' + U.btn("Copy", "tpl-copy", { id: t.id }, "small ghost") + U.btn("Edit", "tpl-edit", { id: t.id }, "small ghost") + U.btn("Remove", "tpl-remove", { id: t.id }, "small ghost") + "</div></article>"; }).join("") : '<p class="ccx-empty">No templates yet. Save the hooks and caption structures you reuse.</p>') + "</section>";
     return h;
   }
   function contentForm(x) {
@@ -151,22 +171,50 @@
 
   /* ---------- My Deals / Manage Deals list ---------- */
   var GROUPS = [["open", "Needs a decision", ["proposal", "draft"]], ["active", "In production", ["production", "review", "revisions"]], ["payment", "Payment open", ["payment"]], ["done", "Completed", ["completed"]], ["closed", "Cancelled or disputed", ["cancelled", "disputed"]]];
+  /* Creator layout: applications as a list with status, then a deals ledger with fee, status, invoice and paid date. */
+  function creatorDeals() {
+    var q = (filters[role + ":q"] || "").toLowerCase();
+    var list = deals().filter(function (d) { return !q || (d.title + " " + d.business.name).toLowerCase().indexOf(q) > -1; });
+    var open = list.filter(function (d) { return !S.agreed(d) && !d.closed; });
+    var booked = list.filter(function (d) { return S.agreed(d) || d.closed; });
+    var h = head("My Deals", "Where can I find paid work, and is it moving? Applications and offers first, then every booked deal as a ledger.", U.btn("New deal", "new-deal"), { byline: dateline() });
+    h += '<input class="ccx-search" type="search" placeholder="Search by title or brand" aria-label="Search deals" value="' + esc(filters[role + ":q"] || "") + '" data-search="q">';
+    h += '<section class="ccx-section"><h2>Applications and offers</h2>' + (open.length ? '<ul class="ccx-list">' + open.map(function (d) {
+      var p = S.pending(d), s = S.status(d);
+      return "<li><span>" + dealLink(d) + tag(d) + '<span class="ccx-muted">' + esc(d.business.name) + " · " + esc(p ? S.fmt(S.termsTotal(p.terms)) + " proposed" : "no terms yet") + " · " + esc(p ? (p.accepted.creator ? "waiting for " + d.business.name : "waiting for you") : "") + "</span></span>" + U.pill(s.label, s.key) + "</li>";
+    }).join("") + "</ul>" : '<p class="ccx-empty">' + (q ? "No applications match." : "No open applications or offers. Add one when you apply or a brand invites you.") + "</p>") + "</section>";
+    h += '<section class="ccx-section"><h2>Deals ledger</h2>' + U.table([{ label: "Deal" }, { label: "Fee", num: true }, { label: "Status" }, { label: "Invoice" }, { label: "Paid" }], booked.map(function (d) {
+      var s = S.status(d), m = S.money(d), last = d.invoices[d.invoices.length - 1], paid = d.invoices.map(function (i) { return i.confirmedOn; }).filter(Boolean).sort().pop();
+      return [dealLink(d) + tag(d) + '<div class="ccx-muted">' + esc(d.business.name) + "</div>", S.fmt(m.contracted), U.pill(s.label, s.key), last ? esc(last.number) + '<div class="ccx-muted">' + esc(last.confirmedOn ? "received" : last.reportedOn ? "reported paid" : S.daysUntil(last.dueOn) < 0 ? "overdue" : "due " + U.date(last.dueOn)) + "</div>" : '<span class="ccx-muted">Not invoiced</span>', paid ? esc(U.date(paid)) : "—"];
+    }), q ? "No deals match." : "No booked deals yet. A deal joins the ledger once you and the brand accept the same terms.") + "</section>";
+    return h;
+  }
+  /* Business layout: the pipeline as a band across the page, then a dense table. */
+  function band() {
+    var list = deals();
+    return '<nav class="ccx-band" aria-label="Deal pipeline">' + GROUPS.map(function (g) {
+      var ds = list.filter(function (d) { return g[2].indexOf(S.status(d).key) > -1; });
+      var amt = ds.reduce(function (t, d) { var m = S.money(d); return t + (g[0] === "open" ? m.potential : m.contracted); }, 0);
+      var on = key === "manage-deals" && filt("group", "all") === g[0];
+      return '<button type="button" data-act="band" data-value="' + g[0] + '" aria-pressed="' + on + '"><span class="ccx-band-label">' + esc(g[1]) + '</span><span class="ccx-band-n">' + ds.length + '</span><span class="ccx-band-amt">' + (g[0] === "closed" ? "&nbsp;" : S.fmt(amt) + (g[0] === "open" ? " proposed" : "")) + "</span></button>";
+    }).join("") + "</nav>";
+  }
   function dealList() {
+    if (role === "creator") return creatorDeals();
     var f = filt("group", "all"), q = (filters[role + ":q"] || "").toLowerCase();
     var list = deals().filter(function (d) {
       var k = S.status(d).key, g = GROUPS.filter(function (x) { return x[2].indexOf(k) > -1; })[0];
       return (f === "all" || (g && g[0] === f)) && (!q || (d.title + " " + them(d)).toLowerCase().indexOf(q) > -1);
     });
-    var creator = role === "creator";
-    var h = head(creator ? "My Deals" : "Manage Deals", creator ? "Applications, invitations, negotiations and active work in one place, each with one shared record." : "Every negotiation, Digital Handshake, milestone and payment obligation, from offer to repeat hire.", U.btn(creator ? "New deal" : "New offer", "new-deal"));
-    h += '<div class="ccx-toolbar">' + U.filterBar("group", [["all", "All"]].concat(GROUPS.map(function (g) { return [g[0], g[1]]; })), f) + '<input class="ccx-search" type="search" placeholder="Search by title or ' + (creator ? "brand" : "creator") + '" aria-label="Search deals" value="' + esc(filters[role + ":q"] || "") + '" data-search="q"></div>';
-    h += U.table([{ label: creator ? "Deal and brand" : "Deal and creator" }, { label: "Stage" }, { label: "Next step" }, { label: "Contracted", num: true }, { label: "Delivery" }], list.map(function (d) {
-      var s = S.status(d), m = S.money(d), a = S.agreed(d), p = S.pending(d), ns = D.nextStep(d, role);
-      return [dealLink(d) + tag(d) + '<div class="ccx-muted">' + esc(them(d)) + "</div>", U.pill(s.label, s.key), esc(ns.text), a ? S.fmt(m.contracted) : '<span class="ccx-muted">' + (p ? S.fmt(S.termsTotal(p.terms)) + " proposed" : "—") + "</span>", a && a.terms.deadline ? esc(U.date(a.terms.deadline)) : "—"];
-    }), deals().length ? "No deals match this filter." : creator ? "No deals yet. Add one when you apply or a brand invites you." : "No deals yet. Send an offer to a creator to start one.");
+    var h = head("Manage Deals", "Every negotiation, Digital Handshake, milestone and payment obligation, from offer to repeat hire.", U.btn("New offer", "new-deal"));
+    h += band();
+    h += '<div class="ccx-toolbar">' + U.filterBar("group", [["all", "All stages"]].concat(GROUPS.map(function (g) { return [g[0], g[1]]; })), f) + '<input class="ccx-search" type="search" placeholder="Search by title or creator" aria-label="Search deals" value="' + esc(filters[role + ":q"] || "") + '" data-search="q"></div>';
+    h += U.table([{ label: "Deal and creator" }, { label: "Campaign" }, { label: "Stage" }, { label: "Next step" }, { label: "Committed", num: true }, { label: "Delivery" }], list.map(function (d) {
+      var s = S.status(d), m = S.money(d), a = S.agreed(d), p = S.pending(d), ns = D.nextStep(d, role), c = campaignOf(d.campaignId);
+      return [dealLink(d) + tag(d) + '<div class="ccx-muted">' + esc(them(d)) + "</div>", c ? esc(c.name) : "—", U.pill(s.label, s.key), esc(ns.text), a ? S.fmt(m.contracted) : '<span class="ccx-muted">' + (p ? S.fmt(S.termsTotal(p.terms)) + " proposed" : "—") + "</span>", a && a.terms.deadline ? esc(U.date(a.terms.deadline)) : "—"];
+    }), deals().length ? "No deals match this filter." : "No deals yet. Send an offer to a creator to start one.");
     return h;
   }
-
   /* ---------- Brand Relationships ---------- */
   var BSTAGES = ["To pitch", "Pitched", "Replied", "Negotiating", "Won", "Lost"];
   function relationships() {
@@ -206,32 +254,64 @@
     if (!isNew) addRemove(function () { crudRemove(c.brands, b.id); saveAndRender("Removed."); });
   }
 
-  /* ---------- Earnings and Invoices ---------- */
+  /* Creator layout: money as a ledger. Invoice details, then invoices with their chase step, then income received. */
   function earnings() {
-    var list = deals(), t = moneyTotals(list), inv = allInvoices(list), f = filt("inv", "all");
+    var list = deals(), t = moneyTotals(list), inv = allInvoices(list), f = filt("inv", "all"), pf = D.profile();
     var rows = inv.filter(function (x) {
       var i = x.i; if (f === "open") return !i.reportedOn && !i.confirmedOn; if (f === "overdue") return !i.reportedOn && !i.confirmedOn && S.daysUntil(i.dueOn) < 0;
       if (f === "reported") return i.reportedOn && !i.confirmedOn; if (f === "received") return !!i.confirmedOn; return true;
     }).sort(function (a, b) { return a.i.dueOn < b.i.dueOn ? 1 : -1; });
     var months = lastMonths(6).map(function (m) { return { label: monthName(m), short: monthName(m, true), value: inv.filter(function (x) { return monthKey(x.i.confirmedOn) === m; }).reduce(function (s, x) { return s + x.i.amountCents; }, 0) }; });
-    var h = head("Earnings and Invoices", "Who owes me money? Expected, contracted and received income are kept apart.", U.btn("Export CSV", "inv-export", {}, "ghost"));
-    h += U.strip([
-      { label: "Potential", value: S.fmt(t.potential), note: "Terms not yet accepted" },
-      { label: "Contracted, not invoiced", value: S.fmt(t.notInvoiced), note: "Ready to invoice when due" },
-      { label: "Invoiced, unpaid", value: S.fmt(t.open), note: t.overdue ? S.fmt(t.overdue) + " overdue" : "Nothing overdue" },
-      { label: "Reported paid", value: S.fmt(t.reported), note: "Waiting for your confirmation" },
-      { label: "Confirmed received", value: S.fmt(t.confirmed), note: "All time" }
-    ]);
-    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Invoices</h2></header>' + U.filterBar("inv", [["all", "All"], ["open", "Unpaid"], ["overdue", "Overdue"], ["reported", "Reported paid"], ["received", "Received"]], f);
-    h += U.table([{ label: "Invoice" }, { label: "Brand and deal" }, { label: "Amount", num: true }, { label: "Due" }, { label: "Status" }], rows.map(function (x) {
-      var i = x.i, s = i.confirmedOn ? U.pill("Received " + U.date(i.confirmedOn), "completed") : i.reportedOn ? U.pill("Reported paid", "review") : S.daysUntil(i.dueOn) < 0 ? U.pill("Overdue", "warn") : U.pill("Unpaid");
-      return [esc(i.number) + '<div class="ccx-muted">' + esc(i.kind) + "</div>", esc(x.d.business.name) + "<div>" + dealLink(x.d) + "</div>", S.fmt(i.amountCents), esc(U.date(i.dueOn)) + '<div class="ccx-muted">' + esc(U.rel(i.dueOn)) + "</div>", s];
-    }), inv.length ? "No invoices match this filter." : "No invoices yet. Create one from a deal once its terms are accepted.") + "</section>";
-    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Monthly income received</h2></header><p class="ccx-muted">Only payments you confirmed as received. Reported payments are not counted until you confirm them.</p>' + U.bars(months, S.fmt) +
+    var h = head(t.overdue ? S.fmt(t.overdue) + " is overdue" + (t.open + t.reported > t.overdue ? ", " + S.fmt(t.open + t.reported) + " in all still to arrive" : "") : t.open + t.reported ? S.fmt(t.open + t.reported) + " still to arrive" : "Who owes you money", "Expected, contracted, invoiced and received income are kept apart. Figures are before tax. Nearly half of influencers surveyed by Lumanu in 2024 said they had been paid late that year, so every overdue invoice gets a dated reminder step.", U.btn("Export CSV", "inv-export", {}, "ghost"), { byline: dateline() });
+    h += '<section class="ccx-section"><h2>Ledger</h2>' + ledger([
+      ["Potential", "Offers and negotiations not yet accepted", t.potential],
+      ["Contracted, not invoiced", "Accepted agreements you can invoice", t.notInvoiced],
+      ["Invoiced, unpaid", t.overdue ? S.fmt(t.overdue) + " of it overdue" : "Nothing overdue", t.open],
+      ["Reported paid", "The brand says it paid; confirm when it arrives", t.reported],
+      ["Received", "Confirmed by you, all time", t.confirmed]
+    ]) + "</section>";
+    var missing = [!pf.legalName && "legal name", !pf.address && "address", !pf.payment && "payment details"].filter(Boolean);
+    h += '<section class="ccx-section"><h2>Invoice details</h2><p class="ccx-muted">Printed on every invoice. Finance teams usually need your legal name, address, tax ID and how to pay you before they can release payment.</p>' +
+      (missing.length ? '<p class="ccx-form-note">Missing: ' + esc(missing.join(", ")) + ".</p>" : "") +
+      '<dl class="ccx-ledger ccx-plain"><div><dt>Legal name</dt><dd>' + esc(pf.legalName || "—") + "</dd></div><div><dt>Address</dt><dd>" + esc(pf.address || "—") + "</dd></div><div><dt>Tax ID</dt><dd>" + esc(pf.taxId || "—") + "</dd></div><div><dt>How to pay you</dt><dd>" + esc(pf.payment || "—") + "</dd></div><div><dt>Late-payment terms</dt><dd>" + esc(pf.lateFee || "None stated") + "</dd></div><div><dt>Default tax rate</dt><dd>" + esc((pf.taxRate || "0") + "%") + "</dd></div></dl>" +
+      U.btn("Edit invoice details", "profile-edit", {}, "ghost") + "</section>";
+    h += '<section class="ccx-section"><h2>Invoices</h2>' + U.filterBar("inv", [["all", "All"], ["open", "Unpaid"], ["overdue", "Overdue"], ["reported", "Reported paid"], ["received", "Received"]], f);
+    h += rows.length ? '<ul class="ccx-list ccx-invlist">' + rows.map(function (x) {
+      var i = x.i, step = D.chaseStep(i), s = i.confirmedOn ? U.pill("Received " + U.date(i.confirmedOn), "completed") : i.reportedOn ? U.pill("Reported paid " + U.date(i.reportedOn), "review") : S.daysUntil(i.dueOn) < 0 ? U.pill("Overdue " + U.rel(i.dueOn).replace(" ago", ""), "warn") : U.pill("Due " + U.rel(i.dueOn));
+      return '<li><span><a href="#/workspace/earnings/' + esc(i.id) + '"><b>' + esc(i.number) + "</b></a> · " + esc(x.d.business.name) + tag(x.d) + '<span class="ccx-muted">' + esc(i.kind + " · " + x.d.title + " · due " + U.date(i.dueOn) + ((i.chase || []).length ? " · reminders sent: day " + i.chase.map(function (c) { return c.day; }).join(", ") : "")) + "</span></span>" +
+        '<span class="ccx-inv-amt">' + S.fmt(D.gross(i)) + "</span>" + s + '<span class="ccx-item-acts">' + (step ? U.btn("Day-" + step.day + " reminder", "inv-chase", { id: x.d.id, inv: i.id }, "small ghost") : "") + (!i.confirmedOn ? U.btn("Confirm receipt", "inv-confirm", { id: x.d.id, inv: i.id }, "small ghost") : "") + "</span></li>";
+    }).join("") + "</ul>" : '<p class="ccx-empty">' + (inv.length ? "No invoices match this filter." : "No invoices yet. Create one from a deal once its terms are accepted.") + "</p>";
+    h += "</section>";
+    h += '<section class="ccx-section"><h2>Income received</h2><p class="ccx-muted">Only payments you confirmed. Reported payments are not counted until you confirm them.</p>' + U.bars(months, S.fmt) +
       '<details class="ccx-history"><summary>Show as a table</summary>' + U.table([{ label: "Month" }, { label: "Received", num: true }], months.map(function (m) { return [esc(m.label), S.fmt(m.value)]; })) + "</details></section>";
     return h;
   }
-
+  function profileForm() {
+    var pf = D.profile();
+    U.form("Invoice details", "Saved in this browser and printed on your invoices. Keep bank details private: share them only on invoices you send.", [
+      { key: "legalName", label: "Legal or business name", type: "text", value: pf.legalName, required: true },
+      { key: "address", label: "Address", type: "textarea", value: pf.address },
+      { key: "taxId", label: "Tax ID (optional)", type: "text", value: pf.taxId, half: true },
+      { key: "taxRate", label: "Default tax rate (%)", type: "text", value: pf.taxRate || "0", half: true },
+      { key: "payment", label: "How to pay you", type: "textarea", value: pf.payment, help: "For example: bank transfer details, or the email for your payment platform." },
+      { key: "lateFee", label: "Late-payment terms (optional)", type: "text", value: pf.lateFee, help: "Only what you have agreed with brands, for example: 1.5% per month on balances more than 14 days overdue." }
+    ], "Save", function (v) {
+      if (!/^\d+(\.\d{1,2})?$/.test(v.taxRate || "0")) return "Tax rate: enter a number like 0, 8 or 8.25.";
+      Object.assign(pf, v); saveAndRender("Invoice details saved.");
+    });
+  }
+  /* The invoice as a document: print or save as PDF, download, or copy as text. */
+  function invoiceView(id) {
+    var f = D.findInvoice(id);
+    if (!f || !f.d[role].local) return head("Invoice not found", "It may have been removed, or it belongs to the other workspace.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">Back</a>');
+    var h = '<a class="ccx-back" href="#/workspace/' + key + '">← ' + (role === "creator" ? "Earnings and Invoices" : "Budget and Payments") + "</a>";
+    h += '<div class="ccx-actions ccx-doc-actions">' + U.btn("Print or save as PDF", "inv-print", { inv: id }) + U.btn("Download", "inv-download", { inv: id }, "ghost") + U.btn("Copy as text", "inv-copy", { inv: id }, "ghost") + '<a class="ccx-btn ghost" href="' + D.dealHref(role, f.d.id) + '">Open deal</a></div>';
+    return h + D.invoiceDoc(f.d, f.i);
+  }
+  function invoiceHTML(id) {
+    var f = D.findInvoice(id), css = "body{font:14px/1.5 Inter,system-ui,sans-serif;color:#20282C;background:#F5F8F7;max-width:720px;margin:32px auto;padding:0 24px}h2{font:600 28px Newsreader,Georgia,serif;color:#123B40;margin:0 0 8px}header{display:flex;justify-content:space-between;gap:24px;border-bottom:1px solid #c9d0cf;padding-bottom:16px;margin-bottom:16px}dl{margin:0}dl div{display:flex;gap:12px;justify-content:space-between}dt{color:#4a5356}dd{margin:0}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{text-align:left;padding:8px 0;border-bottom:1px solid #c9d0cf}.num{text-align:right}.ccx-kicker{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#123B40;margin:16px 0 4px}.ccx-muted{color:#4a5356;font-size:12px}.ccx-form-note{display:none}";
+    return "<!doctype html><html><head><meta charset=\"utf-8\"><title>Invoice " + esc(f.i.number) + "</title><style>" + css + "</style></head><body>" + D.invoiceDoc(f.d, f.i) + "</body></html>";
+  }
   /* ---------- My Services ---------- */
   function services() {
     var c = st().creator;
@@ -258,9 +338,9 @@
     if (!isNew) addRemove(function () { crudRemove(c.services, s.id); saveAndRender("Removed."); });
   }
 
-  /* ---------- Analytics ---------- */
+  /* Creator analytics: business numbers from your records, then social stats you enter or import, then a media kit. */
   function analytics() {
-    var list = deals(), inv = allInvoices(list);
+    var list = deals(), inv = allInvoices(list), c = st().creator;
     var apps = list.filter(function (d) { return d.origin === "application"; }), appsWon = apps.filter(function (d) { return S.agreed(d); });
     var invs = list.filter(function (d) { return d.origin === "invitation"; }), invsWon = invs.filter(function (d) { return S.agreed(d); });
     var agreedDeals = list.filter(function (d) { return S.agreed(d) && d.closed !== "cancelled"; });
@@ -271,44 +351,121 @@
     var firstDecided = list.filter(function (d) { return d.drafts.length && d.drafts[0].status !== "pending"; }), firstOk = firstDecided.filter(function (d) { return d.drafts[0].status === "approved"; }).length;
     var paidDays = inv.filter(function (x) { return x.i.confirmedOn; }).map(function (x) { return Math.round((new Date(x.i.confirmedOn) - new Date(x.i.issuedOn)) / 86400000); }).sort(function (a, b) { return a - b; });
     var median = paidDays.length >= MIN_SAMPLE ? paidDays[Math.floor(paidDays.length / 2)] + " days" : "Not enough history";
-    var months = lastMonths(6).map(function (m) { return { label: monthName(m), short: monthName(m, true), value: inv.filter(function (x) { return monthKey(x.i.confirmedOn) === m; }).reduce(function (s, x) { return s + x.i.amountCents; }, 0) }; });
-    var tiles = [
-      { label: "Application conversion", r: rate(appsWon.length, apps.length, "applications") },
-      { label: "Invitations accepted", r: rate(invsWon.length, invs.length, "invitations") },
-      { label: "Average collaboration value", r: { value: avg, note: agreedDeals.length + " agreed deals" } },
-      { label: "Repeat-client rate", r: rate(repeatN, brandN, "brands") },
-      { label: "On-time first drafts", r: rate(onTimeN, timed.length, "deals with a deadline and draft") },
-      { label: "First-draft approval", r: rate(firstOk, firstDecided.length, "reviewed first drafts") },
-      { label: "Median days to get paid", r: { value: median, note: paidDays.length + " confirmed invoices" } }
+    var lic = agreedDeals.reduce(function (t, d) { return t + S.agreed(d).terms.usageFeeCents; }, 0), tot = agreedDeals.reduce(function (t, d) { return t + S.money(d).contracted; }, 0);
+    var figs = [
+      ["Application conversion", rate(appsWon.length, apps.length, "applications")],
+      ["Invitations accepted", rate(invsWon.length, invs.length, "invitations")],
+      ["Average collaboration value", { value: avg, note: agreedDeals.length + " agreed deals" }],
+      ["Licensing share of income", tot && agreedDeals.length >= MIN_SAMPLE ? { value: Math.round(lic / tot * 100) + "%", note: S.fmt(lic) + " of " + S.fmt(tot) + " contracted" } : { value: "Not enough history", note: agreedDeals.length + " of " + MIN_SAMPLE + " agreed deals needed" }],
+      ["Repeat-client rate", rate(repeatN, brandN, "brands")],
+      ["On-time first drafts", rate(onTimeN, timed.length, "deals with a deadline and draft")],
+      ["First-draft approval", rate(firstOk, firstDecided.length, "reviewed first drafts")],
+      ["Median days to get paid", { value: median, note: paidDays.length + " confirmed invoices" }]
     ];
-    var h = head("Analytics", "Am I growing? Every figure is calculated from your own records, with the sample size shown.", "");
-    h += '<div class="ccx-tiles">' + tiles.map(function (t) { return '<div class="ccx-tile"><div class="ccx-fig-label">' + esc(t.label) + '</div><div class="ccx-tile-value">' + esc(t.r.value) + '</div><div class="ccx-fig-note">' + esc(t.r.note) + "</div></div>"; }).join("") + "</div>";
-    h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Income received, last 6 months</h2></header>' + U.bars(months, S.fmt) + '<details class="ccx-history"><summary>Show as a table</summary>' + U.table([{ label: "Month" }, { label: "Received", num: true }], months.map(function (m) { return [esc(m.label), S.fmt(m.value)]; })) + "</details></section>";
-    h += '<section class="ccx-card"><h3>Content performance</h3><p class="ccx-muted">No social accounts are connected. Views and engagement will appear here only after approved platform integrations exist; Creator Hub will not estimate them.</p></section>';
+    var h = head("What your records say", "Business figures come from your deals and invoices; social figures come from numbers you enter or import. Every figure shows its sample, and nothing is estimated.", U.btn("Add social stats", "social-add") + U.btn("Import CSV", "social-import", {}, "ghost"), { byline: dateline() });
+    h += '<section class="ccx-section"><h2>Your business</h2><dl class="ccx-ledger ccx-figs">' + figs.map(function (f) { return "<div><dt>" + esc(f[0]) + "<span>" + esc(f[1].note) + "</span></dt><dd>" + esc(f[1].value) + "</dd></div>"; }).join("") + "</dl></section>";
+    /* social stats */
+    var snaps = (c.social || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    var platforms = Array.from(new Set(snaps.map(function (x) { return x.platform; })));
+    h += '<section class="ccx-section"><h2>Social accounts</h2><p class="ccx-muted">Engagement rate here is (likes + comments + shares + saves) ÷ views for the posts you counted. Brands judge UGC creators on content quality as much as audience size, so these numbers support your portfolio rather than replace it.</p>';
+    h += platforms.length ? platforms.map(function (p) {
+      var ps = snaps.filter(function (x) { return x.platform === p; }), now = ps[0], prev = ps[1];
+      var er = now.views ? (now.engagements / now.views * 100).toFixed(1) + "%" : "—", avgV = now.posts ? Math.round(now.views / now.posts).toLocaleString("en-US") : "—";
+      var growth = prev && prev.followers ? (now.followers - prev.followers >= 0 ? "+" : "−") + Math.abs(now.followers - prev.followers).toLocaleString("en-US") + " since " + U.date(prev.date) : "First snapshot";
+      return '<article class="ccx-social"><header><p class="ccx-kicker">' + esc(p) + '</p><span class="ccx-muted">' + esc(now.source) + " · " + esc(U.date(now.date)) + tag(now) + '</span></header><dl class="ccx-ledger ccx-plain"><div><dt>Followers<span>' + esc(growth) + "</span></dt><dd>" + (now.followers || 0).toLocaleString("en-US") + "</dd></div><div><dt>Average views per post<span>" + esc(now.posts + " posts counted") + "</span></dt><dd>" + avgV + "</dd></div><div><dt>Engagement rate<span>by views</span></dt><dd>" + er + "</dd></div>" + (now.audience ? "<div><dt>Audience<span>as you reported it</span></dt><dd>" + esc(now.audience) + "</dd></div>" : "") + "</dl>" +
+        (ps.length > 1 ? '<details class="ccx-history"><summary>History (' + ps.length + " snapshots)</summary>" + U.table([{ label: "Date" }, { label: "Followers", num: true }, { label: "Views", num: true }, { label: "Engagement", num: true }, { label: "" }], ps.map(function (x) { return [esc(U.date(x.date)), (x.followers || 0).toLocaleString("en-US"), (x.views || 0).toLocaleString("en-US"), x.views ? (x.engagements / x.views * 100).toFixed(1) + "%" : "—", U.btn("Edit", "social-edit", { id: x.id }, "small ghost")]; })) + "</details>" : '<div class="ccx-item-acts">' + U.btn("Edit", "social-edit", { id: now.id }, "small ghost") + "</div>") + "</article>";
+    }).join("") : '<p class="ccx-empty">No social stats yet. Copy the numbers from each app\'s own analytics, or import a CSV.</p>';
+    h += '<div class="ccx-item-acts">' + U.btn("Download CSV template", "social-template", {}, "small ghost") + "</div>";
+    h += '<details class="ccx-history"><summary>Why there is no automatic connection yet</summary><p>Live numbers need each platform\'s official access: the Instagram API with a professional account and Meta app review, the TikTok API for Business or Display API, and the YouTube Analytics API, each with sign-in consent. The access tokens must be stored on a server, which Creator Hub does not have yet. Until then, numbers are labelled as entered by you or imported.</p></details>';
+    h += "</section>";
+    /* media kit */
+    h += '<section class="ccx-section"><h2>Media kit</h2><p class="ccx-muted">Assembled from your services, latest social stats and completed collaborations. Copy it into a pitch.</p><pre class="ccx-pre ccx-kit">' + esc(mediaKit()) + "</pre>" + U.btn("Copy media kit", "kit-copy", {}, "ghost") + "</section>";
     return h;
   }
-
-  /* ---------- Rights and Renewals (both sides) ---------- */
+  function mediaKit() {
+    var c = st().creator, pf = D.profile(), lines = [];
+    lines.push((pf.legalName || st().people.creator) + " · UGC creator");
+    var snaps = (c.social || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }), seen = {};
+    var acct = snaps.filter(function (x) { if (seen[x.platform]) return false; seen[x.platform] = 1; return true; });
+    if (acct.length) { lines.push("", "Audience (" + acct.map(function (x) { return x.source.toLowerCase(); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(", ") + ")"); acct.forEach(function (x) { lines.push("- " + x.platform + ": " + (x.followers || 0).toLocaleString("en-US") + " followers, " + (x.posts ? Math.round(x.views / x.posts).toLocaleString("en-US") : "—") + " average views, " + (x.views ? (x.engagements / x.views * 100).toFixed(1) + "%" : "—") + " engagement (as of " + U.date(x.date) + ")" + (x.audience ? "; audience " + x.audience : "")); }); }
+    var done = deals().filter(function (d) { return S.status(d).key === "completed"; });
+    if (done.length) lines.push("", "Brands worked with: " + Array.from(new Set(done.map(function (d) { return d.business.name; }))).join(", "));
+    var timed = deals().map(S.onTime).filter(function (x) { return x !== null; });
+    if (timed.length >= MIN_SAMPLE) lines.push("First drafts delivered on time: " + timed.filter(Boolean).length + " of " + timed.length);
+    var svc = c.services.filter(function (s) { return s.active; });
+    if (svc.length) { lines.push("", "Packages"); svc.forEach(function (s) { lines.push("- " + s.name + ": " + S.fmt(s.priceCents) + ", " + s.turnaroundDays + "-day turnaround, " + s.revisions + " revisions" + (s.licensing ? "; " + s.licensing : "")); }); }
+    if (lines.length === 1) lines.push("", "Add services, social stats or complete a collaboration to build your media kit.");
+    return lines.join("\n");
+  }
+  function socialForm(x) {
+    var c = st().creator; c.social = c.social || []; var isNew = !x;
+    x = x || { platform: "Instagram", date: S.today(), followers: 0, posts: 0, views: 0, engagements: 0, audience: "", source: "Entered by you" };
+    U.form(isNew ? "Add social stats" : "Edit social stats", "Copy these from the platform's own analytics for the same set of recent posts.", [
+      { key: "platform", label: "Platform", type: "select", options: ["Instagram", "TikTok", "YouTube", "Facebook", "Pinterest", "Other"], value: x.platform, half: true },
+      { key: "date", label: "As of", type: "date", value: x.date, required: true, half: true },
+      { key: "followers", label: "Followers", type: "int", value: x.followers, half: true },
+      { key: "posts", label: "Recent posts counted", type: "int", value: x.posts, half: true },
+      { key: "views", label: "Total views on those posts", type: "int", value: x.views, half: true },
+      { key: "engagements", label: "Likes + comments + shares + saves", type: "int", value: x.engagements, half: true },
+      { key: "audience", label: "Top audience (optional)", type: "text", value: x.audience, help: "From the platform's audience tab, for example: 68% women, 25–34, top country US." }
+    ], "Save", function (v) {
+      if (v.engagements > 0 && !v.views) return "Enter the views for those posts so engagement rate can be calculated.";
+      if (v.posts === 0 && v.views > 0) return "Enter how many posts those views came from.";
+      if (isNew) c.social.unshift(Object.assign({ id: S.uid("so"), source: "Entered by you" }, v)); else Object.assign(x, v);
+      saveAndRender("Saved.");
+    });
+    if (!isNew) addRemove(function () { crudRemove(c.social, x.id); saveAndRender("Removed."); });
+  }
+  var SOCIAL_COLS = ["date", "platform", "followers", "posts", "views", "engagements", "audience"];
+  function importSocial(text) {
+    var c = st().creator; c.social = c.social || [];
+    var rows = text.replace(/\r/g, "").split("\n").filter(function (l) { return l.trim(); });
+    if (!rows.length) return U.toast("The file is empty.");
+    var headCols = rows[0].toLowerCase().split(",").map(function (s) { return s.trim(); });
+    if (SOCIAL_COLS.slice(0, 6).some(function (k) { return headCols.indexOf(k) < 0; })) return U.toast("Use the template columns: " + SOCIAL_COLS.join(", ") + ".");
+    var ok = [], bad = [];
+    rows.slice(1).forEach(function (line, n) {
+      var cells = line.split(","), o = {};
+      headCols.forEach(function (k, i) { o[k] = (cells[i] || "").trim(); });
+      var nums = ["followers", "posts", "views", "engagements"].every(function (k) { return /^\d+$/.test(o[k]); });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(o.date) || !o.platform || !nums) { bad.push(n + 2); return; }
+      ok.push({ id: S.uid("so"), date: o.date, platform: o.platform, followers: +o.followers, posts: +o.posts, views: +o.views, engagements: +o.engagements, audience: o.audience || "", source: "Imported from CSV" });
+    });
+    c.social = ok.concat(c.social);
+    saveAndRender("Imported " + ok.length + " rows" + (bad.length ? "; skipped line " + bad.join(", ") + " (check the date and numbers)" : "") + ".");
+  }
   function rightsView() {
+    var all = deals().map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.d.closed !== "cancelled"; });
+    function usage(t) { return [t.usageOrganic ? "Organic" : "", t.usagePaid ? "Paid ads" : "", t.whitelisting ? "Whitelisting" : ""].filter(Boolean).join(", ") || "No usage granted"; }
+    if (role === "creator") {
+      /* Creator layout: a dated list, soonest expiry first, each with what it protects. */
+      var dated = all.filter(function (x) { return x.r.end; }).sort(function (a, b) { return a.r.end < b.r.end ? -1 : 1; });
+      var waiting = all.filter(function (x) { return !x.r.start; });
+      var soon = dated.filter(function (x) { return x.r.daysLeft >= 0 && x.r.daysLeft <= 30; });
+      var h = head(soon.length ? plural(soon.length, "licence") + " end in the next 30 days" : "Your licences", "Which usage rights are expiring? Each end date is a chance to negotiate a renewal fee. Creator Hub tracks what was agreed; it does not detect or block other use.", "", { byline: dateline() });
+      h += '<section class="ccx-section"><h2>By end date</h2>' + (dated.length ? '<ol class="ccx-timeline">' + dated.map(function (x) {
+        var t = x.r.terms;
+        return '<li><time datetime="' + esc(x.r.end) + '">' + esc(U.date(x.r.end).replace(/, \d{4}$/, "")) + "<span" + (x.r.daysLeft < 0 ? ' class="late"' : "") + ">" + esc(x.r.daysLeft < 0 ? "ended " + U.rel(x.r.end) : U.rel(x.r.end)) + '</span></time><div><p class="ccx-kicker">' + esc(x.r.label) + "</p>" + dealLink(x.d) + tag(x.d) + '<p class="ccx-muted">' + esc(x.d.business.name + " · " + usage(t) + (t.channels ? " on " + t.channels : "") + (t.exclusivityMonths ? " · exclusive " + (t.exclusivityCategory || "") + " to " + U.date(x.r.exclusivityEnd) : "") + " · AI and likeness: " + ({ none: "not permitted", approval: "with approval", permitted: "permitted" }[t.aiLikeness] || "not stated")) + "</p>" +
+          '<div class="ccx-item-acts">' + U.btn("Propose renewal", "deal-renew", { id: x.d.id }, "small ghost") + "</div></div></li>";
+      }).join("") + "</ol>" : '<p class="ccx-empty">No licences have started yet.</p>') + "</section>";
+      if (waiting.length) h += '<section class="ccx-section"><h2>Not active yet</h2><ul class="ccx-list">' + waiting.map(function (x) { return "<li><span>" + dealLink(x.d) + '<span class="ccx-muted">' + esc(x.d.business.name + " · " + usage(x.r.terms) + (x.r.terms.usageMonths ? " · " + x.r.terms.usageMonths + " months" : "")) + "</span></span>" + U.pill(x.r.label) + "</li>"; }).join("") + "</ul></section>";
+      return h;
+    }
+    /* Business layout: a dated table with expiry alerts, filterable. */
     var f = filt("rights", "all");
-    var rows = deals().map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.d.closed !== "cancelled"; }).filter(function (x) {
+    var rows = all.filter(function (x) {
       if (f === "all") return true; if (f === "expiring") return x.r.label === "Expiring"; if (f === "active") return x.r.label === "Active"; if (f === "expired") return x.r.label === "Expired"; return !x.r.start;
     }).sort(function (a, b) { return (a.r.end || "9999") < (b.r.end || "9999") ? -1 : 1; });
-    var creator = role === "creator";
-    var h = head("Rights and Renewals", creator ? "Which usage rights are expiring? Protect licensing income and renew on your terms." : "Can I use this content in paid advertising, where, and until when?", "");
-    h += U.filterBar("rights", [["all", "All"], ["expiring", "Expiring in 30 days"], ["active", "Active"], ["expired", "Expired"], ["pending", "Not active yet"]], f);
-    h += U.table([{ label: "Deal" }, { label: "Usage" }, { label: "AI and likeness" }, { label: "Exclusivity" }, { label: "Licence" }, { label: "" }], rows.map(function (x) {
-      var t = x.r.terms, usage = [t.usageOrganic ? "Organic" : "", t.usagePaid ? "Paid ads" : "", t.whitelisting ? "Whitelisting" : ""].filter(Boolean).join(", ") || "None";
-      var tone = x.r.label === "Expiring" || x.r.label === "Expired" ? "warn" : x.r.label === "Active" ? "completed" : "";
-      return [dealLink(x.d) + tag(x.d) + '<div class="ccx-muted">' + esc(them(x.d)) + "</div>", esc(usage) + (t.channels ? '<div class="ccx-muted">' + esc(t.channels) + "</div>" : ""), esc({ none: "Not permitted", approval: "With approval", permitted: "Permitted" }[t.aiLikeness] || "Not stated"),
-        t.exclusivityMonths ? esc(t.exclusivityMonths + " mo" + (t.exclusivityCategory ? ", " + t.exclusivityCategory : "")) + (x.r.exclusivityEnd ? '<div class="ccx-muted">to ' + esc(U.date(x.r.exclusivityEnd)) + "</div>" : "") : "None",
-        U.pill(x.r.label, tone) + (x.r.end ? '<div class="ccx-muted">' + esc(U.date(x.r.start)) + " – " + esc(U.date(x.r.end)) + "</div>" : t.usageMonths ? '<div class="ccx-muted">' + t.usageMonths + " months once active</div>" : ""),
-        x.r.start ? U.btn("Propose renewal", "deal-renew", { id: x.d.id }, "small ghost") : ""];
+    var h2 = head("Rights and Renewals", "Can I use this content in paid advertising, where, and until when?", "");
+    h2 += U.filterBar("rights", [["all", "All"], ["expiring", "Expiring in 30 days"], ["active", "Active"], ["expired", "Expired"], ["pending", "Not active yet"]], f);
+    h2 += U.table([{ label: "Ends" }, { label: "Alert" }, { label: "Deal and creator" }, { label: "Usage and channels" }, { label: "Exclusivity" }, { label: "AI and likeness" }, { label: "" }], rows.map(function (x) {
+      var t = x.r.terms, tone = x.r.label === "Expiring" || x.r.label === "Expired" ? "warn" : x.r.label === "Active" ? "completed" : "";
+      return [x.r.end ? esc(U.date(x.r.end)) + '<div class="ccx-muted">' + esc(U.rel(x.r.end)) + "</div>" : '<span class="ccx-muted">' + (t.usageMonths ? t.usageMonths + " months once active" : "—") + "</span>", U.pill(x.r.label, tone), dealLink(x.d) + tag(x.d) + '<div class="ccx-muted">' + esc(x.d.creator.name) + "</div>", esc(usage(t)) + (t.channels ? '<div class="ccx-muted">' + esc(t.channels) + "</div>" : ""),
+        t.exclusivityMonths ? esc(t.exclusivityMonths + " mo" + (t.exclusivityCategory ? ", " + t.exclusivityCategory : "")) : "None", esc({ none: "Not permitted", approval: "With approval", permitted: "Permitted" }[t.aiLikeness] || "Not stated"), x.r.start ? U.btn("Propose renewal", "deal-renew", { id: x.d.id }, "small ghost") : ""];
     }), "No agreed usage rights yet. Rights appear once both parties accept the same version.");
-    h += '<p class="ccx-muted">A renewal is a new version of the agreement with a longer licence and its fee. Creator Hub tracks agreed rights; it does not detect or block use outside them.</p>';
-    return h;
+    h2 += '<p class="ccx-muted">A renewal is a new version of the agreement with a longer licence and its fee. Creator Hub tracks agreed rights; it does not detect or block use outside them.</p>';
+    return h2;
   }
-
   /* =====================================================================
      BUSINESS
      ===================================================================== */
@@ -326,33 +483,44 @@
     var a = S.agreed(d);
     return (d.shipping.shipBy && S.daysUntil(d.shipping.shipBy) < 0) || (a.terms.deadline && within(a.terms.deadline, 7));
   }
+  /* Business layout: a working ledger. Spend totals, the campaign board, the pipeline band, a decision table, renewals. */
+  function campaignBoard(list) {
+    return U.table([{ label: "Campaign" }, { label: "Status" }, { label: "Budget", num: true }, { label: "Committed", num: true }, { label: "Paid", num: true }, { label: "Hired" }, { label: "Assets" }, { label: "Deadline" }], list.map(function (c) {
+      var s = campaignStats(c), over = c.budgetCents && s.t.contracted > c.budgetCents;
+      return ['<a href="#/workspace/campaigns/' + esc(c.id) + '">' + esc(c.name) + "</a>" + tag(c) + (s.delayed ? " " + U.pill(plural(s.delayed, "delayed shipment"), "warn") : ""), esc(c.status), S.fmt(c.budgetCents), (over ? '<span class="ccx-due">' : "") + S.fmt(s.t.contracted) + (over ? "</span>" : ""), S.fmt(s.t.confirmed), s.hired + " / " + (c.hiringTarget || 0), s.approved + " / " + (c.deliverableQty || 0), esc(U.date(c.deadline))];
+    }), "No campaigns yet. A campaign holds the brief and budget that offers draw from.");
+  }
   function businessOverview() {
     var list = deals(), b = st().business, t = moneyTotals(list), inv = allInvoices(list);
-    var allocated = sum(b.campaigns.filter(function (c) { return c.status === "Active"; }), "budgetCents");
-    var h = head("Overview", "What needs a decision, what it will cost and whether the work is on time.", U.btn("New offer", "new-deal") + U.btn("New campaign", "camp-add", {}, "ghost"));
+    var active = b.campaigns.filter(function (c) { return c.status === "Active"; });
+    var allocated = sum(active, "budgetCents"), rowsA = [];
+    list.forEach(function (d) {
+      var p = S.pending(d), k = S.status(d).key, a = S.agreed(d), L = S.latestDraft(d);
+      if (p && !p.accepted.business && !d.closed) rowsA.push(["Agreement", "Who is the right creator?", d, (d.versions.length === 1 && d.origin === "application" ? "Application" : "Version " + p.n) + " · " + S.fmt(S.termsTotal(p.terms)), p.proposedOn]);
+      if (k === "review") rowsA.push(["Review", "Will it meet the brief?", d, "Draft " + L.n + " submitted", L.submittedOn]);
+      if (a && (k === "production" || k === "revisions") && (within(a.terms.deadline, 7) || shipDelayed(d))) rowsA.push(["Delivery risk", "Can they deliver on time?", d, shipDelayed(d) ? "Product not shipped" : "Final delivery due", shipDelayed(d) ? (d.shipping.shipBy || a.terms.deadline) : a.terms.deadline]);
+    });
+    inv.forEach(function (x) { if (!x.i.reportedOn && !x.i.confirmedOn && within(x.i.dueOn, 7)) rowsA.push(["Payment", "What do we owe?", x.d, x.i.number + " · " + S.fmt(x.i.amountCents), x.i.dueOn]); });
+    rowsA.sort(function (a, c) { return a[4] < c[4] ? -1 : 1; });
+    var h = head(rowsA.length ? plural(rowsA.length, "item") + " need a decision" : "No decisions waiting", S.fmt(t.contracted) + " committed against " + S.fmt(allocated) + " in active budgets; " + S.fmt(t.confirmed) + " confirmed received by creators.", U.btn("New offer", "new-deal") + U.btn("New campaign", "camp-add", {}, "ghost"));
     h += U.strip([
-      { label: "Active budgets", value: S.fmt(allocated), note: plural(b.campaigns.filter(function (c) { return c.status === "Active"; }).length, "active campaign") },
+      { label: "Active budgets", value: S.fmt(allocated), note: plural(active.length, "active campaign") },
       { label: "Committed", value: S.fmt(t.contracted), note: "Accepted agreements" },
       { label: "Invoiced, unpaid", value: S.fmt(t.open), note: t.overdue ? S.fmt(t.overdue) + " overdue" : "Nothing overdue" },
       { label: "Reported paid", value: S.fmt(t.reported), note: "Awaiting creator confirmation" },
       { label: "Confirmed paid", value: S.fmt(t.confirmed), note: "Confirmed by creators" }
     ]);
-    h += '<div class="ccx-grid">';
-    h += U.queue({ title: "Pending agreements", question: "Who is the right creator? Offers and applications waiting for your answer.", empty: "No agreements waiting for you.", items:
-      list.filter(function (d) { var p = S.pending(d); return p && !p.accepted.business && !d.closed; }).map(function (d) { var p = S.pending(d); return { text: d.creator.name + " · " + d.title, meta: (d.versions.length === 1 && d.origin === "application" ? "application" : "version " + p.n) + " · " + S.fmt(S.termsTotal(p.terms)), href: D.dealHref(role, d.id) }; }) });
-    h += U.queue({ title: "Drafts to review", question: "Will the content meet the brief? Drafts waiting for your decision.", empty: "No drafts waiting for review.", items:
-      list.filter(function (d) { return S.status(d).key === "review"; }).map(function (d) { var L = S.latestDraft(d); return { text: d.creator.name + " · " + d.title, meta: "draft " + L.n + ", submitted " + U.rel(L.submittedOn), href: "#/workspace/approvals" }; }) });
-    h += U.queue({ title: "Deliveries at risk", question: "Can the creator deliver on time? Late or due within 7 days, plus delayed shipments.", empty: "Nothing late or due this week.", items:
-      list.filter(function (d) { var a = S.agreed(d), k = S.status(d).key; return a && (k === "production" || k === "revisions") && (within(a.terms.deadline, 7) || shipDelayed(d)); }).map(function (d) { var a = S.agreed(d); return { text: d.creator.name + " · " + d.title, meta: shipDelayed(d) ? "product not shipped" : "due " + U.rel(a.terms.deadline), href: D.dealHref(role, d.id) }; }) });
-    h += U.queue({ title: "Payments due", question: "What do we owe, and when? Pay creators directly, then report it.", empty: "No invoices due in the next 7 days.", items:
-      inv.filter(function (x) { return !x.i.reportedOn && !x.i.confirmedOn && within(x.i.dueOn, 7); }).map(function (x) { return { text: x.d.creator.name + " · " + x.i.number + " · " + S.fmt(x.i.amountCents), meta: S.daysUntil(x.i.dueOn) < 0 ? "overdue " + U.rel(x.i.dueOn).replace(" ago", "") : "due " + U.rel(x.i.dueOn), href: D.dealHref(role, x.d.id) }; }) });
-    h += U.queue({ title: "Advertising rights expiring", question: "Can I keep using this content in paid ads? Licences ending in 30 days.", empty: "No licences end in the next 30 days.", items:
-      list.map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.r.end && x.r.daysLeft >= 0 && x.r.daysLeft <= 30; }).map(function (x) { return { text: x.d.creator.name + " · " + x.d.title, meta: "ends " + U.rel(x.r.end), href: D.dealHref(role, x.d.id) }; }) });
-    h += U.queue({ title: "Budget pressure", question: "How much will this campaign cost? Campaigns committed beyond their budget.", empty: "Every campaign is within its budget.", items:
-      b.campaigns.map(function (c) { return { c: c, s: campaignStats(c) }; }).filter(function (x) { return x.c.budgetCents && x.s.t.contracted > x.c.budgetCents; }).map(function (x) { return { text: x.c.name, meta: S.fmt(x.s.t.contracted - x.c.budgetCents) + " over", href: "#/workspace/campaigns/" + x.c.id }; }) });
-    h += "</div>";
+    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Campaign board</h2><a href="#/workspace/campaigns">Campaign Manager</a></header>' + campaignBoard(active.length ? active : b.campaigns) + "</section>";
+    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Pipeline</h2><a href="#/workspace/manage-deals">Manage Deals</a></header>' + band() + "</section>";
+    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Needs a decision</h2></header>' + U.table([{ label: "Date" }, { label: "Type" }, { label: "Creator and deal" }, { label: "Detail" }, { label: "Answers" }], rowsA.map(function (r) {
+      return [esc(U.date(r[4])) + '<div class="ccx-muted">' + esc(U.rel(r[4])) + "</div>", U.pill(r[0], S.daysUntil(r[4]) < 0 ? "warn" : ""), dealLink(r[2]) + '<div class="ccx-muted">' + esc(r[2].creator.name) + "</div>", esc(r[3]), '<span class="ccx-muted">' + esc(r[1]) + "</span>"];
+    }), "Nothing needs a decision. Offers, drafts, at-risk deliveries and payments due within 7 days appear here.") + "</section>";
+    var ren = list.map(function (d) { return { d: d, r: S.rights(d) }; }).filter(function (x) { return x.r && x.r.end && x.r.daysLeft <= 60 && x.r.daysLeft >= -30; }).sort(function (a, c) { return a.r.end < c.r.end ? -1 : 1; });
+    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Renewals</h2><a href="#/workspace/rights">Rights and Renewals</a></header>' + U.table([{ label: "Ends" }, { label: "Alert" }, { label: "Creator and deal" }, { label: "Paid ads" }], ren.map(function (x) {
+      return [esc(U.date(x.r.end)) + '<div class="ccx-muted">' + esc(U.rel(x.r.end)) + "</div>", U.pill(x.r.daysLeft < 0 ? "Expired" : x.r.daysLeft <= 30 ? "Expires within 30 days" : "Within 60 days", x.r.daysLeft <= 30 ? "warn" : ""), dealLink(x.d) + '<div class="ccx-muted">' + esc(x.d.creator.name) + "</div>", x.r.terms.usagePaid ? "Licensed" : "Not licensed"];
+    }), "No licences end in the next 60 days.") + "</section>";
     var re = rehireCandidates();
-    h += '<section class="ccx-card"><h3>Which creators should I hire again?</h3>' + (re.length ? "<p>" + re.map(function (r) { return "<b>" + esc(r.name) + "</b> (" + r.done + " completed, all first drafts on time)"; }).join(", ") + '. <a href="#/workspace/roster">Open roster</a></p>' : '<p class="ccx-empty">Creators appear here after a completed collaboration with on-time first drafts.</p>') + "</section>";
+    h += '<section class="ccx-block"><header class="ccx-sec-head"><h2>Hire again</h2><a href="#/workspace/roster">Creator Roster</a></header>' + (re.length ? U.table([{ label: "Creator" }, { label: "Record" }], re.map(function (r) { return [esc(r.name), esc(r.done + " completed, every first draft on time")]; })) : '<p class="ccx-empty">Creators appear here after a completed collaboration with on-time first drafts.</p>') + "</section>";
     return h;
   }
   function creatorHistory(name) {
@@ -367,21 +535,14 @@
     return st().business.roster.map(function (r) { var hi = creatorHistory(r.name); return { name: r.name, done: hi.done, ok: hi.timed > 0 && hi.onTime === hi.timed }; }).filter(function (x) { return x.done > 0 && x.ok; });
   }
 
-  /* ---------- Campaign Manager ---------- */
   function campaigns() {
     var b = st().business;
     if (sub) { var one = campaignOf(sub); if (one) return campaignDetail(one); }
     var f = filt("status", "Active");
     var list = b.campaigns.filter(function (c) { return f === "all" || c.status === f; });
-    var h = head("Campaign Manager", "How much will this campaign cost, and is it on track? Brief, budget, hiring and delivery in one place.", U.btn("New campaign", "camp-add"));
+    var h = head("Campaign Manager", "How much will this campaign cost, and is it on track? Brief, budget, hiring and delivery for every campaign.", U.btn("New campaign", "camp-add"));
     h += U.filterBar("status", [["Active", "Active"], ["Draft", "Draft"], ["Completed", "Completed"], ["all", "All"]], f);
-    h += list.length ? '<div class="ccx-camps">' + list.map(function (c) {
-      var s = campaignStats(c), pct = c.budgetCents ? Math.min(100, Math.round(s.t.contracted / c.budgetCents * 100)) : 0;
-      return '<article class="ccx-card ccx-camp"><header class="ccx-sec-head"><h3><a href="#/workspace/campaigns/' + esc(c.id) + '">' + esc(c.name) + "</a>" + tag(c) + "</h3>" + U.pill(c.status) + "</header>" +
-        '<p class="ccx-muted">' + esc(c.objective || "No objective written") + "</p>" +
-        '<div class="ccx-meter" aria-label="Budget committed"><span style="width:' + pct + '%"></span></div><p class="ccx-small">' + S.fmt(s.t.contracted) + " committed of " + S.fmt(c.budgetCents) + " budget · " + S.fmt(s.t.confirmed) + " confirmed paid</p>" +
-        '<dl class="ccx-kv"><div><dt>Creators hired</dt><dd>' + s.hired + " of " + (c.hiringTarget || 0) + "</dd></div><div><dt>Approved assets</dt><dd>" + s.approved + " of " + (c.deliverableQty || 0) + "</dd></div><div><dt>Deadline</dt><dd>" + esc(U.date(c.deadline)) + "</dd></div>" + (s.delayed ? "<div><dt>Shipments</dt><dd>" + s.delayed + " delayed</dd></div>" : "") + "</dl></article>";
-    }).join("") + "</div>" : '<p class="ccx-empty">' + (b.campaigns.length ? "No campaigns with this status." : "No campaigns yet. A campaign holds the brief and budget that offers and deals draw from.") + "</p>";
+    h += b.campaigns.length && !list.length ? '<p class="ccx-empty">No campaigns with this status.</p>' : campaignBoard(list);
     return h;
   }
   function campaignDetail(c) {
@@ -500,12 +661,11 @@
     if (!isNew) addRemove(function () { crudRemove(b.assets, a.id); saveAndRender("Removed."); });
   }
 
-  /* ---------- Budget and Payments ---------- */
   function budget() {
     var b = st().business, list = deals(), t = moneyTotals(list), inv = allInvoices(list);
     var allocated = sum(b.campaigns.filter(function (c) { return c.status !== "Draft"; }), "budgetCents");
     var licensing = list.reduce(function (s, d) { var a = S.agreed(d); return s + (a && d.closed !== "cancelled" ? a.terms.usageFeeCents : 0); }, 0);
-    var h = head("Budget and Payments", "What have we committed, what do we owe, and what has the creator confirmed receiving?", U.btn("Export CSV", "pay-export", {}, "ghost"));
+    var h = head("Budget and Payments", "What have we committed, what do we owe, and what has the creator confirmed receiving? Figures are before tax.", U.btn("Export CSV", "pay-export", {}, "ghost"));
     h += U.strip([
       { label: "Allocated", value: S.fmt(allocated), note: "Active and completed campaigns" },
       { label: "Committed", value: S.fmt(t.contracted), note: S.fmt(licensing) + " of it licensing" },
@@ -513,50 +673,77 @@
       { label: "Reported paid", value: S.fmt(t.reported), note: "Awaiting creator confirmation" },
       { label: "Confirmed paid", value: S.fmt(t.confirmed), note: "Confirmed by creators" }
     ]);
-    h += '<section class="ccx-card"><h2>By campaign</h2>' + U.table([{ label: "Campaign" }, { label: "Budget", num: true }, { label: "Committed", num: true }, { label: "Left", num: true }, { label: "Confirmed paid", num: true }], b.campaigns.map(function (c) {
+    h += '<section class="ccx-block"><h2>By campaign</h2>' + U.table([{ label: "Campaign" }, { label: "Budget", num: true }, { label: "Committed", num: true }, { label: "Licensing", num: true }, { label: "Left", num: true }, { label: "Confirmed paid", num: true }], b.campaigns.map(function (c) {
       var s = campaignStats(c), left = (c.budgetCents || 0) - s.t.contracted;
-      return ['<a href="#/workspace/campaigns/' + esc(c.id) + '">' + esc(c.name) + "</a>", S.fmt(c.budgetCents), S.fmt(s.t.contracted), left < 0 ? '<span class="ccx-due">' + S.fmt(left) + "</span>" : S.fmt(left), S.fmt(s.t.confirmed)];
+      var licC = s.deals.reduce(function (x, d) { var a = S.agreed(d); return x + (a ? a.terms.usageFeeCents : 0); }, 0);
+      return ['<a href="#/workspace/campaigns/' + esc(c.id) + '">' + esc(c.name) + "</a>", S.fmt(c.budgetCents), S.fmt(s.t.contracted), S.fmt(licC), left < 0 ? '<span class="ccx-due">' + S.fmt(left) + "</span>" : S.fmt(left), S.fmt(s.t.confirmed)];
     }), "No campaigns yet.") + "</section>";
+    /* Deposits agreed in a Digital Handshake that the creator has not yet confirmed receiving. */
+    var deps = list.filter(function (d) { var a = S.agreed(d); return a && a.terms.depositCents && !d.closed && !d.invoices.some(function (i) { return i.kind === "Deposit" && i.confirmedOn; }); });
+    h += '<section class="ccx-block"><h2>Deposits owed</h2>' + U.table([{ label: "Creator and deal" }, { label: "Deposit", num: true }, { label: "Status" }], deps.map(function (d) {
+      var di = d.invoices.filter(function (i) { return i.kind === "Deposit"; })[0];
+      return [dealLink(d) + '<div class="ccx-muted">' + esc(d.creator.name) + "</div>", S.fmt(S.agreed(d).terms.depositCents), di ? (di.reportedOn ? U.pill("Reported paid", "review") : U.pill("Invoiced, due " + U.date(di.dueOn), S.daysUntil(di.dueOn) < 0 ? "warn" : "")) : U.pill("Not invoiced yet")];
+    }), "No deposits outstanding.") + "</section>";
     var open = inv.filter(function (x) { return !x.i.confirmedOn; }).sort(function (a, c) { return a.i.dueOn < c.i.dueOn ? -1 : 1; });
-    h += '<section class="ccx-card"><h2>Creator invoices</h2>' + U.table([{ label: "Invoice" }, { label: "Creator and deal" }, { label: "Amount", num: true }, { label: "Due" }, { label: "Status" }, { label: "" }], open.map(function (x) {
+    h += '<section class="ccx-block"><h2>Creator invoices</h2>' + U.table([{ label: "Due" }, { label: "Invoice" }, { label: "Creator and deal" }, { label: "Total", num: true }, { label: "Status" }, { label: "" }], open.map(function (x) {
       var i = x.i, s = i.reportedOn ? U.pill("Reported " + U.date(i.reportedOn), "review") : S.daysUntil(i.dueOn) < 0 ? U.pill("Overdue", "warn") : U.pill("Unpaid");
-      return [esc(i.number) + '<div class="ccx-muted">' + esc(i.kind) + "</div>", esc(x.d.creator.name) + "<div>" + dealLink(x.d) + "</div>", S.fmt(i.amountCents), esc(U.date(i.dueOn)), s, !i.reportedOn ? U.btn("Report payment", "inv-report", { id: x.d.id, inv: i.id }, "small ghost") : ""];
+      return [esc(U.date(i.dueOn)) + '<div class="ccx-muted">' + esc(U.rel(i.dueOn)) + "</div>", '<a href="#/workspace/budget/' + esc(i.id) + '">' + esc(i.number) + '</a><div class="ccx-muted">' + esc(i.kind + (i.poRef ? " · PO " + i.poRef : "")) + "</div>", esc(x.d.creator.name) + "<div>" + dealLink(x.d) + "</div>", S.fmt(D.gross(i)), s, !i.reportedOn ? U.btn("Report payment", "inv-report", { id: x.d.id, inv: i.id }, "small ghost") : ""];
     }), "No unpaid or unconfirmed invoices.") + '<p class="ccx-muted">Creator Hub does not send money. Pay the creator directly, then report it here; the creator confirms receipt separately. Creator Hub plan fees are billed on Business Plans and are not part of these figures.</p></section>';
     return h;
   }
-
   /* ---------- Performance ---------- */
   var SOURCES = ["Manually reported", "Imported", "Independently verified"];
+  /* Creative metrics, as UGC ad teams define them: thumb-stop = 3-second views ÷ impressions; hold = ThruPlays ÷ 3-second views;
+     CTR = clicks ÷ impressions; CPA = spend ÷ purchases; ROAS = attributed revenue ÷ spend. */
+  function ratio(a, b, pct) { return b ? (pct ? (a / b * 100).toFixed(1) + "%" : (a / b).toFixed(2) + "×") : "—"; }
   function performance() {
-    var b = st().business;
-    var h = head("Performance", "What is the cost per usable asset, and is creator marketing paying back?", U.btn("Log results", "perf-add"));
+    var b = st().business, P = b.performance;
+    var h = head("Performance", "What is the cost per usable asset, which creatives stop the scroll, and is creator marketing paying back? Every row names where its numbers came from.", U.btn("Log results", "perf-add"));
+    h += '<section class="ccx-block"><h2>Creative results</h2>' + U.table([{ label: "Creative" }, { label: "Source" }, { label: "Spend", num: true }, { label: "Thumb-stop", num: true }, { label: "Hold", num: true }, { label: "CTR", num: true }, { label: "CPA", num: true }, { label: "ROAS", num: true }, { label: "" }], P.map(function (p) {
+      var c = campaignOf(p.campaignId), a = p.assetId ? b.assets.filter(function (x) { return x.id === p.assetId; })[0] : null;
+      return ["<b>" + esc(p.label) + "</b>" + tag(p) + '<div class="ccx-muted">' + esc([a ? a.creator : "", c ? c.name : "", p.format, p.period].filter(Boolean).join(" · ")) + "</div>", U.pill(p.source, p.source === "Independently verified" ? "completed" : ""), S.fmt(p.adSpendCents), ratio(p.views3s || 0, p.impressions || 0, true), ratio(p.thruplays || 0, p.views3s || 0, true), ratio(p.clicks || 0, p.impressions || 0, true), p.purchases ? S.fmt(Math.round(p.adSpendCents / p.purchases)) : "—", ratio(p.revenueCents, p.adSpendCents), U.btn("Edit", "perf-edit", { id: p.id }, "small ghost")];
+    }), "No results logged. No ad account is connected, so results are entered or pasted from Ads Manager and labelled with their source.") +
+      '<p class="ccx-muted">Thumb-stop is 3-second video views ÷ impressions. Hold is ThruPlays ÷ 3-second views. CTR is link clicks ÷ impressions. CPA is spend ÷ purchases. ROAS is attributed revenue ÷ ad spend and excludes creator fees.</p></section>';
+    var fmts = {}; P.forEach(function (p) { var k = p.format || "Untagged"; (fmts[k] = fmts[k] || []).push(p); });
+    h += '<section class="ccx-block"><h2>Repeatable formats</h2>' + U.table([{ label: "Format or hook" }, { label: "Creatives", num: true }, { label: "Thumb-stop", num: true }, { label: "Hold", num: true }, { label: "ROAS", num: true }], Object.keys(fmts).map(function (k) {
+      var g = fmts[k], s = function (f) { return g.reduce(function (t, p) { return t + (p[f] || 0); }, 0); };
+      return [esc(k), String(g.length), ratio(s("views3s"), s("impressions"), true), ratio(s("thruplays"), s("views3s"), true), ratio(s("revenueCents"), s("adSpendCents"))];
+    }), "Tag each logged creative with its format or hook to compare them.") + (Object.keys(fmts).some(function (k) { return fmts[k].length < 2; }) ? '<p class="ccx-muted">Formats with one creative are single results, not patterns.</p>' : "") + "</section>";
     var rows = b.campaigns.map(function (c) {
-      var s = campaignStats(c), ent = b.performance.filter(function (p) { return p.campaignId === c.id; });
+      var s = campaignStats(c), ent = P.filter(function (p) { return p.campaignId === c.id; });
       var usable = sum(ent, "usableAssets"), spend = sum(ent, "adSpendCents"), rev = sum(ent, "revenueCents");
-      return [esc(c.name), String(s.approved), s.approved ? S.fmt(Math.round(s.t.contracted / s.approved)) : "—", usable ? S.fmt(Math.round(s.t.contracted / usable)) : "—", spend ? S.fmt(spend) : "—", spend ? (rev / spend).toFixed(2) + "×" : "—", ent.length ? esc(Array.from(new Set(ent.map(function (p) { return p.source; }))).join(", ")) : '<span class="ccx-muted">No results logged</span>'];
+      return [esc(c.name), String(s.approved), s.approved ? S.fmt(Math.round(s.t.contracted / s.approved)) : "—", usable ? S.fmt(Math.round(s.t.contracted / usable)) : "—", spend ? S.fmt(spend) : "—", spend ? (rev / spend).toFixed(2) + "×" : "—"];
     });
-    h += '<section class="ccx-card"><h2>Campaign comparison</h2>' + U.table([{ label: "Campaign" }, { label: "Approved assets", num: true }, { label: "Cost per approved asset", num: true }, { label: "Cost per usable asset", num: true }, { label: "Ad spend", num: true }, { label: "Reported ROAS", num: true }, { label: "Data source" }], rows, "No campaigns yet.") +
-      '<p class="ccx-muted">Cost per asset uses committed creator compensation. Approved assets come from the Asset Library; usable assets, ad spend and revenue come from the results you log. ROAS is attributed revenue divided by ad spend and excludes creator fees.</p></section>';
-    h += '<section class="ccx-card"><h2>Logged results</h2>' + U.table([{ label: "Creative or period" }, { label: "Source" }, { label: "Usable assets", num: true }, { label: "Ad spend", num: true }, { label: "Attributed revenue", num: true }, { label: "" }], b.performance.map(function (p) {
-      var c = campaignOf(p.campaignId);
-      return ["<b>" + esc(p.label) + "</b>" + tag(p) + '<div class="ccx-muted">' + esc([c ? c.name : "", p.period].filter(Boolean).join(" · ")) + "</div>", U.pill(p.source, p.source === "Independently verified" ? "completed" : ""), String(p.usableAssets), S.fmt(p.adSpendCents), S.fmt(p.revenueCents), U.btn("Edit", "perf-edit", { id: p.id }, "small ghost")];
-    }), "No results logged. No ad account is connected, so results are entered by you and labelled with their source.") + "</section>";
+    h += '<section class="ccx-block"><h2>Campaign comparison</h2>' + U.table([{ label: "Campaign" }, { label: "Approved assets", num: true }, { label: "Cost per approved asset", num: true }, { label: "Cost per usable asset", num: true }, { label: "Ad spend", num: true }, { label: "ROAS", num: true }], rows, "No campaigns yet.") +
+      '<p class="ccx-muted">Cost per asset uses committed creator compensation. Approved assets come from the Asset Library; usable assets come from the results you log.</p></section>';
+    h += '<details class="ccx-history"><summary>What a live ad-account connection would need</summary><p>Reading results automatically needs the Meta Marketing API and TikTok API for Business with each ad account owner\'s consent, tokens stored on a server, and a daily sync. Creator Hub has no server yet, so results are entered here and labelled.</p></details>';
     return h;
   }
   function perfForm(p) {
-    var b = st().business, isNew = !p; p = p || { label: "", campaignId: "", period: "", source: "Manually reported", usableAssets: 0, adSpendCents: 0, revenueCents: 0 };
-    U.form(isNew ? "Log results" : "Edit results", "Enter actual, non-overlapping results for one reporting period. Mark where the numbers came from.", [
-      { key: "label", label: "Creative or ad set", type: "text", value: p.label, required: true },
+    var b = st().business, isNew = !p; p = p || { label: "", campaignId: "", assetId: "", format: "", period: "", source: "Manually reported", usableAssets: 0, impressions: 0, views3s: 0, thruplays: 0, clicks: 0, purchases: 0, adSpendCents: 0, revenueCents: 0 };
+    U.form(isNew ? "Log results" : "Edit results", "Enter one creative's results for one reporting period, copied from your ad platform. Mark where the numbers came from.", [
+      { key: "label", label: "Creative or ad name", type: "text", value: p.label, required: true },
       { key: "campaignId", label: "Campaign", type: "select", options: [["", "None"]].concat(b.campaigns.map(function (c) { return [c.id, c.name]; })), value: p.campaignId, half: true },
+      { key: "assetId", label: "Asset", type: "select", options: [["", "Not linked"]].concat(b.assets.map(function (a) { return [a.id, a.name + (a.creator ? " · " + a.creator : "")]; })), value: p.assetId, half: true },
+      { key: "format", label: "Format or hook", type: "text", value: p.format, half: true, help: "For example: Problem-solution, Unboxing, Day-in-life" },
       { key: "period", label: "Reporting period", type: "text", value: p.period, required: true, half: true, help: "For example: Nov 1–30" },
       { key: "source", label: "Source", type: "select", options: SOURCES, value: p.source, half: true },
       { key: "usableAssets", label: "Usable assets", type: "int", value: p.usableAssets, half: true },
+      { key: "impressions", label: "Impressions", type: "int", value: p.impressions, half: true },
+      { key: "views3s", label: "3-second video views", type: "int", value: p.views3s, half: true },
+      { key: "thruplays", label: "ThruPlays (15 s or complete)", type: "int", value: p.thruplays, half: true },
+      { key: "clicks", label: "Link clicks", type: "int", value: p.clicks, half: true },
+      { key: "purchases", label: "Purchases", type: "int", value: p.purchases, half: true },
       { key: "adSpendCents", label: "Ad spend ($)", type: "money", value: p.adSpendCents, half: true },
       { key: "revenueCents", label: "Attributed revenue ($)", type: "money", value: p.revenueCents, half: true }
-    ], "Save", function (v) { if (isNew) b.performance.unshift(Object.assign({ id: S.uid("pf") }, v)); else Object.assign(p, v); saveAndRender("Saved."); });
+    ], "Save", function (v) {
+      if (v.views3s > v.impressions && v.impressions) return "3-second views cannot be more than impressions.";
+      if (v.thruplays > v.views3s && v.views3s) return "ThruPlays cannot be more than 3-second views.";
+      if (v.clicks > v.impressions && v.impressions) return "Clicks cannot be more than impressions.";
+      if (isNew) b.performance.unshift(Object.assign({ id: S.uid("pf") }, v)); else Object.assign(p, v); saveAndRender("Saved.");
+    });
     if (!isNew) addRemove(function () { crudRemove(b.performance, p.id); saveAndRender("Removed."); });
   }
-
   /* =====================================================================
      routing, events, sample data
      ===================================================================== */
@@ -566,11 +753,13 @@
   function render() {
     if (!mount) return;
     var map = role === "creator" ? CREATOR : BUSINESS, html;
-    if ((key === "my-deals" || key === "manage-deals") && sub) {
+    if ((key === "earnings" && role === "creator" || key === "budget" && role === "business") && sub) html = invoiceView(sub);
+    else if ((key === "my-deals" || key === "manage-deals") && sub) {
       var d = D.find(sub);
       html = d && d[role].local ? D.detail(d, role) : head("Deal not found", "It may have been removed, or it belongs to the other workspace.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">All deals</a>');
-    } else html = (map[key] || map.overview)();
-    mount.innerHTML = '<div class="ccx">' + banner() + html + "</div>";
+    } else if (sub && key !== "campaigns") html = head("Page not found", "This link does not match a record.", '<a class="ccx-btn ghost" href="#/workspace/' + key + '">Back</a>');
+    else html = (map[key] || map.overview)();
+    mount.innerHTML = '<div class="ccx ' + role + '"><div class="ccx-page">' + banner() + html + "</div></div>";
   }
 
   function onClick(e) {
@@ -578,7 +767,7 @@
     var a = el.dataset.act, id = el.dataset.id, c = st().creator, b = st().business;
     function byId(list) { return list.filter(function (x) { return x.id === id; })[0]; }
     if (a === "filter") { filters[role + ":" + key + ":" + el.dataset.filter] = el.dataset.value; return render(); }
-    if (a.indexOf("deal-") === 0 || a.indexOf("inv-") === 0 && a !== "inv-export") return D.act(a, el, role);
+    if (a.indexOf("deal-") === 0 || ["inv-report", "inv-confirm", "inv-chase"].indexOf(a) > -1) return D.act(a, el, role);
     switch (a) {
       case "new-deal": return D.newDealForm(role);
       case "sample-load": return loadSample();
@@ -595,6 +784,16 @@
       case "brand-log": var br = byId(c.brands); return U.form("Log outreach to " + br.name, "", [{ key: "date", label: "Date", type: "date", value: S.today(), required: true }, { key: "note", label: "What happened", type: "text", required: true }, { key: "followUp", label: "Next follow-up", type: "date", value: S.addDays(S.today(), 7) }, { key: "stage", label: "Stage now", type: "select", options: BSTAGES, value: br.stage }], "Save", function (v) { br.outreach = br.outreach || []; br.outreach.unshift({ date: v.date, note: v.note }); br.followUp = v.followUp; br.stage = v.stage; saveAndRender("Outreach logged."); });
       case "brand-deal": var bd = byId(c.brands); return D.newDealForm(role, { businessName: bd.name, origin: "direct" });
       case "inv-export": return exportInvoices();
+      case "profile-edit": return profileForm();
+      case "social-add": return socialForm();
+      case "social-edit": return socialForm(byId(c.social || []));
+      case "social-import": return U.form("Import social stats", "Upload a CSV with these columns: " + SOCIAL_COLS.join(", ") + ". One row per platform per date. Imported rows are labelled as imported.", [{ type: "note", label: "Platforms export analytics in their own layouts. Copy the numbers into the template columns first; the template is under Download template." }], "Choose file", function () { pickFile(importSocial); });
+      case "social-template": return U.download("creator-hub-social-template.csv", SOCIAL_COLS.join(",") + "\n" + S.today() + ",Instagram,12000,10,85000,5100,\n", "text/csv");
+      case "kit-copy": return U.copy(mediaKit()).then(function (ok) { U.toast(ok ? "Media kit copied." : "Copy is blocked in this browser. Select the text instead."); });
+      case "inv-print": return printInvoice(el.dataset.inv);
+      case "inv-download": var fi = D.findInvoice(el.dataset.inv); return U.download("invoice-" + fi.i.number + ".html", invoiceHTML(el.dataset.inv), "text/html");
+      case "inv-copy": var fc = D.findInvoice(el.dataset.inv); return U.copy(D.invoiceText(fc.d, fc.i)).then(function (ok) { U.toast(ok ? "Invoice copied as text." : "Copy is blocked in this browser."); });
+      case "band": filters["business:manage-deals:group"] = el.dataset.value; if (key === "manage-deals") return render(); location.hash = "#/workspace/manage-deals"; return;
       case "svc-add": return svcForm();
       case "svc-edit": return svcForm(byId(c.services));
       case "svc-deal": var sv = byId(c.services); return D.newDealForm(role, { title: sv.name, terms: { deliverables: sv.deliverables, feeCents: sv.priceCents, revisionsIncluded: sv.revisions, deadline: S.addDays(S.today(), sv.turnaroundDays || 7) } });
@@ -618,9 +817,19 @@
     var again = mount.querySelector("[data-search]"); if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (x) {} }
   }
 
+  function pickFile(cb) {
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".csv,text/csv";
+    inp.addEventListener("change", function () { var f = inp.files[0]; if (!f) return; if (f.size > 1000000) return U.toast("That file is over 1 MB."); var r = new FileReader(); r.onload = function () { cb(String(r.result)); }; r.onerror = function () { U.toast("The file could not be read."); }; r.readAsText(f); });
+    inp.click();
+  }
+  function printInvoice(id) {
+    var fr = document.createElement("iframe"); fr.style.cssText = "position:fixed;width:0;height:0;border:0;right:0;bottom:0"; fr.setAttribute("aria-hidden", "true");
+    document.body.appendChild(fr); fr.srcdoc = invoiceHTML(id);
+    fr.onload = function () { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch (e) { U.toast("Printing is blocked here. Use Download and print the file."); } setTimeout(function () { fr.remove(); }, 60000); };
+  }
   function exportInvoices() {
-    var rows = [["Invoice", "Type", role === "creator" ? "Brand" : "Creator", "Deal", "Amount (USD)", "Issued", "Due", "Reported paid", "Payment reference", "Confirmed received"]];
-    allInvoices(deals()).forEach(function (x) { var i = x.i; rows.push([i.number, i.kind, them(x.d), x.d.title, (i.amountCents / 100).toFixed(2), i.issuedOn, i.dueOn, i.reportedOn, i.reportedRef, i.confirmedOn]); });
+    var rows = [["Invoice", "Type", role === "creator" ? "Brand" : "Creator", "Deal", "PO reference", "Subtotal (USD)", "Tax (USD)", "Total (USD)", "Issued", "Due", "Reported paid", "Payment reference", "Confirmed received"]];
+    allInvoices(deals()).forEach(function (x) { var i = x.i; rows.push([i.number, i.kind, them(x.d), x.d.title, i.poRef || "", (i.amountCents / 100).toFixed(2), ((i.taxCents || 0) / 100).toFixed(2), (D.gross(i) / 100).toFixed(2), i.issuedOn, i.dueOn, i.reportedOn, i.reportedRef, i.confirmedOn]); });
     U.download("creator-hub-" + role + "-invoices-" + S.today() + ".csv", U.csv(rows));
     U.toast("Exported " + (rows.length - 1) + " invoices.");
   }
@@ -628,7 +837,8 @@
   function clearSample() {
     var s = st();
     s.deals = s.deals.filter(function (d) { return !d.sample; });
-    ["brands", "services", "content", "templates"].forEach(function (k) { s.creator[k] = s.creator[k].filter(function (x) { return !x.sample; }); });
+    ["brands", "services", "content", "templates", "social"].forEach(function (k) { s.creator[k] = (s.creator[k] || []).filter(function (x) { return !x.sample; }); });
+    if (s.creator.profile && s.creator.profile.sample) s.creator.profile = {};
     ["campaigns", "roster", "assets", "performance"].forEach(function (k) { s.business[k] = s.business[k].filter(function (x) { return !x.sample; }); });
     saveAndRender("Sample records removed.");
   }
@@ -697,7 +907,16 @@
       { id: S.uid("as"), sample: true, name: "Serum diary, day 1", type: "Video", status: "Approved", reference: "jules-serum-d1.mp4", dealId: jd.id, campaignId: c2.id, creator: "Jules F.", notes: "" },
       { id: S.uid("as"), sample: true, name: "Serum diary, day 7", type: "Video", status: "Approved", reference: "jules-serum-d7.mp4", dealId: jd.id, campaignId: c2.id, creator: "Jules F.", notes: "" },
       { id: S.uid("as"), sample: true, name: "Serum diary, day 30", type: "Video", status: "Approved", reference: "jules-serum-d30.mp4", dealId: jd.id, campaignId: c2.id, creator: "Jules F.", notes: "Reused in retargeting set" });
-    s.business.performance.push({ id: S.uid("pf"), sample: true, label: "Serum diary ads", campaignId: c2.id, period: "Last 30 days", source: "Manually reported", usableAssets: 3, adSpendCents: 120000, revenueCents: 312000 });
+    var as1 = s.business.assets[s.business.assets.length - 3], as3 = s.business.assets[s.business.assets.length - 1];
+    s.business.performance.push(
+      { id: S.uid("pf"), sample: true, label: "Serum diary, day 1 cut", campaignId: c2.id, assetId: as1.id, format: "Diary", period: "Nov 1–30", source: "Manually reported", usableAssets: 1, impressions: 84000, views3s: 26100, thruplays: 6900, clicks: 1180, purchases: 41, adSpendCents: 70000, revenueCents: 189000 },
+      { id: S.uid("pf"), sample: true, label: "Serum diary, day 30 cut", campaignId: c2.id, assetId: as3.id, format: "Before-and-after", period: "Nov 1–30", source: "Manually reported", usableAssets: 2, impressions: 61000, views3s: 15800, thruplays: 3100, clicks: 640, purchases: 19, adSpendCents: 50000, revenueCents: 123000 });
+    s.creator.social = s.creator.social || [];
+    s.creator.social.push(
+      { id: S.uid("so"), sample: true, platform: "Instagram", date: dd(-2), followers: 12480, posts: 10, views: 86200, engagements: 5320, audience: "", source: "Entered by you" },
+      { id: S.uid("so"), sample: true, platform: "Instagram", date: dd(-32), followers: 11960, posts: 10, views: 79100, engagements: 4410, audience: "", source: "Entered by you" },
+      { id: S.uid("so"), sample: true, platform: "TikTok", date: dd(-2), followers: 8300, posts: 12, views: 214000, engagements: 15900, audience: "", source: "Imported from CSV" });
+    var cp = D.profile(); if (!cp.legalName) Object.assign(cp, { sample: true, legalName: "Demo Creator Studio (sample)", address: "Sample address, replace with yours", taxId: "", payment: "Sample: add your bank transfer or payment platform details", lateFee: "", taxRate: "0" });
 
     var ff = s.deals.filter(function (d) { return d.sample && d.business.name === "FormFit"; })[0];
     s.creator.brands.push(

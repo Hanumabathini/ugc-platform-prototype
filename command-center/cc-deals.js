@@ -104,6 +104,52 @@
     return { text: "Collaboration complete. " + (S.rights(d) && S.rights(d).end ? "Licence runs to " + U.date(S.rights(d).end) + "." : "") };
   }
 
+  /* ---------- invoices: payment details, late-payment chase ---------- */
+  function profile() { var c = S.state.creator; c.profile = c.profile || {}; return c.profile; }
+  function gross(i) { return i.amountCents + (i.taxCents || 0); }
+  /* Follow-up cadence after the due date: day 1, 7, 14 and 30 (from creator invoicing guidance). */
+  var CHASE = [
+    { day: 1, why: "A friendly note the day after the due date, copied to accounts payable." },
+    { day: 7, why: "One week late: ask for a specific payment date." },
+    { day: 14, why: "Two weeks late: ask which payment run the invoice is in." },
+    { day: 30, why: "A month late: a formal written notice that cites the payment terms you agreed." }
+  ];
+  function chaseStep(i) {
+    if (i.confirmedOn || i.reportedOn || !i.dueOn) return null;
+    var late = -S.daysUntil(i.dueOn), sent = (i.chase || []).map(function (c) { return c.day; });
+    var due = CHASE.filter(function (c) { return c.day <= late && sent.indexOf(c.day) < 0; });
+    return due.length ? due[due.length - 1] : null;
+  }
+  function chaseText(d, i, step) {
+    var pf = profile(), who = pf.legalName || d.creator.name, amt = S.fmt(gross(i));
+    var ref = i.number + (i.poRef ? " (PO " + i.poRef + ")" : "") + " for " + amt;
+    if (step.day === 1) return "Hi " + d.business.name + ",\n\nA quick note that invoice " + ref + " for " + d.title + " was due on " + U.date(i.dueOn) + ". Could you check it is with accounts payable? I've attached it again.\n\nThank you,\n" + who;
+    if (step.day === 7) return "Hi " + d.business.name + ",\n\nInvoice " + ref + " is now a week past its " + U.date(i.dueOn) + " due date. Could you tell me the date the payment will be sent?\n\nThank you,\n" + who;
+    if (step.day === 14) return "Hi " + d.business.name + ",\n\nInvoice " + ref + " is two weeks overdue. Which payment run is it scheduled in? If anything is missing on the invoice, tell me and I'll resend it today.\n\n" + who;
+    return "Hi " + d.business.name + ",\n\nThis is formal notice that invoice " + ref + " for " + d.title + " was due on " + U.date(i.dueOn) + " under our agreement (payment due " + ((S.agreed(d) || {}).terms || {}).paymentDueDays + " days after invoice) and remains unpaid." + (pf.lateFee ? " As set out in my terms: " + pf.lateFee + "." : "") + " Please confirm payment within 7 days.\n\n" + who;
+  }
+  /* A complete invoice document: the fields brands' finance teams expect. */
+  function invoiceDoc(d, i) {
+    var pf = profile(), a = S.agreed(d);
+    var lines = i.lines && i.lines.length ? i.lines : [{ label: i.kind, amountCents: i.amountCents }];
+    var missing = [!pf.legalName && "your legal name", !pf.address && "your address", !pf.payment && "payment details"].filter(Boolean);
+    return '<article class="ccx-invoice">' + (missing.length ? '<p class="ccx-form-note">Add ' + esc(missing.join(", ")) + ' in Invoice details on Earnings and Invoices before sending.</p>' : "") +
+      '<header><div><h2>Invoice ' + esc(i.number) + "</h2><p>" + esc(pf.legalName || d.creator.name) + "<br>" + esc(pf.address || "").replace(/\n/g, "<br>") + (pf.taxId ? "<br>Tax ID " + esc(pf.taxId) : "") + "</p></div>" +
+      '<dl><div><dt>Issued</dt><dd>' + esc(U.date(i.issuedOn)) + "</dd></div><div><dt>Due</dt><dd><b>" + esc(U.date(i.dueOn)) + "</b></dd></div>" + (i.deliveredOn ? "<div><dt>Delivered</dt><dd>" + esc(U.date(i.deliveredOn)) + "</dd></div>" : "") + (i.poRef ? "<div><dt>PO / reference</dt><dd>" + esc(i.poRef) + "</dd></div>" : "") + "</dl></header>" +
+      '<p class="ccx-kicker">Bill to</p><p>' + esc(i.billTo || d.business.name).replace(/\n/g, "<br>") + "</p>" +
+      '<table class="ccx-table"><thead><tr><th>Description</th><th class="num">Amount</th></tr></thead><tbody>' + lines.map(function (l) { return "<tr><td>" + esc(l.label) + '</td><td class="num">' + S.fmt(l.amountCents) + "</td></tr>"; }).join("") +
+      '<tr><td>Subtotal</td><td class="num">' + S.fmt(i.amountCents) + "</td></tr>" + (i.taxBp ? "<tr><td>Tax " + (i.taxBp / 100) + '%</td><td class="num">' + S.fmt(i.taxCents) + "</td></tr>" : "") + '<tr><td><b>Total due</b></td><td class="num"><b>' + S.fmt(gross(i)) + "</b></td></tr></tbody></table>" +
+      '<p class="ccx-kicker">Payment</p><p>' + esc(pf.payment || "Payment details not added yet.").replace(/\n/g, "<br>") + "</p>" +
+      "<p>Payment due " + esc(a ? a.terms.paymentDueDays + " days after invoice (" + U.date(i.dueOn) + ")" : U.date(i.dueOn)) + "." + (pf.lateFee ? " " + esc(pf.lateFee) + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usageMonths ? " The usage licence starts once this payment is received." : "") + "</p>" +
+      '<p class="ccx-muted">Collaboration: ' + esc(d.title) + " · " + esc(d.business.name) + "</p></article>";
+  }
+  function invoiceText(d, i) {
+    var div = document.createElement("div"); div.innerHTML = invoiceDoc(d, i).replace(/<br>/g, "\n").replace(/<\/(p|tr|h2|div)>/g, "\n").replace(/<\/td><td/g, "\t</td><td");
+    var n = div.querySelector(".ccx-form-note"); if (n) n.remove();
+    return div.textContent.replace(/\n{3,}/g, "\n\n").trim();
+  }
+  function findInvoice(id) { var out = null; S.state.deals.forEach(function (d) { d.invoices.forEach(function (i) { if (i.id === id) out = { d: d, i: i }; }); }); return out; }
+
   function detail(d, role) {
     var st = S.status(d), a = S.agreed(d), p = S.pending(d), m = S.money(d), r = S.rights(d), them = S.other(role);
     var camp = d.campaignId ? S.state.business.campaigns.filter(function (c) { return c.id === d.campaignId; })[0] : null;
@@ -159,7 +205,8 @@
       var acts = [];
       if (!i.confirmedOn && !i.reportedOn && S.canAct(d, "business", role)) acts.push(U.btn(role === "business" ? "Report payment" : "Record payment report", "inv-report", { id: d.id, inv: i.id }, "small ghost"));
       if (!i.confirmedOn && S.canAct(d, "creator", role)) acts.push(U.btn(role === "creator" ? "Confirm receipt" : "Record receipt", "inv-confirm", { id: d.id, inv: i.id }, "small ghost"));
-      if (!i.confirmedOn && !i.reportedOn && role === "creator") acts.push(U.btn("Copy reminder", "inv-remind", { id: d.id, inv: i.id }, "small ghost"));
+      if (!i.confirmedOn && !i.reportedOn && role === "creator" && chaseStep(i)) acts.push(U.btn("Day-" + chaseStep(i).day + " reminder", "inv-chase", { id: d.id, inv: i.id }, "small ghost"));
+      acts.push('<a class="ccx-btn small ghost" href="#/workspace/' + (role === "creator" ? "earnings" : "budget") + "/" + esc(i.id) + '">View invoice</a>');
       return [esc(i.number) + '<div class="ccx-muted">' + esc(i.kind) + " · issued " + U.date(i.issuedOn) + "</div>" + (i.reportedRef ? '<div class="ccx-muted">Reference: ' + esc(i.reportedRef) + "</div>" : ""), S.fmt(i.amountCents), U.date(i.dueOn), s, acts.join(" ")];
     }), a ? "No invoices yet." : "Invoices open once both parties accept the same version.");
     h += "</section>";
@@ -246,20 +293,35 @@
     }
     if (name === "deal-invoice") {
       var ag2 = S.agreed(d); if (!ag2) return U.toast("Invoices open once both parties accept the same version.");
-      var mm = S.money(d), hasDeposit = ag2.terms.depositCents && !d.invoices.some(function (i) { return i.kind === "Deposit"; });
-      var amt = hasDeposit && !S.approvedOn(d) ? ag2.terms.depositCents : mm.notInvoiced;
-      return U.form(role === "creator" ? "Create invoice" : "Record invoice received", "Contracted " + S.fmt(mm.contracted) + ", already invoiced " + S.fmt(mm.invoiced) + ".", [
+      var pf = profile(), mm = S.money(d), hasDeposit = ag2.terms.depositCents && !d.invoices.some(function (i) { return i.kind === "Deposit"; });
+      var depositFirst = hasDeposit && !S.approvedOn(d);
+      /* Usage rights are billed on their own line, as creator invoicing guides recommend. */
+      var usageLeft = Math.max(0, Math.min(ag2.terms.usageFeeCents, mm.notInvoiced));
+      var prodAmt = depositFirst ? ag2.terms.depositCents : Math.max(0, mm.notInvoiced - usageLeft);
+      return U.form(role === "creator" ? "Create invoice" : "Record invoice received", "Contracted " + S.fmt(mm.contracted) + ", already invoiced " + S.fmt(mm.invoiced) + ". Amounts are before tax.", [
         { key: "number", label: "Invoice number", type: "text", value: "INV-" + String(S.state.deals.reduce(function (t, x) { return t + x.invoices.length; }, 0) + 1).padStart(4, "0"), required: true, half: true },
-        { key: "kind", label: "Type", type: "select", options: ["Deposit", "Final payment", "Extra revisions", "Licensing renewal", "Other"], value: hasDeposit && !S.approvedOn(d) ? "Deposit" : "Final payment", half: true },
-        { key: "amount", label: "Amount ($)", type: "money", value: amt, required: true, half: true },
+        { key: "kind", label: "Type", type: "select", options: ["Deposit", "Final payment", "Extra revisions", "Licensing renewal", "Other"], value: depositFirst ? "Deposit" : "Final payment", half: true },
+        { key: "billTo", label: "Bill to (brand's legal name and billing address)", type: "textarea", value: d.billTo || d.business.name },
+        { key: "poRef", label: "PO or campaign reference", type: "text", value: d.poRef || "", half: true, help: "Many finance teams cannot pay without it." },
+        { key: "delivered", label: "Delivered on", type: "date", value: S.latestDraft(d) ? S.latestDraft(d).submittedOn : "", half: true },
+        { key: "lineProd", label: depositFirst ? "Deposit for production ($)" : "Content production ($)", type: "money", value: prodAmt, half: true, help: ag2.terms.deliverables },
+        { key: "lineUsage", label: "Usage rights licence ($)", type: "money", value: depositFirst ? 0 : usageLeft, half: true, help: ag2.terms.usageMonths ? ag2.terms.usageMonths + " months" + (ag2.terms.channels ? ", " + ag2.terms.channels : "") : "No licence in the agreement" },
+        { key: "taxRate", label: "Tax rate (%)", type: "text", value: pf.taxRate || "0", half: true, help: "Leave 0 if you do not charge sales tax or VAT." },
         { key: "issued", label: "Issued on", type: "date", value: today, required: true, half: true },
-        { key: "due", label: "Due on", type: "date", value: S.addDays(today, ag2.terms.paymentDueDays || 30), required: true, half: true }
+        { key: "due", label: "Due on", type: "date", value: S.addDays(today, ag2.terms.paymentDueDays || pf.netDays || 30), required: true, half: true, help: "Net " + (ag2.terms.paymentDueDays || 30) + " under the agreement." }
       ], "Save invoice", function (v) {
-        if (v.amount <= 0) return "Enter an amount above $0.";
-        if (v.kind !== "Extra revisions" && v.kind !== "Licensing renewal" && v.kind !== "Other" && v.amount > mm.notInvoiced) return "That is more than the " + S.fmt(mm.notInvoiced) + " not yet invoiced under the accepted agreement.";
+        var amount = v.lineProd + v.lineUsage;
+        if (amount <= 0) return "Enter an amount above $0.";
+        if (!/^\d+(\.\d{1,2})?$/.test(String(v.taxRate || "0"))) return "Tax rate: enter a number like 0, 8 or 8.25.";
+        if (v.kind !== "Extra revisions" && v.kind !== "Licensing renewal" && v.kind !== "Other" && amount > mm.notInvoiced) return "That is more than the " + S.fmt(mm.notInvoiced) + " not yet invoiced under the accepted agreement.";
         if (v.due < v.issued) return "The due date is before the issue date.";
-        d.invoices.push({ id: S.uid("inv"), number: v.number, kind: v.kind, amountCents: v.amount, issuedOn: v.issued, dueOn: v.due, reportedOn: "", reportedRef: "", confirmedOn: "" });
-        S.log(d, "creator", "Issued " + v.number + " for " + S.fmt(v.amount) + ", due " + U.date(v.due), role !== "creator"); persist("Invoice saved.");
+        var lines = [];
+        if (v.lineProd) lines.push({ label: (v.kind === "Deposit" ? "Deposit: " : "") + (ag2.terms.deliverables || "Content production"), amountCents: v.lineProd });
+        if (v.lineUsage) lines.push({ label: "Usage rights: " + [ag2.terms.usagePaid ? "paid ads" : "", ag2.terms.whitelisting ? "whitelisting" : "", ag2.terms.usageOrganic ? "organic" : ""].filter(Boolean).join(", ") + (ag2.terms.usageMonths ? ", " + ag2.terms.usageMonths + " months" : ""), amountCents: v.lineUsage });
+        var taxBp = Math.round(parseFloat(v.taxRate || "0") * 100);
+        d.billTo = v.billTo; d.poRef = v.poRef;
+        d.invoices.push({ id: S.uid("inv"), number: v.number, kind: v.kind, amountCents: amount, taxBp: taxBp, taxCents: Math.round(amount * taxBp / 10000), lines: lines, billTo: v.billTo, poRef: v.poRef, deliveredOn: v.delivered, issuedOn: v.issued, dueOn: v.due, reportedOn: "", reportedRef: "", confirmedOn: "", chase: [] });
+        S.log(d, "creator", "Issued " + v.number + " for " + S.fmt(amount) + (taxBp ? " plus tax" : "") + ", due " + U.date(v.due), role !== "creator"); persist("Invoice saved.");
       });
     }
     var inv = d.invoices.filter(function (i) { return i.id === el.dataset.inv; })[0];
@@ -278,11 +340,14 @@
         inv.confirmedOn = v.date; S.log(d, "creator", "Confirmed receiving " + inv.number + " (" + S.fmt(inv.amountCents) + ")", role !== "creator"); persist("Receipt confirmed.");
       });
     }
-    if (name === "inv-remind" && inv) {
-      var text = "Hi " + d.business.name + ", a reminder that invoice " + inv.number + " for " + S.fmt(inv.amountCents) + " (" + d.title + ") was due " + U.date(inv.dueOn) + ". Could you confirm when payment will be sent? Thank you, " + d.creator.name;
-      return U.copy(text).then(function (ok) {
-        if (ok) { S.log(d, "creator", "Prepared a payment reminder for " + inv.number); persist("Reminder copied. Paste it into Messages or email."); }
-        else U.form("Payment reminder", "Copy this text and send it from Messages or email.", [{ key: "t", label: "Reminder", type: "textarea", value: text }], "Done", function () {});
+    if (name === "inv-chase" && inv) {
+      var step = chaseStep(inv); if (!step) return U.toast("No reminder is due for this invoice yet.");
+      var text = chaseText(d, inv, step);
+      return U.form("Payment reminder · day " + step.day, step.why + " Copy it into Messages or email. Creator Hub does not send it for you.", [{ key: "t", label: "Reminder text", type: "textarea", value: text }], "Copy and mark as sent", function (v) {
+        U.copy(v.t);
+        inv.chase = inv.chase || []; inv.chase.push({ day: step.day, on: S.today() });
+        S.log(d, "creator", "Sent the day-" + step.day + " payment reminder for " + inv.number);
+        persist("Copied. Day-" + step.day + " reminder recorded.");
       });
     }
     if (name === "deal-cancel" || name === "deal-dispute") {
@@ -329,5 +394,5 @@
     });
   }
 
-  root.CCDeals = { detail: detail, act: act, newDealForm: newDealForm, dealHref: dealHref, emptyTerms: emptyTerms, nextStep: nextStep, find: find };
+  root.CCDeals = { profile: profile, gross: gross, chaseStep: chaseStep, invoiceDoc: invoiceDoc, invoiceText: invoiceText, findInvoice: findInvoice, detail: detail, act: act, newDealForm: newDealForm, dealHref: dealHref, emptyTerms: emptyTerms, nextStep: nextStep, find: find };
 })(window);
