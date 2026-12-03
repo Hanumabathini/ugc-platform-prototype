@@ -11,49 +11,55 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet" />
     <style>
       :root{
-        --paper:#F7F7F2;
+        /* Brand: Pantone 14-4812 TCX Aqua Splash (#85CED1) and its tonal scale.
+           300 is the swatch itself: use it for fills behind dark text, never for text on white.
+           600 and darker carry white text at WCAG AA (600 = 5.6:1 on white). */
+        --aqua-50:#EEF8F8;--aqua-100:#DDF1F2;--aqua-200:#BEE5E7;--aqua-300:#85CED1;--aqua-400:#5FB4B8;
+        --aqua-500:#3E9599;--aqua-600:#277276;--aqua-700:#1F6063;--aqua-800:#1A5356;--aqua-900:#154346;--aqua-950:#0F2A2C;
+        --paper:#F3F8F8;
         --surface:#FFFFFF;
-        --surface-2:#FBFBF7;
-        --ink:#16180F;
-        --muted:#5E6254;
-        --faint:#8A8E7E;
-        --hairline:#E3E2D8;
-        --hairline-2:#EFEFE6;
-        --accent:#B45309;
-        --accent-ink:#8F4207;
-        --accent-tint:#F7EBD9;
+        --surface-2:#F8FBFB;
+        --ink:#0F2224;
+        --muted:#4E6365;
+        --faint:#748A8C;
+        --hairline:#D8E4E4;
+        --hairline-2:#E9F0F0;
+        --accent:var(--aqua-600);
+        --accent-ink:var(--aqua-800);
+        --accent-tint:var(--aqua-100);
         --brick:#9C3D2E;
         --brick-tint:#F4E0DA;
         --sage:#4C6134;
         --sage-tint:#E7EBDA;
         --sand:#7A5410;
         --sand-tint:#F4E9CF;
-        --stone-tint:#ECEBE2;
-        --shadow:0 1px 2px rgba(22,24,15,.05),0 8px 24px -12px rgba(22,24,15,.12);
-        --shadow-lg:0 4px 8px rgba(22,24,15,.06),0 24px 48px -16px rgba(22,24,15,.22);
+        --stone-tint:#E5EDED;
+        --shadow:0 1px 2px rgba(15,34,36,.05),0 8px 24px -12px rgba(15,34,36,.12);
+        --shadow-lg:0 4px 8px rgba(15,34,36,.06),0 24px 48px -16px rgba(15,34,36,.22);
         --radius:14px;
         --radius-sm:10px;
       }
       @media (prefers-color-scheme: dark){
         :root{
-          --paper:#16160F;
-          --surface:#201F17;
-          --surface-2:#26251B;
-          --ink:#EFEDE2;
-          --muted:#A9AC9C;
-          --faint:#7E8172;
-          --hairline:#37362A;
-          --hairline-2:#2C2B21;
-          --accent:#D98A2B;
-          --accent-ink:#E8A44A;
-          --accent-tint:#3A2C14;
+          --paper:#0D1A1B;
+          --surface:#132324;
+          --surface-2:#172A2B;
+          --ink:#E6F1F1;
+          --muted:#9DB8BA;
+          --faint:#6F8A8C;
+          --hairline:#24393A;
+          --hairline-2:#1C2F30;
+          --accent:#85CED1;
+          --on-accent:#0F2A2C;
+          --accent-ink:#A9DFE1;
+          --accent-tint:#16393B;
           --brick:#D98A7A;
           --brick-tint:#3E241E;
           --sage:#A9BE8A;
           --sage-tint:#2C331F;
           --sand:#D9B36A;
           --sand-tint:#38300F;
-          --stone-tint:#2E2D23;
+          --stone-tint:#1E3233;
           --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px -12px rgba(0,0,0,.5);
           --shadow-lg:0 4px 8px rgba(0,0,0,.35),0 24px 48px -16px rgba(0,0,0,.6);
         }
@@ -165,7 +171,7 @@
       }
       .btn:hover{border-color:var(--faint);box-shadow:var(--shadow)}
       .btn:active{transform:scale(.97)}
-      .btn.primary{background:var(--accent);border-color:var(--accent);color:#FFF8EC}
+      .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#FFFFFF)}
       .btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
       .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
       .btn.ghost:hover{color:var(--ink);background:var(--stone-tint);box-shadow:none}
@@ -247,7 +253,7 @@
 
       /* ---------- Forms / modal ---------- */
       .overlay{
-        position:fixed;inset:0;background:rgba(22,24,15,.45);z-index:80;
+        position:fixed;inset:0;background:rgba(15,34,36,.45);z-index:80;
         display:none;align-items:flex-end;justify-content:center;padding:0;
         backdrop-filter:blur(2px);
       }
@@ -313,7 +319,7 @@
         transition:all .15s ease;min-height:2.25rem;
       }
       .seg button:hover{color:var(--ink);border-color:var(--faint)}
-      .seg button.on{background:var(--accent);border-color:var(--accent);color:#FFF8EC}
+      .seg button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#FFFFFF)}
       .kbd{font-size:11px;color:var(--faint)}
       .footer-note{margin-top:44px;text-align:center;color:var(--faint);font-size:12.5px}
       .week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
