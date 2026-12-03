@@ -14,6 +14,26 @@
     var next = A.safeNext(location.hash);
     location.replace(A.authUrl + '?view=login' + (next !== '#/feed' ? '&next=' + encodeURIComponent(next) : ''));
   }
+  // Explicit prototype-only demo access. Never grants an authenticated session.
+  // A partially configured or fully configured backend must always fail closed.
+  var cfg = window.CH_AUTH_CONFIG;
+  var demoRequested = new URLSearchParams(location.search).get('demo') === '1';
+  if (cfg && cfg.url === '' && cfg.publishableKey === '' && !A.configured && demoRequested) {
+    function openDemo() {
+      A.demo = true;
+      document.querySelectorAll('[data-auth-signout]').forEach(function (b) { b.hidden = true; });
+      var notice = document.createElement('div');
+      notice.setAttribute('role', 'status');
+      notice.textContent = 'Demo access · Fictional or browser-local data only · Not signed in';
+      notice.style.cssText = 'font:600 12px/1.45 system-ui,sans-serif;color:#123B40;background:#E4F2F1;padding:8px 12px;border:1px solid #85CED1;border-radius:6px;margin:0 0 12px;overflow-wrap:anywhere';
+      var host = document.querySelector('#app') || document.querySelector('main') || document.body;
+      host.prepend(notice);
+      document.documentElement.classList.remove('ch-locked');
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openDemo, {once:true});
+    else openDemo();
+    return;
+  }
   if (!A.configured) { toLogin(); return; }
 
   var domReady = new Promise(function (r) {
