@@ -244,6 +244,32 @@
       so titles sat on a visible box edge and the briefs desk showed two backgrounds.
       Let the page background show through, as the deal workroom already does. */
 .ccx.dr { background: transparent; }
+/* 1b. Dark mode: the Deal Room switches its text to Cloud White but the app shell
+      around it stays light, so the Deal Room must paint its own Deep Ocean ground
+      (overview, desks and each deal's workroom), with room so text never meets the edge. */
+@media (prefers-color-scheme: dark) {
+  #view .ccx.dr, #view .ccx.dr-deal { background: var(--x-bg); padding: 24px; border-radius: 16px; }
+}
+/* 1c. The hiring desk under Briefs (css/market.css) is light-only. In dark mode it
+      inherited Cloud White text on its Cloud White cards. Keep it a light card with
+      the light Deal Room colours, so every label and name stays readable. */
+@media (prefers-color-scheme: dark) {
+  .dr #hdRoot {
+    --x-bg: color-mix(in srgb, var(--aqua-splash) 7%, var(--cloud-white)); --x-card: var(--cloud-white);
+    --x-ink: var(--graphite); --x-head: var(--deep-ocean); --x-link: var(--deep-ocean);
+    --x-muted: color-mix(in srgb, var(--graphite) 76%, var(--cloud-white));
+    --x-line: color-mix(in srgb, var(--graphite) 13%, var(--cloud-white));
+    --x-tint: color-mix(in srgb, var(--aqua-splash) 18%, var(--cloud-white));
+    --x-tint-2: color-mix(in srgb, var(--aqua-splash) 36%, var(--cloud-white));
+    --x-accent: var(--muted-teal); --x-on-accent: var(--cloud-white);
+    --x-strong: var(--deep-ocean); --x-on-strong: var(--cloud-white);
+    color-scheme: light; color: var(--graphite); background: var(--cloud-white);
+    border-radius: 16px; padding: 16px;
+  }
+}
+@media (prefers-color-scheme: dark) and (max-width: 600px) {
+  #view .ccx.dr, #view .ccx.dr-deal { padding: 16px; }
+}
 /* 2. Sub-nav: at 1280 the last tab (Notifications) wrapped onto a row of its own. */
 .dr-nav a { padding: 8px 10px; }
 /* 3. Filter checkboxes took a full row (the shared .ccx-check is flex 1 1 100%);
