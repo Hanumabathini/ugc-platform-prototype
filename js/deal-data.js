@@ -229,13 +229,17 @@
   }
 
   function tzCity(tz) { return String(tz || "UTC").split("/").pop().replace(/_/g, " "); }
+  /* "Chicago time", but plain "UTC" rather than "UTC time". */
+  function tzName(tz) { var c = tzCity(tz); return c === "UTC" ? c : c + " time"; }
 
   /* A due date stamped with its time zone: "Dec 24, 2026, end of day, Chicago time (CST)". */
   function due(iso, tz) {
     if (!iso) return "Not set";
     tz = tz || settings().timezone;
     var d = new Date(iso + "T12:00:00");
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + ", end of day " + tzCity(tz) + " time (" + tzShort(tz, iso) + ")";
+    var city = tzCity(tz), abbr = tzShort(tz, iso);
+    /* "UTC" is both the city and the abbreviation: say it once, not "UTC time (UTC)". */
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) + ", end of day " + (city === abbr ? abbr : city + " time (" + abbr + ")");
   }
 
   function shortDate(iso) { if (!iso) return "—"; return new Date(iso.slice(0, 10) + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
@@ -784,7 +788,7 @@
 
   root.DealData = {
     STAGES: STAGES, RAILS: RAILS, CURRENCIES: CURRENCIES, ROLES: ROLES, PERMS: PERMS, DEFAULTS: DEFAULTS,
-    side: side, save: save, me: me, syncIdentity: syncIdentity, sampleMode: sampleMode,
+    side: side, save: save, me: me, syncIdentity: syncIdentity, sampleMode: sampleMode, tzName: tzName,
     team: team, acting: acting, setActing: setActing, addMember: addMember, setRole: setRole, removeMember: removeMember, roleLabel: roleLabel, can: can,
     settings: settings, saveSettings: saveSettings,
     money: money, due: due, tzShort: tzShort, tzCity: tzCity, shortDate: shortDate,

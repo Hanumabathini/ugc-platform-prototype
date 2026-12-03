@@ -98,7 +98,7 @@
     function X(iso) { return L + (W - L - 12) * Math.max(0, Math.min(1, ((new Date(iso + "T12:00:00") - from) / 864e5) / span)); }
     for (var i = 0; i <= 4; i++) {
       var d = new Date(from.getTime() + span * i / 4 * 864e5), iso = d.toISOString().slice(0, 10), x = X(iso);
-      g += '<line class="drc-grid" x1="' + x + '" x2="' + x + '" y1="0" y2="' + (H - 22) + '"></line><text class="drc-axis" x="' + x + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(d.toLocaleDateString("en-US", { month: "short", day: "numeric" })) + "</text>";
+      g += '<line class="drc-grid" x1="' + x + '" x2="' + x + '" y1="0" y2="' + (H - 22) + '"></line><text class="drc-axis" x="' + x + '" y="' + (H - 6) + '" text-anchor="' + (i === 4 ? "end" : "middle") + '">' + esc(d.toLocaleDateString("en-US", { month: "short", day: "numeric" })) + "</text>";
     }
     if (o.today >= o.from && o.today <= o.to) g += '<line class="drc-today" x1="' + X(o.today) + '" x2="' + X(o.today) + '" y1="0" y2="' + (H - 22) + '"></line>';
     rows.forEach(function (r, i) {
