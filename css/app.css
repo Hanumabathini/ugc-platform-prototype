@@ -572,3 +572,18 @@ textarea:focus-visible { outline: 2px solid var(--deep-ocean); outline-offset: 2
   .topbar a { font-size: 14px; padding-inline: 8px; }
   .tabbar a > span:not(.tab-badge) { white-space: normal; text-align: center; line-height: 1.15; }
 }
+
+/* Screenshot QA: keep disclosure legible but reduce above-the-fold chrome. */
+.demo-banner { max-width: none; font-size: 13px; line-height: 1.45; }
+.view-head .lede { font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+.feed-main .section-head { margin-bottom: 8px; }
+.feed-main .section-head h2 { font-size: 21px; }
+@media (max-width: 760px) {
+  .main { padding-top: 8px; }
+  .topbar { margin-bottom: 8px; }
+  .demo-banner { margin-bottom: 16px; }
+  .view-head { margin-bottom: 16px; }
+  .view-head .lede { font-size: 14px; }
+  .feed-main .composer textarea { min-height: 60px; }
+  .feed-main .toolbar { margin-bottom: 8px; }
+}
