@@ -4,12 +4,12 @@
 
 .ccx.ds{background:transparent;padding:0;max-width:1120px}
 .ds .ccx-back{display:inline-block;margin-bottom:16px;font-size:14px}
-.ds-eyebrow{font-size:13px;font-weight:600;color:var(--x-muted);margin:0 0 4px;letter-spacing:.01em}
+.ds-label{font-size:13px;font-weight:600;color:var(--x-muted);margin:0 0 4px;letter-spacing:.01em}
 .ds-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:8px}
 .ds-head h1{font-size:30px;line-height:1.1;margin:0 0 4px}
 .ds-head .ccx-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ds .inline-status:empty{display:none}
-.ds .inline-status{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--x-accent)}
+.ds .inline-status{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--x-head)}
 
 /* Your turn */
 .ds-turn{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--x-card);border:1px solid var(--x-line);

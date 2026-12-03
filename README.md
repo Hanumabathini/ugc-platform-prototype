@@ -12,8 +12,9 @@ the **Digital Handshake** — the core trust mechanic — is signed by both side
 
 ## What it is not
 
-- **No campaign console.** Hiring lives in the Deal Room; platform operation lives
-  in a separate Admin console. There is no campaign dashboard.
+- **No separate campaign console.** Hiring lives in the Deal Room, which opens on one of two
+  desks (a business Campaign desk, a creator Production desk); platform operation lives in a
+  separate Admin console.
 - **No escrow, no payout processing, no transaction commission.** Businesses pay creators
   directly, on the terms accepted in the Digital Handshake. Creator Hub records what was agreed
   and what was reported paid — it never holds money.
@@ -41,9 +42,8 @@ No payments are wired up in the prototype. Businesses pay creators directly; Cre
 - **Opportunity board** — paid briefs from brands, with budget, deliverables, deadline, and paid
   usage up front. Creators apply in a minute. A separate surface from the feed: browsing work and
   following people are different jobs.
-- **Deal Room** — where a business runs a hire: post a brief, review applicants, compare
-  creators side by side, send an offer, and track applications, pipeline, roster, and usage
-  rights. The business ledger export lives here. The Deal Room is private per account: every
+- **Deal Room** (`#/deal-room`) — where a hire runs, from brief to paid. See *Deal Room* below.
+  The Deal Room is private per account: every
   record is namespaced by the signed-in user's Supabase id, so two accounts on the same device
   never see each other's work, applications, messages, or decisions. The public opportunity
   board stays public.
@@ -52,6 +52,57 @@ No payments are wired up in the prototype. Businesses pay creators directly; Cre
 - **Find Creators** (`#/creators`) — rates, turnaround, and past work; message or make an offer
   from the card. Cards link to public profiles.
 - **Profiles and onboarding** — see below.
+
+## Deal Room
+
+Two desks lead into the same private deal records. The business sees the **Campaign desk**, the
+creator the **Production desk**; both open on what is waiting on them, the next 14 days, latest
+updates and a shared pipeline (offered, in progress, submitted, in revision, approved, invoiced,
+paid) that both sides see identically.
+
+| Route | What it is |
+| --- | --- |
+| `#/deal-room` | The desk for your role |
+| `#/deal-room/briefs`, `/briefs/new` | Business: briefs and the structured brief form. Creator: your applications. `#/brief` redirects here |
+| `#/deal-room/applicants`, `/shortlist` | Business: score applicants against your criteria, shortlist, export CSV, print |
+| `#/deal-room/deals` | Every deal, filterable by stage, counterpart and who it is waiting on |
+| `#/deal-room/deals/<id>/<tab>` | One deal. Tabs: overview, chat, agreement, timeline, delivery, studio, payments, history, results |
+| `#/deal-room/calendar` | Month grid and Gantt of every dated milestone, time-zone stamped, `.ics` export |
+| `#/deal-room/payments` | Invoices and receipts across deals. Mark paid (business), confirm received (creator) |
+| `#/deal-room/usage-rights` | Licence expiry, 30/60/90-day renewal reminders, exclusivity conflicts |
+| `#/deal-room/analytics` | Interactive charts over your own records only, with filters and a table fallback |
+| `#/deal-room/team` | Business seats: Hiring Owner, Final Approver, Reviewer, and the access rules |
+| `#/deal-room/library` | Creator hook and template library |
+| `#/deal-room/settings` | Currency, time zone, review and reminder windows, notifications, reports, records export |
+| `#/deal-room/notifications` | Derived notifications, with per-deal mute |
+| `#/deal-room/share/<token>` | Expiring read-only or comment-only link to one shared Studio concept |
+| `#/deal-room/invoice/<id>` | Printable invoice and PDF |
+
+Rules the code enforces:
+
+- **Chat is scoped to the deal and gated.** Emails, phone numbers, handles and links are blocked
+  before the Digital Handshake. After it, each side chooses to share its own contact details.
+- **Offers are versioned.** Each new version shows what changed. Price, scope and rights change
+  only through a new version both sides accept.
+- **Deadline extensions are mutual.** Either side asks with a reason; nothing moves until the
+  other side approves, and an unanswered request expires after 7 days.
+- **Formal review.** A submitted draft opens a review window (3 days by default). The business can
+  extend it once by 7 days. Requesting revisions needs written feedback. If the window lapses,
+  the content is approved automatically; payment is never approved automatically.
+- **Roles.** Reviewers comment and request revisions; only a Final Approver or Hiring Owner
+  approves. Every action is checked against the acting seat.
+- **Work History is private** to both parties. A public card appears only after both approve the
+  same text.
+- **Money.** The brand pays the creator directly. Creator Hub records invoices, the payment rail
+  and confirmations; it never holds or moves money.
+- **Creator Studio** (per deal): hooks, beats, shot list, CTA, captions, on-screen text and
+  notes, saved as private versions until the creator shares one for comments and concept
+  approval. No AI generation and no example content.
+- **Sample walkthrough** is off by default, labelled everywhere it appears, and never counted in
+  any figure.
+
+All Deal Room reads and writes go through `js/deal-data.js`, which also documents the Supabase
+schema (tables, keys and row-level security) the local records map to.
 
 ## Profiles and onboarding
 
@@ -124,8 +175,10 @@ page or component.
 - **Spacing:** 8 px unit. Section padding only from {32, 48, 64, 96, 128} px.
 - **Contrast:** Aqua on white is 1.67:1 — never body text. Aqua on Deep Ocean is 6.81:1.
   Muted Teal on white is 4.45:1 — large text / UI only.
-- **Motion:** headings-only entrances, 560 ms `cubic-bezier(0.22, 1, 0.36, 1)`, honor
-  `prefers-reduced-motion`. No other animation.
+- **Motion:** heading entrances at 560 ms, plus short micro-interactions in the Deal Room
+  (title-card counters, pipeline card moves, the Handshake and approval seal, tab and toast
+  transitions, chart tooltips). All use `cubic-bezier(0.22, 1, 0.36, 1)`, animate only
+  `transform` and `opacity`, and switch off under `prefers-reduced-motion`.
 - **Anti-slop gate:** no purple/blue gradients, no glassmorphism, no 3 equal icon cards, no
   centered hero + badge + 2 buttons, no fake stats / testimonials / avatars, no vague copy,
   no lorem ipsum.
@@ -144,7 +197,13 @@ page or component.
 
 ```sh
 python3 -m http.server 8765 &
-node tests/profiles.e2e.js   # needs the `playwright` package
+node tests/deal-room.e2e.js     # Deal Room full loop, both desks   (needs the `playwright` package)
+node tests/dashboard.e2e.js     # the two desks at 390/768/1280
+node tests/deal-studio.e2e.js   # deal tabs, review, Work History, results, payments
+node tests/responsive-design.e2e.js
+node tests/plans.e2e.js
+node tests/profiles.e2e.js
+node tests/cc-store.test.js && node tests/report-desk.test.js
 ```
 
 Set `BASE_URL` to test another host. Exits non-zero on the first failed check. Page errors fail

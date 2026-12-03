@@ -551,14 +551,16 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
 
   function bandOf(b) { return BANDS.filter(function (x) { return b.budgetMaxCents >= x.min && b.budgetMinCents <= x.max; }); }
 
+  function bm(c, b) { return b && b.currency && b.currency !== "USD" && root.DealData ? root.DealData.money(c, b.currency) : S.fmt(c); }
+
   function budgetLabel(b) {
-    var lo = S.fmt(b.budgetMinCents), hi = S.fmt(b.budgetMaxCents);
+    var lo = bm(b.budgetMinCents, b), hi = bm(b.budgetMaxCents, b);
     return (b.budgetMinCents === b.budgetMaxCents ? lo : lo + "–" + hi) + " per video";
   }
 
   function totalLabel(b) {
     var lo = b.budgetMinCents * b.count, hi = b.budgetMaxCents * b.count;
-    return lo === hi ? S.fmt(lo) : S.fmt(lo) + "–" + S.fmt(hi);
+    return lo === hi ? bm(lo, b) : bm(lo, b) + "–" + bm(hi, b);
   }
 
   function usageLabel(b) {
@@ -634,6 +636,10 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
 
     if (!f.deadline || S.daysUntil(f.deadline) < 1) return { ok: false, msg: "Choose a delivery date after today." };
 
+    if (f.firstCutBy && f.firstCutBy > f.deadline) return { ok: false, msg: "The first cut must be due on or before the final delivery date." };
+
+    if (f.finalApprovalBy && f.finalApprovalBy < f.deadline) return { ok: false, msg: "Final approval cannot be before final delivery." };
+
     var months = parseInt(f.usageMonths, 10) || 0;
     var payDue = (f.payDueDays != null && f.payDueDays !== "") ? parseInt(f.payDueDays, 10) : payDueDaysFor(f.payTerms);
     if (isNaN(payDue)) payDue = 7;
@@ -643,7 +649,12 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
       budgetMinCents: min, budgetMaxCents: max, count: count, deliverables: f.deliverables, deadline: f.deadline,
       usageMonths: months, usagePaid: months > 0, channels: f.channels || "", payDueDays: payDue, payTerms: payTermsFor(payDue), format: f.format || "",
       shots: f.shots || "", banned: f.banned || "", shipping: f.shipping || "", version: 1, createdOn: S.today(), status: "open",
-      baseApplicants: 0, sample: false, businessLocal: true, ownerUid: currentUserId(), contactEmail: f.email || ""
+      baseApplicants: 0, sample: false, businessLocal: true, ownerUid: currentUserId(), contactEmail: f.email || "",
+      /* Structured brief (Deal Room v2): carried into version 1 of every offer. */
+      currency: f.currency || "USD", timezone: f.timezone || "UTC", shipBy: f.shipBy || "", firstCutBy: f.firstCutBy || "", finalApprovalBy: f.finalApprovalBy || "",
+      revisionsIncluded: f.revisionsIncluded !== undefined && f.revisionsIncluded !== "" ? parseInt(f.revisionsIncluded, 10) : 2,
+      billingCountry: f.billingCountry || "", eligibleRegion: f.eligibleRegion || "", audience: f.audience || "", language: f.language || "",
+      usagePerpetual: f.usageMonths === "perpetual"
     };
 
     m().briefs.unshift(b);
@@ -680,6 +691,11 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
       /* Structured pay term: 0 = paid on approval. No regex over free text. */
       paymentDueDays: (b.payDueDays != null ? b.payDueDays : payDueDaysFor(b.payTerms))
     });
+
+    /* Structured brief fields travel into the Handshake unchanged. */
+    ["currency", "timezone", "shipBy", "firstCutBy", "finalApprovalBy", "billingCountry", "eligibleRegion", "audience", "language"].forEach(function (k) { if (b[k]) t[k] = b[k]; });
+    if (b.revisionsIncluded != null && !isNaN(b.revisionsIncluded)) t.revisionsIncluded = b.revisionsIncluded;
+    if (b.usagePerpetual) t.usagePerpetual = true;
 
     return Object.assign(t, extra || {});
 

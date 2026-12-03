@@ -74,14 +74,14 @@ const inspect = ['.app','.main','#view','.feed-layout','.feed-main','.pf','.pf-h
             assert.deepEqual(geometry.overflow,[],'Component overflow');
             assert.ok(geometry.documentWidth<=geometry.viewport+2,'Document overflow');
             assert.equal(geometry.dealText,role==='brand'?'Post a Brief':'Find Deals');
-            assert.equal(geometry.dealHref,role==='brand'?'#/brief':'#/campaigns');
+            assert.equal(geometry.dealHref,role==='brand'?'#/deal-room/briefs/new':'#/campaigns');
             if(width<=1024) {
               assert.ok(geometry.navVisible && geometry.navHeight>=56,'Mobile navigation missing');
               assert.ok(geometry.dealVisible,'Primary discovery link not visible');
             } else assert.ok(!geometry.dealVisible,'Mobile-only discovery link visible on desktop');
             assert.deepEqual(errors.slice(startErrors),[],'Page exceptions');
             results.push({name,status:'pass'});
-            if(['feed','profile','deal-room','brief','campaigns'].includes(route)) await page.screenshot({path:path.join(output,name.replace(/[^a-z0-9-]+/gi,'-')+'.png'),animations:'disabled'});
+            if(['feed','profile','deal-room','deal-room/briefs/new','campaigns'].includes(route)) await page.screenshot({path:path.join(output,name.replace(/[^a-z0-9-]+/gi,'-')+'.png'),animations:'disabled'});
             console.log('PASS',name);
           } catch(e) {
             failures.push(name+': '+e.message);
@@ -91,7 +91,7 @@ const inspect = ['.app','.main','#view','.feed-layout','.feed-main','.pf','.pf-h
           }
         }
         for(const [route,marker] of routes) await run(route,marker,'creator');
-        for(const [route,marker] of [['feed','.feed-layout'],['brief','#hdRoot'],['profile','#pfRoot'],['deal-room','#view'],['plans','#view'],['settings','.settings-layout']]) await run(route,marker,'brand');
+        for(const [route,marker] of [['feed','.feed-layout'],['deal-room/briefs/new','#hdRoot'],['profile','#pfRoot'],['deal-room','#view'],['plans','#view'],['settings','.settings-layout']]) await run(route,marker,'brand');
         if(errors.length) failures.push(width+'x'+height+' page errors: '+errors.join('; '));
       } catch(e) { failures.push(width+'x'+height+' setup: '+e.message); }
       finally { await context.close(); }

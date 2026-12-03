@@ -10,7 +10,14 @@ on:
       - 'tests/deal-studio.e2e.js'
       - 'tests/report-desk.test.js'
       - 'tests/fixtures/**'
-      - 'js/dashboard.js'
+      - 'js/deal-room.js'
+      - 'js/deal-data.js'
+      - 'js/dr-charts.js'
+      - 'js/dr-studio.js'
+      - 'js/market.js'
+      - 'js/hiring-desk.js'
+      - 'tests/deal-room.e2e.js'
+      - 'tests/helpers/**'
       - 'tests/dashboard.e2e.js'
       - 'tests/responsive-design.e2e.js'
       - '.github/workflows/responsive-design.yml'
@@ -37,6 +44,7 @@ jobs:
           node tests/report-desk.test.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
+          node tests/deal-room.e2e.js qa-responsive/deal-room
       - name: Collect screenshots and test results
         if: always()
         uses: actions/upload-artifact@v4

@@ -36,7 +36,9 @@
      applicants are never visible here. */
   function mine() {
     var uid = M.currentUserId ? M.currentUserId() : "";
-    return M.briefs().filter(function (b) { return b.businessLocal && (b.sample || b.ownerUid === uid); });
+    /* Sample briefs appear only in the labelled sample walkthrough. */
+    var samples = !!(root.DealData && root.DealData.sampleMode());
+    return M.briefs().filter(function (b) { return b.businessLocal && (b.sample ? samples : b.ownerUid === uid); });
   }
 
   function deal(id) { return id ? S.state.deals.filter(function (d) { return d.id === id; })[0] : null; }
@@ -64,10 +66,8 @@
   function openMessage(ap) {
     var c = M.creatorOf(ap);
     var name = c.full || c.name || ap.creatorName || "this creator";
-    if (ap.dealId && root.CCBridge && typeof root.CCBridge.openDealThread === "function") {
-      root.CCBridge.openDealThread(ap.dealId);
-      return;
-    }
+    /* With a deal, the conversation is the deal's own gated chat. */
+    if (ap.dealId && root.CCDeals) { location.hash = root.CCDeals.dealHref("business", ap.dealId) + "/chat"; return; }
     if (ap.creatorId && typeof root.messageCreator === "function") {
       root.messageCreator(ap.creatorId);
       return;
@@ -104,8 +104,8 @@
     var q = M.quote(a, b), c = M.creatorOf(a);
     return '<form class="hd-offer" id="hdOffer" data-app="' + h(a.id) + '" novalidate><p class="hd-offer-h">Offer to ' + h(c.full || c.name) + "</p>" +
       '<div class="hd-offer-grid">' +
-      '<label for="hdFee">Production fee, total ($)</label><input id="hdFee" inputmode="decimal" value="' + S.centsToInput(q.feeCents) + '" aria-describedby="hdOfferMsg">' +
-      '<label for="hdUsageFee">Licensing fee ($)</label><input id="hdUsageFee" inputmode="decimal" value="' + S.centsToInput(q.usageFeeCents) + '" aria-describedby="hdOfferMsg">' +
+      '<label for="hdFee">Production fee, total</label><input id="hdFee" inputmode="decimal" value="' + S.centsToInput(q.feeCents) + '" aria-describedby="hdOfferMsg">' +
+      '<label for="hdUsageFee">Licensing fee</label><input id="hdUsageFee" inputmode="decimal" value="' + S.centsToInput(q.usageFeeCents) + '" aria-describedby="hdOfferMsg">' +
       '<label for="hdDue">Final delivery date</label><input id="hdDue" type="date" value="' + h(b.deadline) + '" aria-describedby="hdOfferMsg">' +
       '<label for="hdMonths">Paid usage</label><select id="hdMonths">' + [0, 1, 3, 6, 12].map(function (n) { return '<option value="' + n + '"' + (n === (b.usagePaid ? b.usageMonths : 0) ? " selected" : "") + ">" + (n ? pc(n, "month") + " of paid ads" : "Organic only") + "</option>"; }).join("") + "</select>" +
       "</div><p class=\"hd-msg\" id=\"hdOfferMsg\" role=\"alert\">" + h(ui.msg) + "</p>" +
@@ -147,15 +147,23 @@
 
   /* ---------- write a brief ---------- */
 
+  /* The structured brief: scope, money, time-zone-stamped dates, usage window,
+     billing country, eligibility region, audience and language. Each field
+     carries into version 1 of every offer made from this brief. */
   var FIELDS = [
     ["brand", "Brand name", "text"], ["title", "Brief title", "text"], ["niche", "Niche", "niche"], ["count", "Number of videos", "count"],
-    ["deliverables", "What to make", "textarea", "Length, format, raw or edited, hook variants"], ["hook", "Opening line or idea", "text", "The first three seconds, in your words"],
-    ["budgetMin", "Budget per video, from ($)", "money"], ["budgetMax", "Budget per video, up to ($)", "money"], ["deadline", "Final delivery date", "date"],
-    ["usageMonths", "Paid usage", "usage"], ["channels", "Where paid ads run (optional)", "text", "For example Meta, TikTok"], ["payTerms", "Payment", "pay"],
-    ["shipping", "Product shipping (optional)", "text"], ["banned", "Claims to avoid (optional)", "text"], ["email", "Work email (private)", "email", "Never shown to creators unless you choose to share it after terms are agreed"]
+    ["deliverables", "Deliverable scope", "textarea", "Length, aspect ratio, raw or edited files, hook variants, captions"], ["hook", "Opening line or idea", "text", "The first three seconds, in your words"],
+    ["currency", "Currency", "currency"], ["budgetMin", "Budget per video, from", "money"], ["budgetMax", "Budget per video, up to", "money"],
+    ["timezone", "Time zone for all dates", "text", "Dates mean end of day in this zone, for example America/Chicago"],
+    ["shipBy", "Product ships by (optional)", "date"], ["firstCutBy", "First cut due (optional)", "date"], ["deadline", "Final delivery date", "date"], ["finalApprovalBy", "Final approval by (optional)", "date"],
+    ["revisionsIncluded", "Included revision rounds", "revisions"],
+    ["usageMonths", "Usage window", "usage", "Organic use on your channels is always included"], ["channels", "Where paid ads run (optional)", "text", "For example Meta, TikTok"], ["payTerms", "Payment", "pay"],
+    ["billingCountry", "Your billing country", "text", "Where invoices are addressed"], ["eligibleRegion", "Creator eligibility and shipping region", "text", "For example United States and Canada"],
+    ["audience", "Audience (optional)", "text", "Who the content is for"], ["language", "Content language", "text"],
+    ["shipping", "Product shipping notes (optional)", "text"], ["banned", "Claims to avoid (optional)", "text"], ["email", "Work email (private)", "email", "Never shown to creators unless you choose to share it after terms are agreed"]
   ];
 
-  var REQUIRED = ["brand", "title", "niche", "count", "deliverables", "budgetMin", "deadline", "payTerms", "email"];
+  var REQUIRED = ["brand", "title", "niche", "count", "deliverables", "currency", "budgetMin", "timezone", "deadline", "payTerms", "billingCountry", "eligibleRegion", "language", "email"];
 
   function pricingLine() {
     try {
@@ -166,18 +174,24 @@
   }
 
   function draft() {
-    if (!ui.draft) ui.draft = { brand: M.businessName(), count: "3", usageMonths: "3", payTerms: "7 days after approval", deadline: S.addDays(S.today(), 21) };
+    var st = root.DealData ? root.DealData.settings() : {};
+    if (!ui.draft) ui.draft = { brand: M.businessName(), count: "3", usageMonths: "3", payTerms: "7 days after approval", deadline: S.addDays(S.today(), 21),
+      currency: st.currency || "USD", timezone: st.timezone || "UTC", revisionsIncluded: String(st.revisionsIncluded != null ? st.revisionsIncluded : 2), language: "English" };
     return ui.draft;
   }
 
   function validate(v) {
     var e = {};
     REQUIRED.forEach(function (k) { if (!String(v[k] || "").trim()) e[k] = "Required."; });
-    if (v.budgetMin && (S.toCents(v.budgetMin) == null || S.toCents(v.budgetMin) <= 0)) e.budgetMin = "Enter dollars, for example 400.";
-    if (v.budgetMax && S.toCents(v.budgetMax) == null) e.budgetMax = "Enter dollars, for example 600.";
+    if (v.budgetMin && (S.toCents(v.budgetMin) == null || S.toCents(v.budgetMin) <= 0)) e.budgetMin = "Enter an amount, for example 400.";
+    if (v.budgetMax && S.toCents(v.budgetMax) == null) e.budgetMax = "Enter an amount, for example 600.";
     if (!e.budgetMin && v.budgetMax && S.toCents(v.budgetMax) < S.toCents(v.budgetMin)) e.budgetMax = "Must be at least the starting budget.";
     if (v.deadline && S.daysUntil(v.deadline) < 1) e.deadline = "Pick a date after today.";
     if (v.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) e.email = "Enter a valid email.";
+    if (v.timezone) { try { new Intl.DateTimeFormat("en-US", { timeZone: v.timezone }); } catch (x) { e.timezone = "Use a time zone name like America/Chicago."; } }
+    if (v.firstCutBy && v.deadline && v.firstCutBy > v.deadline) e.firstCutBy = "Must be on or before the final delivery date.";
+    if (v.shipBy && v.deadline && v.shipBy > v.deadline) e.shipBy = "Must be before the final delivery date.";
+    if (v.finalApprovalBy && v.deadline && v.finalApprovalBy < v.deadline) e.finalApprovalBy = "Must be on or after the final delivery date.";
     return e;
   }
 
@@ -189,7 +203,9 @@
     if (f[2] === "textarea") input = "<textarea" + attrs + ' rows="2">' + h(v) + "</textarea>";
     else if (f[2] === "niche") input = "<select" + attrs + '><option value="">Choose…</option>' + M.NICHES.map(function (n) { return "<option" + (n === v ? " selected" : "") + ">" + h(n) + "</option>"; }).join("") + "</select>";
     else if (f[2] === "count") input = "<input" + attrs + ' type="number" min="1" max="20" step="1" value="' + h(v) + '">';
-    else if (f[2] === "usage") input = "<select" + attrs + ">" + [0, 1, 3, 6, 12].map(function (n) { return '<option value="' + n + '"' + (String(n) === String(v) ? " selected" : "") + ">" + (n ? pc(n, "month") + " of paid ads" : "Organic only, no paid ads") + "</option>"; }).join("") + "</select>";
+    else if (f[2] === "usage") input = "<select" + attrs + ">" + [0, 1, 3, 6, 12, "perpetual"].map(function (n) { return '<option value="' + n + '"' + (String(n) === String(v) ? " selected" : "") + ">" + (n === "perpetual" ? "Organic only, perpetual" : n ? pc(n, "month") + " of paid ads" : "Organic only, no paid ads") + "</option>"; }).join("") + "</select>";
+    else if (f[2] === "currency") input = "<select" + attrs + ">" + (root.DealData ? root.DealData.CURRENCIES : ["USD"]).map(function (c) { return "<option" + (c === v ? " selected" : "") + ">" + h(c) + "</option>"; }).join("") + "</select>";
+    else if (f[2] === "revisions") input = "<select" + attrs + ">" + [0, 1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (String(n) === String(v) ? " selected" : "") + ">" + pc(n, "round") + "</option>"; }).join("") + "</select>";
     /* Payment options come from the store's structured pay terms (days + label),
        so the brief stores a number, not free text. */
     else if (f[2] === "pay") input = "<select" + attrs + ">" + (M.PAY_TERMS || ["Paid on approval", "7 days after approval", "15 days after approval", "30 days after approval"].map(function (n) { return { label: n }; })).map(function (n) { return "<option" + (n.label === v ? " selected" : "") + ">" + h(n.label) + "</option>"; }).join("") + "</select>";
@@ -243,6 +259,8 @@
         return;
       }
     } catch (e) {}
+    var block = root.DealData ? root.DealData.can("post-brief", "business") : "";
+    if (block) { ui.msg = block; render(); return; }
     var res = M.postBrief(v);
     if (!res.ok) { ui.errors = { budgetMin: res.msg }; render(); return; }
     /* Audit log (admin console): guarded — a no-op unless admin.js is loaded. */
@@ -258,6 +276,8 @@
   }
 
   function sendOffer(f) {
+    var block = root.DealData ? root.DealData.can("send-offer", "business") : "";
+    if (block) { ui.msg = block; el("hdOfferMsg").textContent = block; return; }
     var r = M.sendOffer(f.dataset.app, { fee: el("hdFee").value, usageFee: el("hdUsageFee").value, deadline: el("hdDue").value, usageMonths: el("hdMonths").value });
     if (!r.ok) { ui.msg = r.msg; el("hdOfferMsg").textContent = r.msg; return; }
     var a = M.state().applications.filter(function (x) { return x.id === f.dataset.app; })[0];
@@ -267,7 +287,7 @@
   document.addEventListener("click", function (e) {
     var t = e.target; if (!t.closest || !t.closest("#hdRoot")) return;
     var x;
-    if ((x = t.closest("[data-tab]"))) { ui.tab = x.dataset.tab; ui.errors = {}; ui.msg = ""; keep(); render(); try { history.replaceState(null, "", "#/brief" + (ui.tab === "write" ? "/write" : "")); } catch (e) {} return; }
+    if ((x = t.closest("[data-tab]"))) { ui.tab = x.dataset.tab; ui.errors = {}; ui.msg = ""; keep(); render(); try { history.replaceState(null, "", "#/deal-room/briefs" + (ui.tab === "write" ? "/new" : "")); } catch (e) {} return; }
     if ((x = t.closest("[data-brief]"))) { ui.brief = x.dataset.brief; ui.compare = []; ui.offerFor = ""; ui.msg = ""; keep(); render(); return; }
     if ((x = t.closest("[data-offer]"))) { ui.offerFor = x.dataset.offer; ui.msg = ""; render(); var fee = el("hdFee"); if (fee) { fee.focus(); fee.scrollIntoView({ block: "center" }); } return; }
     if (t.closest("[data-offer-cancel]")) { ui.offerFor = ""; render(); return; }
@@ -298,7 +318,7 @@
     if (e.target.id === "hdOffer") { e.preventDefault(); sendOffer(e.target); }
   });
 
-  M.onChange(function () { if (typeof currentPage !== "undefined" && currentPage === "brief" && !document.activeElement.closest("#hdForm,#hdOffer")) render(); });
+  M.onChange(function () { if (typeof currentPage !== "undefined" && currentPage === "deal-room" && document.getElementById("hdRoot") && !document.activeElement.closest("#hdForm,#hdOffer")) render(); });
 
   root.HD = { render: render, ui: ui, payLine: payLine, openMessage: openMessage, pricingLine: pricingLine };
 

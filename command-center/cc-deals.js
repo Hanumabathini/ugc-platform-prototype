@@ -17,6 +17,13 @@
      window.CH_dealRoomStatus). No toast popups. */
   var notice = "";
 
+  /* Money in the deal's own currency (the Handshake carries it). CUR is set
+     by use(d) at every entry point that renders or acts on one deal. */
+  var CUR = "USD";
+  function DD() { return root.DealData || null; }
+  function use(d) { CUR = d && DD() ? DD().cur(d) : "USD"; return d; }
+  function M(c) { return DD() ? DD().money(c, CUR) : S.fmt(c); }
+
   function aiLabel(v) { var f = AI.filter(function (x) { return x[0] === v; })[0]; return f ? f[1] : "Not stated"; }
 
   function sideName(d, side) { return d[side].name + (d[side].local ? "" : ""); }
@@ -24,26 +31,38 @@
   function who(side) { return side === "creator" ? "Creator" : "Business"; }
 
   /* The tracker tabs: Agreements (business) and Agreed Work (creator). */
-  function dealHref(role, id) { return "#/deal-room/" + (role === "creator" ? "agreed-work" : "agreements") + "/" + id; }
+  function dealHref(role, id) { return "#/deal-room/deals/" + id; }
 
   function emptyTerms() {
     return { deliverables: "", feeCents: 0, usageFeeCents: 0, depositCents: 0, paymentDueDays: 30, deadline: "", revisionsIncluded: 2, extraRevisionCents: 0,
       usageOrganic: true, usagePaid: false, channels: "", usageMonths: 0, whitelisting: false, exclusivityMonths: 0, exclusivityCategory: "", aiLikeness:
 "none", licenseAfterPayment: true,
-      cancellation: "", disputes: "" };
+      cancellation: "", disputes: "",
+      /* Structured brief fields (Deal Room v2). Dates are end of day in `timezone`. */
+      currency: set("currency", "USD"), timezone: set("timezone", "UTC"), shipBy: "", firstCutBy: "", finalApprovalBy: "", reviewDays: set("reviewDays", 3),
+      billingCountry: "", eligibleRegion: "", audience: "", language: "", paymentRail: set("paymentRail", "wise"), usagePerpetual: false };
   }
+
+  function set(k, dflt) { try { var v = DD() && DD().settings()[k]; return v == null || v === "" ? dflt : v; } catch (e) { return dflt; } }
 
   function termFields(t) {
     return [
       { type: "heading", label: "Deliverables and timeline" },
       { key: "deliverables", label: "Deliverables", type: "textarea", value: t.deliverables, required: true, help: "Number of assets, format, length and raw or edited files." },
+      { key: "timezone", label: "Time zone for every date", type: "text", value: t.timezone, half: true, help: "IANA name, for example America/Chicago. Dates mean end of day there." },
+      { key: "shipBy", label: "Product ships by", type: "date", value: t.shipBy, half: true },
+      { key: "firstCutBy", label: "First cut due", type: "date", value: t.firstCutBy, half: true },
       { key: "deadline", label: "Final delivery date", type: "date", value: t.deadline, required: true, half: true },
+      { key: "finalApprovalBy", label: "Final approval by", type: "date", value: t.finalApprovalBy, half: true },
+      { key: "reviewDays", label: "Review window (days after each submission)", type: "int", value: t.reviewDays, half: true, help: "If no decision is made in time, the content is approved automatically. Payment is never approved automatically." },
       { key: "revisionsIncluded", label: "Included revision rounds", type: "int", value: t.revisionsIncluded, half: true },
-      { key: "extraRevisionCents", label: "Charge per extra revision ($)", type: "money", value: t.extraRevisionCents, half: true },
+      { key: "extraRevisionCents", label: "Charge per extra revision", type: "money", value: t.extraRevisionCents, half: true },
       { type: "heading", label: "Compensation (paid directly by the business)" },
-      { key: "feeCents", label: "Production fee ($)", type: "money", value: t.feeCents, required: true, half: true },
-      { key: "usageFeeCents", label: "Licensing fee ($)", type: "money", value: t.usageFeeCents, half: true },
-      { key: "depositCents", label: "Deposit before production ($)", type: "money", value: t.depositCents, half: true, help: "Part of the total, not added to it." },
+      { key: "currency", label: "Currency", type: "select", options: (DD() ? DD().CURRENCIES : ["USD"]), value: t.currency, half: true },
+      { key: "paymentRail", label: "Payment rail (recorded, not processed)", type: "select", options: (DD() ? DD().RAILS : [["other", "Other"]]), value: t.paymentRail, half: true },
+      { key: "feeCents", label: "Production fee", type: "money", value: t.feeCents, required: true, half: true },
+      { key: "usageFeeCents", label: "Licensing fee", type: "money", value: t.usageFeeCents, half: true },
+      { key: "depositCents", label: "Deposit before production", type: "money", value: t.depositCents, half: true, help: "Part of the total, not added to it." },
       { key: "paymentDueDays", label: "Payment due (days after invoice)", type: "int", value: t.paymentDueDays, half: true },
       { type: "heading", label: "Usage rights" },
       { key: "usageOrganic", label: "Organic posting on the business's own channels", type: "checkbox", value: t.usageOrganic },
@@ -51,10 +70,16 @@
       { key: "whitelisting", label: "Whitelisting (ads run from the creator's account)", type: "checkbox", value: t.whitelisting },
       { key: "channels", label: "Permitted channels", type: "text", value: t.channels, help: "For example: Meta, TikTok, website." },
       { key: "usageMonths", label: "Licence length (months)", type: "int", value: t.usageMonths, half: true },
+      { key: "usagePerpetual", label: "Organic use is perpetual (no expiry reminders)", type: "checkbox", value: t.usagePerpetual },
       { key: "licenseAfterPayment", label: "Licence starts only after payment is confirmed", type: "checkbox", value: t.licenseAfterPayment },
       { key: "exclusivityMonths", label: "Exclusivity (months, 0 for none)", type: "int", value: t.exclusivityMonths, half: true },
       { key: "exclusivityCategory", label: "Exclusive category", type: "text", value: t.exclusivityCategory, half: true },
       { key: "aiLikeness", label: "AI editing and likeness use", type: "select", options: AI, value: t.aiLikeness },
+      { type: "heading", label: "Who, where and in what language" },
+      { key: "billingCountry", label: "Business billing country", type: "text", value: t.billingCountry, half: true },
+      { key: "eligibleRegion", label: "Creator eligibility and shipping region", type: "text", value: t.eligibleRegion, half: true },
+      { key: "audience", label: "Audience", type: "text", value: t.audience, half: true },
+      { key: "language", label: "Content language", type: "text", value: t.language, half: true },
       { type: "heading", label: "Cancellation and disputes" },
       { key: "cancellation", label: "Cancellation terms", type: "textarea", value: t.cancellation },
       { key: "disputes", label: "Dispute procedure", type: "textarea", value: t.disputes },
@@ -71,7 +96,13 @@
   }
 
   function checkTerms(t) {
-    if (t.feeCents <= 0) return "Enter a production fee above $0.";
+    if (t.feeCents <= 0) return "Enter a production fee above 0.";
+    if (t.timezone) { try { new Intl.DateTimeFormat("en-US", { timeZone: t.timezone }); } catch (e) { return "The time zone is not recognised. Use a name like America/Chicago or Europe/London."; } }
+    if (t.firstCutBy && t.deadline && t.firstCutBy > t.deadline) return "The first cut must be due on or before the final delivery date.";
+    if (t.shipBy && t.firstCutBy && t.shipBy > t.firstCutBy) return "The product must ship before the first cut is due.";
+    if (t.finalApprovalBy && t.deadline && t.finalApprovalBy < t.deadline) return "Final approval cannot be before final delivery.";
+    if (t.reviewDays != null && !(t.reviewDays >= 1 && t.reviewDays <= 14)) return "The review window must be 1 to 14 days.";
+    if (t.usagePerpetual && (t.usagePaid || t.whitelisting)) return "Perpetual use covers organic posting only. Paid usage and whitelisting need a licence length.";
 
     if (t.depositCents > t.feeCents + t.usageFeeCents) return "The deposit cannot be more than the total compensation.";
 
@@ -83,22 +114,40 @@
   /* ---------- term table with version comparison ---------- */
 
   function termRows(t) {
+    var saved = CUR; if (t.currency) CUR = t.currency;
+    try { return termRows2(t); } finally { CUR = saved; }
+  }
+
+  function due(iso, t) { return iso ? (DD() ? DD().due(iso, t.timezone) : U.date(iso)) : "Not set"; }
+
+  function railLabel(v) { var r = (DD() ? DD().RAILS : []).filter(function (x) { return x[0] === v; })[0]; return r ? r[1] : "Not stated"; }
+
+  function termRows2(t) {
     var usage = [t.usageOrganic ? "Organic" : "", t.usagePaid ? "Paid ads" : "", t.whitelisting ? "Whitelisting" : ""].filter(Boolean).join(", ") || "None";
 
     return [
       ["Deliverables", t.deliverables || "—"],
-      ["Final delivery", U.date(t.deadline)],
-      ["Production fee", S.fmt(t.feeCents)],
-      ["Licensing fee", S.fmt(t.usageFeeCents)],
-      ["Total compensation", S.fmt(S.termsTotal(t))],
-      ["Deposit", t.depositCents ? S.fmt(t.depositCents) : "None"],
+      ["Currency", t.currency || "USD"],
+      ["Product ships by", due(t.shipBy, t)],
+      ["First cut due", due(t.firstCutBy, t)],
+      ["Final delivery", due(t.deadline, t)],
+      ["Final approval by", due(t.finalApprovalBy, t)],
+      ["Review window", (t.reviewDays || 3) + " days per submission, then content auto-approves"],
+      ["Production fee", M(t.feeCents)],
+      ["Licensing fee", M(t.usageFeeCents)],
+      ["Total compensation", M(S.termsTotal(t))],
+      ["Deposit", t.depositCents ? M(t.depositCents) : "None"],
       ["Payment due", t.paymentDueDays + " days after invoice"],
-      ["Revisions", t.revisionsIncluded + " included" + (t.extraRevisionCents ? ", then " + S.fmt(t.extraRevisionCents) + " each" : "")],
+      ["Payment rail", railLabel(t.paymentRail) + ", paid directly by the business"],
+      ["Revisions", t.revisionsIncluded + " included" + (t.extraRevisionCents ? ", then " + M(t.extraRevisionCents) + " each" : "")],
       ["Usage", usage],
       ["Channels", t.channels || "—"],
-      ["Licence length", t.usageMonths ? t.usageMonths + " months" + (t.licenseAfterPayment ? ", from confirmed payment" : ", from approval") : "—"],
+      ["Licence length", t.usagePerpetual ? "Perpetual organic use" + (t.usageMonths ? ", paid use " + t.usageMonths + " months" : "") : t.usageMonths ? t.usageMonths + " months" + (t.licenseAfterPayment ? ", from confirmed payment" : ", from approval") : "—"],
       ["Exclusivity", t.exclusivityMonths ? t.exclusivityMonths + " months" + (t.exclusivityCategory ? " in " + t.exclusivityCategory : "") : "None"],
       ["AI and likeness", aiLabel(t.aiLikeness)],
+      ["Billing country", t.billingCountry || "Not stated"],
+      ["Eligibility and shipping region", t.eligibleRegion || "Not stated"],
+      ["Audience and language", [t.audience, t.language].filter(Boolean).join(", ") || "Not stated"],
       ["Cancellation", t.cancellation || "Not stated"],
       ["Disputes", t.disputes || "Not stated"]
     ];
@@ -118,6 +167,7 @@ esc(old[i][1]) + "</span>" : "") + "</dd></div>";
   /* ---------- next step, from the viewer's side ---------- */
 
   function nextStep(d, role) {
+    use(d);
     var st = S.status(d), p = S.pending(d), L = S.latestDraft(d), m = S.money(d), a = S.agreed(d);
 
     var them = S.other(role), themName = d[them].name;
@@ -143,14 +193,14 @@ U.date(a.terms.deadline) + ".", act: !d.creator.local ? ["Record draft received"
     if (L.status === "pending") return role === "business" ? { text: "Draft " + L.n + " is waiting for your review.", act: ["Review draft", "review"] } : {
 text: "Draft " + L.n + " is with " + themName + " for review.", act: !d.business.local ? ["Record their decision", "review"] : null };
 
-    if (m.notInvoiced > 0) return role === "creator" ? { text: "Content approved. Invoice the remaining " + S.fmt(m.notInvoiced) + ".", act: ["Create invoice",
-"invoice"] } : { text: "Approved. Waiting for the creator's invoice for " + S.fmt(m.notInvoiced) + ".", act: !d.creator.local ? ["Record invoice received",
+    if (m.notInvoiced > 0) return role === "creator" ? { text: "Content approved. Invoice the remaining " + M(m.notInvoiced) + ".", act: ["Create invoice",
+"invoice"] } : { text: "Approved. Waiting for the creator's invoice for " + M(m.notInvoiced) + ".", act: !d.creator.local ? ["Record invoice received",
 "invoice"] : null };
 
-    if (m.open > 0) return role === "business" ? { text: S.fmt(m.open) + " invoiced and unpaid. Pay the creator directly, then report it.", act: ["Report payment", "report"] } : { text: S.fmt(m.open) + " invoiced and unpaid" + (m.overdue ? ", " + S.fmt(m.overdue) + " overdue" : "") + ".", act: !d.business.local ?
+    if (m.open > 0) return role === "business" ? { text: M(m.open) + " invoiced and unpaid. Pay the creator directly, then report it.", act: ["Report payment", "report"] } : { text: M(m.open) + " invoiced and unpaid" + (m.overdue ? ", " + M(m.overdue) + " overdue" : "") + ".", act: !d.business.local ?
 ["Record payment report", "report"] : null };
 
-    if (m.reported > 0) return role === "creator" ? { text: themName + " reports paying " + S.fmt(m.reported) + ". Confirm once it reaches your account.", act:
+    if (m.reported > 0) return role === "creator" ? { text: themName + " reports paying " + M(m.reported) + ". Confirm once it reaches your account.", act:
 ["Confirm receipt", "confirm"] } : { text: "Payment reported. Waiting for the creator to confirm receipt.", act: !d.creator.local ? ["Record their confirmation", "confirm"] : null };
 
     return { text: "Collaboration complete. " + (S.rights(d) && S.rights(d).end ? "Licence runs to " + U.date(S.rights(d).end) + "." : "") };
@@ -181,7 +231,8 @@ text: "Draft " + L.n + " is with " + themName + " for review.", act: !d.business
   }
 
   function chaseText(d, i, step) {
-    var pf = profile(), who = pf.legalName || d.creator.name, amt = S.fmt(gross(i));
+    use(d);
+    var pf = profile(), who = pf.legalName || d.creator.name, amt = M(gross(i));
 
     var ref = i.number + (i.poRef ? " (PO " + i.poRef + ")" : "") + " for " + amt;
 
@@ -196,6 +247,7 @@ text: "Draft " + L.n + " is with " + themName + " for review.", act: !d.business
 
   /* A complete invoice document: the fields brands' finance teams expect. */
   function invoiceDoc(d, i) {
+    use(d);
     var pf = profile(), a = S.agreed(d);
 
     var lines = i.lines && i.lines.length ? i.lines : [{ label: i.kind, amountCents: i.amountCents }];
@@ -210,9 +262,9 @@ text: "Draft " + L.n + " is with " + themName + " for review.", act: !d.business
 + "</dd></div>" : "") + "</dl></header>" +
       '<p><b>Bill to</b></p><p>' + esc(i.billTo || d.business.name).replace(/\n/g, "<br>") + "</p>" +
       '<table class="ccx-table"><thead><tr><th>Description</th><th class="num">Amount</th></tr></thead><tbody>' + lines.map(function (l) { return "<tr><td>" +
-esc(l.label) + '</td><td class="num">' + S.fmt(l.amountCents) + "</td></tr>"; }).join("") +
-      '<tr><td>Subtotal</td><td class="num">' + S.fmt(i.amountCents) + "</td></tr>" + (i.taxBp ? "<tr><td>Tax " + (i.taxBp / 100) + '%</td><td class="num">' +
-S.fmt(i.taxCents) + "</td></tr>" : "") + '<tr><td><b>Total due</b></td><td class="num"><b>' + S.fmt(gross(i)) + "</b></td></tr></tbody></table>" +
+esc(l.label) + '</td><td class="num">' + M(l.amountCents) + "</td></tr>"; }).join("") +
+      '<tr><td>Subtotal</td><td class="num">' + M(i.amountCents) + "</td></tr>" + (i.taxBp ? "<tr><td>Tax " + (i.taxBp / 100) + '%</td><td class="num">' +
+M(i.taxCents) + "</td></tr>" : "") + '<tr><td><b>Total due</b></td><td class="num"><b>' + M(gross(i)) + "</b></td></tr></tbody></table>" +
       '<p><b>Payment</b></p><p>' + esc(pf.payment || "Payment details not added yet.").replace(/\n/g, "<br>") + "</p>" +
       "<p>Payment due " + esc(a ? a.terms.paymentDueDays + " days after invoice (" + U.date(i.dueOn) + ")" : U.date(i.dueOn)) + "." + (pf.lateFee ? " " +
 esc(pf.lateFee) + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usageMonths ? " The usage licence starts once this payment is received." : "") +
@@ -222,6 +274,7 @@ esc(pf.lateFee) + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usage
 
   /* The same invoice as data for the PDF writer (js/pdf-invoice.js). */
   function invoicePdf(d, i) {
+    use(d);
     var pf = profile(), a = S.agreed(d);
 
     var lines = i.lines && i.lines.length ? i.lines : [{ label: i.kind, amountCents: i.amountCents }];
@@ -234,16 +287,16 @@ esc(pf.lateFee) + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usage
 
     meta.push(["Collaboration", d.title]);
 
-    var totals = [["Subtotal", S.fmt(i.amountCents)]];
+    var totals = [["Subtotal", M(i.amountCents)]];
 
-    if (i.taxBp) totals.push(["Tax " + (i.taxBp / 100) + "%", S.fmt(i.taxCents)]);
+    if (i.taxBp) totals.push(["Tax " + (i.taxBp / 100) + "%", M(i.taxCents)]);
 
-    totals.push(["Total due", S.fmt(gross(i)), true]);
+    totals.push(["Total due", M(gross(i)), true]);
 
     return { title: "Invoice", number: i.number, meta: meta,
       from: [pf.legalName || d.creator.name, pf.address || "", pf.taxId ? "Tax ID " + pf.taxId : ""].filter(Boolean).join("\n"),
       billTo: i.billTo || d.business.name,
-      lines: lines.map(function (l) { return { label: l.label, amount: S.fmt(l.amountCents) }; }), totals: totals,
+      lines: lines.map(function (l) { return { label: l.label, amount: M(l.amountCents) }; }), totals: totals,
       notes: ["Payment: " + (pf.payment || "payment details not added yet") + ".",
         "Payment due " + (a ? a.terms.paymentDueDays + " days after invoice (" + U.date(i.dueOn) + ")" : U.date(i.dueOn)) + "." + (pf.lateFee ? " " + pf.lateFee
 + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usageMonths ? " The usage licence starts once this payment is received." : ""),
@@ -270,10 +323,13 @@ return out; }
      and tabs. Each tab has its own URL (dealHref + "/" + tab) so Back works and a tab
      can be linked. Everything reads the same CCStore deal; nothing here is sample data. */
 
-  var TABS = [["overview", "Overview"], ["agreement", "Agreement"], ["review", "Review desk"], ["messages", "Messages"], ["timeline", "Timeline"],
-    ["finance", "Finance"], ["history", "Work History"], ["results", "Results"]];
+  var TABS = [["overview", "Overview"], ["chat", "Chat"], ["agreement", "Agreement"], ["timeline", "Timeline"], ["delivery", "Delivery"], ["studio", "Studio"],
+    ["payments", "Payments"], ["history", "Work History"], ["results", "Results"]];
 
-  function tabKey(t) { return TABS.some(function (x) { return x[0] === t; }) ? t : "overview"; }
+  /* Old tab names keep working: links saved before v2 land on the same content. */
+  var LEGACY = { review: "delivery", finance: "payments", messages: "chat" };
+
+  function tabKey(t) { t = LEGACY[t] || t; return TABS.some(function (x) { return x[0] === t; }) ? t : "overview"; }
 
   function tabHref(role, id, t) { return dealHref(role, id) + (t && t !== "overview" ? "/" + t : ""); }
 
@@ -314,7 +370,7 @@ return out; }
   function pipeline(d, role) {
     var a = S.agreed(d), p = S.pending(d), L = S.latestDraft(d), m = S.money(d), at = stageAt(d), wc = workCard(d);
     var them = d[S.other(role)].name;
-    var names = ["Agreement", "Production", "Review", "Invoice & payment", "Work History"], tabs = ["agreement", "review", "review", "finance", "history"];
+    var names = ["Agreement", "Production", "Review", "Invoice & payment", "Work History"], tabs = ["agreement", "delivery", "delivery", "payments", "history"];
     var hints = [
       p ? "Version " + p.n + ": " + (p.accepted[role] ? "waiting for " + them : "your decision") : a ? "Version " + a.n + " accepted by both" : "No terms yet",
       !a ? "Opens once both accept" : L && L.status === "changes" ? "Revisions requested" : L ? "Draft " + L.n + " submitted" : "First draft due " + U.date(a.terms.deadline),
@@ -353,7 +409,7 @@ p.n + ".</p>" : "") +
     if (a) h += "<h3>Accepted agreement, version " + a.n + "</h3>" + termsTable(a.terms);
     else if (!p) h += '<p class="ccx-empty">No terms have been sent yet.</p>';
     if (d.versions.length) h += '<details class="ccx-history"><summary>Version history (' + d.versions.length + ")</summary><ol>" + d.versions.map(function (v) {
-      return "<li>Version " + v.n + ", " + S.fmt(S.termsTotal(v.terms)) + ", proposed by " + esc(d[v.proposedBy].name) + " " + U.date(v.proposedOn) + ", creator " + (v.accepted.creator ? "accepted " + U.date(v.accepted.creator) : "—") + ", business " + (v.accepted.business ? "accepted " +
+      return "<li>Version " + v.n + ", " + M(S.termsTotal(v.terms)) + ", proposed by " + esc(d[v.proposedBy].name) + " " + U.date(v.proposedOn) + ", creator " + (v.accepted.creator ? "accepted " + U.date(v.accepted.creator) : "—") + ", business " + (v.accepted.business ? "accepted " +
 U.date(v.accepted.business) : "—") + "</li>";
     }).join("") + "</ol></details>";
     return h + "</section>";
@@ -374,19 +430,19 @@ U.date(v.accepted.business) : "—") + "</li>";
     if (L) {
       var act = L.status === "pending" && S.canAct(d, "business", role) ? U.btn(role === "business" ? "Review draft " + L.n : "Record their decision", "deal-review", { id: d.id }) :
         (!L || L.status === "changes") && a && S.canAct(d, "creator", role) ? U.btn(role === "creator" ? "Submit draft " + (d.drafts.length + 1) : "Record next draft", "deal-draft", { id: d.id }) : "";
-      h += '<div class="ds-latest"><div><p class="ds-eyebrow">Latest delivery · Draft ' + L.n + "</p><p><b>" + esc(L.ref || "No reference") + "</b></p>" +
+      h += '<div class="ds-latest"><div><p class="ds-label">Latest delivery, draft ' + L.n + "</p><p><b>" + esc(L.ref || "No reference") + "</b></p>" +
         (L.note ? '<p class="ccx-muted">' + esc(L.note) + "</p>" : "") + "<p>" + (L.status === "pending" ? U.pill("Waiting for review", "review") : L.status === "approved" ?
         U.pill("Approved " + U.date(L.decidedOn), "completed") : U.pill("Changes requested " + U.date(L.decidedOn), "revisions")) + "</p>" +
         (L.feedback ? '<p class="ds-quote">“' + esc(L.feedback) + "”</p>" : "") + "</div>" + (act ? '<div class="ccx-actions">' + act + "</div>" : "") + "</div>";
     } else if (a && S.canAct(d, "creator", role)) {
-      h += '<div class="ds-latest"><div><p class="ds-eyebrow">No delivery yet</p><p>First draft due ' + esc(U.date(a.terms.deadline)) + ".</p></div><div class=\"ccx-actions\">" +
+      h += '<div class="ds-latest"><div><p class="ds-label">No delivery yet</p><p>First draft due ' + esc(U.date(a.terms.deadline)) + ".</p></div><div class=\"ccx-actions\">" +
         U.btn(role === "creator" ? "Submit draft 1" : "Record first draft", "deal-draft", { id: d.id }) + "</div></div>";
     }
     if (d.shipping.required) h += '<p><b>Product shipment:</b> ' + (d.shipping.receivedOn ? "received " + U.date(d.shipping.receivedOn) : d.shipping.shippedOn ?
 "shipped " + U.date(d.shipping.shippedOn) + ", not yet confirmed received" : "not shipped" + (d.shipping.shipBy ? ", due to ship by " +
 U.date(d.shipping.shipBy) : "")) + "</p>";
     if (a) h += '<p><b>Revisions:</b> ' + used + " of " + allow + " included rounds used" + (used > allow ? ", " + (used - allow) + " beyond the agreement" +
-(a.terms.extraRevisionCents ? " at " + S.fmt(a.terms.extraRevisionCents) + " each" : "") : "") + "</p>";
+(a.terms.extraRevisionCents ? " at " + M(a.terms.extraRevisionCents) + " each" : "") : "") + "</p>";
     h += "<h3>All versions</h3>" + (d.drafts.length ? U.table([{ label: "Draft" }, { label: "Submitted" }, { label: "Reference" }, { label: "Decision" }], d.drafts.slice().reverse().map(function (x) {
       return ["Draft " + x.n + (a && a.terms.deadline && x.n === 1 ? (x.submittedOn <= a.terms.deadline ? " " + U.pill("On time") : " " + U.pill("After deadline", "warn")) : ""), U.date(x.submittedOn), esc(x.ref || "—") + (x.note ? '<div class="ccx-muted">' + esc(x.note) + "</div>" : ""),
         x.status === "pending" ? U.pill("Waiting for review", "review") : x.status === "approved" ? U.pill("Approved " + U.date(x.decidedOn), "completed") :
@@ -399,11 +455,11 @@ U.pill("Changes requested " + U.date(x.decidedOn), "revisions") + (x.feedback ? 
   function secFinance(d, role) {
     var a = S.agreed(d), m = S.money(d), canInvoice = S.canAct(d, "creator", role) && a, h = "";
     h += U.strip([
-      { label: "Still being negotiated", value: S.fmt(m.potential), note: "Potential, not contracted" },
-      { label: "Contracted", value: S.fmt(m.contracted), note: a ? "Version " + a.n + ", accepted by both" : "No accepted version" },
-      { label: "Invoiced, unpaid", value: S.fmt(m.open), note: m.overdue ? S.fmt(m.overdue) + " overdue" : "Nothing overdue" },
-      { label: "Reported paid", value: S.fmt(m.reported), note: "Awaiting creator confirmation" },
-      { label: "Confirmed received", value: S.fmt(m.confirmed), note: "Confirmed by the creator" }
+      { label: "Still being negotiated", value: M(m.potential), note: "Potential, not contracted" },
+      { label: "Contracted", value: M(m.contracted), note: a ? "Version " + a.n + ", accepted by both" : "No accepted version" },
+      { label: "Invoiced, unpaid", value: M(m.open), note: m.overdue ? M(m.overdue) + " overdue" : "Nothing overdue" },
+      { label: "Reported paid", value: M(m.reported), note: "Awaiting creator confirmation" },
+      { label: "Confirmed received", value: M(m.confirmed), note: "Confirmed by the creator" }
     ]);
     h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Invoices and payments</h2><div class="ccx-actions">' + (canInvoice ? U.btn(role ===
 "creator" ? "Create invoice" : "Record invoice", "deal-invoice", { id: d.id }, "ghost") : "") + "</div></header>" +
@@ -419,7 +475,7 @@ inv: i.id }, "small ghost"));
       if (!i.confirmedOn && !i.reportedOn && role === "creator" && chaseStep(i)) acts.push(U.btn("Day-" + chaseStep(i).day + " reminder", "inv-chase", { id:
 d.id, inv: i.id }, "small ghost"));
       acts.push('<a class="ccx-btn small ghost" href="#/deal-room/invoice/' + esc(i.id) + '">View invoice</a>');
-      return [esc(i.number) + '<div class="ccx-muted">' + esc(i.kind) + ", issued " + U.date(i.issuedOn) + "</div>" + (i.reportedRef ? '<div class="ccx-muted">Reference: ' + esc(i.reportedRef) + "</div>" : ""), S.fmt(i.amountCents), U.date(i.dueOn), s, acts.join(" ")];
+      return [esc(i.number) + '<div class="ccx-muted">' + esc(i.kind) + ", issued " + U.date(i.issuedOn) + "</div>" + (i.reportedRef ? '<div class="ccx-muted">Reference: ' + esc(i.reportedRef) + "</div>" : ""), M(i.amountCents), U.date(i.dueOn), s, acts.join(" ")];
     }), a ? "No invoices yet." : "Invoices open once both parties accept the same version.");
     return h + "</section>";
   }
@@ -449,7 +505,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
     var wc = workCard(d), a = S.agreed(d), h = '<section class="ccx-card"><header class="ccx-sec-head"><h2>Work History</h2></header>';
     if (!wc) return h + '<p class="ccx-empty">Work History opens when the business approves the final draft. It is saved privately to both accounts.</p></section>';
     var both = wc.consent.creator && wc.consent.business;
-    h += '<div class="ds-workcard"><p class="ds-eyebrow">Card text you are each approving</p><h3>' + esc(wc.text.headline) + "</h3>" +
+    h += '<div class="ds-workcard"><p class="ds-label">Card text you are each approving</p><h3>' + esc(wc.text.headline) + "</h3>" +
       "<p>" + esc(wc.text.summary) + "</p><p class=\"ccx-muted\">Draft " + wc.draft + " approved " + esc(U.date(wc.approvedOn)) + "</p>" +
       "<p>" + (both ? U.pill("Both agreed to show this card", "completed") : U.pill("Private to the two of you")) + "</p></div>";
     h += U.table([{ label: "Party" }, { label: "Permission to show this card" }, { label: "" }], S.SIDES.map(function (s) {
@@ -491,42 +547,42 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
         '%"></i></span><b role="cell" class="num">' + num(s[1]) + '</b><span role="cell" class="num">' + (s[2] === null ? "—" : pct(s[1], s[2])) + "</span></div>";
     }).join("") + "</div>";
     h += U.strip([
-      { label: "Production cost", value: a ? S.fmt(S.termsTotal(a.terms)) : "Not agreed", note: a ? "Creator fee, version " + a.n + " of the agreement" : "No accepted version" },
-      { label: "Media spend", value: S.fmt(t.spend), note: "Ad spend reported by " + d.business.name },
-      { label: "Cost per click", value: t.clicks ? S.fmt(Math.round(t.spend / t.clicks)) : "—", note: "Spend ÷ link clicks" },
+      { label: "Production cost", value: a ? M(S.termsTotal(a.terms)) : "Not agreed", note: a ? "Creator fee, version " + a.n + " of the agreement" : "No accepted version" },
+      { label: "Media spend", value: M(t.spend), note: "Ad spend reported by " + d.business.name },
+      { label: "Cost per click", value: t.clicks ? M(Math.round(t.spend / t.clicks)) : "—", note: "Spend ÷ link clicks" },
       { label: "Click-through rate", value: pct(t.clicks, t.impressions), note: "Clicks ÷ impressions" },
-      { label: "Cost per conversion", value: t.conversion ? S.fmt(Math.round(t.spend / t.conversion)) : "—", note: "Spend ÷ recorded conversions" }
+      { label: "Cost per conversion", value: t.conversion ? M(Math.round(t.spend / t.conversion)) : "—", note: "Spend ÷ recorded conversions" }
     ]);
     var pl = R.placements(res.rows, ch), stated = pl.paid.impressions + pl.organic.impressions + pl.paid.spend + pl.organic.spend > 0;
     h += "<h3>Paid and organic</h3>" + (stated ? U.table([{ label: "Placement" }, { label: "Media spend", num: true }, { label: "Impressions", num: true }, { label: "Conversions", num: true }],
       [["Paid", pl.paid], ["Organic", pl.organic], ["Not stated", pl.unknown]].filter(function (x) { return x[1].impressions || x[1].spend; }).map(function (x) {
-        return [x[0], S.fmt(x[1].spend), num(x[1].impressions), num(x[1].conversion)]; })) :
+        return [x[0], M(x[1].spend), num(x[1].impressions), num(x[1].conversion)]; })) :
       '<p class="ccx-muted">This report does not say which rows are paid or organic. Add a placement column (paid or organic) to split them.</p>');
     h += "<h3>By creative</h3>" + U.table([{ label: "Creative" }, { label: "Channel" }, { label: "Spend", num: true }, { label: "Impressions", num: true }, { label: "Clicks", num: true }, { label: "Conversions", num: true }],
-      sm.assets.map(function (x) { return [esc(x.asset), esc(x.channel), S.fmt(x.spend), num(x.impressions), num(x.clicks), num(x.conversion)]; }));
+      sm.assets.map(function (x) { return [esc(x.asset), esc(x.channel), M(x.spend), num(x.impressions), num(x.clicks), num(x.conversion)]; }));
     return h + "</section>";
   }
 
   function secOverview(d, role) {
     var a = S.agreed(d), p = S.pending(d), L = S.latestDraft(d), m = S.money(d), r = S.rights(d), wc = workCard(d), t = a ? a.terms : p ? p.terms : null, h = "";
     var payState = m.contracted > 0 && m.confirmed >= m.contracted ? U.pill("Receipt confirmed", "completed") : m.reported ? U.pill("Reported paid", "review") :
-      m.open ? U.pill(S.fmt(m.open) + " invoiced", m.overdue ? "warn" : "") : U.pill(a ? "Not invoiced" : "Not agreed");
+      m.open ? U.pill(M(m.open) + " invoiced", m.overdue ? "warn" : "") : U.pill(a ? "Not invoiced" : "Not agreed");
     var rows = [
       ['<a href="' + esc(tabHref(role, d.id, "agreement")) + '">Agreement</a>', esc(d.business.name) + " + " + esc(d.creator.name), p ? U.pill("Version " + p.n + " pending", "review") : a ? U.pill("Version " + a.n + " agreed", "completed") : U.pill("No terms yet")],
-      ['<a href="' + esc(tabHref(role, d.id, "review")) + '">Delivery</a>', esc(d.creator.name), !a ? U.pill("Waits for agreement") : !L ? U.pill("Not submitted") : L.status === "pending" ? U.pill("Draft " + L.n + " in review", "review") : L.status === "approved" ? U.pill("Draft " + L.n + " approved", "completed") : U.pill("Revisions requested", "revisions")],
-      ['<a href="' + esc(tabHref(role, d.id, "finance")) + '">Invoice &amp; payment</a>', esc(d.business.name) + " pays " + esc(d.creator.name) + " directly", payState],
+      ['<a href="' + esc(tabHref(role, d.id, "delivery")) + '">Delivery</a>', esc(d.creator.name), !a ? U.pill("Waits for agreement") : !L ? U.pill("Not submitted") : L.status === "pending" ? U.pill("Draft " + L.n + " in review", "review") : L.status === "approved" ? U.pill("Draft " + L.n + " approved", "completed") : U.pill("Revisions requested", "revisions")],
+      ['<a href="' + esc(tabHref(role, d.id, "payments")) + '">Invoice &amp; payment</a>', esc(d.business.name) + " pays " + esc(d.creator.name) + " directly", payState],
       ['<a href="' + esc(tabHref(role, d.id, "history")) + '">Work History</a>', "Both", wc ? U.pill(wc.consent.creator && wc.consent.business ? "Both agreed to show" : "Saved privately", "completed") : U.pill("Opens after approval")]
     ];
     h += '<div class="ds-cols"><div>';
     h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Project ledger</h2></header><p class="ccx-muted">The agreement, delivery and payment in one place.</p>' +
       U.strip([
-        { label: a ? "Agreed fee" : "Proposed fee", value: t ? S.fmt(S.termsTotal(t)) : "Not agreed", note: a ? "Version " + a.n + ", accepted by both" : p ? "Version " + p.n + ", not yet accepted by both" : "" },
+        { label: a ? "Agreed fee" : "Proposed fee", value: t ? M(S.termsTotal(t)) : "Not agreed", note: a ? "Version " + a.n + ", accepted by both" : p ? "Version " + p.n + ", not yet accepted by both" : "" },
         { label: "First draft due", value: t && t.deadline ? U.date(t.deadline) : "Not agreed" },
         { label: "Delivery versions", value: String(d.drafts.length) }
       ]) + U.table([{ label: "Work item" }, { label: "Owner" }, { label: "Current status" }], rows) + "</section>";
     h += "</div><aside>";
     h += '<section class="ccx-card ds-summary"><h2>Deal summary</h2><dl class="ds-meta">' +
-      "<div><dt>" + (a ? "Agreed fee" : "Proposed fee") + "</dt><dd>" + (t ? esc(S.fmt(S.termsTotal(t))) : "Not agreed") + "</dd></div>" +
+      "<div><dt>" + (a ? "Agreed fee" : "Proposed fee") + "</dt><dd>" + (t ? esc(M(S.termsTotal(t))) : "Not agreed") + "</dd></div>" +
       "<div><dt>Deliverables</dt><dd>" + (t && t.deliverables ? esc(t.deliverables) : "Not agreed") + "</dd></div>" +
       "<div><dt>Rights</dt><dd>" + (r ? esc(r.label) : "Not agreed") + "</dd></div>" +
       "<div><dt>Due</dt><dd>" + (t && t.deadline ? esc(U.date(t.deadline)) : "Not agreed") + "</dd></div></dl>" +
@@ -541,11 +597,13 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
   function initials(n) { return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join("").toUpperCase(); }
 
   function detail(d, role, tab) {
+    use(d);
     tab = tabKey(tab);
+    if (root.DealRoom && typeof root.DealRoom.dealPage === "function") return root.DealRoom.dealPage(d, role, tab, takeNotice());
     var st = S.status(d), them = S.other(role), job = d.jobPostId ? S.jobPostById(d.jobPostId) : null, ns = nextStep(d, role);
     var h = '<div class="ccx ds ' + esc(role) + '">';
     h += '<a class="ccx-back" href="#/deal-room">Back to the Deal Room</a>';
-    h += '<header class="ds-head"><div><p class="ds-eyebrow">' + esc(d.business.name) + (job && role === "business" ? ' / <a href="#/deal-room/job-posts/' + esc(job.id) + '">' + esc(job.title) + "</a>" : "") +
+    h += '<header class="ds-head"><div><p class="ds-label">' + esc(d.business.name) + (job && role === "business" ? ' / <a href="#/deal-room/job-posts/' + esc(job.id) + '">' + esc(job.title) + "</a>" : "") +
       "</p><h1>" + esc(d.title) + '</h1><p class="ccx-muted">' + esc(d.business.name) + ", brand / " + esc(d.creator.name) + ", creator</p></div>" +
       '<div class="ccx-actions">' + (d.sample ? U.pill("Sample") : "") + U.pill(st.label, st.key) + (d.sample ? U.btn("Remove sample", "deal-remove-sample", { id: d.id }, "small ghost") : U.btn("Message " + d[them].name, "deal-message", { id: d.id }, "small ghost")) + "</div></header>";
     h += '<p class="inline-status" id="ccxStatus" role="status">' + esc(notice) + "</p>";
@@ -620,14 +678,17 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
       S.state.deals.unshift(d);
       S.save();
     }
+    if (DD()) DD().sampleMode(true);
     location.hash = dealHref(role, d.id);
   }
 
   /* ---------- actions on the deal ---------- */
 
+  function takeNotice() { var n = notice; notice = ""; return n; }
+
   function find(id) { return S.state.deals.filter(function (d) { return d.id === id; })[0]; }
 
-  function persist(msg) { if (!S.save()) notice = S.error; else if (msg) notice = msg; try { root.CH_dealRoomStatus = notice; } catch (e) {} if (typeof root.CH_route === "function") { try { root.CH_route(true); } catch (e) {} } else if (root.CC && typeof root.CC.refresh === "function") root.CC.refresh(); }
+  function persist(msg) { if (!S.save()) notice = S.error; else if (msg) { notice = msg; if (DD()) DD().toast(msg); } try { root.CH_dealRoomStatus = notice; } catch (e) {} if (typeof root.CH_route === "function") { try { root.CH_route(true); } catch (e) {} } else if (root.CC && typeof root.CC.refresh === "function") root.CC.refresh(); }
 
   /* Starting a new hire (version 1) is blocked once the Founding Cohort
      cap is reached. In-flight agreements that already have a version may
@@ -665,12 +726,65 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
     });
   }
 
+  /* Deal Room v2 actions. Rules live in js/deal-data.js; this only collects input. */
+  function extraAct(name, el, role, d, D) {
+    function done(r, msg) { if (!r.ok) { U.status(r.msg); D.toast(r.msg); return true; } persist(msg); return true; }
+
+    if (name === "deal-ext-request") {
+      var a = S.agreed(d); if (!a) { U.status("Deadlines can be extended once both sides have signed the Digital Handshake."); return true; }
+      var opts = [["deadline", "Final delivery (" + U.date(a.terms.deadline) + ")"]];
+      if (a.terms.firstCutBy) opts.unshift(["firstCutBy", "First cut (" + U.date(a.terms.firstCutBy) + ")"]);
+      if (a.terms.shipBy) opts.unshift(["shipBy", "Product ship date (" + U.date(a.terms.shipBy) + ")"]);
+      U.form("Ask to move a date", d[S.other(role)].name + " approves or declines. Nothing changes until they approve, and an unanswered request expires after 7 days.", [
+        { key: "field", label: "Which date", type: "select", options: opts, value: "deadline" },
+        { key: "to", label: "New date", type: "date", value: S.addDays(a.terms.deadline || S.today(), 3), required: true, half: true },
+        { key: "reason", label: "Reason", type: "textarea", required: true, help: "One or two sentences, for example a shipping delay." }
+      ], "Send request", function (v) {
+        var r = D.requestExtension(d, role, v.to, v.reason, v.field); if (!r.ok) return r.msg; persist("Extension request sent to " + d[S.other(role)].name + ".");
+      });
+      return true;
+    }
+    if (name === "deal-ext-approve" || name === "deal-ext-decline") {
+      var ok = name === "deal-ext-approve";
+      U.form(ok ? "Approve the new date" : "Decline the request", ok ? "The agreed date changes for both of you and the change stays in the history." : "The original date stands. Add a note so the other side knows why.", [
+        { key: "note", label: "Note (optional)", type: "textarea" }], ok ? "Approve new date" : "Decline", function (v) {
+        var r = D.decideExtension(d, el.dataset.ext, role, ok, v.note); if (!r.ok) return r.msg; persist(ok ? "New date approved. The timeline is updated." : "Request declined. The original date stands.");
+      });
+      return true;
+    }
+    if (name === "deal-ext-withdraw") return done(D.withdrawExtension(d, el.dataset.ext, role), "Request withdrawn.");
+    if (name === "deal-review-extend") return done(D.extendReview(d, role), "Review window extended once by " + D.settings().reviewExtensionDays + " days.");
+    if (name === "deal-mute") { D.setMute(d, role, !D.muted(d, role)); persist(D.muted(d, role) ? "Notifications for this deal are muted." : "Notifications for this deal are on."); return true; }
+    if (name === "deal-contact") return done(D.shareContact(d, role, el.dataset.on === "yes"), el.dataset.on === "yes" ? "You are sharing your contact details on this deal." : "You stopped sharing your contact details.");
+    if (name === "deal-repeat") {
+      if (role === "business" && D.can("send-offer", role)) { U.status(D.can("send-offer", role)); return true; }
+      var other = S.other(role), pre = { title: d.title + " (new)", terms: D.repeatTerms(d), origin: "direct" };
+      if (role === "business") { if (d.creator.local) pre.rosterId = "local"; else { pre.rosterId = "new"; pre.creatorNew = d.creator.name; } }
+      else { pre.businessName = d.business.name; pre.businessLocal = d.business.local; }
+      newDealForm(role, pre); return true;
+    }
+    if (name === "deal-flag") {
+      U.form("Report this collaboration", "Our trust team reviews every report. The other side is not told who reported.", [
+        { key: "reason", label: "Reason", type: "select", options: ["Pay-to-apply or starter-kit fee", "Budget or scope missing or misleading", "Asks to move off-platform before the Handshake", "Impersonation or fake brand", "Harassment or unsafe request", "Other"], value: "Budget or scope missing or misleading" },
+        { key: "detail", label: "What happened (optional)", type: "textarea" }], "Send report", function (v) {
+        var r = D.report("deal", d.id, v.reason, v.detail); if (!r.ok) return r.msg; persist("Report sent. Thank you.");
+      });
+      return true;
+    }
+    return false;
+  }
+
   function act(name, el, role) {
     var d = find(el.dataset.id); if (!d) return;
+    use(d);
 
-    var them = S.other(role), today = S.today();
+    var them = S.other(role), today = S.today(), D = DD();
 
-    if (name === "deal-message") { if (root.CCBridge) root.CCBridge.openDealThread(d.id); return; }
+    function deny(action) { var why = D && role === "business" ? D.can(action, role) : ""; if (why) { U.status(why); if (D) D.toast(why); } return why; }
+
+    if (name === "deal-message") { location.hash = dealHref(role, d.id) + "/chat"; return; }
+
+    if (D && extraAct(name, el, role, d, D)) return;
 
     if (name === "deal-consent") {
       var wc = workCard(d); if (!wc) return U.status("Work History opens once the business approves the final draft.");
@@ -707,7 +821,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
       });
     }
 
-    if (name === "deal-propose") return proposeForm(d, role);
+    if (name === "deal-propose") { if (deny("send-offer")) return; return proposeForm(d, role); }
 
     if (name === "deal-renew") {
       var a = S.agreed(d), t = JSON.parse(JSON.stringify(a.terms)); t.usageMonths = (t.usageMonths || 0) + 3;
@@ -721,9 +835,12 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
       var side = el.dataset.side || (name === "deal-accept-other" ? them : role);
 
       if (!S.canAct(d, side, role)) return U.status("Switch roles in Settings to accept as " + d[side].name + ".");
+      if (side === "business" && deny("sign")) return;
 
-      return U.form("Accept version " + p.n, (side === role ? "You are accepting" : "You are recording that " + d[side].name + " accepted") + " these terms. Total " + S.fmt(S.termsTotal(p.terms)) + ".", [], "Accept version " + p.n, function () {
-        var r = S.accept(d, side, side !== role); if (!r.ok) return r.msg; persist("Version " + p.n + " accepted.");
+      return U.form("Accept version " + p.n, (side === role ? "You are accepting" : "You are recording that " + d[side].name + " accepted") + " these terms. Total " + M(S.termsTotal(p.terms)) + ".", [], "Accept version " + p.n, function () {
+        var r = S.accept(d, side, side !== role); if (!r.ok) return r.msg;
+        if (S.bothAccepted(p)) { root.CH_seal = "Handshake signed"; S.log(d, side, "Digital Handshake locked at version " + p.n + ". Contact sharing and invoicing are now open."); }
+        persist(S.bothAccepted(p) ? "Handshake signed. Version " + p.n + " is now binding." : "Version " + p.n + " accepted.");
         /* Audit log (admin console): the sign-off completes only once BOTH
            sides accepted the same version. Guarded — a no-op unless
            admin.js is loaded. bothAccepted takes a VERSION, not a deal:
@@ -756,10 +873,11 @@ persist("Shipment recorded.");
 
       var L = S.latestDraft(d); if (L && L.status === "pending") return U.status("Draft " + L.n + " is still waiting for review.");
 
-      return U.form("Submit draft " + (d.drafts.length + 1), "Creator Hub does not host media yet. Add the file name or the link where the business can view it.", [
+      return U.form("Submit draft " + (d.drafts.length + 1), "Submitting starts the business's " + ((S.agreed(d).terms.reviewDays) || 3) + "-day review window. Creator Hub does not host media yet: add the file name or the link where the business can view it.", [
         { key: "ref", label: "File name or link", type: "text", required: true }, { key: "date", label: "Submitted on", type: "date", value: today, required:
 true }, { key: "note", label: "Note to the business", type: "textarea" }], "Submit draft", function (v) {
-        d.drafts.push({ n: d.drafts.length + 1, ref: v.ref, note: v.note, submittedOn: v.date, status: "pending", decidedOn: "", feedback: "", outOfScope: false
+        if (v.date > S.today()) return "The submission date cannot be in the future.";
+        d.drafts.push({ n: d.drafts.length + 1, ref: v.ref, note: v.note, submittedOn: v.date, submittedAt: S.nowStamp(), status: "pending", decidedOn: "", feedback: "", outOfScope: false
 });
 
         S.log(d, "creator", "Submitted draft " + d.drafts.length, role !== "creator"); persist("Draft submitted.");
@@ -767,26 +885,29 @@ true }, { key: "note", label: "Note to the business", type: "textarea" }], "Subm
     }
 
     if (name === "deal-review") {
-      var D = S.latestDraft(d); if (!D || D.status !== "pending") return;
+      var DR = S.latestDraft(d); if (!DR || DR.status !== "pending") return;
+      if (deny("request-revision")) return;
+      var approveBlock = role === "business" && DD() ? DD().can("approve", role) : "";
 
       var ag = S.agreed(d), used = S.revisionsUsed(d), allow = ag.terms.revisionsIncluded, over = used >= allow;
 
-      return U.form("Review draft " + D.n, "Reference: " + D.ref + (D.note ? ". Note: " + D.note : "") + ". " + used + " of " + allow + " included revision rounds used.", [
+      return U.form("Review draft " + DR.n, "Reference: " + DR.ref + (DR.note ? ". Note: " + DR.note : "") + ". " + used + " of " + allow + " included revision rounds used.", [
         { key: "decision", label: "Decision", type: "select", options: [["approve", "Approve as final"], ["changes", "Request revisions"]], value: "approve" },
         { key: "feedback", label: "Feedback (needed for revisions)", type: "textarea" },
         { key: "outOfScope", label: over ? "I understand this round is beyond the " + allow + " included and is an out-of-scope change" +
-(ag.terms.extraRevisionCents ? " billed at " + S.fmt(ag.terms.extraRevisionCents) : "") : "This request asks for something outside the brief", type: "checkbox",
+(ag.terms.extraRevisionCents ? " billed at " + M(ag.terms.extraRevisionCents) : "") : "This request asks for something outside the brief", type: "checkbox",
 value: false }
       ], "Save decision", function (v) {
+        if (v.decision === "approve" && approveBlock) return approveBlock;
         if (v.decision === "changes") {
-          if (!v.feedback) return "Write the changes you need so the creator can act on them.";
+          if (String(v.feedback || "").trim().length < 10) return "Write the changes you need (at least a sentence) so the creator can act on them.";
 
           if (over && !v.outOfScope) return "The included revisions are used up. Tick the box to record this as an out-of-scope change, or propose new terms first.";
 
-          D.status = "changes"; D.feedback = v.feedback; D.outOfScope = v.outOfScope || over; D.decidedOn = S.today();
+          DR.status = "changes"; DR.feedback = v.feedback; DR.outOfScope = v.outOfScope || over; DR.decidedOn = S.today();
 
-          S.log(d, "business", "Requested revisions on draft " + D.n + (D.outOfScope ? " (out of scope)" : ""), role !== "business");
-        } else { D.status = "approved"; D.decidedOn = S.today(); d.workCard = { draft: D.n, approvedOn: D.decidedOn, text: cardText(d), consent: { creator: "", business: "" } }; S.log(d, "business", "Approved draft " + D.n + " as final", role !== "business"); S.log(d, "business", "Work History saved privately for both parties"); }
+          S.log(d, "business", "Requested revisions on draft " + DR.n + (DR.outOfScope ? " (out of scope)" : ""), role !== "business");
+        } else { DR.status = "approved"; DR.decidedOn = S.today(); d.workCard = { draft: DR.n, approvedOn: DR.decidedOn, text: cardText(d), consent: { creator: "", business: "" } }; S.log(d, "business", "Approved draft " + DR.n + " as final" + (DD() && role === "business" ? " (" + DD().acting().name + ", " + DD().roleLabel(DD().acting().role) + ")" : ""), role !== "business"); S.log(d, "business", "Work History saved privately for both parties"); root.CH_seal = "Work approved"; }
 
         persist("Decision saved.");
       });
@@ -804,8 +925,8 @@ value: false }
 
       var prodAmt = depositFirst ? ag2.terms.depositCents : Math.max(0, mm.notInvoiced - usageLeft);
 
-      return U.form(role === "creator" ? "Create invoice" : "Record invoice received", "Contracted " + S.fmt(mm.contracted) + ", already invoiced " +
-S.fmt(mm.invoiced) + ". Amounts are before tax.", [
+      return U.form(role === "creator" ? "Create invoice" : "Record invoice received", "Contracted " + M(mm.contracted) + ", already invoiced " +
+M(mm.invoiced) + ". Amounts are before tax.", [
         { key: "number", label: "Invoice number", type: "text", value: root.Market ? root.Market.nextInvoiceNumber(d.creator.name) : "INV-" +
 String(S.state.deals.reduce(function (t, x) { return t + x.invoices.length; }, 0) + 1).padStart(4, "0"), required: true, half: true, help: "Unique to this creator. Each number can be used once." },
         { key: "kind", label: "Type", type: "select", options: ["Deposit", "Final payment", "Extra revisions", "Licensing renewal", "Other"], value:
@@ -813,9 +934,9 @@ depositFirst ? "Deposit" : "Final payment", half: true },
         { key: "billTo", label: "Bill to (brand's legal name and billing address)", type: "textarea", value: d.billTo || d.business.name },
         { key: "poRef", label: "PO or campaign reference", type: "text", value: d.poRef || "", half: true, help: "Many finance teams cannot pay without it." },
         { key: "delivered", label: "Delivered on", type: "date", value: S.latestDraft(d) ? S.latestDraft(d).submittedOn : "", half: true },
-        { key: "lineProd", label: depositFirst ? "Deposit for production ($)" : "Content production ($)", type: "money", value: prodAmt, half: true, help:
+        { key: "lineProd", label: depositFirst ? "Deposit for production" : "Content production", type: "money", value: prodAmt, half: true, help:
 ag2.terms.deliverables },
-        { key: "lineUsage", label: "Usage rights licence ($)", type: "money", value: depositFirst ? 0 : usageLeft, half: true, help: ag2.terms.usageMonths ?
+        { key: "lineUsage", label: "Usage rights licence", type: "money", value: depositFirst ? 0 : usageLeft, half: true, help: ag2.terms.usageMonths ?
 ag2.terms.usageMonths + " months" + (ag2.terms.channels ? ", " + ag2.terms.channels : "") : "No licence in the agreement" },
         { key: "taxRate", label: "Tax rate (%)", type: "text", value: pf.taxRate || "0", half: true, help: "Leave 0 if you do not charge sales tax or VAT." },
         { key: "issued", label: "Issued on", type: "date", value: today, required: true, half: true },
@@ -824,7 +945,7 @@ ag2.terms.usageMonths + " months" + (ag2.terms.channels ? ", " + ag2.terms.chann
       ], "Save invoice", function (v) {
         var amount = v.lineProd + v.lineUsage;
 
-        if (amount <= 0) return "Enter an amount above $0.";
+        if (amount <= 0) return "Enter an amount above 0.";
 
         var num = String(v.number || "").trim();
 
@@ -834,7 +955,7 @@ num.toLowerCase(); }); })) return "Invoice " + num + " already exists for " + d.
         if (!/^\d+(\.\d{1,2})?$/.test(String(v.taxRate || "0"))) return "Tax rate: enter a number like 0, 8 or 8.25.";
 
         if (v.kind !== "Extra revisions" && v.kind !== "Licensing renewal" && v.kind !== "Other" && amount > mm.notInvoiced) return "That is more than the " +
-S.fmt(mm.notInvoiced) + " not yet invoiced under the accepted agreement.";
+M(mm.notInvoiced) + " not yet invoiced under the accepted agreement.";
 
         if (v.due < v.issued) return "The due date is before the issue date.";
 
@@ -852,10 +973,10 @@ v.lineUsage });
         d.billTo = v.billTo; d.poRef = v.poRef;
 
         d.invoices.push({ id: S.uid("inv"), number: v.number, kind: v.kind, amountCents: amount, taxBp: taxBp, taxCents: Math.round(amount * taxBp / 10000),
-lines: lines, billTo: v.billTo, poRef: v.poRef, deliveredOn: v.delivered, issuedOn: v.issued, dueOn: v.due, reportedOn: "", reportedRef: "", confirmedOn: "",
+lines: lines, currency: CUR, billTo: v.billTo, poRef: v.poRef, deliveredOn: v.delivered, issuedOn: v.issued, dueOn: v.due, reportedOn: "", reportedRef: "", confirmedOn: "",
 chase: [] });
 
-        S.log(d, "creator", "Issued " + v.number + " for " + S.fmt(amount) + (taxBp ? " plus tax" : "") + ", due " + U.date(v.due), role !== "creator");
+        S.log(d, "creator", "Issued " + v.number + " for " + M(amount) + (taxBp ? " plus tax" : "") + ", due " + U.date(v.due), role !== "creator");
 persist("Invoice saved.");
       });
     }
@@ -869,18 +990,31 @@ d.invoices.filter(function (i) { return !i.confirmedOn; })[0];
       if (!inv) return; name = name === "deal-report" ? "inv-report" : "inv-confirm";
     }
 
+    if (name === "inv-print") { root.print(); return; }
+
+    if (name === "inv-pdf" && inv) {
+      if (!root.PDFInvoice) return U.status("The PDF writer did not load. Use Print and choose Save as PDF.");
+      try { root.PDFInvoice.download("invoice-" + inv.number + ".pdf", invoicePdf(d, inv)); persist("PDF downloaded."); } catch (e) { U.status("The PDF could not be made. Use Print and choose Save as PDF."); }
+      return;
+    }
+
     if (name === "inv-report" && inv) {
-      return U.form("Report payment for " + inv.number, "Record that the business paid " + S.fmt(inv.amountCents) + " directly. The creator confirms receipt separately.", [
-        { key: "date", label: "Paid on", type: "date", value: today, required: true }, { key: "ref", label: "Payment reference", type: "text", help: "Bank reference or transfer ID, so the creator can match it." }], "Report payment", function (v) {
-        inv.reportedOn = v.date; inv.reportedRef = v.ref; S.log(d, "business", "Reported paying " + inv.number + " (" + S.fmt(inv.amountCents) + ")", role !==
+      if (deny("record-payment")) return;
+      var agR = S.agreed(d);
+      return U.form("Mark " + inv.number + " as paid", "Record that the business paid " + M(inv.amountCents) + " directly. The creator confirms receipt separately. Creator Hub does not move money.", [
+        { key: "date", label: "Paid on", type: "date", value: today, required: true },
+        { key: "rail", label: "Paid via", type: "select", options: (DD() ? DD().RAILS : [["other", "Other"]]), value: (agR && agR.terms.paymentRail) || "wise", half: true },
+        { key: "ref", label: "Payment reference or receipt number", type: "text", half: true, help: "Bank reference or transfer ID, so the creator can match it." }], "Mark as paid", function (v) {
+        if (v.date > S.today()) return "The payment date cannot be in the future.";
+        inv.reportedOn = v.date; inv.reportedRef = v.ref; inv.rail = v.rail; S.log(d, "business", "Reported paying " + inv.number + " (" + M(inv.amountCents) + ")", role !==
 "business"); persist("Payment report saved. Waiting for creator confirmation.");
       });
     }
 
     if (name === "inv-confirm" && inv) {
-      return U.form("Confirm receipt of " + inv.number, "Only confirm once " + S.fmt(inv.amountCents) + " is in the creator's account.", [{ key: "date", label:
+      return U.form("Confirm receipt of " + inv.number, "Only confirm once " + M(inv.amountCents) + " is in the creator's account.", [{ key: "date", label:
 "Received on", type: "date", value: today, required: true }], "Confirm receipt", function (v) {
-        inv.confirmedOn = v.date; S.log(d, "creator", "Confirmed receiving " + inv.number + " (" + S.fmt(inv.amountCents) + ")", role !== "creator");
+        inv.confirmedOn = v.date; S.log(d, "creator", "Confirmed receiving " + inv.number + " (" + M(inv.amountCents) + ")", role !== "creator");
 persist("Receipt confirmed.");
       });
     }
@@ -994,7 +1128,7 @@ return [j.id, j.title]; }));
     });
   }
 
-  root.CCDeals = { profile: profile, gross: gross, chaseStep: chaseStep, invoiceDoc: invoiceDoc, invoicePdf: invoicePdf, invoiceText: invoiceText, findInvoice:
+  root.CCDeals = { secOverview: secOverview, nextStepOf: nextStep, use: use, takeNotice: takeNotice, secHandshake: secHandshake, secRights: secRights, secReview: secReview, secFinance: secFinance, secHistory: secHistory, secResults: secResults, secTimeline: secTimeline, secActivity: secActivity, termsTable: termsTable, tabHref: tabHref, tabKey: tabKey, pipeline: pipeline, turnBanner: turnBanner, foundingHireBlocked: foundingHireBlocked, proposeForm: proposeForm, persist: persist, profile: profile, gross: gross, chaseStep: chaseStep, invoiceDoc: invoiceDoc, invoicePdf: invoicePdf, invoiceText: invoiceText, findInvoice:
 findInvoice, detail: detail, bind: bind, openSample: openSample, tabs: TABS, workCard: workCard, act: act, newDealForm: newDealForm, dealHref: dealHref, emptyTerms: emptyTerms, nextStep: nextStep, find: find };
 
 })(window);

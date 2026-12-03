@@ -186,7 +186,10 @@ Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, la
         creator: Object.assign(base.creator, s.creator || {}),
         business: Object.assign(base.business, s.business || {}),
         deals: Array.isArray(s.deals) ? s.deals : [],
-        market: s.market && typeof s.market === "object" ? s.market : undefined
+        market: s.market && typeof s.market === "object" ? s.market : undefined,
+        /* Deal Room v2 workspace data (settings, team, notifications read
+           state, reports, shortlist criteria). Owned by js/deal-data.js. */
+        dealRoom: s.dealRoom && typeof s.dealRoom === "object" ? s.dealRoom : undefined
       };
 
       /* Migrate legacy demo placeholder names to unset. */

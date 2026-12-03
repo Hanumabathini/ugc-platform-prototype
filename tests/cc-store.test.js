@@ -92,6 +92,8 @@ t("visibility and acting on behalf follow which parties are on this device", () 
 });
 
 t("unreadable saved data is kept aside, not silently dropped", () => {
+  /* Unreadable data only exists under a signed-in account's namespaced key. */
+  S.setAccount("test-account");
   localStorage._s = { [S.KEY]: "{not json" };
   S.load();
   assert.ok(S.error.indexOf("could not be read") > -1);

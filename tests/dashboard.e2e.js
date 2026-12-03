@@ -1,5 +1,7 @@
-/* "At a glance" dashboard (top of the Deal Room): both layouts at 390/768/1280,
- * empty account and an account with deal records. Local only, fictional data.
+/* The two Deal Room desks (business Campaign desk, creator Production desk) at
+ * 390/768/1280, on an empty account and on one with deal records. Checks the title
+ * card, the Waiting on you list, the shared pipeline, honest empty states and layout.
+ * Local only, fictional data.
  * Serve the repo: python3 -m http.server 8765 ; run: node tests/dashboard.e2e.js
  * SHOTS=dir saves screenshots. */
 const { chromium } = require('playwright');
@@ -46,55 +48,51 @@ function seed() {
         page.on('pageerror', e => errors.push(e.message));
         page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
         await page.goto(BASE + '/index.html#/deal-room');
-        await page.waitForFunction(() => window.CCStore && window.CCStore.accountId() && window.CH_route);
+        await page.waitForFunction(() => window.CCStore && window.CCStore.accountId() && window.CH_route && window.DealRoom);
         if (seeded) { await page.evaluate(seed); await page.evaluate(() => window.CH_route(true)); }
-        await page.locator('#dashRoot').waitFor({ state: 'visible' });
-        const r = await page.evaluate(() => {
+        await page.locator('.dr-title h1').waitFor({ state: 'visible' });
+        const r = await page.evaluate(viewer => {
           const q = s => document.querySelector(s), qa = s => Array.from(document.querySelectorAll(s));
-          const dash = q('#dashRoot');
-          const pipeline = qa('.pipeline .stage h3').map(h => +(h.textContent.match(/\((\d+)\)/) || [0, -1])[1]);
-          const stages = qa('.dash-step-n').map(e => +e.textContent);
-          const waitingSection = (q('#drApprovals') && q('#drApprovals').parentElement.querySelector('p').textContent.match(/\d+/) || ['-1'])[0];
-          const figs = qa('.dash-fig-n').map(e => e.textContent);
-          const overflow = qa('#dashRoot, #dashRoot *').filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > document.documentElement.clientWidth + 1; }).map(e => e.className).slice(0, 3);
-          const fonts = { head: getComputedStyle(q('.dash-head')).fontFamily, body: getComputedStyle(q('.dash-note') || dash).fontFamily };
-          const tiles = qa('.dash-tile').map(a => a.getAttribute('href'));
-          const first = dash.getBoundingClientRect().top;
-          return { pipeline, stages, waitingSection, figs, overflow, fonts, tiles, first,
-            docOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-            tlItems: qa('.dash-tl li').length, dots: qa('.dash-dot').length, late: qa('.dash-date.late').length,
-            ledger: qa('.dash-ledger-row b').map(e => e.textContent), head: q('.dash-head').textContent,
-            cls: dash.className, needs: qa('.dash-needs-list li').length, act: qa('.dash-act li').length,
-            radius: getComputedStyle(q('.dash-card')).borderRadius };
-        });
-        check(r.cls.includes(role), `${tag}: ${role} layout class`);
-        check(JSON.stringify(r.stages) === JSON.stringify(r.pipeline), `${tag}: stage counts match pipeline ${r.stages} vs ${r.pipeline}`);
-        check(r.figs[1] === r.waitingSection, `${tag}: waiting figure matches approvals section (${r.figs[1]} vs ${r.waitingSection})`);
-        check(!r.docOverflow && !r.overflow.length, `${tag}: no horizontal overflow ${r.overflow}`);
-        check(/Newsreader/.test(r.fonts.head) && /Inter/.test(r.fonts.body), `${tag}: fonts`);
-        check(r.radius === '16px', `${tag}: 16px cards`);
-        check(r.tiles.length === 8 && r.tiles.every(h => /^#\//.test(h)), `${tag}: 8 feature tiles with in-app links`);
-        check(r.first < 900, `${tag}: dashboard starts on the first screen (${Math.round(r.first)}px)`);
-        if (seeded) {
-          check(r.tlItems >= 3 && r.dots >= 3, `${tag}: timeline shows deal dates (${r.tlItems})`);
-          check(r.late >= 1, `${tag}: overdue invoice flagged`);
-          check(/passed/.test(r.head), `${tag}: headline leads with overdue (${r.head})`);
-          check(r.ledger[0] === '$2,700', `${tag}: agreed total from deal records (${r.ledger[0]})`);
-          check(r.act >= 3, `${tag}: activity from deal events`);
-        } else {
-          check(r.ledger.every(v => v === '$0'), `${tag}: empty money ledger is zero, not invented`);
-          check(role === 'creator' ? r.tlItems > 0 : true, `${tag}: creator sees briefs closing soon when nothing is dated`);
+          const D = window.DealData;
+          const real = D.all();
+          const expectWaiting = real.filter(d => D.waitingOn(d, viewer) === 'you').length;
+          const cols = qa('.dr-board .dr-col h3 span').map(e => +e.textContent);
+          const board = q('.dr-board');
+          const boardScrolls = board ? board.scrollWidth - board.clientWidth : 0;
+          const overflow = qa('.dr-deal, .dr-title, .dr-card, .dr-card *').filter(e => !e.closest('.dr-board') || e === board).filter(e => { const b = e.getBoundingClientRect(); return b.width && b.right > document.documentElement.clientWidth + 1; }).map(e => e.className).slice(0, 3);
+          return {
+            title: q('.dr-title h1').textContent,
+            fig: +(q('.dr-title .dr-tick') || { textContent: '-1' }).textContent,
+            expectWaiting, real: real.length,
+            todoCount: qa('.dr-todo > li').length,
+            todoLabel: (q('#drTodoH') && q('#drTodoH').parentElement.querySelector('p').textContent) || '',
+            cols, colSum: cols.reduce((a, b) => a + b, 0), nCols: cols.length,
+            empty: (q('.dr-card .ccx-empty') || {}).textContent || '',
+            subnav: qa('.dr-nav a').map(a => a.textContent.trim()),
+            docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            overflow, boardScrolls,
+            fonts: { head: getComputedStyle(q('.dr-title h1')).fontFamily, body: getComputedStyle(q('.dr-title p')).fontFamily },
+            sampleOn: D.sampleMode(),
+            gradients: qa('#view *').filter(e => /gradient/.test(getComputedStyle(e).backgroundImage)).length
+          };
+        }, role);
+        check(r.title === (role === 'business' ? 'Campaign desk' : 'Production desk'), `${tag}: desk title (${r.title})`);
+        check(r.fig === r.expectWaiting, `${tag}: title figure matches the deals waiting on you (${r.fig} vs ${r.expectWaiting})`);
+        check(r.todoCount === r.expectWaiting && r.todoLabel.startsWith(String(r.expectWaiting)), `${tag}: Waiting on you list matches (${r.todoCount}, "${r.todoLabel}")`);
+        check(r.nCols === 7 && r.colSum === r.real, `${tag}: pipeline has 7 stages and counts every real deal once (${r.colSum}/${r.real})`);
+        check(!r.sampleOn, `${tag}: sample walkthrough is off by default`);
+        if (!seeded) check(/No deals yet/.test(r.empty), `${tag}: honest empty state (${r.empty.slice(0, 60)})`);
+        check(r.subnav.includes('Overview') && r.subnav.includes('Deals') && r.subnav.includes(role === 'business' ? 'Applicants' : 'Applications'), `${tag}: role sub-navigation (${r.subnav.join('|')})`);
+        check(r.docOverflow <= 1 && r.overflow.length === 0, `${tag}: no horizontal overflow (${r.docOverflow} ${r.overflow.join(',')})`);
+        check(/Cormorant|serif/i.test(r.fonts.head) && /Inter|sans/i.test(r.fonts.body), `${tag}: type tokens (${r.fonts.head} / ${r.fonts.body})`);
+        if (width >= 1280) check(r.boardScrolls <= 1, `${tag}: pipeline fits without scrolling on desktop (${r.boardScrolls})`);
+        check(r.gradients === 0, `${tag}: no gradients`);
+        if (seeded && width === 1280) {
+          const link = page.locator('.dr-todo a.ccx-btn').first();
+          if (await link.count()) { await link.click(); await page.waitForTimeout(250); check(/#\/deal-room\/deals\/deal_/.test(await page.evaluate(() => location.hash)), `${tag}: Open goes to the deal`); await page.goBack(); await page.waitForTimeout(250); check(await page.evaluate(() => location.hash) === '#/deal-room', `${tag}: Back returns to the desk`); }
         }
-        // Tile navigation works.
-        await page.locator('.dash-tile').first().click();
-        await page.waitForFunction(() => location.hash !== '#/deal-room');
-        check(true, `${tag}: tile navigates`);
-        if (SHOTS) {
-          fs.mkdirSync(SHOTS, { recursive: true });
-          await page.goto(BASE + '/index.html#/deal-room'); await page.locator('#dashRoot').waitFor();
-          await page.locator('#dashRoot').screenshot({ path: path.join(SHOTS, `${seeded ? 'seeded' : 'empty'}-${role}-${width}.png`) });
-        }
-        check(errors.length === 0, `${tag}: no console errors ${errors.join(' | ')}`);
+        check(errors.length === 0, `${tag}: no page errors (${errors.join(' | ')})`);
+        if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `desk-${seeded ? 'seeded' : 'empty'}-${role}-${width}.png`), fullPage: true }); }
         await ctx.close();
       }
     }
