@@ -225,6 +225,7 @@ node tests/dashboard.e2e.js     # the two desks at 390/768/1280
 node tests/deal-studio.e2e.js   # deal tabs, review, Work History, results, payments
 node tests/responsive-design.e2e.js
 node tests/theme.e2e.js           # light + OS dark, shared tokens
+node tests/layout.e2e.js          # no right rail on any route, every breakpoint
 node tests/plans.e2e.js
 node tests/profiles.e2e.js
 node tests/cc-store.test.js && node tests/report-desk.test.js
