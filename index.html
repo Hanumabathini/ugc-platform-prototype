@@ -1155,6 +1155,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
  <div>
   <div class="card notifbar" id="notifFilters">
    <button class="fpill on" data-nf="all" onclick="setNotifFilter('all',this)">All</button>
+   <button class="fpill" data-nf="deals" onclick="setNotifFilter('deals',this)">Deals</button>
    <button class="fpill" data-nf="jobs" onclick="setNotifFilter('jobs',this)">Campaigns</button>
    <button class="fpill" data-nf="posts" onclick="setNotifFilter('posts',this)">My posts</button>
    <button class="fpill" data-nf="mentions" onclick="setNotifFilter('mentions',this)">Mentions</button>
@@ -3075,4 +3076,5 @@ var hubBizRoot = document.getElementById("hubBizRoot");
     ccRoute();
 })();
 </script>
+<script src="command-center/cc-bridge.js"></script>
 </body></html>

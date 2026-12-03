@@ -155,7 +155,7 @@
     var camp = d.campaignId ? S.state.business.campaigns.filter(function (c) { return c.id === d.campaignId; })[0] : null;
     var ns = nextStep(d, role);
     var h = '<a class="ccx-back" href="#/workspace/' + (role === "creator" ? "my-deals" : "manage-deals") + '">← All ' + (role === "creator" ? "deals" : "deals") + "</a>";
-    h += '<header class="ccx-head"><div><p class="ccx-eyebrow">' + esc(d.creator.name) + " × " + esc(d.business.name) + (camp && role === "business" ? ' · <a href="#/workspace/campaigns/' + esc(camp.id) + '">' + esc(camp.name) + "</a>" : "") + "</p><h1>" + esc(d.title) + "</h1></div>" + U.pill(st.label, st.key) + "</header>";
+    h += '<header class="ccx-head"><div><p class="ccx-eyebrow">' + esc(d.creator.name) + " × " + esc(d.business.name) + (camp && role === "business" ? ' · <a href="#/workspace/campaigns/' + esc(camp.id) + '">' + esc(camp.name) + "</a>" : "") + "</p><h1>" + esc(d.title) + "</h1></div>" + '<div class="ccx-actions">' + U.pill(st.label, st.key) + U.btn("Message " + d[them].name, "deal-message", { id: d.id }, "small ghost") + "</div></header>";
     if (!d[them].local) h += '<p class="ccx-note">' + esc(d[them].name) + " is not on this device. Their steps can be recorded by you and are marked “recorded by you” in the activity log.</p>";
     else h += '<p class="ccx-note">This record is shared with your ' + (them === "creator" ? "Creator" : "Business") + " Command Center on this device. Switch workspace to act as the other party.</p>";
     h += '<section class="ccx-card ccx-next"><div><h3>Next step</h3><p>' + esc(ns.text) + "</p></div>" + (ns.act ? U.btn(ns.act[0], "deal-" + ns.act[1], { id: d.id }) : "") + "</section>";
@@ -241,6 +241,7 @@
   function act(name, el, role) {
     var d = find(el.dataset.id); if (!d) return;
     var them = S.other(role), today = S.today();
+    if (name === "deal-message") { if (root.CCBridge) root.CCBridge.openDealThread(d.id); return; }
     if (name === "deal-propose") return proposeForm(d, role);
     if (name === "deal-renew") {
       var a = S.agreed(d), t = JSON.parse(JSON.stringify(a.terms)); t.usageMonths = (t.usageMonths || 0) + 3;
@@ -368,7 +369,7 @@
     } else {
       var names = [["local", st.people.creator + " (your creator workspace on this device)"]].concat(st.business.roster.map(function (r) { return [r.id, r.name]; })).concat([["new", "Someone not in the roster…"]]);
       fields.push({ key: "creatorPick", label: "Creator", type: "select", options: names, value: prefill.rosterId || "local", half: true });
-      fields.push({ key: "creatorNew", label: "Creator name (if not in the roster)", type: "text", half: true });
+      fields.push({ key: "creatorNew", label: "Creator name (if not in the roster)", type: "text", value: prefill.creatorNew || "", half: true });
       fields.push({ key: "campaignId", label: "Campaign", type: "select", options: [["", "No campaign"]].concat(st.business.campaigns.map(function (c) { return [c.id, c.name]; })), value: prefill.campaignId || "", half: true });
       fields.push({ key: "origin", label: "How it started", type: "select", options: [["invitation", "We invited them"], ["application", "They applied"], ["direct", "Direct or rehire"]], value: prefill.origin || "invitation", half: true });
     }
@@ -379,7 +380,7 @@
     U.form(role === "creator" ? "New deal" : "New offer", "This creates one collaboration record that both parties work from. Sending it records your acceptance of version 1.", fields, "Create and send version 1", function (v) {
       var terms = pickTerms(v), err = checkTerms(terms); if (err) return err;
       var o = { title: v.title, origin: v.origin, shippingRequired: v.shippingRequired, shipBy: v.shipBy };
-      if (role === "creator") { o.creatorName = st.people.creator; o.creatorLocal = true; o.businessName = v.businessName; o.businessLocal = v.businessName.trim().toLowerCase() === st.people.business.toLowerCase(); }
+      if (role === "creator") { o.creatorName = st.people.creator; o.creatorLocal = true; o.businessName = v.businessName; o.businessLocal = !!prefill.businessLocal || v.businessName.trim().toLowerCase() === st.people.business.toLowerCase(); o.campaignId = prefill.campaignId || ""; }
       else {
         o.businessName = st.people.business; o.businessLocal = true; o.campaignId = v.campaignId;
         if (v.creatorPick === "local") { o.creatorName = st.people.creator; o.creatorLocal = true; }
@@ -387,7 +388,7 @@
         else { var rr = st.business.roster.filter(function (r) { return r.id === v.creatorPick; })[0]; o.creatorName = rr ? rr.name : "Creator"; }
       }
       if (o.shippingRequired && !o.shipBy) return "Enter the date the product will ship by.";
-      var d = S.newDeal(o); S.propose(d, terms, role, false);
+      var d = S.newDeal(o); if (prefill.link) Object.assign(d, prefill.link); S.propose(d, terms, role, false);
       st.deals.unshift(d);
       if (!S.save()) U.toast(S.error); else U.toast("Version 1 sent.");
       location.hash = dealHref(role, d.id);
