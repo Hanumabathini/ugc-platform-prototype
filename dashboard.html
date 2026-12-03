@@ -11,15 +11,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet" />
     <style>
       :root{
-        /* Brand: Pantone 14-4812 TCX Aqua Splash (#85CED1) and its tonal scale.
-           300 is the swatch itself: use it for fills behind dark text, never for text on white.
-           600 and darker carry white text at WCAG AA (600 = 5.6:1 on white). */
-        --aqua-50:#EEF8F8;--aqua-100:#DDF1F2;--aqua-200:#BEE5E7;--aqua-300:#85CED1;--aqua-400:#5FB4B8;
-        --aqua-500:#3E9599;--aqua-600:#277276;--aqua-700:#1F6063;--aqua-800:#1A5356;--aqua-900:#154346;--aqua-950:#0F2A2C;
-        --paper:#F3F8F8;
+        /* Brand palette (named colors are the source of truth).
+           Aqua Splash = Pantone 14-4812 TCX. Use it as a fill behind Graphite/Deep Ocean text, never as text on white.
+           Muted Teal carries white labels at AA (4.75:1); for accent-colored text on Cloud White use --accent-text (aqua-700). */
+        --aqua-splash:#85CED1;--deep-ocean:#123B40;--cloud-white:#F5F8F7;--graphite:#20282C;--muted-teal:#397D80;
+        --aqua-50:#EEF8F8;--aqua-100:#DDF1F2;--aqua-200:#BEE5E7;--aqua-300:var(--aqua-splash);--aqua-400:#5FB4B8;
+        --aqua-500:#4A9A9D;--aqua-600:var(--muted-teal);--aqua-700:#2F6C6F;--aqua-800:#245A5E;--aqua-900:#1A4A4F;--aqua-950:var(--deep-ocean);
+        --accent-text:var(--aqua-700);
+        --paper:var(--cloud-white);
         --surface:#FFFFFF;
         --surface-2:#F8FBFB;
-        --ink:#0F2224;
+        --ink:var(--graphite);
         --muted:#4E6365;
         --faint:#748A8C;
         --hairline:#D8E4E4;
@@ -50,7 +52,8 @@
           --hairline:#24393A;
           --hairline-2:#1C2F30;
           --accent:#85CED1;
-          --on-accent:#0F2A2C;
+          --on-accent:var(--deep-ocean);
+          --accent-text:#85CED1;
           --accent-ink:#A9DFE1;
           --accent-tint:#16393B;
           --brick:#D98A7A;
@@ -86,7 +89,7 @@
         padding:18px 0 14px;
       }
       .wordmark{font-family:"Newsreader",Georgia,serif;font-size:21px;font-weight:700;letter-spacing:-.02em}
-      .wordmark span{color:var(--accent)}
+      .wordmark span{color:var(--accent-text)}
       .toolbar .spacer{flex:1}
       .acct-switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
       .acct-switch label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
@@ -114,7 +117,7 @@
       .tab:hover{color:var(--ink);background:var(--stone-tint)}
       .tab:active{transform:scale(.97)}
       .tab.active{color:var(--accent-ink)}
-      .tab.active small{color:var(--accent)}
+      .tab.active small{color:var(--accent-text)}
       .tab .dot{width:5px;height:5px;border-radius:50%;background:transparent;margin-top:2px}
       .tab.active .dot{background:var(--accent)}
       @media (min-width:720px){
@@ -156,7 +159,7 @@
       @media (max-width:760px){.grid.cols-3,.grid.cols-2{grid-template-columns:1fr}}
 
       .stat-num{font-family:"Newsreader",Georgia,serif;font-size:38px;font-weight:700;line-height:1;color:var(--ink)}
-      .stat-num.accent{color:var(--accent)}
+      .stat-num.accent{color:var(--accent-text)}
       .stat-num.brick{color:var(--brick)}
       .stat-label{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
       .stat-sub{font-size:13px;color:var(--muted);margin-top:6px}
@@ -297,7 +300,7 @@
       .kv dd{margin:0;font-weight:600;text-align:right}
       .check-list{list-style:none;margin:0;padding:0}
       .check-list li{display:flex;gap:10px;padding:8px 0;font-size:14px;align-items:flex-start}
-      .check-list .mark{color:var(--accent);font-weight:700;flex-shrink:0}
+      .check-list .mark{color:var(--accent-text);font-weight:700;flex-shrink:0}
       .steps{counter-reset:step;margin:0;padding:0;list-style:none}
       .steps li{display:flex;gap:12px;padding:7px 0;font-size:14px;align-items:flex-start}
       .steps li::before{
@@ -1250,7 +1253,7 @@
       else {
         html += '<div class="rows">';
         inc.forEach(function(m){
-          html += '<div class="row"><div class="row-main"><div class="row-title">' + monthLabel(m.month) + '</div><div class="row-meta">Still owed: ' + fmtMoney(m.owed) + '</div></div><div class="row-side"><span class="money" style="color:var(--accent)">' + fmtMoney(m.paid) + " paid</span></div>" + rowActions(m.id, m.id) + "</div>";
+          html += '<div class="row"><div class="row-main"><div class="row-title">' + monthLabel(m.month) + '</div><div class="row-meta">Still owed: ' + fmtMoney(m.owed) + '</div></div><div class="row-side"><span class="money" style="color:var(--accent-text)">' + fmtMoney(m.paid) + " paid</span></div>" + rowActions(m.id, m.id) + "</div>";
         });
         html += "</div>";
       }
@@ -1314,7 +1317,7 @@
           '<div class="kv"><dt>Base (' + deliv + " deliverable" + (deliv>1?"s":"") + ")</dt><dd>" + fmtMoney(Math.round(base)) + "</dd></div>" +
           '<div class="kv"><dt>Usage (' + usage + " mo)</dt><dd>" + fmtMoney(Math.round(usageFee)) + "</dd></div>" +
           '<div class="kv"><dt>Exclusivity (' + excl + " mo)</dt><dd>" + fmtMoney(Math.round(exclFee)) + "</dd></div>" +
-          '<div class="kv"><dt>Suggested quote range</dt><dd style="color:var(--accent);font-size:17px">' + fmtMoney(lo) + " – " + fmtMoney(hi) + "</dd></div>";
+          '<div class="kv"><dt>Suggested quote range</dt><dd style="color:var(--accent-text);font-size:17px">' + fmtMoney(lo) + " – " + fmtMoney(hi) + "</dd></div>";
       });
 
       var lastInvoice = "";
