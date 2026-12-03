@@ -100,6 +100,7 @@
 .dash .dash-tile:focus-visible { outline: 2px solid var(--muted-teal); outline-offset: 2px; }
 .dash-tile-t { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--deep-ocean); }
 .dash-tile-c { font-size: 13px; font-weight: 700; color: var(--muted-teal); }
+.dash-sample { margin: 16px 0 0; font-size: 14px; color: var(--muted-ink); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .dash-tile-d { font-size: 14px; color: var(--muted-ink); line-height: 1.45; }
 
 @media (prefers-reduced-motion: reduce) {

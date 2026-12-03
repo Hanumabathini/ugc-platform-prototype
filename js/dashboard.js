@@ -339,7 +339,8 @@
       '<ul class="dash-tiles">' + list.map(function (t) {
         return '<li><a class="dash-tile" href="' + t[1] + '"><span class="dash-tile-t">' + esc(t[0]) + '</span>' +
           (t[3] ? '<span class="dash-tile-c">' + esc(t[3]) + '</span>' : '') + '<span class="dash-tile-d">' + esc(t[2]) + '</span></a></li>';
-      }).join('') + '</ul></section>';
+      }).join('') + '</ul>' +
+      '<p class="dash-sample">Each deal opens as its own workspace: agreement, review desk, timeline, payments, Work History and results. <button class="btn small ghost" type="button" data-dr-sample>Open a sample deal</button></p></section>';
   }
 
   /* ---------- Timeline page: deal schedule (one bar per deal) ---------- */
