@@ -1,0 +1,23 @@
+name: Command Center workroom checks
+on:
+  pull_request:
+    paths:
+      - 'command-center/**'
+      - 'tests/cc-store.test.js'
+      - 'tests/cc-workroom.e2e.js'
+      - '.github/workflows/workroom-checks.yml'
+permissions:
+  contents: read
+jobs:
+  workroom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+      - run: node tests/cc-store.test.js
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: node tests/cc-workroom.e2e.js
