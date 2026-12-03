@@ -674,6 +674,39 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 .cc-menu{width:100%;min-width:0}.cc-top{display:flex;align-items:center;gap:3px}.cc-top .cc-main{flex:1;min-width:0}.cc-top button{border:0;background:transparent;color:var(--rail-ink);cursor:pointer;font-size:16px;min-width:32px;min-height:36px;border-radius:7px}.cc-top button:hover,.cc-top button:focus-visible{background:var(--rail-2)}.cc-links{margin:5px 0 7px 15px;padding:2px 0 2px 13px;border-left:1px solid var(--rail-3);display:flex;flex-direction:column;gap:2px}.cc-links a{color:var(--rail-ink);font-size:13px;padding:8px 9px;border-radius:7px;text-decoration:none;line-height:1.35}.cc-links a:hover,.cc-links a.active{color:var(--cloud-white);background:var(--rail-2)}.cc-links a.active{box-shadow:inset 2px 0 var(--aqua-300)}.cc-menu [hidden]{display:none!important}
 #workspace.cc-active .hub-toggle,#workspace.cc-active #hubCreatorRoot .tabbar{display:none}#ccExtra{padding:8px 0 24px}#ccExtra .cc-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}#ccExtra .cc-line:last-child{border-bottom:0}#ccExtra .cc-line>div:first-child{flex:1;min-width:150px;overflow-wrap:anywhere}#ccExtra h1{margin-bottom:5px}#ccExtra .cc-controls{display:flex;gap:6px;flex-wrap:wrap}#ccExtra .cc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 @media(max-width:1020px){.cc-menu{width:100%}.cc-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
+
+/* Menu buttons: desktop rail keeps nav scrollable with Profile pinned at the bottom;
+   at 1020px and below the rail collapses to a sticky top bar with a Menu button. */
+.menu-toggle{display:none}
+@media(min-width:1021px){
+ aside.sidebar{overflow:hidden;height:calc(100vh - 64px)}
+ nav.side-nav{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}
+ nav.side-nav::-webkit-scrollbar{display:none}
+ .side-spacer{display:none}
+ .account-menu{flex-shrink:0}
+}
+@media(min-width:1021px) and (max-height:940px){.pro-upsell{display:none}}
+@media(max-width:1020px){
+ aside.sidebar{position:sticky;top:0;z-index:70;margin:0 -14px;border-radius:0 0 16px 16px;padding:10px 14px;max-height:100vh;overflow-y:auto;gap:10px}
+ aside.sidebar .brandmark{flex:1 1 auto;min-width:0}
+ .menu-toggle{display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--rail-3);background:var(--rail-1);color:var(--cloud-white);font:600 14px/1 "Inter",system-ui,sans-serif;cursor:pointer}
+ .menu-toggle svg{width:20px;height:20px;fill:currentColor}
+ .menu-toggle .mt-close{display:none}
+ .menu-toggle[aria-expanded="true"] .mt-open{display:none}
+ .menu-toggle[aria-expanded="true"] .mt-close{display:inline}
+ .menu-toggle:focus-visible{outline:2px solid var(--aqua-splash);outline-offset:2px}
+ .menu-toggle .mt-count{background:var(--aqua-splash);color:var(--deep-ocean);font-size:11px;font-weight:700;min-width:19px;height:19px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+ aside.sidebar:not(.menu-open)>:not(.brandmark):not(.menu-toggle){display:none!important}
+ aside.sidebar.menu-open .searchbox,aside.sidebar.menu-open .workspace-switch,aside.sidebar.menu-open nav.side-nav,aside.sidebar.menu-open .account-menu{width:100%;flex:1 1 100%}
+ aside.sidebar.menu-open nav.side-nav{flex-direction:column;flex-wrap:nowrap;gap:2px}
+ aside.sidebar.menu-open .navitem{padding:11px 12px;font-size:15px;min-height:44px}
+ aside.sidebar.menu-open .navitem .bdg{margin-left:auto}
+ aside.sidebar.menu-open .side-label{display:block;padding:10px 10px 4px}
+ aside.sidebar.menu-open .cc-links{display:flex;flex-direction:column;margin-left:15px}
+ aside.sidebar.menu-open .cc-links a{min-height:40px;display:flex;align-items:center}
+ .maincol{padding-top:16px}
+}
+@media(max-width:420px){.menu-toggle .mt-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 </style><style id="hubDashboardCSS">
 #hubDashboard{
         --paper:var(--cloud-white);
@@ -970,6 +1003,7 @@ body[data-mode='brand'] button[onclick*='applyToCamp'],body[data-mode='brand'] b
 <div class="shell">
 <aside class="sidebar">
 <a class="brandmark" href="#/feed" aria-label="Creator Hub home"><span class="logosq">CH</span><span><span class="brandname">Creator Hub</span><br><span class="brandsub">THE CONTENT MARKET</span></span></a>
+<button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="sideMenuBody" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mt-open" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/><path class="mt-close" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6z"/></svg><span class="mt-label">Menu</span><span class="bdg mt-count" id="menuCount" hidden></span></button>
 <div class="searchbox">
  <div class="searchin"><svg class="ic sm" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg><input id="searchInput" placeholder="Search creators, brands, briefs…" autocomplete="off" aria-label="Search"></div>
  <div class="searchdrop" id="searchDrop">
@@ -3094,6 +3128,23 @@ var hubBizRoot = document.getElementById("hubBizRoot");
     renderChrome();
     render();
     ccRoute();
+})();
+</script>
+<script>
+/* Menu button (1020px and below): opens and closes the rail; closes after a menu choice, on Escape, or when widening. */
+(function(){
+ var aside=document.querySelector('aside.sidebar'),btn=document.getElementById('menuToggle'),count=document.getElementById('menuCount');
+ if(!aside||!btn)return;
+ var mq=window.matchMedia('(max-width:1020px)');
+ function setOpen(open){aside.classList.toggle('menu-open',open);btn.setAttribute('aria-expanded',String(open));btn.setAttribute('aria-label',open?'Close menu':'Open menu');btn.querySelector('.mt-label').textContent=open?'Close':'Menu';sync();}
+ btn.addEventListener('click',function(){setOpen(!aside.classList.contains('menu-open'));});
+ aside.addEventListener('click',function(e){var a=e.target.closest('a[href^="#/"]');if(a&&mq.matches)setOpen(false);});
+ window.addEventListener('hashchange',function(){if(aside.classList.contains('menu-open'))setOpen(false);});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&aside.classList.contains('menu-open')){setOpen(false);btn.focus();}});
+ (mq.addEventListener?mq.addEventListener('change',function(){if(!mq.matches)setOpen(false);}):mq.addListener(function(){if(!mq.matches)setOpen(false);}));
+ function sync(){var n=0;['msgBadge','notifBadge'].forEach(function(id){var b=document.getElementById(id);if(b&&!b.hidden&&getComputedStyle(b).display!=='none')n+=parseInt(b.textContent,10)||0;});count.textContent=n;count.hidden=!n;btn.setAttribute('aria-label',(aside.classList.contains('menu-open')?'Close menu':'Open menu')+(n?' ('+n+' unread)':''));}
+ ['msgBadge','notifBadge'].forEach(function(id){var b=document.getElementById(id);if(b)new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:true,attributes:true});});
+ sync();
 })();
 </script>
 </body></html>
