@@ -50,6 +50,12 @@ await click('Give permission');ok((await p.locator('#ccxStatus').innerText()).in
 ok(!(await p.locator('.ds-workcard').innerText()).includes('Both agreed'),'still private after one consent');
 await go('creator','history');await click('Give permission');ok((await p.locator('.ds-workcard').innerText()).includes('Both agreed'),'both agreed');
 await click('Withdraw permission');ok((await p.locator('.ds-workcard').innerText()).includes('Private'),'withdraw back to private');
+await click('Give permission');ok((await p.locator('.ds-workcard').innerText()).includes('One 30-second vertical video'),'card names the approved text');
+// changing the agreed deliverables changes the card text and clears consent
+await p.evaluate(id=>{const S=CCStore,d=S.state.deals.find(x=>x.id===id),t=JSON.parse(JSON.stringify(S.agreed(d).terms));t.deliverables='Two 30-second vertical videos';S.propose(d,t,'business');S.accept(d,'creator');S.save();},id);
+await go('creator','overview');
+await go('creator','history');const wct=await p.locator('.ds-panel').innerText();ok(wct.includes('Two 30-second')&&!wct.includes('Given '),'text change clears both permissions');
+await go('creator','timeline');ok((await p.locator('.ds-panel').innerText()).includes('permissions were cleared'),'clearing logged');
 await p.screenshot({path:out+'/4-creator-history.png',fullPage:true});
 // results
 await go('creator','results');ok(await p.locator('[data-results-import]').count()===0,'creator cannot import');
@@ -57,6 +63,9 @@ await go('brand','results');await p.setInputFiles('[data-results-import]',path.j
 ok((await p.locator('#dsResultsStatus').innerText()).includes('Row 2'),'bad csv rejected: '+await p.locator('#dsResultsStatus').innerText());
 await p.setInputFiles('[data-results-import]',path.join(FIX,'results-sample.csv'));await p.waitForTimeout(400);
 const txt=await p.locator('.ds-panel').innerText();ok(txt.includes('24,500'),'impressions total');ok(txt.includes('$137.50'),'spend total');
+ok(txt.includes('Production cost')&&txt.includes('$450')&&txt.includes('Media spend'),'production cost beside media spend');
+ok(txt.includes('not verified by Creator Hub'),'brand-reported label');ok(txt.includes('Period')&&txt.includes('Nov 26, 2026'),'period shown');
+ok(txt.includes('Paid and organic')&&txt.includes('Organic'),'paid vs organic split');
 await p.selectOption('[data-results-channel]','TikTok');await p.waitForTimeout(300);ok((await p.locator('.ds-panel').innerText()).includes('6,200'),'channel filter');
 await p.screenshot({path:out+'/5-brand-results.png',fullPage:true});
 const [dl]=await Promise.all([p.waitForEvent('download'),click('Download summary')]);ok(/results-summary/.test(dl.suggestedFilename()),'export download');

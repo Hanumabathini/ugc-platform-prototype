@@ -280,10 +280,25 @@ return out; }
   /* Work History: a private record created when the brand approves the final draft.
      Showing it as a public portfolio card needs BOTH parties' consent, and either can
      withdraw. Shape: { draft, approvedOn, consent: { creator: "YYYY-MM-DD"|"", business: "YYYY-MM-DD"|"" } } */
+  /* The exact text both parties approve. If it changes (for example a new agreed version
+     changes the deliverables), both permissions are cleared, matching the server rule
+     where consent quotes a hash of the card text. */
+  function cardText(d) {
+    var a = S.agreed(d);
+    return { headline: d.title, summary: d.business.name + " × " + d.creator.name + (a && a.terms.deliverables ? ": " + a.terms.deliverables : "") };
+  }
+
   function workCard(d) {
     var on = S.approvedOn(d); if (!on) return null;
-    if (!d.workCard) { var L = d.drafts.filter(function (x) { return x.status === "approved"; }).pop(); return { draft: L ? L.n : 0, approvedOn: on, consent: { creator: "", business: "" } }; }
-    return d.workCard;
+    var txt = cardText(d);
+    if (!d.workCard) { var L = d.drafts.filter(function (x) { return x.status === "approved"; }).pop(); return { draft: L ? L.n : 0, approvedOn: on, text: txt, consent: { creator: "", business: "" } }; }
+    var wc = d.workCard;
+    if (!wc.text || wc.text.headline !== txt.headline || wc.text.summary !== txt.summary) {
+      var had = wc.consent.creator || wc.consent.business;
+      wc.text = txt; wc.consent = { creator: "", business: "" };
+      if (had) { S.log(d, "business", "Work History card text changed, so both permissions were cleared"); S.save(); }
+    }
+    return wc;
   }
 
   function stageAt(d) {
@@ -434,8 +449,8 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
     var wc = workCard(d), a = S.agreed(d), h = '<section class="ccx-card"><header class="ccx-sec-head"><h2>Work History</h2></header>';
     if (!wc) return h + '<p class="ccx-empty">Work History opens when the business approves the final draft. It is saved privately to both accounts.</p></section>';
     var both = wc.consent.creator && wc.consent.business;
-    h += '<div class="ds-workcard"><p class="ds-eyebrow">' + esc(d.business.name) + " × " + esc(d.creator.name) + "</p><h3>" + esc(d.title) + "</h3>" +
-      "<p>Draft " + wc.draft + " approved " + esc(U.date(wc.approvedOn)) + (a && a.terms.deliverables ? ". " + esc(a.terms.deliverables) : "") + "</p>" +
+    h += '<div class="ds-workcard"><p class="ds-eyebrow">Card text you are each approving</p><h3>' + esc(wc.text.headline) + "</h3>" +
+      "<p>" + esc(wc.text.summary) + "</p><p class=\"ccx-muted\">Draft " + wc.draft + " approved " + esc(U.date(wc.approvedOn)) + "</p>" +
       "<p>" + (both ? U.pill("Both agreed to show this card", "completed") : U.pill("Private to the two of you")) + "</p></div>";
     h += U.table([{ label: "Party" }, { label: "Permission to show this card" }, { label: "" }], S.SIDES.map(function (s) {
       var on = wc.consent[s], act = "";
@@ -443,7 +458,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
       else if (!d[s].local) act = '<span class="ccx-muted">Decided on their own account</span>';
       return [esc(d[s].name) + '<div class="ccx-muted">' + who(s) + "</div>", on ? "Given " + esc(U.date(on)) : "Not given", act];
     }));
-    h += '<p class="ccx-muted">The card stays private until both of you give permission, and either of you can withdraw at any time. Nothing is posted publicly from this prototype; public portfolio cards arrive with the server release.</p>';
+    h += '<p class="ccx-muted">The card stays private until both of you give permission to this exact text, and either of you can withdraw at any time. If the text changes, both permissions are cleared. Nothing is posted publicly from this prototype; public portfolio cards arrive with the server release.</p>';
     return h + "</section>";
   }
 
@@ -453,7 +468,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
   function num(n) { return Number(n || 0).toLocaleString("en-US"); }
 
   function secResults(d, role) {
-    var R = root.ReportDesk, res = d.results, isBiz = role === "business";
+    var R = root.ReportDesk, res = d.results, isBiz = role === "business", a = S.agreed(d);
     var h = '<section class="ccx-card"><header class="ccx-sec-head"><h2>Results</h2><div class="ccx-actions">' +
       (isBiz ? '<label class="ccx-btn ghost ds-file">' + (res ? "Replace report" : "Import report CSV") + '<input type="file" accept=".csv,text/csv" data-results-import="' + esc(d.id) + '"></label>' : "") +
       U.btn("CSV template", "deal-results-template", { id: d.id }, "ghost") + "</div></header>";
@@ -464,8 +479,8 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
     var ch = resultsChannel[d.id] || "", cs = R.channels(res.rows);
     if (cs.indexOf(ch) < 0) ch = "";
     var sm = R.summary(res.rows, ch), t = sm.t;
-    h += '<dl class="ds-meta"><div><dt>Source</dt><dd>' + esc(res.label) + '</dd></div><div><dt>Imported</dt><dd>' + esc(U.date(res.importedOn)) + " by " + esc(d.business.name) +
-      '</dd></div><div><dt>Dates covered</dt><dd>' + esc(U.date(sm.min)) + " to " + esc(U.date(sm.max)) + '</dd></div><div><dt>Rows</dt><dd>' + sm.count + "</dd></div></dl>";
+    h += '<dl class="ds-meta"><div><dt>Source</dt><dd>' + esc(res.label) + '</dd></div><div><dt>Reliability</dt><dd>Reported by ' + esc(d.business.name) + ", not verified by Creator Hub</dd></div><div><dt>Imported</dt><dd>" + esc(U.date(res.importedOn)) +
+      '</dd></div><div><dt>Period</dt><dd>' + esc(U.date(sm.min)) + " to " + esc(U.date(sm.max)) + '</dd></div><div><dt>Rows</dt><dd>' + sm.count + "</dd></div></dl>";
     h += '<div class="ds-row"><label class="ds-select">Channel <select data-results-channel="' + esc(d.id) + '"><option value="">All channels</option>' + cs.map(function (c) {
       return '<option value="' + esc(c) + '"' + (c === ch ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
       U.btn("Download summary", "deal-results-export", { id: d.id }, "small ghost") + (isBiz ? U.btn("Remove report", "deal-results-remove", { id: d.id }, "small ghost") : "") + "</div>";
@@ -476,11 +491,17 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
         '%"></i></span><b role="cell" class="num">' + num(s[1]) + '</b><span role="cell" class="num">' + (s[2] === null ? "—" : pct(s[1], s[2])) + "</span></div>";
     }).join("") + "</div>";
     h += U.strip([
-      { label: "Spend", value: S.fmt(t.spend), note: "As reported in the import" },
+      { label: "Production cost", value: a ? S.fmt(S.termsTotal(a.terms)) : "Not agreed", note: a ? "Creator fee, version " + a.n + " of the agreement" : "No accepted version" },
+      { label: "Media spend", value: S.fmt(t.spend), note: "Ad spend reported by " + d.business.name },
       { label: "Cost per click", value: t.clicks ? S.fmt(Math.round(t.spend / t.clicks)) : "—", note: "Spend ÷ link clicks" },
       { label: "Click-through rate", value: pct(t.clicks, t.impressions), note: "Clicks ÷ impressions" },
       { label: "Cost per conversion", value: t.conversion ? S.fmt(Math.round(t.spend / t.conversion)) : "—", note: "Spend ÷ recorded conversions" }
     ]);
+    var pl = R.placements(res.rows, ch), stated = pl.paid.impressions + pl.organic.impressions + pl.paid.spend + pl.organic.spend > 0;
+    h += "<h3>Paid and organic</h3>" + (stated ? U.table([{ label: "Placement" }, { label: "Media spend", num: true }, { label: "Impressions", num: true }, { label: "Conversions", num: true }],
+      [["Paid", pl.paid], ["Organic", pl.organic], ["Not stated", pl.unknown]].filter(function (x) { return x[1].impressions || x[1].spend; }).map(function (x) {
+        return [x[0], S.fmt(x[1].spend), num(x[1].impressions), num(x[1].conversion)]; })) :
+      '<p class="ccx-muted">This report does not say which rows are paid or organic. Add a placement column (paid or organic) to split them.</p>');
     h += "<h3>By creative</h3>" + U.table([{ label: "Creative" }, { label: "Channel" }, { label: "Spend", num: true }, { label: "Impressions", num: true }, { label: "Clicks", num: true }, { label: "Conversions", num: true }],
       sm.assets.map(function (x) { return [esc(x.asset), esc(x.channel), S.fmt(x.spend), num(x.impressions), num(x.clicks), num(x.conversion)]; }));
     return h + "</section>";
@@ -641,7 +662,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
       return persist(allow ? "Permission given." + (wc.consent[them] ? " Both of you have now agreed." : " The card stays private until " + d[them].name + " agrees too.") : "Permission withdrawn. The card is private again.");
     }
 
-    if (name === "deal-results-template") return download("results-template.csv", root.ReportDesk.headers.join(",") + "\n");
+    if (name === "deal-results-template") return download("results-template.csv", root.ReportDesk.headers.join(",") + ",placement\n");
 
     if (name === "deal-results-export") {
       if (!d.results) return;
@@ -746,7 +767,7 @@ value: false }
           D.status = "changes"; D.feedback = v.feedback; D.outOfScope = v.outOfScope || over; D.decidedOn = S.today();
 
           S.log(d, "business", "Requested revisions on draft " + D.n + (D.outOfScope ? " (out of scope)" : ""), role !== "business");
-        } else { D.status = "approved"; D.decidedOn = S.today(); d.workCard = { draft: D.n, approvedOn: D.decidedOn, consent: { creator: "", business: "" } }; S.log(d, "business", "Approved draft " + D.n + " as final", role !== "business"); S.log(d, "business", "Work History saved privately for both parties"); }
+        } else { D.status = "approved"; D.decidedOn = S.today(); d.workCard = { draft: D.n, approvedOn: D.decidedOn, text: cardText(d), consent: { creator: "", business: "" } }; S.log(d, "business", "Approved draft " + D.n + " as final", role !== "business"); S.log(d, "business", "Work History saved privately for both parties"); }
 
         persist("Decision saved.");
       });

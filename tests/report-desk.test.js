@@ -15,4 +15,10 @@ assert.throws(() => R.parse(h + '\n2026-12-01,A,Meta,-2,100,11,10,1'), /spend/);
 assert.throws(() => R.parse(data.trim() + '\n' + data.trim().split('\n')[1]), /earlier row/); // duplicate row
 assert.throws(() => R.parse('date,asset\n2026-12-01,A'), /headers/);
 assert.equal(R.parse(h + '\n2026-12-01,"A, B",Meta,2,100,11,10,1')[0].asset, 'A, B');
+// placement: optional ninth column, paid / organic / empty
+const pl = R.placements(rows);
+assert.equal(pl.paid.spend, 10470); assert.equal(pl.organic.impressions, 6200); assert.equal(pl.unknown.impressions, 0);
+assert.equal(R.parse(h + '\n2026-12-01,A,Meta,2,100,11,10,1')[0].placement, '');            // eight columns still accepted
+assert.equal(R.placements(R.parse(h + ',placement\n2026-12-01,A,Meta,2,100,11,10,1,')).unknown.impressions, 100);
+assert.throws(() => R.parse(h + ',placement\n2026-12-01,A,Meta,2,100,11,10,1,boosted'), /placement/);
 console.log('Report parser: totals, channel filter, and invalid-data guardrails passed.');
