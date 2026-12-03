@@ -81,7 +81,6 @@
     }
     ui.msg = "Message thread opened with " + name + ". Find it in Messages — it is saved on this device.";
     render();
-    if (root.toast) root.toast(ui.msg);
   }
 
   /* ---------- your briefs and applicants ---------- */
@@ -258,20 +257,18 @@
     if (!res.ok) { ui.errors = { budgetMin: res.msg }; render(); return; }
     /* Audit log (admin console): guarded — a no-op unless admin.js is loaded. */
     if (typeof root.CH_ADMIN_LOG === 'function') root.CH_ADMIN_LOG('brief.publish', 'Brief published: ' + res.brief.title + ' (' + res.brief.brand + ').');
-    ui.draft = null; ui.preview = false; ui.tab = "briefs"; ui.brief = res.brief.id; ui.compare = []; keep(); render();
-    if (root.toast) {
-      var tp = null;
-      try { tp = root.Plans && typeof root.Plans.getPlan === "function" ? root.Plans.getPlan() : null; } catch (e) {}
-      root.toast(tp && tp.tier === "agency" ? "Published — Agency Seat covers this brief. Creators can apply from Find Deals now." : wasFree ? "Published — your first brief was free. Creators can apply from Find Deals now." : "Published. Single Campaign $149 / ₹1,999 — no payment was taken here. Creators can apply from Find Deals now.");
-    }
+    ui.draft = null; ui.preview = false; ui.tab = "briefs"; ui.brief = res.brief.id; ui.compare = []; keep();
+    var tp = null;
+    try { tp = root.Plans && typeof root.Plans.getPlan === "function" ? root.Plans.getPlan() : null; } catch (e) {}
+    ui.msg = tp && tp.tier === "agency" ? "Published — Agency Seat covers this brief. Creators can apply from Find Deals now." : wasFree ? "Published — your first brief was free. Creators can apply from Find Deals now." : "Published. Single Campaign $149 / ₹1,999 — no payment was taken here. Creators can apply from Find Deals now.";
+    render();
   }
 
   function sendOffer(f) {
     var r = M.sendOffer(f.dataset.app, { fee: el("hdFee").value, usageFee: el("hdUsageFee").value, deadline: el("hdDue").value, usageMonths: el("hdMonths").value });
     if (!r.ok) { ui.msg = r.msg; el("hdOfferMsg").textContent = r.msg; return; }
     var a = M.state().applications.filter(function (x) { return x.id === f.dataset.app; })[0];
-    ui.offerFor = ""; ui.msg = ""; render(); var row = document.querySelector('[data-compare="' + f.dataset.app + '"]'); row = row && row.closest(".hd-app"); if (row) row.scrollIntoView({ block: "nearest" });
-    if (root.toast) root.toast("Offer sent to " + (M.creatorOf(a).full || M.creatorOf(a).name) + ". You are still on this brief.");
+    ui.offerFor = ""; ui.msg = "Offer sent to " + (M.creatorOf(a).full || M.creatorOf(a).name) + ". You are still on this brief."; render(); var row = document.querySelector('[data-compare="' + f.dataset.app + '"]'); row = row && row.closest(".hd-app"); if (row) row.scrollIntoView({ block: "nearest" });
   }
 
   document.addEventListener("click", function (e) {
@@ -282,7 +279,7 @@
     if ((x = t.closest("[data-offer]"))) { ui.offerFor = x.dataset.offer; ui.msg = ""; render(); var fee = el("hdFee"); if (fee) { fee.focus(); fee.scrollIntoView({ block: "center" }); } return; }
     if (t.closest("[data-offer-cancel]")) { ui.offerFor = ""; render(); return; }
     if ((x = t.closest("[data-short]"))) { var a = M.state().applications.filter(function (y) { return y.id === x.dataset.short; })[0]; M.shortlist(a.id, !a.shortlisted); render(); return; }
-    if ((x = t.closest("[data-decline]"))) { M.decline(x.dataset.decline); ui.compare = ui.compare.filter(function (id) { return id !== x.dataset.decline; }); keep(); render(); if (root.toast) root.toast("Application declined."); return; }
+    if ((x = t.closest("[data-decline]"))) { M.decline(x.dataset.decline); ui.compare = ui.compare.filter(function (id) { return id !== x.dataset.decline; }); ui.msg = "Application declined."; keep(); render(); return; }
     if ((x = t.closest("[data-msg]"))) { var ap = M.state().applications.filter(function (y) { return y.id === x.dataset.msg; })[0]; if (ap) openMessage(ap); return; }
     if (t.closest("[data-clear-compare]")) { ui.compare = []; keep(); render(); return; }
     if (t.closest("[data-preview]")) { ui.draft = readForm(el("hdForm")); ui.preview = !ui.preview; render(); return; }

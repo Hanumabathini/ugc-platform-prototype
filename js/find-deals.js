@@ -24,7 +24,7 @@
 
   if (!M || !S) return;
 
-  var ui = { q: "", niche: "", band: "", usage: "", sort: "budget", sel: "", explicitSel: false, listScroll: 0, applyOpen: false, msg: "" };
+  var ui = { q: "", niche: "", band: "", usage: "", sort: "budget", sel: "", explicitSel: false, listScroll: 0, applyOpen: false, msg: "", savedMsg: "" };
 
   /* A search query is never an email address: if a password manager ever
      autofills the signed-in user's email into a search box, that text must
@@ -158,6 +158,7 @@
       var appliedWhen = rel(mine.createdOn);
       var appliedDate = new Date(mine.createdOn + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
       return '<div class="fd-apply done" id="fdApply"><p class="fd-apply-h">You applied ' + h(appliedWhen) + " (" + h(appliedDate) + ")</p>" +
+        (ui.msg ? '<p class="inline-status" role="status">' + h(ui.msg) + "</p>" : "") +
         "<p>Your rate: " + S.fmt(mine.askCents) + " per video, Status: " + h(st) + ". " + h(b.brand) + " sees your note and rate, not your contact details.</p>" +
         '<div class="fd-apply-actions">' + (d ? '<a class="btn" href="' + root.CCDeals.dealHref("creator", d.id) + '">Open the deal</a><button type="button" class="btn ghost" data-msg-deal="' + h(d.id) + '">Message ' + h(b.brand) + "</button>" : "") +
         (d && S.agreed(d) ? "" : '<button type="button" class="btn ghost" data-withdraw="' + h(mine.id) + '">Withdraw</button>') + "</div></div>";
@@ -233,7 +234,8 @@
       }
     } catch (e) {}
     root2.className = "fd" + (open ? " fd-open" : "");
-    root2.innerHTML = filters() + savedHtml +
+    var savedMsg = ui.savedMsg || ""; ui.savedMsg = "";
+    root2.innerHTML = filters() + savedHtml + (savedMsg ? '<p class="inline-status" role="status">' + h(savedMsg) + "</p>" : "") +
       '<p class="fd-count" aria-live="polite"><b>' + list.length + "</b> open " + (M.plural ? M.plural(list.length, "brief") : (list.length === 1 ? "brief" : "briefs")) + (band ? " at " + h(band.label.replace(" per video", "")) + " per video" : "") + ", " +
       (ui.sort === "deadline" ? "soonest deadline first" : ui.sort === "newest" ? "newest first" : "highest budget first") + "</p>" +
       '<div class="fd-grid"><div class="fd-list">' +
@@ -300,9 +302,8 @@
     } catch (e) {}
     var r = M.apply(ui.sel, { ask: form.ask.value, turnaround: form.turn.value, note: form.note.value });
     if (!r.ok) { ui.msg = r.msg; var p = el("fdApplyMsg"); if (p) p.textContent = r.msg; var bad = /rate/.test(r.msg) ? form.ask : form.note; bad.setAttribute("aria-invalid", "true"); bad.focus(); return; }
-    ui.msg = "";
+    ui.msg = r.existing ? "You already applied to this brief." : "Application sent to " + M.brief(ui.sel).brand + ". It is saved and stays after a refresh.";
     render();
-    if (root.toast) root.toast(r.existing ? "You already applied to this brief." : "Application sent to " + M.brief(ui.sel).brand + ". It is saved and stays after a refresh.");
     var box = el("fdApply"); if (box) { box.scrollIntoView({ block: "nearest" }); }
   }
 
@@ -313,7 +314,7 @@
     if (t.closest("[data-back]")) { back(); return; }
     if (t.closest("[data-clear]")) { ui.q = ui.niche = ui.band = ui.usage = ""; keepFilters(); render(); return; }
     if (t.closest("[data-goapply]")) { var f = el("fdAsk"); if (f) { f.scrollIntoView({ block: "center" }); f.focus({ preventScroll: true }); } return; }
-    var w = t.closest("[data-withdraw]"); if (w) { if (!root.confirm('Withdraw this application? The business will no longer see it.')) return; M.withdraw(w.dataset.withdraw); render(); if (root.toast) root.toast("Application withdrawn."); return; }
+    var w = t.closest("[data-withdraw]"); if (w) { if (!root.confirm('Withdraw this application? The business will no longer see it.')) return; M.withdraw(w.dataset.withdraw); ui.msg = "Application withdrawn."; render(); return; }
     var sv = t.closest("[data-save-search]"); if (sv && root.Plans && typeof root.Plans.saveSearch === "function") {
       var parts = [];
       if (ui.q) parts.push('"' + ui.q + '"');
@@ -321,7 +322,8 @@
       if (ui.band) { var bb = M.BANDS.filter(function (x) { return x.id === ui.band; })[0]; if (bb) parts.push(bb.label.replace(" per video", "")); }
       if (ui.usage) parts.push(ui.usage === "paid" ? "Paid ads" : "Organic only");
       root.Plans.saveSearch(parts.join(", ") || "All open briefs", { q: ui.q, niche: ui.niche, band: ui.band, usage: ui.usage, sort: ui.sort });
-      render(); if (root.toast) root.toast("Search saved. It is listed above the results.");
+      ui.savedMsg = "Search saved. It is listed above the results.";
+      render();
       return;
     }
     var ld = t.closest("[data-load-search]"); if (ld && root.Plans) {

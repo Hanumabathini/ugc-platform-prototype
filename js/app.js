@@ -103,7 +103,7 @@
      stays public; everything personal is per-account: reactions,
      hidden/muted/reported posts, notification prefs and read states,
      messages and their read states, invitations, Deal Room decisions,
-     your own posts, your own briefs, billing, role view, dock state.
+     your own posts, your own briefs, billing, role view.
      On sign-in, sign-out or account switch the shell reloads only that
      account's data and clears the previous account's in-memory state
      first — the QA session's handshake message leaking into the owner's
@@ -171,7 +171,6 @@
     extraBriefs.forEach(function (b) { if (b && b.id && !window.CAMPAIGNS.some(function (c) { return c.id === b.id; })) { window.CAMPAIGNS.push(b); appliedBriefIds.push(b.id); } });
     feedExtra = readUser('feed-extra.v1', []);
     feedExtra.forEach(function (x) { if (x && x.id && !window.FEED_POSTS.some(function (y) { return y.id === x.id; })) { window.FEED_POSTS.unshift(x); appliedPostIds.push(x.id); } });
-    try { state.dockCollapsed = readUser('dock.v1', false); } catch (e) {}
     publishAppState();
   }
   function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
@@ -433,11 +432,15 @@
 
   var state = {
     route: 'feed', param: '', query: '', tag: '', sort: 'newest',
-    search: '', rateBand: '', threadId: 'tara', dockCollapsed: false
+    search: '', rateBand: '', threadId: 'tara'
   };
   /* One-shot status for the contact-sharing toggle in Messages: set by the
      click handler when sharing fails, read once by renderMessaging. */
   var contactMsg = '';
+  /* One-shot inline confirmation for Deal Room approvals (and for the Deal
+     Room record's persist(), via window.CH_dealRoomStatus): read once by
+     renderDealRoom, then cleared. */
+  var drStatus = '';
 
   /* ---------------- renderToday — MUST NOT throw on missing/empty data (P0) ---------------- */
   function renderToday() {
@@ -489,8 +492,22 @@
       var nc = $('#notifCount'); if (nc) { nc.textContent = notifCount; nc.hidden = notifCount === 0; }
       var tc = $('#tabMsgCount'); if (tc) { tc.textContent = msgCount; tc.hidden = msgCount === 0; }
       var tnc = $('#tabNotifCount'); if (tnc) { tnc.textContent = notifCount; tnc.hidden = notifCount === 0; }
+      /* Top bar (when present): the same unread total, hidden when 0, and
+         the topbar Messages link carries the active state on #/messaging. */
+      var tmc = $('#topMsgCount'); if (tmc) { tmc.textContent = msgCount; tmc.hidden = msgCount === 0; }
+      var tml = $('#topMsgLink'); if (tml) { if (state.route === 'messaging') tml.setAttribute('aria-current', 'page'); else tml.removeAttribute('aria-current'); }
       var ob = $('#openBriefsCount'); if (ob) ob.textContent = openBriefCount() + ' live';
       $all('[data-open-briefs]').forEach(function (el) { el.textContent = openBriefCount(); });
+      /* Role-split nav (old layout): the brief link carries the Business
+         label "Post a Brief" and the Creator label "Find Deals" — reset
+         here on every role change and every load, so it cannot desync. */
+      $all('.nav a[data-route]').forEach(function (a) {
+        var r = a.getAttribute('data-route');
+        if (r === 'brief' || r === 'campaigns') {
+          if (getRole() === 'brand') { a.textContent = 'Post a Brief'; a.setAttribute('href', '#/brief'); a.setAttribute('data-route', 'brief'); }
+          else { a.textContent = 'Find Deals'; a.setAttribute('href', '#/campaigns'); a.setAttribute('data-route', 'campaigns'); }
+        }
+      });
       $all('.nav a[data-route]').forEach(function (a) {
         var r = a.getAttribute('data-route');
         if (r === state.route || (state.route === 'campaignDetail' && r === 'campaigns')) a.setAttribute('aria-current', 'page');
@@ -502,7 +519,6 @@
         if (r === state.route) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
       });
-      renderDock();
       /* profiles.js owns the same identity slots via data attributes; let it
          fill anything the shell did not (it never writes a demo identity). */
       try { if (typeof pfSyncAccount === 'function') pfSyncAccount(); } catch (e) {}
@@ -722,11 +738,12 @@
       '<label class="check"><input type="checkbox" id="calcRaw"> Raw footage files +$75 flat</label>' +
       '<label class="check"><input type="checkbox" id="calcRush"> Rush (48h) +25%</label>' +
       '<div class="calc-result"><ul class="calc-lines" id="calcLines"></ul><div class="calc-total"><span>Total offer</span><span id="calcTotal"></span></div>' +
-      '<p style="margin:12px 0 0"><button class="btn small" type="button" id="calcSend">Send result into an offer</button> <span class="small muted" id="calcMsg"></span></p></div>' +
+      '<p style="margin:12px 0 0"><button class="btn small" type="button" id="calcSend">Send result into an offer</button> <span class="small muted inline-status" id="calcMsg" role="status"></span></p></div>' +
       '</div></div>';
   }
   function bindCalculator(root) {
     var ids = ['calcBase', 'calcVideos', 'calcUsage', 'calcExcl', 'calcSpark', 'calcRaw', 'calcRush'];
+    var lastCalc = null;
     function update() {
       var r = calcRate({
         base: Number(($('#calcBase', root) || {}).value) || 0,
@@ -737,6 +754,7 @@
         raw: !!(($('#calcRaw', root) || {}).checked),
         rush: !!(($('#calcRush', root) || {}).checked)
       });
+      lastCalc = r;
       var lines = $('#calcLines', root), total = $('#calcTotal', root);
       if (lines) lines.innerHTML =
         '<li><span>Base, ' + money(r.base) + ' × ' + r.videos + ' video' + (r.videos === 1 ? '' : 's') + ', ' + r.usage + '-day usage</span><b>' + money(r.subtotal) + '</b></li>' +
@@ -748,8 +766,24 @@
     }
     ids.forEach(function (id) { var el = document.getElementById(id); if (el) el.addEventListener('input', update); if (el) el.addEventListener('change', update); });
     var send = $('#calcSend', root);
-    if (send) send.addEventListener('click', function () { var m = $('#calcMsg', root); if (m) m.textContent = 'Copied into a draft offer — open the Deal Room to send it.'; });
+    if (send) send.addEventListener('click', function () {
+      if (!lastCalc) update();
+      var r = lastCalc;
+      /* Persisted per-account (namespaced like every other personal store):
+         the Deal Room surfaces this draft with a Send action. */
+      writeUser('calc-draft.v1', { total: r.total, base: r.base, videos: r.videos, usage: r.usage, exclusivity: !!r.exclusivity, spark: !!r.spark, raw: !!r.raw, rush: !!r.rush, briefId: (state.route === 'campaignDetail' ? state.param : ''), createdOn: new Date().toISOString().slice(0, 10) });
+      var m = $('#calcMsg', root); if (m) m.textContent = 'Saved as a draft offer (' + money(r.total) + ') — send it from the Deal Room.';
+    });
     update();
+  }
+
+  /* Calculator draft → offer terms: the production fee is the base rate ×
+     videos; the licensing fee is everything the usage window and extras
+     add on top. The offer form still asks for a delivery date. */
+  function calcDraftTerms(d) {
+    var prod = Math.round((Number(d.base) || 0) * (Number(d.videos) || 1));
+    var months = Math.round((Number(d.usage) || 90) / 30);
+    return { feeCents: prod * 100, usageFeeCents: Math.max(0, Math.round((Number(d.total) || 0) - prod)) * 100, deliverables: (Number(d.videos) || 1) + ' vertical video' + ((Number(d.videos) || 1) === 1 ? '' : 's'), usageMonths: months, usagePaid: true, whitelisting: !!d.spark, exclusivityMonths: d.exclusivity ? months : 0 };
   }
 
   /* ---------------- creators ---------------- */
@@ -1340,7 +1374,7 @@
         var list = S.state.business.jobPosts = S.state.business.jobPosts || [];
         if (isNew) list.unshift(Object.assign({ id: S.uid('job'), createdOn: S.today() }, v));
         else Object.assign(j, v);
-        if (!S.save() && window.CCUI) window.CCUI.toast(S.error);
+        if (!S.save()) return S.error;
         route(true);
       } catch (e) {}
     });
@@ -1419,6 +1453,22 @@
     var waiting = rows.filter(function (r) { return r.needs && r.needs !== 'none'; });
     var activeCount = rows.filter(function (r) { return r.stage !== 'Declined'; }).length;
     var decided = Object.keys(workhubState.decisions);
+    /* One-shot inline confirmation for the last approval action — set by
+       bindDealRoom, or by the Deal Room record's persist() (which also
+       re-renders this view, so the new counts show with the message). */
+    var drMsg = drStatus || '';
+    try { if (window.CH_dealRoomStatus) drMsg = drMsg || window.CH_dealRoomStatus; window.CH_dealRoomStatus = ''; } catch (e) {}
+    drStatus = '';
+    /* Calculator draft offer (per-account): saved by the rate calculator's
+       "Send result into an offer" — surfaced here with a Send action. */
+    var calcDraft = null;
+    try { calcDraft = readUser('calc-draft.v1', null); } catch (e) {}
+    var draftHtml = '';
+    if (calcDraft) {
+      draftHtml = '<div class="card"><p style="margin:0"><strong>Draft offer from the rate calculator</strong> — ' + money(calcDraft.total) + ' total (' + calcDraft.videos + ' video' + (calcDraft.videos === 1 ? '' : 's') + ', ' + calcDraft.usage + '-day usage' + (calcDraft.exclusivity ? ', category exclusive' : '') + (calcDraft.spark ? ', Spark ads' : '') + (calcDraft.rush ? ', rush' : '') + (calcDraft.raw ? ', raw footage' : '') + ')</p>' +
+        '<p class="small muted" style="margin:8px 0">Saved ' + esc(calcDraft.createdOn || '') + '. ' + (isBrand ? 'Send it to open the offer form with these terms filled in.' : 'Offers are sent by businesses — open the brief to apply with these numbers.') + '</p>' +
+        '<p style="margin:0">' + (isBrand ? '<button class="btn small" type="button" data-dr-send-draft="1">Send offer</button> ' : (calcDraft.briefId ? '<a class="btn small" href="#/campaigns/' + esc(calcDraft.briefId) + '">Open the brief</a> ' : '')) + '<button class="btn small ghost" type="button" data-dr-discard-draft="1">Discard draft</button></p></div>';
+    }
     /* Current plan, in the open, with the upgrade path — the Deal Room
        respects plan limits where they apply (brief limits, application
        limits) instead of silently capping anything. */
@@ -1437,6 +1487,7 @@
       '<p class="lede">' + (isBrand
         ? 'Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; Creator Hub records what was agreed and what was reported paid.'
         : 'Applications, pipeline, roster and usage rights — this is your side of every hire: what you applied to, what was agreed, and what is due.') + '</p></div>' + planStrip +
+      (drMsg ? '<p class="inline-status" role="status">' + esc(drMsg) + '</p>' : '') + draftHtml +
       '<div class="card"><p><strong>' + esc(idn.signedIn ? idn.name : 'Your workspace') + '</strong>, ' + (isBrand ? 'Business' : 'Creator') + ', Open briefs, <span data-open-briefs>' + openBriefCount() + '</span> live</p>' +
       '<p class="small muted" style="margin:0">' + activeCount + ' active applications, ' + waiting.length + ' waiting on a decision, ' + decided.length + ' decided</p>' +
       (isBrand ? '<p style="margin:12px 0 0"><a href="#/deal-room/job-posts">Job posts</a> — the briefs your applications and offers draw from, with their applicants.</p>' : '') + '</div>' +
@@ -1471,7 +1522,7 @@
         var r = rows.find(function (x) { return x.key === id; });
         return '<li><span>' + esc(r ? r.brief + ' — ' + r.creator : id) + '</span><b>' + esc(workhubState.decisions[id]) + '</b></li>';
       }).join('') + '</ul></div>' : '<div class="empty"><b>No decisions recorded yet.</b>Approvals and declines you make here are listed so both sides can see what was decided.</div>') + '</section>' +
-      '<section class="section"><div class="section-head"><h2>Applications</h2><p>Move deals with the arrows.</p></div>' +
+      '<section class="section"><div class="section-head"><h2>Applications</h2><p>Stages follow the deal: shortlist, then offer, then handshake, then delivery.</p></div>' +
       '<div class="pipeline">' +
       ['Applied', 'Shortlisted', 'Offer sent', 'Handshake signed', 'Delivered'].map(function (stage) {
         var inStage = rows.filter(function (r) { return r.stage === stage; });
@@ -1489,8 +1540,8 @@
     return html;
   }
   function bindDealRoom(root) {
-    $all('[data-dr-approve]', root).forEach(function (b) { b.addEventListener('click', function () { workhubState.decisions[b.getAttribute('data-dr-approve')] = 'approved'; writeUser('dealroom.v1', workhubState); route(true); }); });
-    $all('[data-dr-decline]', root).forEach(function (b) { b.addEventListener('click', function () { workhubState.decisions[b.getAttribute('data-dr-decline')] = 'declined'; writeUser('dealroom.v1', workhubState); route(true); }); });
+    $all('[data-dr-approve]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-dr-approve'); workhubState.decisions[id] = 'approved'; writeUser('dealroom.v1', workhubState); var a = (window.APPLICATIONS || []).filter(function (x) { return x.id === id; })[0]; drStatus = 'Approved — ' + (a ? a.brief + ' — ' + a.creator : 'decision recorded') + '.'; route(true); }); });
+    $all('[data-dr-decline]', root).forEach(function (b) { b.addEventListener('click', function () { var id = b.getAttribute('data-dr-decline'); workhubState.decisions[id] = 'declined'; writeUser('dealroom.v1', workhubState); var a = (window.APPLICATIONS || []).filter(function (x) { return x.id === id; })[0]; drStatus = 'Declined — ' + (a ? a.brief + ' — ' + a.creator : 'decision recorded') + '.'; route(true); }); });
     /* Market rows: Approve opens the Digital Handshake acceptance for the
        version waiting on this side (the same confirm form as the deal
        detail); Decline / Withdraw closes the real application. */
@@ -1512,8 +1563,22 @@
         } catch (e) {}
         workhubState.decisions['mkt-' + appId] = isBiz ? 'declined' : 'withdrawn';
         writeUser('dealroom.v1', workhubState);
+        drStatus = isBiz ? 'Application declined.' : 'Application withdrawn.';
         route(true);
       });
+    });
+    /* Calculator draft offer: Send opens the offer form with the draft's
+       terms filled in; Discard drops the draft (per-account). */
+    $all('[data-dr-send-draft]', root).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = null;
+        try { d = readUser('calc-draft.v1', null); } catch (e) {}
+        if (!d) return;
+        try { if (window.CCDeals && typeof window.CCDeals.newDealForm === 'function') window.CCDeals.newDealForm(ccRole(), { terms: calcDraftTerms(d) }); } catch (e) {}
+      });
+    });
+    $all('[data-dr-discard-draft]', root).forEach(function (b) {
+      b.addEventListener('click', function () { writeUser('calc-draft.v1', null); drStatus = 'Draft offer discarded.'; route(true); });
     });
     bindCalculator(root);
   }
@@ -1582,7 +1647,7 @@
       '<div class="kv"><span>Completed collaborations</span><b>' + (window.DONE || []).length + ' finished Digital Handshakes</b></div>' +
       '<p style="margin-top:16px"><a class="btn" href="#/join">Edit your profile</a></p>' +
       '<p class="small muted">No verified badge, no reliability score: completed collaborations count only finished Digital Handshakes, and view counts are labelled self-reported.</p></div>' +
-      '<section class="card mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/network">Network</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>';
+      '<section class="card mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>';
   }
   function renderCreatorFallback(id) {
     var c = (window.CREATORS || []).find(function (x) { return x.id === id; });
@@ -1797,42 +1862,6 @@
     } catch (e) { /* rail must never break the page */ }
   }
 
-  /* ---------------- docked messaging bar (collapsible; page has bottom padding) ---------------- */
-  function renderDock() {
-    var dock = $('#msgDock');
-    if (!dock) return;
-    var threads = window.THREADS || [];
-    var active = threads.find(function (t) { return t.id === state.threadId; }) || threads[0];
-    var body = $('#dockBody'), toggle = $('#dockToggle'), title = $('#dockTitle');
-    if (title) title.textContent = active ? active.name : 'Messages';
-    if (toggle) toggle.textContent = state.dockCollapsed ? 'Open \u2191' : 'Collapse \u2193';
-    if (body) {
-      body.hidden = !!state.dockCollapsed;
-      if (active && !state.dockCollapsed) {
-        /* A deal thread stops being "locked" once its Handshake is signed —
-           same rule as the Messages thread (see renderMessaging). */
-        var dockLocked = !!active.locked;
-        try {
-          if (active.id && active.id.indexOf('deal:') === 0 && window.CCDeals && window.CCStore) {
-            var dd = window.CCDeals.find(active.id.slice(5));
-            if (dd && window.CCStore.agreed(dd)) dockLocked = false;
-          }
-        } catch (e) {}
-        body.innerHTML = '<p class="small" style="margin:0 0 8px">' + esc(active.preview || '') + '</p>' +
-          (dockLocked ? '<p class="lock-note">Contact locked until the Digital Handshake is signed by both sides.</p>' : '') +
-          '<p style="margin:0"><a href="#/messaging">Open thread</a></p>';
-      }
-    }
-  }
-  function bindDock() {
-    var toggle = $('#dockToggle');
-    if (toggle) toggle.addEventListener('click', function () {
-      state.dockCollapsed = !state.dockCollapsed;
-      writeUser('dock.v1', state.dockCollapsed);
-      renderDock();
-    });
-  }
-
   /* ---------------- router ---------------- */
   function parseHash() {
     var h = (location.hash || '#/feed').replace(/^#\/?/, '');
@@ -2012,7 +2041,6 @@
       var searchForm = search.closest('form');
       if (searchForm) searchForm.addEventListener('submit', function (ev) { ev.preventDefault(); applySearch(search.value); });
     }
-    bindDock();
     loadUserState();
     /* The market's professional creators belong to the directory from the
        start, so direct profile links (#/in/leo, #/in/rhea) work without

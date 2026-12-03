@@ -397,11 +397,15 @@ var PF_NET_UID=pfUid();
    PF_CONN / PF_FOLLOW aliases keep working) when the account changes. */
 function pfReloadNet(){var d=pfNet();Object.keys(PF_CONN).forEach(function(k){delete PF_CONN[k]});Object.keys(PF_FOLLOW).forEach(function(k){delete PF_FOLLOW[k]});Object.assign(PF_CONN,d.conn||{});Object.assign(PF_FOLLOW,d.follow||{});PF_NET.conn=PF_CONN;PF_NET.follow=PF_FOLLOW}
 
-function pfNetSave(){try{localStorage.setItem(pfNetKey(),JSON.stringify(PF_NET))}catch(e){toast('Couldn’t save: this browser is blocking local storage')}}
+function pfNetSave(){try{localStorage.setItem(pfNetKey(),JSON.stringify(PF_NET));return true}catch(e){return false}}
 
-function pfConnect(id,btn){if(PF_CONN[id])delete PF_CONN[id];else PF_CONN[id]=1;pfNetSave();if(btn)btn.textContent=PF_CONN[id]?'Pending':'+ Connect';toast(PF_CONN[id]?'Request saved as pending. It is delivered once accounts are live.':'Request withdrawn')}
+/* Inline feedback next to the clicked control (no toast popups): one
+   .inline-status span per button, created on first use, text replaced after. */
+function pfInline(btn,msg){if(!btn||!btn.parentNode)return;var s=btn.nextElementSibling;if(!s||!s.classList||!s.classList.contains('inline-status')){s=document.createElement('span');s.className='inline-status';s.setAttribute('role','status');btn.parentNode.insertBefore(s,btn.nextSibling)}s.textContent=msg}
 
-function pfFollow(id,btn){if(PF_FOLLOW[id])delete PF_FOLLOW[id];else PF_FOLLOW[id]=1;pfNetSave();if(btn)btn.textContent=PF_FOLLOW[id]?'✓ Following':'+ Follow';toast(PF_FOLLOW[id]?'Following':'Unfollowed')}
+function pfConnect(id,btn){if(PF_CONN[id])delete PF_CONN[id];else PF_CONN[id]=1;var ok=pfNetSave();if(btn)btn.textContent=PF_CONN[id]?'Pending':'+ Connect';if(btn)pfInline(btn,ok?(PF_CONN[id]?'Request saved as pending. It is delivered once accounts are live.':'Request withdrawn'):'Couldn’t save: this browser is blocking local storage')}
+
+function pfFollow(id,btn){if(PF_FOLLOW[id])delete PF_FOLLOW[id];else PF_FOLLOW[id]=1;var ok=pfNetSave();if(btn)btn.textContent=PF_FOLLOW[id]?'✓ Following':'+ Follow';if(btn)pfInline(btn,ok?(PF_FOLLOW[id]?'Following':'Unfollowed'):'Couldn’t save: this browser is blocking local storage')}
 
 /* ---------- Person profile (creator or business member) ---------- */
 
@@ -419,11 +423,15 @@ function profileHTML(p){
 
  if(own)actions='<a class="pf-btn primary" href="#/join" onclick="editProfile(1)">'+PF_IC.edit+' Edit profile</a><button class="pf-btn" onclick="editProfile('+(creator?3:2)+')">'+PF_IC.plus+' Add section</button>'+(creator?'<a class="pf-btn quiet" href="#/campaigns">Find deals</a>':'<a class="pf-btn quiet" href="#/brief">Post a deal</a>');
 
- else if(role==='brand')actions='<button class="pf-btn primary" onclick="messageCreator(\''+p.id+'\')">Message</button><button class="pf-btn" onclick="offerCreator(\''+p.id+'\')">Invite to a deal</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
+ else if(role==='brand')actions='<button class="pf-btn primary" onclick="messageCreator(\''+p.id+'\')">Message</button><button class="pf-btn" onclick="offerCreator(\''+p.id+'\',this)">Invite to a deal</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
 
  else actions='<button class="pf-btn primary" onclick="pfConnect(\''+p.id+'\',this)">'+(PF_CONN[p.id]?'Pending':'+ Connect')+'</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
 
  let h='<div class="pf"><div class="pf-main">';
+
+ /* One-shot inline confirmation after publishing / clearing your own
+    profile (set by obPublish / obReset, no toast popups). */
+ if(own&&PF_NOTICE){h='<p class="inline-status" role="status">'+esc(PF_NOTICE)+'</p>'+h;PF_NOTICE=''}
 
  /* Placeholder banner only when nobody is signed in and nothing is stored.
     A signed-in user always sees their prefilled profile, never a demo placeholder. */
@@ -495,7 +503,7 @@ function profileHTML(p){
 
  // Recommendations
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/network">Network</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">';
 
@@ -550,7 +558,7 @@ function companyHTML(b){
 
  const fit=CREATORS.filter(c=>c.niches.some(n=>(b.hires||[]).includes(n)));
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/network">Network</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">'+pfTrustCard(b,true);
 
@@ -648,7 +656,7 @@ function obSetPath(path,v){const ks=path.split('.');let o=ob.d;ks.slice(0,-1).fo
 
 function obIn(el){obSetPath(el.dataset.f,el.type==='checkbox'?el.checked:el.value);if(ob.errors[el.dataset.f]){delete ob.errors[el.dataset.f];const w=el.closest('.ob-field');if(w){w.classList.remove('bad');const e=w.querySelector('.err');if(e)e.remove()}}obPreview()}
 
-function obPick(path,v,btn,max){let a=obGet(path)||[];if(a.includes(v))a=a.filter(x=>x!==v);else{if(max&&a.length>=max){toast('Pick up to '+max);return}a=a.concat([v])}obSetPath(path,a);btn.classList.toggle('on',a.includes(v));obPreview()}
+function obPick(path,v,btn,max){let a=obGet(path)||[];if(a.includes(v))a=a.filter(x=>x!==v);else{if(max&&a.length>=max){var f=btn.closest('.ob-field');if(f){var s=f.querySelector('.inline-status');if(!s){s=document.createElement('span');s.className='inline-status';s.setAttribute('role','status');f.appendChild(s)}s.textContent='Pick up to '+max}return}a=a.concat([v])}obSetPath(path,a);btn.classList.toggle('on',a.includes(v));obPreview()}
 
 function obPort(i,k,el){ob.d.portfolio[i][k]=el.value;obPreview()}
 
@@ -785,9 +793,12 @@ function obPublish(){const all=pfStore();const d=JSON.parse(JSON.stringify(ob.d)
  /* No role flip here: role switching lives in Settings only. If the new
     profile is for the other side, say so and point at Settings. */
  var mismatch=(kind==='business')!==(role==='brand');
- location.hash='#/profile';toast((was?'Profile updated':'Your profile is live — welcome to Creator Hub')+(mismatch?(kind==='business'?'. You are viewing as a creator — switch roles in Settings to see your business profile.':'. You are viewing as a business — switch roles in Settings to see your creator profile.') : ''))}
+ PF_NOTICE=(was?'Profile updated':'Your profile is live — welcome to Creator Hub')+(mismatch?(kind==='business'?'. You are viewing as a creator — switch roles in Settings to see your business profile.':'. You are viewing as a business — switch roles in Settings to see your creator profile.') : '');
+ location.hash='#/profile'}
 
-function obReset(){const all=pfStore();delete all[role==='brand'?'business':'creator'];pfSave(all);renderCurrentProfile();renderHomeProfile();toast('Profile cleared. Your signed-in details will prefill it again.')}
+var PF_NOTICE='';
+
+function obReset(){const all=pfStore();delete all[role==='brand'?'business':'creator'];pfSave(all);PF_NOTICE='Profile cleared. Your signed-in details will prefill it again.';renderCurrentProfile();renderHomeProfile()}
 
 function renderJoin(){const root=document.getElementById('joinRoot');if(!root)return;document.title='Join Creator Hub';
 
