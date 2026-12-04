@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 12:06 PM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 5:35 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 134, In review 13, In progress 40, Pending 58 (of 245).
+**Totals:** Deployed 135, In review 13, In progress 40, Pending 57 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -207,7 +207,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-12.06 | Implement renewal requests | Pending |  |
 | HC-12.07 | Detect exclusivity conflicts | Pending |  |
 | HC-12.08 | Implement bilateral work-history consent | Deployed | Bilateral work-card approval (live-deal 63/0) |
-| HC-12.09 | Allow withdrawal of public portfolio consent | Pending |  |
+| HC-12.09 | Allow withdrawal of public portfolio consent | Deployed | Either side can withdraw its approval of a public work card at any time and the card leaves the creator’s public portfolio at once; the deal page shows whether the card is public or private, offers Approve only when not yet approved and Withdraw only when approved, and asks for confirmation when the card is public. The brand can also withdraw permission for a paid portfolio piece linked to the deal (hidden at once; the creator can ask again). Prototype PR #70 → bde37bf (Pages run 47447012531; no CI workflow covers these paths, so local suites ran first: live-deal 85/0, deal-room 108/0, light-only 50/0, responsive 171/171); live files match HEAD; no migration (server already enforced: approve_work_card withdraw and public_work_cards, migration 050000; portfolio-piece revoke, migration 076000); live-deal 85/0 against Pages incl. 7 HC-12.09 checks (both approve: card on the public portfolio; creator withdraws: gone at once, buttons flip, brand sees it) and the HC-04.06 brand withdrawal checks |
 | HC-12.10 | Connect approved collaboration records to profiles | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages); territories are not modelled yet |
 
 ## 13. Notifications and synchronization (P1)
