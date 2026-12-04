@@ -173,8 +173,11 @@
         el.removeAttribute("aria-busy"); paint();
       }, function (e) {
         el.removeAttribute("aria-busy");
-        el.innerHTML = '<div class="empty" data-feed-unavailable><b>The community feed is unavailable right now.</b>' + esc((e && e.message) || "") + " Your posts are safe; try again in a moment.</div>";
+        el.innerHTML = '<div class="empty" data-feed-unavailable role="alert"><b>The community feed is unavailable right now.</b> ' + esc(root.CH_errText ? root.CH_errText(e) : (e && e.message) || "") +
+          ' Your posts are safe. <button type="button" class="btn small" data-feed-retry>Try again</button></div>';
         el.setAttribute("data-feed-ready", "unavailable");
+        var rb = el.querySelector("[data-feed-retry]");
+        if (rb) rb.addEventListener("click", function () { rb.disabled = true; rb.textContent = "Trying again\u2026"; load(append); });
       });
     }
     function loadBlocks() {

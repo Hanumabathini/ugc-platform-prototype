@@ -95,7 +95,7 @@
     el.innerHTML = '<p class="dr-skel">Loading your numbers…</p>';
     return c.rpc("my_analytics").then(function (r) {
       el.removeAttribute("aria-busy");
-      if (r.error || !r.data || !r.data.side) { el.innerHTML = '<p class="dr-err" data-an-error>Your numbers could not be loaded: ' + esc((r.error && r.error.message) || "no data") + "</p>"; return; }
+      if (r.error || !r.data || !r.data.side) { el.innerHTML = '<p class="dr-err" data-an-error>Your numbers could not be loaded: ' + esc(r.error ? (root.CH_errText ? root.CH_errText(r.error) : r.error.message) : "no data") + "</p>"; return; }
       el.innerHTML = html(r.data);
       el.setAttribute("data-an-ready", r.data.side);
       var b = el.querySelector("[data-an-csv]");
@@ -104,7 +104,7 @@
         a.href = URL.createObjectURL(blob); a.download = "creator-hub-deals-" + new Date().toISOString().slice(0, 10) + ".csv";
         document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
       });
-    }, function (e) { el.removeAttribute("aria-busy"); el.innerHTML = '<p class="dr-err" data-an-error>Your numbers could not be loaded: ' + esc(e && e.message) + "</p>"; });
+    }, function (e) { el.removeAttribute("aria-busy"); el.innerHTML = '<p class="dr-err" data-an-error>Your numbers could not be loaded: ' + esc(root.CH_errText ? root.CH_errText(e) : e && e.message) + "</p>"; });
   }
   if (typeof document !== "undefined") document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest("[data-an-jump]"); if (!b) return;
