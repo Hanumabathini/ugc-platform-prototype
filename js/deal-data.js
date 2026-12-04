@@ -932,7 +932,14 @@
   function deal(briefId, creatorId) {
     return deals().then(function (list) {
       var row = list.filter(function (d) { return d.brief_id === briefId && d.creator_id === creatorId; })[0];
-      if (!row) return null;
+      return row ? detail(row) : null;
+    });
+  }
+
+  /* One my_deals() row expanded into its records (RLS limits every read to the two parties). */
+  function detail(row) {
+    var briefId = row.brief_id, creatorId = row.creator_id;
+    return Promise.resolve().then(function () {
       var pair = function (t, cols) { return rows(from(t).select(cols || "*").eq("brief_id", briefId).eq("creator_id", creatorId)); };
       return Promise.all([
         briefVersion(briefId),
@@ -1012,13 +1019,16 @@
   /* Rehire: same scope in a NEW brief and a new invitation; fresh terms required. */
   function rehire(briefId, creatorId, deadline) { return rpc("rehire_creator", { source_brief: briefId, target_creator: creatorId, new_deadline: deadline }); }
 
+  /* Team roster of one brand (members only; see org_team() in the ugc-platform schema). */
+  function team(orgId) { return rpc("org_team", { target_org: orgId }); }
+
   function reset() { cache.ok = null; cache.me = null; }
 
   D.live = {
     available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
     postBrief: postBrief, openBriefs: openBriefs, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
-    deals: deals, deal: deal, propose: propose, accept: accept, counter: counter, decline: decline,
+    deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
     submit: submit, review: review, reportPayment: reportPayment, answerPayment: answerPayment,
     sendMessage: sendMessage, saveCard: saveCard, approveCard: approveCard, rehire: rehire

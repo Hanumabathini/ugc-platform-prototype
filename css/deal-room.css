@@ -174,7 +174,7 @@
 .s-a, .drc-bar.s0, .drc-bar.s1 { fill: var(--aqua-splash); }
 .s-b { fill: var(--strong); }
 .drc-bar.s2, .drc-bar.s3 { fill: var(--aqua-600); }
-.drc-bar.s4, .drc-bar.s5, .drc-bar.s6 { fill: var(--aqua-800); }
+.drc-bar.s4, .drc-bar.s5, .drc-bar.s6, .drc-bar.s7 { fill: var(--aqua-800); }
 .p-ni { fill: var(--tint-2); background: var(--tint-2); }
 .p-sent { fill: var(--aqua-splash); background: var(--aqua-splash); }
 .p-late { fill: var(--ink); background: var(--ink); }
@@ -301,3 +301,13 @@
   .dr-toasts { right: 16px; left: 16px; bottom: 88px; max-width: none; }
   .dr-board { grid-template-columns: repeat(7, minmax(160px, 1fr)); }
 }
+
+/* ---------- Real shared record (js/deal-real.js) ---------- */
+.dr-source { margin: 0 0 16px; padding: 8px 12px; border-left: 4px solid var(--accent); background: var(--bg-tint); border-radius: 4px; font-size: 14px; color: var(--muted-ink); overflow-wrap: anywhere; }
+.dr-source b { color: var(--ink); }
+.dr-chart-real { overflow-x: auto; }
+.dr-money-real p { margin: 4px 0; overflow-wrap: anywhere; }
+.dr-kpis { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+.dr-kpis li { display: flex; flex-direction: column; gap: 4px; }
+.dr-kpis b { font-size: 28px; color: var(--head); font-variant-numeric: tabular-nums; }
+.dr-kpis span { font-size: 14px; color: var(--muted-ink); }

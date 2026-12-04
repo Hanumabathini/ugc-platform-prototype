@@ -567,6 +567,17 @@
       if (parts[1] && tab !== parts[1]) { out.redirect = H(role, d.id, tab); return out; }
       out.html = C().detail(d, role, tab); out.page = "deal"; return out;
     }
+    /* Signed-in desks read the real shared record (js/deal-real.js); the local demo
+       pages below are the labelled fallback when that record is unavailable. */
+    var signedIn = false;
+    try { signedIn = !!(S.accountId && S.accountId()); } catch (e) {}
+    if (root.DealReal && root.DealReal.wants(param || "", signedIn) && !(param === "team" && role !== "business")) {
+      var realPage = param || "";
+      out.html = '<div class="ccx dr ' + esc(role) + '" data-page="' + esc(param || "overview") + '" data-source="shared">' + subnav(role, param || "") +
+        '<p class="inline-status" id="ccxStatus" role="status"></p><div id="drReal" aria-live="polite"><p class="dr-skel" aria-busy="true">Loading the shared record…</p></div></div>';
+      out.bind = function (v) { root.DealReal.mount((v || document).querySelector("#drReal"), realPage, query); };
+      return out;
+    }
     var body;
     if (!param) body = overview(role);
     else if (param === "briefs") { if (role === "creator" && parts[0] === "new") { out.redirect = "#/deal-room/briefs"; return out; } var b = briefsPage(role, parts[0]); body = b.html; out.bind = b.bind; }
