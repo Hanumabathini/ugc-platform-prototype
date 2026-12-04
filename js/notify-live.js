@@ -50,6 +50,8 @@
     });
   }
   function hrefOf(n) {
+    if (n.kind === 'moderation.escalated') return 'admin.html';
+    if (n.kind === 'support.access_opened') return '#/settings'; // escalated content is hidden in the feed; review it in the admin queue
     if (n.post_id) return '#/feed?post=' + encodeURIComponent(n.post_id);
     if (n.category === 'applications') return '#/deal-room/live';
     if (n.brief_id && n.creator_id) return '#/deal-room/live/' + encodeURIComponent(n.brief_id) + '/' + encodeURIComponent(n.creator_id);
