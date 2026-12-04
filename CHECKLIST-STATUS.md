@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 12:34 AM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 1:03 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 116, In review 13, In progress 44, Pending 72 (of 245).
+**Totals:** Deployed 116, In review 16, In progress 44, Pending 69 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -278,12 +278,12 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-17.04 | Verify desktop sidebar behavior | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
 | HC-17.05 | Verify tablet and mobile navigation | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
 | HC-17.06 | Remove unwanted duplicate panels | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
-| HC-17.07 | Audit forms and validation messages | Pending |  |
+| HC-17.07 | Audit forms and validation messages | In progress | Form labels and names pass axe on all audited routes (Prototype PR #47 (HC-17 accessibility) open); validation-message wording and placement not yet audited |
 | HC-17.08 | Audit loading, empty and error states | In progress | Loading/empty/error states for desks, workroom, media and feed |
 | HC-17.09 | Audit charts and table responsiveness | Pending |  |
-| HC-17.10 | Audit keyboard navigation and focus states | Pending |  |
-| HC-17.11 | Audit color contrast and accessibility | In progress | PR #33 → adb143a (Pages run 47248557257); light-only e2e 48/0 against Pages; open: some buttons at 4.45:1 (below AA 4.5:1) |
-| HC-17.12 | Test reduced-motion settings | Pending |  |
+| HC-17.10 | Audit keyboard navigation and focus states | In review | Visible focus ring on every focusable control checked by tabbing (demo feed, deal room, auth, real deal page); [tabindex] elements get the ring; skip link moves focus to the main view without changing the route; the scrollable deal board is keyboard-reachable; axe-core 4.14.1 WCAG 2.0/2.1/2.2 A+AA audit (tests/a11y.e2e.js, also in CI): 8 static pages, 19 demo routes, 4 routes at 390 px, 10 routes each signed in as creator and brand plus one real deal: 0 violations (58/0); before: 46 failing pages; Prototype PR #47 (HC-17 accessibility) open |
+| HC-17.11 | Audit color contrast and accessibility | In review | --muted-teal #397D80 -> #347679 (4.44:1 -> 4.9:1 on cloud white, 4.56:1 on the teal tint; same Aqua Splash hue) fixes buttons, avatars, links and flags; creator-card initials no longer grey on teal (1.52:1); link names match visible text; unread dot role=img; no empty company link; light-only 50/0, theme 232/0; axe-core 4.14.1 WCAG 2.0/2.1/2.2 A+AA audit (tests/a11y.e2e.js, also in CI): 8 static pages, 19 demo routes, 4 routes at 390 px, 10 routes each signed in as creator and brand plus one real deal: 0 violations (58/0); before: 46 failing pages; Prototype PR #47 (HC-17 accessibility) open |
+| HC-17.12 | Test reduced-motion settings | In review | Global prefers-reduced-motion rule (transition/animation none) on every page via tokens.css; checked with reduced motion: no element animates; responsive-design 171/171 under reduced motion; Prototype PR #47 (HC-17 accessibility) open |
 | HC-17.13 | Verify every button, link and route | Pending |  |
 
 ## 18. Testing and quality assurance (P0)
