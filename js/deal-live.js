@@ -374,20 +374,30 @@
               var briefs = r[0];
               return Promise.all(briefs.map(function (b) { return api.applicants(b.id); })).then(function (lists) {
                 var apps = {}; briefs.forEach(function (b, i) { apps[b.id] = lists[i]; });
-                el.innerHTML = banner(m) + head("Connected deals", "Post a brief, invite an applicant, agree exact terms, then deliver and record payment, on the shared record.", "business") + errBox() + deskBusiness(m, orgs, briefs, r[1], apps);
+                el.innerHTML = banner(m) + head("Connected deals", "Post a brief, invite an applicant, agree exact terms, then deliver and record payment, on the shared record.", "business") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskBusiness(m, orgs, briefs, r[1], apps) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
                 el.setAttribute("data-live-ready", "desk");
+                mountAnalytics(el);
               });
             });
           });
         }
         return Promise.all([api.openBriefs(), api.deals()]).then(function (r) {
-          el.innerHTML = banner(m) + head("Connected deals", "Apply to paid briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + deskCreator(m, r[0], r[1]);
+          el.innerHTML = banner(m) + head("Connected deals", "Apply to paid briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1]) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
           el.setAttribute("data-live-ready", "desk");
+          mountAnalytics(el);
         });
       });
     }).catch(function (e) {
       el.innerHTML = unavailable(e && e.message);
     });
+  }
+
+  // "Your numbers" (HC-14) under the desk, from my_analytics(); the deal lists come first.
+  function mountAnalytics(el) {
+    var an = el.querySelector("[data-analytics-live]");
+    if (!an) return;
+    if (root.AnalyticsLive) root.AnalyticsLive.mount(an);
+    else an.innerHTML = '<p class="dr-err" data-an-error>Your numbers did not load. Reload the page to try again.</p>';
   }
 
   function unavailable(why) {
