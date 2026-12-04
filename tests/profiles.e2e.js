@@ -71,7 +71,8 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   await setMode('brand'); await go('#/creators');
 
-  check(await page.locator('#view a[href="#/in/jules"]').count() >= 1, 'Find Creators cards link to profiles');
+  // Signed in, Find Creators is the shared database search (HC-05.06): no sample cards; real cards link to #/in/<uuid>.
+  check(await page.locator('#view [data-creators-live]').count() === 1 && await page.locator('#view a[href="#/in/jules"]').count() === 0, 'Find Creators is the live search, no sample creator links');
 
   check(await page.locator('#view :text("✓ Verified")').count() === 0, 'Find Creators shows no fake verified pill');
 
