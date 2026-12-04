@@ -157,29 +157,41 @@ function creds() {
     ok(/revoked/i.test(await ap.innerText('[data-concept-error]')), 'outside: revoked link refused by the server');
     await anonCtx.close();
 
-    // brand requests changes through the page
+    // brand requests changes through the page; once the agreed rounds are used up the server must refuse
+    const st0 = (await studio(brand)).data;
+    const capped = st0.rounds_used >= st0.round_cap;
     await openDeal(brand, 'business');
     const dec = brand.p.locator(`[data-st-form="decide"][data-version="${v.id}"]`);
     await dec.locator('[name="feedback"]').fill('Lead with the texture close-up, then the hook.');
     await dec.locator('[data-st-submit="changes"]').click();
-    await waitOk(brand, 'Changes requested');
-    ok((await studio(creator)).data.versions.find(mine).status === 'changes', 'server: version marked changes requested');
-    const cn = ((await rpc(creator, 'my_notifications', { page_size: 30 })).data || []).find(x => x.kind === 'concept.changes' && x.brief_id === deal.brief_id);
-    ok(!!cn, 'creator: notified of the requested changes');
-    if (OUT) await brand.p.locator('[data-studio-live]').screenshot({ path: path.join(OUT, 'brand-studio-1280.png') });
-
-    // revision -> approve (via RPC for the creator, page for the brand)
-    await rpc(creator, 'save_concept_draft', { target_brief: deal.brief_id, draft: Object.assign({}, v.body, { cta: 'Try it today ' + stamp }) });
-    const n2 = (await rpc(creator, 'save_concept_version', { target_brief: deal.brief_id, version_label: 'E2E ' + stamp + ' r2' })).data;
-    const v2 = (await studio(creator)).data.versions.find(x => x.version === n2);
-    const sh = await rpc(creator, 'share_concept_version', { target_version: v2.id });
-    ok(!sh.error, 'creator: revision shared', sh.error);
-    await openDeal(brand, 'business');
-    await brand.p.locator(`[data-st-form="decide"][data-version="${v2.id}"] [data-st-submit="approve"]`).click();
-    await waitOk(brand, 'Concept approved');
-    ok((await studio(creator)).data.versions.find(x => x.id === v2.id).status === 'approved', 'server: revision approved');
+    let target;
+    if (capped) {
+      await brand.p.waitForFunction(() => /review rounds/.test((document.querySelector('[data-st-err]') || {}).textContent || ''), null, { timeout: 20000 });
+      ok((await studio(creator)).data.versions.find(mine).status === 'review', 'server: change round refused once ' + st0.round_cap + ' rounds are used (cap enforced)');
+      await brand.p.locator(`[data-st-form="decide"][data-version="${v.id}"] [data-st-submit="approve"]`).click();
+      await waitOk(brand, 'Concept approved');
+      ok((await studio(creator)).data.versions.find(mine).status === 'approved', 'server: version approved after the cap');
+      target = v.version;
+    } else {
+      await waitOk(brand, 'Changes requested');
+      ok((await studio(creator)).data.versions.find(mine).status === 'changes', 'server: version marked changes requested');
+      const cn = ((await rpc(creator, 'my_notifications', { page_size: 30 })).data || []).find(x => x.kind === 'concept.changes' && x.brief_id === deal.brief_id);
+      ok(!!cn, 'creator: notified of the requested changes');
+      if (OUT) await brand.p.locator('[data-studio-live]').screenshot({ path: path.join(OUT, 'brand-studio-1280.png') });
+      // revision -> approve (via RPC for the creator, page for the brand)
+      await rpc(creator, 'save_concept_draft', { target_brief: deal.brief_id, draft: Object.assign({}, v.body, { cta: 'Try it today ' + stamp }) });
+      const n2 = (await rpc(creator, 'save_concept_version', { target_brief: deal.brief_id, version_label: 'E2E ' + stamp + ' r2' })).data;
+      const v2 = (await studio(creator)).data.versions.find(x => x.version === n2);
+      const sh = await rpc(creator, 'share_concept_version', { target_version: v2.id });
+      ok(!sh.error, 'creator: revision shared', sh.error);
+      await openDeal(brand, 'business');
+      await brand.p.locator(`[data-st-form="decide"][data-version="${v2.id}"] [data-st-submit="approve"]`).click();
+      await waitOk(brand, 'Concept approved');
+      ok((await studio(creator)).data.versions.find(x => x.id === v2.id).status === 'approved', 'server: revision approved');
+      target = n2;
+    }
     await openDeal(creator, 'creator');
-    ok(/Approved by/.test(await creator.p.locator(`[data-st-version="${n2}"]`).innerText()), 'creator: page shows the approval');
+    ok(/Approved by/.test(await creator.p.locator(`[data-st-version="${target}"]`).innerText()), 'creator: page shows the approval');
     await creator.p.setViewportSize({ width: 390, height: 844 });
     await creator.p.waitForTimeout(300);
     const w2 = await creator.p.evaluate(() => document.documentElement.scrollWidth);
