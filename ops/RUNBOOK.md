@@ -51,6 +51,6 @@ Test accounts (brand, creator, an unrelated third business, and a platform admin
 
 ### Scheduled: renew the test-account limit overrides before **Mar 4, 2027**
 The brand, creator and third test accounts have per-account daily-limit overrides (HC-15.08, `account_limit_overrides`), set for 90 days on Dec 4, 2026, so repeated e2e runs are not blocked by the defaults that real users keep. They expire around **Mar 4, 2027**; after that the live e2e suites start hitting "too many … today" again.
-1. Before Mar 4, 2027 (America/Chicago): as the platform admin, call `admin_set_limit_override(target_user, limit_key, new_max, override_note, days)` again for each test account and limit key (messages, briefs, invitations, applications, org_email_invitations, post_reports), at most 366 days. Each call is audited as `admin.limit_override_set`.
+1. Before Mar 4, 2027 (America/Chicago): as the platform admin, call `admin_set_limit_override(target_user, limit_key, new_max, override_note, days)` again for each test account and limit key (messages, briefs, invitations, applications, org_email_invitations, post_reports, support_grants), at most 366 days. Each call is audited as `admin.limit_override_set`.
 2. Check with `admin_limit_overrides()` (new `expires_at`), then re-run `tests/live-limits.e2e.js` and `tests/live-deal.e2e.js` (rehire step) against the live site.
 3. Never apply overrides to real accounts.

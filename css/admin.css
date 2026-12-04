@@ -706,3 +706,8 @@ html, body { overflow-x: clip; }
 .admin-live-kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0; }
 .admin-live-kv dt { font-weight: 600; }
 .admin-live-kv dd { margin: 0; overflow-wrap: anywhere; }
+.admin-live-stat-alert { border-color: #f3b8b1; background: #fdecea; }
+.admin-live-health { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 4px; }
+.admin-live-health li.ok b { color: #1d6b3a; }
+.admin-live-health li.bad b { color: #a1261b; }
+#live-monitor h3 { margin-top: 24px; }
