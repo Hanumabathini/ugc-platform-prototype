@@ -1,6 +1,6 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 3:00 AM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 3:07 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
@@ -251,7 +251,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-15.05 | Connect user reports | Deployed | Feed reports (Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages) feed the admin queue; open/resolved views; Prototype PR #37 → a34bc2c (Pages run 47265562949); migrations 069000/069100/069200 live (20261204040526, 20261204040819, 20261204042405); admin-moderation dbtest 6/6 (DB 70/70); live-admin e2e 38/0 against Pages |
 | HC-15.06 | Implement administrator audit logging | Deployed | audit_events written by every RPC and every admin action (admin.*); admin audit viewer with type filter and paging; Prototype PR #37 → a34bc2c (Pages run 47265562949); migrations 069000/069100/069200 live (20261204040526, 20261204040819, 20261204042405); admin-moderation dbtest 6/6 (DB 70/70); live-admin e2e 38/0 against Pages |
 | HC-15.07 | Implement restricted support access | Pending |  |
-| HC-15.08 | Implement spam and rate-limit protections | Deployed | Rate-limit triggers on messages (120/h), deals (100/day), invitations (200/day), applications (100/day), team invites (50/day) plus existing feed/media limits; Prototype PR #37 → a34bc2c (Pages run 47265562949); migrations 069000/069100/069200 live (20261204040526, 20261204040819, 20261204042405); admin-moderation dbtest 6/6 (DB 70/70); live-admin e2e 38/0 against Pages |
+| HC-15.08 | Implement spam and rate-limit protections | Deployed | Rate-limit triggers on messages (120/h), deals (100/day), invitations (200/day), applications (100/day), team invites (50/day) plus existing feed/media limits; Prototype PR #37 → a34bc2c (Pages run 47265562949); migrations 069000/069100/069200 live (20261204040526, 20261204040819, 20261204042405); admin-moderation dbtest 6/6 (DB 70/70); live-admin e2e 38/0 against Pages; per-account overrides (B16): admin-only admin_set_limit_override with note, expiry of at most 365 days and audit, read by rate_limit_guard and report_post (migration 077000 live as 20261204090351, MD5 matches; limit-overrides dbtest 3/3, DB 92/92); applied only to the three named e2e test accounts (18 overrides, 90 days; live-limits e2e 11/0 confirms no other account has one); afterwards live-feed 50/0 with no skip, live-media 67/0, and live-deal 78/0 incl. rehire against Pages |
 | HC-15.09 | Implement abuse escalation procedures | Pending |  |
 | HC-15.10 | Connect operational monitoring | Pending |  |
 
