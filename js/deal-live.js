@@ -93,14 +93,46 @@
     return h + dealsList(deals, "business");
   }
 
-  function deskCreator(m, open, deals) {
+  /* HC-04.08: opportunity filters (run on the server by search_open_briefs) and saved briefs.
+     Filters are kept for this tab only and never hold an email address. */
+  var OPP_KEY = "creatorhub.liveOpp.filters", OPP_FIELDS = ["q", "min", "usage", "platform", "due", "sort", "saved", "notApplied"];
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  function oppFilters() {
+    var f = {};
+    try { var s = JSON.parse(root.sessionStorage.getItem(OPP_KEY) || "{}"); OPP_FIELDS.forEach(function (k) { if (s[k] != null && s[k] !== "") f[k] = s[k]; }); } catch (e) { /* none kept */ }
+    if (f.q && EMAIL_RE.test(String(f.q).trim())) delete f.q;
+    return f;
+  }
+  function keepOppFilters(f) { try { root.sessionStorage.setItem(OPP_KEY, JSON.stringify(f || {})); } catch (e) { /* private mode */ } }
+  function oppActive(f) { return OPP_FIELDS.some(function (k) { return k !== "sort" && f[k]; }); }
+  function oppForm(f, total, shown) {
+    return '<form class="dr-filters" data-live-form="opp-filter" data-opp-filters role="search" aria-label="Filter open briefs">' +
+      field("Search", '<input name="q" type="search" maxlength="100" autocomplete="off" placeholder="Title, brand, platform" value="' + esc(f.q || "") + '">') +
+      field("Minimum budget", '<input name="min" type="number" min="0" step="50" inputmode="decimal" placeholder="Any" value="' + esc(f.min || "") + '">') +
+      field("Usage", '<select name="usage">' + opts([["", "Any usage"], ["organic", "Organic only"], ["paid", "Includes paid ads"]], f.usage || "") + "</select>") +
+      field("Platform", '<input name="platform" type="text" maxlength="60" placeholder="TikTok, Reels" value="' + esc(f.platform || "") + '">') +
+      field("Due within", '<select name="due">' + opts([["", "Any time"], ["7", "7 days"], ["14", "14 days"], ["30", "30 days"], ["90", "90 days"]], f.due || "") + "</select>") +
+      field("Sort by", '<select name="sort">' + opts([["newest", "Newest"], ["budget", "Highest budget"], ["deadline", "Soonest deadline"]], f.sort || "newest") + "</select>") +
+      '<label class="ccx-check"><input type="checkbox" name="saved" value="1"' + (f.saved ? " checked" : "") + '> Saved only</label>' +
+      '<label class="ccx-check"><input type="checkbox" name="notApplied" value="1"' + (f.notApplied ? " checked" : "") + '> Hide briefs I applied to</label>' +
+      '<button class="ccx-btn small" type="submit">Apply filters</button>' + (oppActive(f) ?  ' <button class="ccx-btn small ghost" type="button" data-live="opp-clear">Clear filters</button>' : "") +
+      '<p class="ccx-muted dr-opp-count" aria-live="polite" data-opp-count>' + total + (total === 1 ? " open brief" : " open briefs") + (oppActive(f) ? (total === 1 ? " matches" : " match") + " these filters" : "") +
+      (total > shown ? ". Showing the first " + shown + "; narrow the filters to see the rest" : "") + ".</p></form>";
+  }
+  function saveBtn(b) {
+    return '<button type="button" class="ccx-btn small ghost" data-live="save-brief" data-brief="' + esc(b.brief_id) + '" aria-pressed="' + (b.i_saved ? "true" : "false") + '">' + (b.i_saved ? "Saved" : "Save") + "</button>";
+  }
+
+  function deskCreator(m, open, deals, f) {
+    f = f || {};
     var h = dealsList(deals, "creator");
-    h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open paid briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is free and is not agreement to terms.</p></header>' +
+    h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open paid briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is free and is not agreement to terms. Saved briefs are private to you; a brief leaves your saved list when the brand closes it.</p></header>' +
+      oppForm(f, open.length ? Number(open[0].total_count || open.length) : 0, open.length) +
       (open.length ? '<ul class="ccx-list" data-live-open>' + open.map(function (b, i) {
         return "<li" + (i >= PAGE_LIST ? " hidden" : "") + "><div><b>" + esc(b.title) + "</b> <span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(money(b.budget_minor, b.currency)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
           (b.description ? '<br><span class="ccx-muted">' + esc(b.description) + "</span>" : "") + "</div>" +
-          (b.i_applied ? pill("Applied") : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
-      }).join("") + "</ul>" + moreRows(open.length, "open briefs") : '<p class="ccx-muted">No open briefs right now.</p>') + "</section>";
+          saveBtn(b) + (b.i_applied ? pill("Applied") : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
+      }).join("") + "</ul>" + moreRows(open.length, "open briefs") : '<p class="ccx-muted" data-opp-empty>' + (oppActive(f) ? "No open briefs match these filters." : "No open briefs right now.") + "</p>") + "</section>";
     return h;
   }
 
@@ -407,8 +439,9 @@
             });
           });
         }
-        return Promise.all([api.openBriefs(), api.deals()]).then(function (r) {
-          el.innerHTML = banner(m) + head("Connected deals", "Apply to paid briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1]) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
+        var f = oppFilters();
+        return Promise.all([api.searchBriefs(f), api.deals()]).then(function (r) {
+          el.innerHTML = banner(m) + head("Connected deals", "Apply to paid briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1], f) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
           el.setAttribute("data-live-ready", "desk");
           mountAnalytics(el);
         });
@@ -474,6 +507,19 @@
     });
   }
 
+  function saveBriefClick(el, t) {
+    var api = L(); if (!api) return;
+    var keep = t.getAttribute("aria-pressed") !== "true";
+    var err = el.querySelector("[data-live-err]"); if (err) err.textContent = "";
+    t.disabled = true;
+    api.saveBrief(t.getAttribute("data-brief"), keep).then(function (saved) {
+      t.disabled = false; t.setAttribute("aria-pressed", saved ? "true" : "false"); t.textContent = saved ? "Saved" : "Save";
+    }, function (e) {
+      t.disabled = false;
+      if (err) err.textContent = errText(e);
+    });
+  }
+
   function mount(el, parts) {
     if (!el) return;
     parts = parts || [];
@@ -491,6 +537,8 @@
         return;
       }
       if (k === "more-briefs") { moreBriefsClick(el, t); return; }
+      if (k === "opp-clear") { keepOppFilters({}); render(el, parts); return; }
+      if (k === "save-brief") { saveBriefClick(el, t); return; }
       if (k === "show-counter") { var c = el.querySelector("[data-live-counter]"); if (c) { c.hidden = false; c.querySelector("input").focus(); } return; }
       t.disabled = true;
       act(el, parts, function () {
@@ -513,6 +561,16 @@
       var k = f.getAttribute("data-live-form"), ds = f.dataset, g = function (n) { return f.elements[n] ? String(f.elements[n].value || "").trim() : ""; };
       var submitter = ev.submitter;
       act(el, parts, function () {
+        if (k === "opp-filter") {
+          var nf = {};
+          ["q", "min", "usage", "platform", "due", "sort"].forEach(function (n) { var v = g(n); if (v) nf[n] = v; });
+          if (nf.q && EMAIL_RE.test(nf.q)) delete nf.q;
+          if (nf.sort === "newest") delete nf.sort;
+          if (f.elements.saved && f.elements.saved.checked) nf.saved = true;
+          if (f.elements.notApplied && f.elements.notApplied.checked) nf.notApplied = true;
+          keepOppFilters(nf);
+          return;
+        }
         if (k === "org") return api.createOrg(g("name"));
         if (k === "brief") {
           var usage = g("usage"), t = { title: g("title"), description: g("description"), budget_minor: Math.round(parseFloat(g("budget")) * 100), currency: g("currency"), deadline: g("deadline"), deadline_time_zone: g("tz"), usage: usage, deliverable_count: parseInt(g("count"), 10), revision_allowance: parseInt(g("revisions"), 10), platforms: g("platforms") };
