@@ -990,6 +990,71 @@
     });
   }
 
+  /* Many my_deals() rows at once, for the desks: one query per table (chunked .in()),
+     instead of ~12 per deal. Same shape as detail(row) per deal, minus the workroom-only
+     contacts and media. payment_summary stays one RPC per executed deal. */
+  function detailMany(list) {
+    if (!list.length) return Promise.resolve([]);
+    var CH = 80, uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
+    function inAll(table, col, ids, order) {
+      ids = uniq(ids); if (!ids.length) return Promise.resolve([]);
+      var parts = []; for (var i = 0; i < ids.length; i += CH) parts.push(ids.slice(i, i + CH));
+      return Promise.all(parts.map(function (part) { var q = from(table).select("*").in(col, part); if (order) q = q.order(order, { ascending: true }); return rows(q); }))
+        .then(function (r) { return [].concat.apply([], r); });
+    }
+    var briefIds = uniq(list.map(function (d) { return d.brief_id; }));
+    var key = function (b, c) { return b + "|" + c; }, keys = {};
+    list.forEach(function (d) { keys[key(d.brief_id, d.creator_id)] = 1; });
+    var mine = function (rs) { return rs.filter(function (x) { return keys[key(x.brief_id, x.creator_id)]; }); };
+    var briefsP = (function () {
+      var parts = []; for (var i = 0; i < briefIds.length; i += CH) parts.push(briefIds.slice(i, i + CH));
+      return Promise.all(parts.map(function (part) {
+        return rows(from("briefs").select("id, status, current_version, brief_versions(version, title, description, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms)").in("id", part));
+      })).then(function (r) { return [].concat.apply([], r); });
+    })();
+    return Promise.all([briefsP, inAll("agreement_versions", "brief_id", briefIds, "version"), inAll("delivery_submissions", "brief_id", briefIds),
+      inAll("messages", "brief_id", briefIds), inAll("work_history_entries", "brief_id", briefIds)]).then(function (r) {
+      var versions = mine(r[1]), subs = mine(r[2]), msgs = mine(r[3]), works = mine(r[4]);
+      var aIds = versions.map(function (v) { return v.id; });
+      return Promise.all([
+        inAll("agreement_acceptances", "agreement_id", aIds), inAll("agreement_declines", "agreement_id", aIds),
+        inAll("delivery_reviews", "submission_id", subs.map(function (s) { return s.id; })),
+        inAll("payment_obligations", "agreement_id", aIds), inAll("contact_consents", "agreement_id", aIds),
+        inAll("work_cards", "entry_id", works.map(function (w) { return w.id; })),
+        inAll("invoices", "agreement_id", aIds, "issued_at").catch(function () { return []; }),
+        Promise.all(list.map(function (d) { return d.executed_agreement_id ? rpc("payment_summary", { target_agreement: d.executed_agreement_id }).catch(function () { return null; }) : Promise.resolve(null); }))
+      ]).then(function (s) {
+        return inAll("payment_reports", "obligation_id", s[3].map(function (o) { return o.id; })).then(function (reports) {
+          return inAll("payment_receipts", "report_id", reports.map(function (x) { return x.id; })).then(function (receipts) {
+            reports.forEach(function (rp) { rp.receipt = receipts.filter(function (x) { return x.report_id === rp.id; })[0] || null; });
+            s[3].forEach(function (o) { o.reports = reports.filter(function (x) { return x.obligation_id === o.id; }); });
+            versions.forEach(function (v) {
+              v.acceptances = s[0].filter(function (a) { return a.agreement_id === v.id; });
+              v.declines = s[1].filter(function (a) { return a.agreement_id === v.id; });
+            });
+            subs.forEach(function (sub) { sub.review = s[2].filter(function (x) { return x.submission_id === sub.id; })[0] || null; });
+            return list.map(function (row, i) {
+              var pairOf = function (rs) { return rs.filter(function (x) { return x.brief_id === row.brief_id && x.creator_id === row.creator_id; }); };
+              var b = r[0].filter(function (x) { return x.id === row.brief_id; })[0], brief = null;
+              if (b) { var bv = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {}; brief = Object.assign({ id: b.id, status: b.status, version: b.current_version }, bv); }
+              var vs = pairOf(versions).sort(function (a, c) { return a.version - c.version; }), ids = vs.map(function (v) { return v.id; });
+              var inIds = function (rs) { return rs.filter(function (x) { return ids.indexOf(x.agreement_id) !== -1; }); };
+              var work = pairOf(works)[0] || null, sum = s[7][i];
+              return {
+                row: row, brief: brief, versions: vs,
+                submissions: pairOf(subs).sort(function (a, c) { return a.round - c.round; }),
+                messages: pairOf(msgs).sort(function (a, c) { return a.created_at < c.created_at ? -1 : 1; }),
+                work: work, card: work ? (s[5].filter(function (x) { return x.entry_id === work.id; })[0] || null) : null,
+                obligations: inIds(s[3]), consents: inIds(s[4]), contacts: [],
+                summary: Array.isArray(sum) ? sum[0] : sum, invoices: inIds(s[6]), media: []
+              };
+            });
+          });
+        });
+      });
+    });
+  }
+
   /* The Digital Handshake. Accepting quotes the exact hash the person reviewed. */
   function propose(briefId, creatorId, terms) { return rpc("propose_agreement", { target_brief: briefId, target_creator: creatorId, terms: terms }); }
   function accept(agreementId, hash) { return rpc("accept_agreement", { target_agreement: agreementId, quoted_hash: hash }); }
@@ -1095,6 +1160,6 @@
     inviteByEmail: inviteByEmail, myOrgInvitations: myOrgInvitations, answerOrgInvitation: answerOrgInvitation,
     revokeOrgInvitation: revokeOrgInvitation, setMemberRole: setMemberRole, removeMember: removeMember,
     issueInvoice: issueInvoice, invoice: invoice,
-    uploadMedia: uploadMedia, deleteMedia: deleteMedia, mediaUrls: mediaUrls, mediaProblem: mediaProblem
+    detailMany: detailMany, uploadMedia: uploadMedia, deleteMedia: deleteMedia, mediaUrls: mediaUrls, mediaProblem: mediaProblem
   };
 })(window);

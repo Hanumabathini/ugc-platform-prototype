@@ -78,7 +78,10 @@
         return l.me().then(function (me) {
           var rows = list.slice(0, 40);
           return Promise.all([
-            Promise.all(rows.map(function (row) { return l.detail(row).catch(function (e) { return { row: row, error: e.message || "Could not read this deal." }; }); })),
+            // One batched read for all deals (detailMany); per-deal detail() only as a fallback.
+            (l.detailMany ? l.detailMany(rows).catch(function () { return null; }) : Promise.resolve(null)).then(function (many) {
+              return many || Promise.all(rows.map(function (row) { return l.detail(row).catch(function (e) { return { row: row, error: e.message || "Could not read this deal." }; }); }));
+            }),
             me.side === "business" ? l.orgs().catch(function () { return []; }) : Promise.resolve([])
           ]).then(function (r) {
             return { me: me, side: me.side, orgs: r[1], deals: r[0].map(normalise), total: list.length, readAt: new Date().toISOString() };
