@@ -236,12 +236,26 @@
     if (!executed) h += '<p class="ccx-muted">Delivery opens after the Handshake.</p>';
     else {
       h += x.submissions.length ? '<ol data-rounds>' + x.submissions.map(function (sub) {
-        return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") +
+        return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") + roundFiles(sub, x.media || []) +
           (sub.review ? "<br>" + pill(sub.review.decision === "approved" ? "Approved" : "Changes requested", sub.review.decision === "approved" ? "completed" : "revisions") + (sub.review.feedback ? " " + esc(sub.review.feedback) : "") :
             side === "business" && canManage ? '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button><button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div></form>' : ' <span class="ccx-muted">In review</span>') + "</li>";
       }).join("") + "</ol>" : '<p class="ccx-muted">Nothing submitted yet.</p>';
-      if (side === "creator" && (row.delivery_status === "not_submitted" || row.delivery_status === "changes_requested"))
-        h += '<form data-live-form="submit" data-agreement="' + esc(executed.id) + '"><div class="dr-fields">' + field("Link to the cut (https://)", '<input name="url" type="url" required pattern="https://.*" placeholder="https://drive.example/your-cut">') + field("Note", '<input name="note" maxlength="2000">') + '</div><div class="dr-row"><button class="ccx-btn" type="submit">Submit V' + (x.submissions.length + 1) + "</button></div></form>";
+      var openRound = row.delivery_status === "not_submitted" || row.delivery_status === "changes_requested";
+      if (side === "creator" && row.delivery_status !== "approved") {
+        var mine = (x.media || []).filter(function (md) { return md.state !== "deleted"; }), used = attachedRounds(x.submissions);
+        var ready = mine.filter(function (md) { return md.state === "verified" && !used[md.id]; });
+        h += '<div data-media-panel><h3>Your files</h3><p class="ccx-muted">JPEG, PNG or WebP images and MP4 or MOV videos, up to 50 MB each. Files stay private: the brand sees a file only after you submit it in a round. Files are kept exactly as uploaded; there is no editing.</p>' +
+          (mine.length ? '<ul class="ccx-list" data-media-list>' + mine.map(function (md) {
+            var st = md.state === "verified" ? (used[md.id] ? "In V" + used[md.id].join(", V") : "Ready") : md.state === "pending" ? "Not checked" : "Rejected";
+            return '<li data-media="' + esc(md.id) + '" data-media-state="' + esc(md.state) + '"><b>' + esc(md.display_name) + '</b> <span class="ccx-muted">' + esc(size(md.byte_size)) + "</span> " + pill(st, md.state === "verified" ? "completed" : md.state === "pending" ? "warn" : "revisions") +
+              (md.reject_reason ? ' <span class="ccx-muted">' + esc(md.reject_reason) + "</span>" : "") +
+              (!used[md.id] ? ' <button class="ccx-btn small ghost" type="button" data-live="media-delete" data-media-id="' + esc(md.id) + '">Delete</button>' : "") + "</li>";
+          }).join("") + "</ul>" : '<p class="ccx-muted" data-media-empty>No files uploaded yet.</p>') +
+          '<form data-live-form="media" data-agreement="' + esc(executed.id) + '"><label>Add files <input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" required></label><div class="dr-row"><button class="ccx-btn small" type="submit">Upload</button></div></form></div>';
+        if (openRound) h += '<form data-live-form="submit" data-agreement="' + esc(executed.id) + '"><div class="dr-fields">' + field("Link to the cut (https://, optional when files are attached)", '<input name="url" type="url" pattern="https://.*" placeholder="https://drive.example/your-cut">') + field("Note", '<input name="note" maxlength="2000">') + "</div>" +
+          (ready.length ? '<fieldset data-media-pick><legend>Files in this round</legend>' + ready.map(function (md) { return '<label><input type="checkbox" name="asset" value="' + esc(md.id) + '" checked> ' + esc(md.display_name) + "</label>"; }).join(" ") + "</fieldset>" : "") +
+          '<div class="dr-row"><button class="ccx-btn" type="submit">Submit V' + (x.submissions.length + 1) + "</button></div></form>";
+      }
     }
     h += "</section>";
 
@@ -298,12 +312,40 @@
 
   /* ---------------- mount and actions ---------------- */
 
+  function size(n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function attachedRounds(subs) {
+    var m = {}; (subs || []).forEach(function (s) { (s.asset_ids || []).forEach(function (id) { (m[id] = m[id] || []).push(s.round); }); }); return m;
+  }
+  // Each round lists its own files. Bytes load only through short-lived signed URLs (hydrateMedia).
+  function roundFiles(sub, media) {
+    var ids = sub.asset_ids || []; if (!ids.length) return "";
+    var by = {}; media.forEach(function (md) { by[md.id] = md; });
+    return '<div class="lv-files" data-round-files>' + ids.map(function (id) {
+      var md = by[id]; if (!md) return '<span class="ccx-muted">A file that is no longer available</span>';
+      var kind = /^video\//.test(md.mime_type) ? "video" : "image";
+      return '<figure class="lv-file" data-file="' + esc(md.id) + '" data-file-kind="' + kind + '" data-file-path="' + esc(md.object_path) + '" data-file-name="' + esc(md.display_name) + '">' +
+        (kind === "video" ? '<video controls preload="metadata" playsinline aria-label="' + esc(md.display_name) + '"></video>' : '<img alt="' + esc(md.display_name) + '" loading="lazy">') +
+        '<figcaption>' + esc(md.display_name) + ' <span class="ccx-muted">' + esc(size(md.byte_size)) + '</span> <a data-file-download rel="noopener" hidden>Download</a></figcaption></figure>';
+    }).join("") + "</div>";
+  }
+  function hydrateMedia(el, api) {
+    var figs = [].slice.call(el.querySelectorAll("[data-file-path]")); if (!figs.length || !api.mediaUrls) return;
+    api.mediaUrls(figs.map(function (f) { return { object_path: f.getAttribute("data-file-path") }; })).then(function (urls) {
+      figs.forEach(function (f) {
+        var u = urls[f.getAttribute("data-file-path")]; if (!u) { f.setAttribute("data-file-denied", ""); return; }
+        var m = f.querySelector("img,video"); if (m) m.src = u;
+        var a = f.querySelector("[data-file-download]"); a.href = u + (u.indexOf("?") < 0 ? "?" : "&") + "download=" + encodeURIComponent(f.getAttribute("data-file-name")); a.hidden = false;
+        f.setAttribute("data-file-ready", "");
+      });
+    }, function () { figs.forEach(function (f) { f.setAttribute("data-file-denied", ""); }); });
+  }
+
   function render(el, parts) {
     var api = L();
     el.removeAttribute("data-live-ready");
     el.innerHTML = '<p class="dr-skel" aria-busy="true">Loading the shared record…</p>';
-    if (!api) { el.innerHTML = unavailable("The connection module did not load."); return; }
-    api.available(true).then(function (ok) {
+    if (!api) { el.innerHTML = unavailable("The connection module did not load."); return Promise.resolve(); }
+    return api.available(true).then(function (ok) {
       if (!ok) { el.innerHTML = unavailable("Sign in to use connected deals, or the shared database is unreachable right now."); return; }
       return api.me(true).then(function (m) {
         if (parts[0] && parts[1]) {
@@ -313,6 +355,7 @@
             var org = r[1].filter(function (o) { return o.id === x.row.org_id; })[0];
             el.innerHTML = banner(m) + errBox() + dealView(m, x, x.row.my_org_role || (org && org.role));
             el.setAttribute("data-live-ready", "deal");
+            hydrateMedia(el, api);
           });
         }
         if (m.side === "business") {
@@ -351,10 +394,15 @@
       if (next && next.go) { location.hash = next.go; return; }
       render(el, parts);
     }, function (e) {
+      // Some failures change the record too (a rejected upload is listed as Rejected): reload, then explain.
+      if (e && e.reload) return render(el, parts).then(function () { show(e); });
+      show(e);
+    });
+    function show(e) {
       el.removeAttribute("aria-busy");
       var t = el.querySelector("[data-live-err]");
       if (t) { t.textContent = (e && e.message) || "That did not work."; t.scrollIntoView({ block: "center" }); }
-    });
+    }
   }
 
   function mount(el, parts) {
@@ -378,6 +426,7 @@
         if (k === "dispute") { var n = root.prompt("What is wrong with this payment?", ""); if (!n) return; return api.answerPayment(ds.report, false, n); }
         if (k === "card-yes") return api.approveCard(ds.entry, ds.hash, true);
         if (k === "card-no") return api.approveCard(ds.entry, null, false);
+        if (k === "media-delete") { if (!root.confirm("Delete this file? It has not been submitted, so the brand never saw it.")) return; return api.deleteMedia(ds.mediaId); }
       });
     });
     el.addEventListener("submit", function (ev) {
@@ -397,7 +446,18 @@
         if (k === "propose") return api.propose(parts[0], parts[1], readTerms(f));
         if (k === "counter") return api.counter(ds.agreement, ds.hash, readTerms(f));
         if (k === "contact") return api.saveContact({ email: g("email"), phone: g("phone"), handle: g("handle") });
-        if (k === "submit") return api.submit(ds.agreement, g("note"), g("url"));
+        if (k === "submit") {
+          var assets = [].slice.call(f.querySelectorAll('input[name="asset"]:checked')).map(function (c) { return c.value; });
+          if (!g("url") && !assets.length) throw new Error("Add a link or choose at least one uploaded file.");
+          return api.submit(ds.agreement, g("note"), g("url"), assets);
+        }
+        if (k === "media") {
+          var files = [].slice.call((f.elements.files && f.elements.files.files) || []);
+          if (!files.length) throw new Error("Choose a file to upload.");
+          var bad = files.map(api.mediaProblem).filter(Boolean); if (bad.length) throw new Error(bad.join(" "));
+          return files.reduce(function (p, file) { return p.then(function () { return api.uploadMedia(ds.agreement, file); }); }, Promise.resolve())
+            .catch(function (err) { err.reload = true; throw err; });
+        }
         if (k === "review") { var approve = !submitter || submitter.value === "approve"; if (!approve && !g("feedback")) throw new Error("Write what should change before requesting a revision."); return api.review(ds.submission, approve, g("feedback")); }
         if (k === "pay") return api.reportPayment(ds.obligation, Math.round(parseFloat(g("amount")) * 100), g("date"), g("method"), g("ref"));
         if (k === "card") return api.saveCard(ds.entry, g("headline"), g("summary"));

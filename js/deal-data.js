@@ -946,7 +946,8 @@
         rows(from("agreement_versions").select("*").eq("brief_id", briefId).eq("creator_id", creatorId).order("version", { ascending: true })),
         pair("delivery_submissions"),
         pair("messages"),
-        pair("work_history_entries")
+        pair("work_history_entries"),
+        rows(from("deal_media").select("*").eq("brief_id", briefId).eq("creator_id", creatorId).order("created_at", { ascending: true })).catch(function () { return []; })
       ]).then(function (r) {
         var versions = r[1], ids = versions.map(function (v) { return v.id; });
         var subIds = r[2].map(function (s) { return s.id; });
@@ -979,7 +980,8 @@
                 work: r[4][0] || null, card: s[7][0] || null,
                 obligations: s[3], consents: s[4], contacts: s[5] || [],
                 summary: Array.isArray(s[6]) ? s[6][0] : s[6],
-                invoices: s[8] || []
+                invoices: s[8] || [],
+                media: r[5] || []
               };
             });
           });
@@ -1007,7 +1009,49 @@
   function consent(agreementId, yes) { return rpc("set_contact_consent", { target_agreement: agreementId, consent: !!yes }); }
 
   /* Delivery: numbered rounds, never overwritten; review approves or asks for changes. */
-  function submit(agreementId, note, url) { return rpc("submit_delivery", { target_agreement: agreementId, submission_note: note || "", url: url || null, assets: null }); }
+  function submit(agreementId, note, url, assets) { return rpc("submit_delivery", { target_agreement: agreementId, submission_note: note || "", url: url || null, assets: assets && assets.length ? assets : null }); }
+
+  /* Private deal media (20261203066000_deal_media.sql + the deal-media Edge Function).
+     The browser checks type and size first for a quick answer; the server checks the
+     actual bytes. Files are private: reads are 10-minute signed URLs only. */
+  var MEDIA_TYPES = { "image/jpeg": 1, "image/png": 1, "image/webp": 1, "video/mp4": 1, "video/quicktime": 1 };
+  var MEDIA_LIMIT = 52428800;
+  function mediaProblem(file) {
+    if (!file) return "Choose a file.";
+    if (!MEDIA_TYPES[file.type]) return "“" + file.name + "” is not a JPEG, PNG or WebP image, or an MP4 or MOV video.";
+    if (file.size > MEDIA_LIMIT) return "“" + file.name + "” is larger than 50 MB.";
+    if (!file.size) return "“" + file.name + "” is empty.";
+    return "";
+  }
+  function fnError(error) {
+    var ctx = error && error.context;
+    if (ctx && typeof ctx.json === "function") return ctx.json().then(function (b) { fail({ message: b && b.error }); }, function () { fail(error); });
+    fail(error);
+  }
+  function mediaFn(action, id) {
+    return client().functions.invoke("deal-media", { body: { action: action, media: id } }).then(function (r) { return r.error ? fnError(r.error) : r.data; });
+  }
+  function uploadMedia(agreementId, file) {
+    var why = mediaProblem(file); if (why) return Promise.reject(new Error(why));
+    return rpc("reserve_deal_media", { target_agreement: agreementId, file_name: file.name, file_type: file.type, file_bytes: file.size }).then(function (r) {
+      var slot = Array.isArray(r) ? r[0] : r;
+      return client().storage.from("deal-media").upload(slot.object_path, file, { upsert: false, contentType: file.type, cacheControl: "0" }).then(function (u) {
+        if (u.error) fail(u.error);
+        return mediaFn("verify", slot.media_id);
+      }).then(function (res) {
+        if (res && res.state !== "verified") throw new Error("“" + file.name + "” was rejected: " + (res.reason || "the bytes did not match its type."));
+        return Object.assign({ media_id: slot.media_id }, res || {});
+      });
+    });
+  }
+  function deleteMedia(id) { return mediaFn("delete", id); }
+  function mediaUrls(items) {
+    if (!items.length) return Promise.resolve({});
+    return client().storage.from("deal-media").createSignedUrls(items.map(function (m) { return m.object_path; }), 600).then(function (r) {
+      if (r.error) fail(r.error);
+      var out = {}; (r.data || []).forEach(function (x) { if (x.signedUrl && !x.error) out[x.path] = x.signedUrl; }); return out;
+    });
+  }
   function review(submissionId, approve, feedback) { return rpc("review_delivery", { target_submission: submissionId, approve: !!approve, review_feedback: feedback || "" }); }
 
   /* Money: the brand reports an outside payment; the creator confirms or disputes it. */
@@ -1050,6 +1094,7 @@
     sendMessage: sendMessage, saveCard: saveCard, approveCard: approveCard, rehire: rehire,
     inviteByEmail: inviteByEmail, myOrgInvitations: myOrgInvitations, answerOrgInvitation: answerOrgInvitation,
     revokeOrgInvitation: revokeOrgInvitation, setMemberRole: setMemberRole, removeMember: removeMember,
-    issueInvoice: issueInvoice, invoice: invoice
+    issueInvoice: issueInvoice, invoice: invoice,
+    uploadMedia: uploadMedia, deleteMedia: deleteMedia, mediaUrls: mediaUrls, mediaProblem: mediaProblem
   };
 })(window);
