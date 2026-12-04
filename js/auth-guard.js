@@ -133,6 +133,20 @@
 
     document.dispatchEvent(new CustomEvent('ch-auth-ready', { detail: { user: user, role: A.role } }));
 
+    // HC-15.03: a suspended account is refused by the server on every request; say why.
+    if (!A.demo && A.client && A.client.rpc) {
+      A.client.rpc('my_account_status').then(function (res) {
+        var s = res && !res.error && res.data && res.data[0];
+        if (!s || !s.suspended || document.getElementById('ch-suspended')) return;
+        var bar = document.createElement('div');
+        bar.id = 'ch-suspended';
+        bar.setAttribute('role', 'alert');
+        bar.style.cssText = 'position:sticky;top:0;z-index:1000;background:#FFF4E5;color:#5A3200;border-bottom:2px solid #B45309;padding:12px 16px;font:500 15px/1.4 Inter,system-ui,sans-serif';
+        bar.textContent = 'This account is suspended, so Creator Hub cannot load or change anything for it. Reason: ' + (s.reason || 'not given') + '. If you think this is a mistake, contact Creator Hub support.';
+        document.body.insertBefore(bar, document.body.firstChild);
+      }, function () {});
+    }
+
   });
 
 })();
