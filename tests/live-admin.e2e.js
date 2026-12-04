@@ -93,7 +93,7 @@ const shot = async (p, name) => { if (OUT) await p.screenshot({ path: path.join(
     // ---- admin console ----
     await openAdmin(admin);
     ok((await admin.p.getAttribute('[data-live-ready]', 'data-live-ready')) === 'admin', 'admin: console ready with role admin');
-    const stats = await admin.p.locator('.admin-live-stat').count();
+    const stats = await admin.p.locator('#live-stats .admin-live-stat').count();
     ok(stats === 8, 'admin: overview shows 8 live counts', stats);
     await admin.p.fill('#live-accounts-q', 'Test Creator');
     await admin.p.click('#live-accounts-form button[type=submit]');

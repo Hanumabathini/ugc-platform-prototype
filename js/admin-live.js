@@ -50,7 +50,7 @@
     var nav = main.querySelector('.admin-sections');
     if (nav) nav.hidden = true;
     var lede = main.querySelector('.admin-lede');
-    if (lede) lede.textContent = 'This console runs the platform for real accounts on the shared database: accounts, organizations, suspensions, the moderation queue for feed reports, restricted support access, and the audit log. Access is decided by the server for every action, and every admin action is recorded. Creator Hub never holds or moves money; businesses pay creators directly.';
+    if (lede) lede.textContent = 'This console runs the platform for real accounts on the shared database: accounts, organizations, suspensions, the moderation queue for feed reports, restricted support access, monitoring, and the audit log. Access is decided by the server for every action, and every admin action is recorded. Creator Hub never holds or moves money; businesses pay creators directly.';
     var wrap = document.createElement('div');
     wrap.id = 'admin-live';
     wrap.setAttribute('aria-live', 'polite');
@@ -367,6 +367,7 @@
       bind(wrap);
       var jobs = [loadOverview(), loadQueue(), loadSupport()];
       if (state.role === 'admin') jobs.push(loadAccounts(), loadOrgs(), loadAudit(false));
+      if (state.role === 'admin' && window.CH_MONITOR) jobs.push(window.CH_MONITOR.mount(wrap, client())); // HC-15.10
       return Promise.all(jobs).then(function () { wrap.setAttribute('data-live-ready', state.role); });
     }).catch(function (e) {
       denied(wrap, 'Could not confirm your platform role: ' + (e.message || 'request failed') + '. Nothing is shown until the server confirms it.');
