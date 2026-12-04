@@ -18,7 +18,7 @@
 
   var CUR = ["USD", "INR", "GBP", "CAD", "AUD", "EUR"];
   var USAGE = [["organic", "Organic only"], ["paid", "Paid ads only"], ["organic_and_paid", "Organic and paid ads"]];
-  var STATUS = { pending: "Waiting for both", partially_accepted: "One side accepted", executed: "Signed by both", superseded: "Replaced by a later version", declined: "Declined" };
+  var STATUS = { pending: "Waiting for both", partially_accepted: "One side accepted", executed: "Signed by both", superseded: "Replaced by a later version", declined: "Declined", withdrawn: "Withdrawn", expired: "Expired" };
 
   function money(minor, cur) {
     if (minor == null) return "";
@@ -185,6 +185,7 @@
       field("Production deadline", '<input name="deadline" type="date" required value="' + esc(s.production_deadline || b.deadline || isoIn(21)) + '">') +
       field("Revisions included", '<input name="revisions" type="number" min="0" max="20" required value="' + esc(s.revision_allowance != null ? s.revision_allowance : b.revision_allowance != null ? b.revision_allowance : 1) + '">') +
       field("Review window (days, optional)", '<input name="reviewDays" type="number" min="1" max="30" placeholder="None" value="' + esc(s.review_days || "") + '">') +
+      field("Offer open for (days)", '<input name="offerDays" type="number" min="1" max="60" required value="14" data-offer-days>') +
       field("Usage", '<select name="usage">' + opts(USAGE, s.usage || b.usage || "organic") + "</select>") +
       field("Paid usage days", '<input name="paidDays" type="number" min="1" max="3650" value="' + esc(s.paid_usage_days || b.paid_usage_days || "") + '">') +
       field("Whitelisting", '<select name="whitelisting">' + opts([["not_permitted", "Not permitted"], ["permitted", "Permitted"]], s.whitelisting || "not_permitted") + "</select>") +
@@ -205,10 +206,11 @@
       whitelisting: g("whitelisting"), ai_and_likeness: g("ai"), exclusivity: g("exclusivity"), cancellation_terms: g("cancellation"), dispute_procedure: g("disputes") };
     if (usage !== "organic") { var p = parseInt(g("paidDays"), 10); if (!(p > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = p; }
     if (g("reviewDays")) { var rd = parseInt(g("reviewDays"), 10); if (!(rd >= 1 && rd <= 30)) throw new Error("Review window: 1 to 30 days, or leave it empty."); t.review_days = rd; }
+    if (g("offerDays")) { var od = parseInt(g("offerDays"), 10); if (!(od >= 1 && od <= 60)) throw new Error("An offer can stay open for 1 to 60 days."); t.offer_valid_days = od; }
     return t;
   }
 
-  function versionBlock(v, x, side, canSign) {
+  function versionBlock(v, x, side, canSign, canManage, isLatest) {
     var acc = function (p) { return v.acceptances.filter(function (a) { return a.party === p; })[0]; };
     var b = acc("business"), c = acc("creator"), st = v.status;
     var mine = side === "business" ? b : c;
@@ -218,8 +220,19 @@
       else if (canSign) actions = '<div class="dr-row"><button type="button" class="ccx-btn" data-live="accept" data-agreement="' + esc(v.id) + '" data-hash="' + esc(v.terms_hash) + '">Accept version ' + esc(v.version) + "</button></div>";
       else actions = '<p class="ccx-muted">Only an owner or admin of the brand can accept for the brand.</p>';
     }
-    return '<article class="dr-card" data-version="' + esc(v.version) + '" data-status="' + esc(st) + '"><header class="dr-sec"><h3>Version ' + esc(v.version) + " " + pill(STATUS[st] || st, st === "executed" ? "completed" : st === "declined" ? "warn" : "") + '</h3><p class="ccx-muted">Proposed ' + esc(stamp(v.created_at)) + " by " + esc(v.proposed_by === x.row.creator_id ? "the creator" : "the brand") + ' · terms fingerprint <code data-hash>' + esc(short(v.terms_hash)) + "</code></p></header>" +
-      termsTable(v) +
+    // HC-07.09: the side that made an open offer can withdraw it; an expired one can still be countered.
+    var maker = v.proposed_by === x.row.creator_id ? "creator" : "business";
+    var closedDeal = !!(x.dates && x.dates.closed);
+    if ((st === "pending" || st === "partially_accepted") && !closedDeal && maker === side && (side === "creator" || canManage))
+      actions += '<div class="dr-row"><button type="button" class="ccx-btn small ghost" data-live="offer-withdraw" data-agreement="' + esc(v.id) + '">Withdraw this offer</button></div>';
+    if (st === "expired" && isLatest && !closedDeal && side === "creator")
+      actions += '<div class="dr-row"><button type="button" class="ccx-btn ghost" data-live="show-counter">Counter with new terms</button></div>';
+    var win = "";
+    if (v.withdrawal) win = '<p class="ccx-muted" data-offer-withdrawn>Withdrawn by the ' + (v.withdrawal.party === "creator" ? "creator" : "brand") + " " + esc(stamp(v.withdrawal.created_at)) + (v.withdrawal.reason ? ": " + esc(v.withdrawal.reason) : "") + ". It can no longer be accepted.</p>";
+    else if (v.window && (st === "pending" || st === "partially_accepted")) win = '<p data-offer-until="' + esc(v.window.expires_on) + '">Offer open until the end of ' + esc(day(v.window.expires_on)) + " (" + esc(v.window.valid_days) + " days). After that it cannot be accepted; either side can send new terms.</p>";
+    else if (v.window && st === "expired") win = '<p class="ccx-muted" data-offer-expired="' + esc(v.window.expires_on) + '">This offer expired at the end of ' + esc(day(v.window.expires_on)) + ". It can no longer be accepted." + (side === "creator" ? " You can counter with new terms." : " You can send revised terms.") + "</p>";
+    return '<article class="dr-card" data-version="' + esc(v.version) + '" data-status="' + esc(st) + '"><header class="dr-sec"><h3>Version ' + esc(v.version) + " " + pill(STATUS[st] || st, st === "executed" ? "completed" : st === "declined" || st === "expired" || st === "withdrawn" ? "warn" : "") + '</h3><p class="ccx-muted">Proposed ' + esc(stamp(v.created_at)) + " by " + esc(v.proposed_by === x.row.creator_id ? "the creator" : "the brand") + ' · terms fingerprint <code data-hash>' + esc(short(v.terms_hash)) + "</code></p></header>" +
+      termsTable(v) + win +
       '<p data-acceptances>Brand: ' + (b ? "accepted " + esc(stamp(b.accepted_at)) : "not yet") + " · Creator: " + (c ? "accepted " + esc(stamp(c.accepted_at)) : "not yet") + "</p>" +
       (v.declines.length ? '<p class="ccx-muted">Declined: ' + esc(v.declines[0].reason || "") + "</p>" : "") + actions + "</article>";
   }
@@ -354,10 +367,10 @@
     if (!x.versions.length) {
       h += row.invitation_status === "accepted" ? (side === "business" && canManage ? termsForm("propose", null, b) : '<p class="ccx-muted">Waiting for the brand to send terms.</p>') : '<p class="ccx-muted">Terms can be sent once the creator accepts an invitation.</p>';
     } else {
-      h += x.versions.slice().reverse().map(function (v) { return versionBlock(v, x, side, canSign); }).join("");
-      var open = latest && (latest.status === "pending" || latest.status === "partially_accepted");
+      h += x.versions.slice().reverse().map(function (v) { return versionBlock(v, x, side, canSign, canManage, v === latest); }).join("");
+      var open = latest && (latest.status === "pending" || latest.status === "partially_accepted" || latest.status === "expired");
       if (side === "creator" && open && !closed) h += '<div data-live-counter hidden><h3>Counteroffer</h3>' + termsForm("counter", latest, b) + "</div>";
-      if (side === "business" && canManage && !closed && latest && (latest.status === "declined" || latest.status === "executed") && !(x.summary && Number(x.summary.reported_unconfirmed_minor || 0) + Number(x.summary.confirmed_minor || 0) > 0))
+      if (side === "business" && canManage && !closed && latest && (latest.status === "declined" || latest.status === "executed" || latest.status === "withdrawn" || latest.status === "expired") && !(x.summary && Number(x.summary.reported_unconfirmed_minor || 0) + Number(x.summary.confirmed_minor || 0) > 0))
         h += '<details><summary>' + esc(latest.status === "executed" ? "Propose an amendment (both must accept it; signed terms stay in force until then)" : "Send revised terms") + "</summary>" + termsForm("propose", latest, b) + "</details>";
     }
     h += "</section>";
@@ -458,6 +471,7 @@
       ev.push([v.created_at, "Version " + v.version + " proposed by the " + (v.proposed_by === row.creator_id ? "creator" : "brand")]);
       v.acceptances.forEach(function (a) { ev.push([a.accepted_at, (a.party === "business" ? "Brand" : "Creator") + " accepted version " + v.version]); });
       v.declines.forEach(function (d) { ev.push([d.declined_at || d.created_at, "Creator declined version " + v.version]); });
+      if (v.withdrawal) ev.push([v.withdrawal.created_at, (v.withdrawal.party === "creator" ? "Creator" : "Brand") + " withdrew version " + v.version]);
     });
     x.submissions.forEach(function (sub) { ev.push([sub.created_at, "V" + sub.round + " submitted"]); if (sub.review) ev.push([sub.review.created_at, "V" + sub.round + (sub.review.auto_approved ? " approved automatically (review window closed)" : sub.review.decision === "approved" ? " approved" : " changes requested")]); });
     x.obligations.forEach(function (o) { o.reports.forEach(function (r) { ev.push([r.reported_at, "Brand reported a payment"]); if (r.receipt) ev.push([r.receipt.responded_at, r.receipt.status === "confirmed" ? "Creator confirmed receipt" : "Creator disputed a payment"]); }); });
@@ -655,6 +669,7 @@
         if (k === "invite-no") return api.answerInvite(ds.invitation, parseInt(ds.version, 10), false);
         if (k === "accept") return api.accept(ds.agreement, ds.hash);
         if (k === "decline") { var r = root.prompt("Reason for declining (shared with the brand):", ""); if (!r) return; return api.decline(ds.agreement, ds.hash, r); }
+        if (k === "offer-withdraw") { var wr = root.prompt("Withdraw this offer? It can no longer be accepted. Reason (optional, shared with the other side):", ""); if (wr === null) return; return api.withdrawOffer(ds.agreement, wr); }
         if (k === "consent") return api.consent(ds.agreement, ds.yes === "1");
         if (k === "received") return api.answerPayment(ds.report, true, "");
         if (k === "dispute") { var n = root.prompt("What is wrong with this payment?", ""); if (!n) return; return api.answerPayment(ds.report, false, n); }

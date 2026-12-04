@@ -144,6 +144,8 @@
     if (closure && ex) k = closure.kind;
     d.stage = STAGES.filter(function (s) { return s.key === k; })[0];
     if (!ex && latest && r.latest_status === "declined") d.stage = { key: "offered", label: "Terms declined" };
+    if (!ex && latest && r.latest_status === "withdrawn") d.stage = { key: "offered", label: "Offer withdrawn" };
+    if (!ex && latest && r.latest_status === "expired") d.stage = { key: "offered", label: "Offer expired" };
 
     // Whose move it is, from the record.
     var turn = "";
