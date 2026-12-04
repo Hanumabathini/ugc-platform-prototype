@@ -383,3 +383,29 @@
 .lv-file img, .lv-file video { display: block; width: 100%; height: 140px; object-fit: contain; background: #f3f0e8; }
 .lv-file figcaption { padding: 6px 8px; font-size: .85rem; word-break: break-word; }
 .lv-file[data-file-denied] img, .lv-file[data-file-denied] video { opacity: .4; }
+
+/* Studio on the shared database (HC-09, js/studio-live.js) */
+.st-live h3 { font-size: 17px; margin: 20px 0 6px; }
+.st-live h4 { font-family: var(--font-body); font-size: 15px; font-weight: 700; margin: 12px 0 4px; color: var(--x-head); }
+.st-live .st-actions { flex-wrap: wrap; align-items: flex-end; margin-top: 16px; }
+.st-live .st-actions label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-weight: 600; font-size: 14px; }
+.st-live .st-actions input { width: auto; min-width: 180px; }
+.st-library { border-top: 1px solid var(--x-line); margin-top: 20px; padding-top: 4px; }
+.st-library .dr-row { flex-wrap: wrap; align-items: flex-end; }
+.st-library label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; min-width: 0; max-width: 100%; }
+.st-library select, .st-library input { max-width: 100%; }
+.st-lib-list, .st-link-list { list-style: none; padding: 0; margin: 8px 0; }
+.st-lib-list li, .st-link-list li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 6px 0; border-top: 1px solid var(--x-line); font-size: 14px; overflow-wrap: anywhere; }
+.st-version { border-top: 1px solid var(--x-line); padding: 16px 0; }
+.st-version details { margin: 8px 0; }
+.st-version summary { cursor: pointer; font-weight: 600; color: var(--link); }
+.st-feedback { background: var(--tint-1); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.st-comment-form, .st-links form { flex-wrap: wrap; align-items: flex-end; }
+.st-comment-form label, .st-links form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+.st-grow { flex: 1 1 220px; }
+.st-grow input { width: 100%; box-sizing: border-box; }
+.st-decide label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+.st-decide textarea { width: 100%; box-sizing: border-box; }
+[data-st-newlink] label { display: block; font-weight: 600; font-size: 14px; }
+[data-st-newlink] input { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 13px; }
+.st-ok:empty, .st-live .dr-err:empty { display: none; }

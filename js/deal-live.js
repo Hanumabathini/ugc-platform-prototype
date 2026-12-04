@@ -290,6 +290,9 @@
     }
     h += "</section>";
 
+    // Creator Studio (HC-09): drawn by js/studio-live.js after the page renders
+    h += '<section class="dr-card st-live" data-studio-live aria-labelledby="stLive"><p class="dr-skel">Loading the Studio…</p></section>';
+
     // Messages
     h += '<section class="dr-card" aria-labelledby="lvChat"><header class="dr-sec"><h2 id="lvChat">Messages</h2><p>Only the two sides of this deal can read these.</p></header>' +
       (x.messages.length ? '<ul class="dr-chat">' + x.messages.map(function (msg) { return '<li class="dr-msg"><b>' + esc(msg.sender_id === m.id ? "You" : msg.sender_id === row.creator_id ? row.creator_name : row.org_name) + '</b> <span class="ccx-muted">' + esc(stamp(msg.created_at)) + "</span><br>" + esc(msg.body) + "</li>"; }).join("") + "</ul>" : '<p class="ccx-muted">No messages yet.</p>') +
@@ -356,6 +359,12 @@
             el.innerHTML = banner(m) + errBox() + dealView(m, x, x.row.my_org_role || (org && org.role));
             el.setAttribute("data-live-ready", "deal");
             hydrateMedia(el, api);
+            var stEl = el.querySelector("[data-studio-live]");
+            if (stEl && root.StudioLive) {
+              var terms = x.versions.filter(function (v) { return v.id === x.row.executed_agreement_id; })[0] || x.versions[x.versions.length - 1] || {};
+              root.StudioLive.mount(stEl, { brief: x.row.brief_id, creator: x.row.creator_id, deliverables: terms.deliverables || "",
+                counterparty: x.row.my_side === "business" ? x.row.creator_name : x.row.org_name });
+            } else if (stEl) stEl.innerHTML = '<p class="dr-err" data-st-unavailable>The Studio did not load. Reload the page to try again.</p>';
           });
         }
         if (m.side === "business") {

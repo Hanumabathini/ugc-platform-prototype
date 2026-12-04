@@ -14,7 +14,7 @@ const OUT = process.argv[2] || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true 
 let pass = 0, fail = 0; const errs = [];
 function ok(c, n, i) { if (c) { pass++; console.log('ok  ', n); } else { fail++; console.log('FAIL', n, i === undefined ? '' : ':: ' + i); } }
 const ROUTES = ['#/feed', '#/creators', '#/messaging', '#/notifications', '#/network', '#/campaigns', '#/in/jules', '#/company/fern-and-field', '#/profile', '#/settings', '#/plans', '#/deal-room', '#/deal-room/deals', '#/deal-room/payments'];
-const PAGES = ['/about.html', '/help.html', '/privacy.html', '/auth.html', '/dashboard.html', '/admin.html', '/status.html'];
+const PAGES = ['/about.html', '/help.html', '/privacy.html', '/auth.html', '/dashboard.html', '/admin.html', '/status.html', '/concept.html'];
 
 function scan() {
   const SKIP = 'button,.ccx-btn,.pf-btn,.btn,a.btn,[class*="badge"],[class*="count"],[class*="pill"],[class*="chip"],[class*="avatar"],[class*="-ava"],img,svg,canvas,video,.drc-tip,.dr-toast,.msg.me,.skip-link,[class*="logo"],[class*="tip"],[class*="toast"],.fd-applied,[role="tooltip"]';

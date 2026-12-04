@@ -655,3 +655,9 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
   .nl-item .nl-actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
 }
 [data-nl-usage] { margin-top: 24px; padding: 0; border-top: 0; }
+
+/* Shared concept page (concept.html, HC-09.08) */
+.st-shared h3 { font-size: 16px; margin: 16px 0 4px; }
+.st-shared ol { padding-left: 20px; }
+[data-concept-comments] form label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
+[data-concept-comments] form input, [data-concept-comments] form select, [data-concept-comments] form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); color: var(--ink); }
