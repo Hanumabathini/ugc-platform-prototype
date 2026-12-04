@@ -131,7 +131,7 @@
     var shown = list.filter(function (n) { return state.filter === 'all' || !n.read_at; });
     if (!shown.length) {
       return '<div class="empty" data-nl-empty><b>' + (list.length ? 'No unread notifications.' : 'No notifications yet.') + '</b>' +
-        'Applications, invitations, messages, signatures, deliveries, payments, usage-rights reminders and moderation decisions appear here.</div>';
+        'Applications, invitations, messages, signatures, deliveries, payments, delivery-deadline and payment-due reminders, usage-rights reminders and moderation decisions appear here.</div>';
     }
     var more = !state.all && shown.length > FIRST ? shown.length - FIRST : 0;
     if (more) shown = shown.slice(0, FIRST);
