@@ -68,9 +68,11 @@
     return out;
   }
 
-  /* Invoice numbers are always INV-####. Any DEM marker (sample/demo) is
+  /* Demo invoice numbers are INV-####. Any DEM marker (sample/demo) is
      stripped here, so it can never reach the document. */
   function normalizeNumber(n) {
+    /* Numbers issued by the shared record (INV-<year>-<sequence>) are kept exactly. */
+    if (/^INV-\d{4}-\d{4,}$/.test(String(n == null ? "" : n))) return String(n);
     var digits = String(n == null ? "" : n).replace(/DEM/gi, "").match(/\d+/);
     if (!digits) return "INV-0000";
     return "INV-" + ("0000" + digits[0]).slice(-4);
