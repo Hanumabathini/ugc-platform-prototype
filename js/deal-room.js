@@ -79,7 +79,7 @@
   function pipelineBoard(role, list) {
     var cols = D.STAGES.map(function (s) { return { s: s, deals: list.filter(function (d) { return D.stage(d).key === s.key; }) }; });
     return '<section class="dr-card" aria-labelledby="drPipeH"><header class="dr-sec"><h2 id="drPipeH">Shared pipeline</h2><p>Both sides see the same stage. Cards waiting on you are marked.</p></header>' +
-      '<div class="dr-board" role="list">' + cols.map(function (c) {
+      '<div class="dr-board" role="list" tabindex="0" aria-label="Deals by stage (scrolls sideways)">' + cols.map(function (c) {
         return '<section class="dr-col" role="listitem" aria-label="' + esc(c.s.label) + ", " + plural(c.deals.length, "deal") + '"><h3>' + esc(c.s.label) + " <span>" + c.deals.length + "</span></h3>" +
           (c.deals.length ? '<ul>' + c.deals.map(function (d) {
             var w = D.waitingOn(d, role), days = D.daysInStage(d);

@@ -137,7 +137,7 @@
       var href = hrefOf(n), dealKey = n.brief_id && n.creator_id ? n.brief_id + '/' + n.creator_id : '';
       return '<li class="nl-item' + (n.read_at ? '' : ' nl-unread') + '" data-nl-id="' + esc(n.id) + '" data-nl-kind="' + esc(n.kind) + '"' + (n.read_at ? '' : ' data-nl-unread') + '>' +
         '<span class="nl-main"><span class="nl-cat">' + esc(CAT_LABEL[n.category] || n.category) + '</span> ' +
-        (n.read_at ? '' : '<span class="nl-dot" aria-label="Unread"></span>') +
+        (n.read_at ? '' : '<span class="nl-dot" role="img" aria-label="Unread"></span>') +
         '<b>' + esc(n.title) + (n.repeat_count > 1 ? ' <span class="small muted">(' + n.repeat_count + ')</span>' : '') + '</b>' +
         (n.body ? '<br><span>' + esc(n.body) + '</span>' : '') +
         '<br><span class="small muted">' + esc(when(n.created_at)) + '</span></span>' +
