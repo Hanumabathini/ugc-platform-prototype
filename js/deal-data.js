@@ -959,7 +959,8 @@
           ids.length ? rows(from("contact_consents").select("*").in("agreement_id", ids)) : none,
           row.executed_agreement_id ? rpc("deal_contacts", { target_agreement: row.executed_agreement_id }) : none,
           row.executed_agreement_id ? rpc("payment_summary", { target_agreement: row.executed_agreement_id }) : Promise.resolve(null),
-          r[4][0] ? rows(from("work_cards").select("*").eq("entry_id", r[4][0].id)) : none
+          r[4][0] ? rows(from("work_cards").select("*").eq("entry_id", r[4][0].id)) : none,
+          ids.length ? rows(from("invoices").select("*").in("agreement_id", ids).order("issued_at", { ascending: true })).catch(function () { return []; }) : none
         ]).then(function (s) {
           var obIds = s[3].map(function (o) { return o.id; });
           return (obIds.length ? rows(from("payment_reports").select("*").in("obligation_id", obIds)) : none).then(function (reports) {
@@ -977,7 +978,8 @@
                 messages: r[3].sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; }),
                 work: r[4][0] || null, card: s[7][0] || null,
                 obligations: s[3], consents: s[4], contacts: s[5] || [],
-                summary: Array.isArray(s[6]) ? s[6][0] : s[6]
+                summary: Array.isArray(s[6]) ? s[6][0] : s[6],
+                invoices: s[8] || []
               };
             });
           });
@@ -1022,6 +1024,20 @@
   /* Team roster of one brand (members only; see org_team() in the ugc-platform schema). */
   function team(orgId) { return rpc("org_team", { target_org: orgId }); }
 
+  /* Team management (20261203065000_team_management.sql). Invites by email never
+     reveal whether an account exists; role changes and removals run under RLS. */
+  function inviteByEmail(orgId, email, role) { return rpc("invite_org_member_by_email", { target_org: orgId, invitee_email: email, offered_role: role }); }
+  function myOrgInvitations() { return rpc("my_org_invitations"); }
+  function answerOrgInvitation(id, yes) { return rpc("respond_to_org_email_invitation", { target_invitation: id, accept: !!yes }); }
+  function revokeOrgInvitation(id, kind) { return kind === "email" ? rpc("revoke_org_email_invitation", { target_invitation: id }) : rpc("revoke_org_invitation", { target_invitation: id }); }
+  function setMemberRole(orgId, userId, role) { return rpc("set_org_member_role", { target_org: orgId, target_user: userId, new_role: role }); }
+  function removeMember(orgId, userId) { return rpc("remove_org_member", { target_org: orgId, target_user: userId }); }
+
+  /* Invoices (20261203064000_invoices.sql): the creator issues one per payment
+     obligation; the number is assigned by the server and never reused. */
+  function issueInvoice(obligationId, instructions) { return rpc("issue_invoice", { target_obligation: obligationId, instructions: instructions || "" }); }
+  function invoice(id) { return rows(from("invoices").select("*").eq("id", id)).then(function (r) { return r[0] || null; }); }
+
   function reset() { cache.ok = null; cache.me = null; }
 
   D.live = {
@@ -1031,6 +1047,9 @@
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
     submit: submit, review: review, reportPayment: reportPayment, answerPayment: answerPayment,
-    sendMessage: sendMessage, saveCard: saveCard, approveCard: approveCard, rehire: rehire
+    sendMessage: sendMessage, saveCard: saveCard, approveCard: approveCard, rehire: rehire,
+    inviteByEmail: inviteByEmail, myOrgInvitations: myOrgInvitations, answerOrgInvitation: answerOrgInvitation,
+    revokeOrgInvitation: revokeOrgInvitation, setMemberRole: setMemberRole, removeMember: removeMember,
+    issueInvoice: issueInvoice, invoice: invoice
   };
 })(window);

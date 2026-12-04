@@ -32,10 +32,14 @@
     creator: [["", "Overview"], ["live", "Connected deals"], ["briefs", "Applications"], ["deals", "Deals"], ["calendar", "Calendar"], ["payments", "Payments"], ["usage-rights", "Usage rights"], ["analytics", "Analytics"], ["library", "Library"], ["settings", "Settings"]]
   };
 
-  function subnav(role, page) {
-    var n = D.notifications().filter(function (x) { return !x.read; }).length;
-    return '<nav class="dr-nav" aria-label="Deal Room"><ul>' + NAV[role].map(function (x) {
-      var on = x[0] === page || (x[0] === "deals" && page === "deal");
+  /* Chat, History and invoice documents read the shared record only, so their tabs
+     appear on real (signed-in, connected) desks and never in the local walkthrough. */
+  var REAL_TABS = [["chat", "Chat"], ["history", "History"]];
+  function subnav(role, page, real) {
+    var n = D.notifications().filter(function (x) { return !x.read; }).length, items = NAV[role];
+    if (real) { var at = items.map(function (x) { return x[0]; }).indexOf("deals") + 1; items = items.slice(0, at).concat(REAL_TABS, items.slice(at)); }
+    return '<nav class="dr-nav" aria-label="Deal Room"><ul>' + items.map(function (x) {
+      var on = x[0] === page || (x[0] === "deals" && page === "deal") || (x[0] === "payments" && page === "invoices");
       return '<li><a href="#/deal-room' + (x[0] ? "/" + x[0] : "") + '"' + (on ? ' aria-current="page"' : "") + ">" + esc(x[1]) + "</a></li>";
     }).join("") + '<li class="dr-nav-bell"><a href="#/deal-room/notifications"' + (page === "notifications" ? ' aria-current="page"' : "") + ">Notifications" + (n ? ' <span class="dr-count" aria-label="' + n + ' unread">' + n + "</span>" : "") + "</a></li></ul></nav>";
   }
@@ -544,7 +548,7 @@
     if (param === "share") { out.html = sharePage(parts[0] || ""); return out; }
     /* Connected deals: the real shared record (Supabase), see js/deal-live.js. */
     if (param === "live") {
-      out.html = '<div class="ccx dr ' + esc(role) + '" data-page="live">' + subnav(role, "live") + '<div id="drLive" data-live-root aria-live="polite"></div></div>';
+      out.html = '<div class="ccx dr ' + esc(role) + '" data-page="live">' + subnav(role, "live", !!(root.DealReal && root.DealReal.mode() === "real")) + '<div id="drLive" data-live-root aria-live="polite"></div></div>';
       out.bind = function (v) { if (root.DealLive) root.DealLive.mount((v || document).querySelector("#drLive"), parts); };
       return out;
     }
@@ -573,9 +577,9 @@
     try { signedIn = !!(S.accountId && S.accountId()); } catch (e) {}
     if (root.DealReal && root.DealReal.wants(param || "", signedIn) && !(param === "team" && role !== "business")) {
       var realPage = param || "";
-      out.html = '<div class="ccx dr ' + esc(role) + '" data-page="' + esc(param || "overview") + '" data-source="shared">' + subnav(role, param || "") +
+      out.html = '<div class="ccx dr ' + esc(role) + '" data-page="' + esc(param || "overview") + '" data-source="shared">' + subnav(role, param || "", true) +
         '<p class="inline-status" id="ccxStatus" role="status"></p><div id="drReal" aria-live="polite"><p class="dr-skel" aria-busy="true">Loading the shared record…</p></div></div>';
-      out.bind = function (v) { root.DealReal.mount((v || document).querySelector("#drReal"), realPage, query); };
+      out.bind = function (v) { root.DealReal.mount((v || document).querySelector("#drReal"), realPage, query, parts[0] ? decodeURIComponent(parts[0]) : ""); };
       return out;
     }
     var body;
