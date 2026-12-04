@@ -79,9 +79,12 @@ const PAGES = ['', 'deals', 'chat', 'history', 'calendar', 'payments', 'usage-ri
     await shot(B.p, 'brand-' + n + '-1440');
   }
   const dl = await visit(B.p, 'deals');
-  const titles = truth ? [...new Set(truth.map(t => t.title))] : [];
-  ok(titles.every(t => dl.text.includes(t)), 'brand deals: every real deal title is listed');
-  ok(truth && truth.every(t => dl.links.map(key).includes(t.href)), 'brand deals: every real deal links to its workroom', dl.links.length);
+  // The desk reads the latest 40 deals in detail (deal-real.js) and says so; the connected-deals page lists all.
+  const shown = truth ? truth.slice(0, 40) : [];
+  const titles = [...new Set(shown.map(t => t.title))];
+  ok(titles.every(t => dl.text.includes(t)), 'brand deals: every real deal title (latest 40) is listed');
+  ok(truth && shown.every(t => dl.links.map(key).includes(t.href)), 'brand deals: every listed real deal links to its workroom', dl.links.length);
+  if (truth && truth.length > 40) ok((dl.source || '').includes('showing the latest 40 of ' + truth.length), 'brand deals: source line says it shows the latest 40 of ' + truth.length, dl.source);
   const tm = await visit(B.p, 'team');
   ok(tm.real && tm.ready, 'brand team: renders from org_team()');
   ok(/Owner|Admin|Member|Viewer/.test(tm.text) && /Signs terms|read only|Prepares terms/i.test(tm.text), 'brand team: names, roles and permissions shown');
