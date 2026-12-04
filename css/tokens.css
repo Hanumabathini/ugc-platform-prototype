@@ -11,7 +11,7 @@
   --aqua-splash: #85CED1;
   --cloud-white: #F5F8F7;
   --graphite: #20282C;
-  --muted-teal: #397D80;
+  --muted-teal: #347679; /* HC-17.11: was #397D80 (4.44:1 on cloud white); now 4.9:1 on cloud white, 4.56:1 on the teal tint */
   --aqua-600: #518C90;
   --aqua-800: #35676C;
 
@@ -85,3 +85,10 @@
    pages, no more dark background". The site no longer switches to a dark theme
    when the device is in dark mode; every page stays on Cloud White. */
 :root { color-scheme: light only; }
+
+/* HC-17.12: honour reduced motion everywhere (transitions and animations end immediately). */
+@media (prefers-reduced-motion: reduce) {
+  /* none (not a tiny duration): a 0.01ms 'all' transition would also delay inherited visibility changes. */
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
