@@ -305,6 +305,9 @@
     }
     h += "</section>";
 
+    // Portfolio permission (HC-04.06): drawn by js/consent-live.js after the page renders
+    if (executed) h += '<section class="dr-card" data-consent-live hidden></section>';
+
     // Creator Studio (HC-09): drawn by js/studio-live.js after the page renders
     h += '<section class="dr-card st-live" data-studio-live aria-labelledby="stLive"><p class="dr-skel">Loading the Studio…</p></section>';
 
@@ -384,6 +387,9 @@
               root.StudioLive.mount(stEl, { brief: x.row.brief_id, creator: x.row.creator_id, deliverables: terms.deliverables || "",
                 counterparty: x.row.my_side === "business" ? x.row.creator_name : x.row.org_name });
             } else if (stEl) stEl.innerHTML = '<p class="dr-err" data-st-unavailable>The Studio did not load. Reload the page to try again.</p>';
+            var pcEl = el.querySelector("[data-consent-live]");
+            if (pcEl && root.ConsentLive) root.ConsentLive.mount(pcEl, { brief: x.row.brief_id, creator: x.row.creator_id,
+              counterparty: x.row.my_side === "business" ? x.row.creator_name : x.row.org_name });
           });
         }
         if (m.side === "business") {
