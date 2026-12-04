@@ -441,8 +441,15 @@
     else {
       h += '<p data-work="entry"><b>' + esc(x.work.title) + "</b> approved " + esc(stamp(x.work.approved_at)) + "</p>";
       var card = x.card;
-      h += card ? '<p>Card: <b>' + esc(card.headline) + "</b> " + esc(card.summary) + " · Creator " + (card.creator_approved_hash === card.card_hash ? "approved" : "not approved") + " · Brand " + (card.business_approved_hash === card.card_hash ? "approved" : "not approved") + "</p>" +
-        '<div class="dr-row"><button type="button" class="ccx-btn small" data-live="card-yes" data-entry="' + esc(x.work.id) + '" data-hash="' + esc(card.card_hash) + '">Approve this exact card</button><button type="button" class="ccx-btn small ghost" data-live="card-no" data-entry="' + esc(x.work.id) + '">Withdraw approval</button></div>' : "";
+      // HC-12.09: either side can withdraw its approval at any time; the card leaves the public portfolio at once.
+      if (card) {
+        var cOk = card.creator_approved_hash === card.card_hash, bOk = card.business_approved_hash === card.card_hash;
+        var myHash = side === "creator" ? card.creator_approved_hash : card.business_approved_hash, iOk = myHash === card.card_hash;
+        h += '<p data-card-public="' + (cOk && bOk ? "1" : "0") + '">Card: <b>' + esc(card.headline) + "</b> " + esc(card.summary) + " · Creator " + (cOk ? "approved" : "not approved") + " · Brand " + (bOk ? "approved" : "not approved") + "</p>" +
+          '<p class="ccx-muted">' + (cOk && bOk ? "Public on the creator\u2019s portfolio. Either side can withdraw its approval to take it down right away." : "Private. It becomes public on the creator\u2019s portfolio only when both sides approve this exact text.") + "</p>" +
+          '<div class="dr-row">' + (iOk ? "" : '<button type="button" class="ccx-btn small" data-live="card-yes" data-entry="' + esc(x.work.id) + '" data-hash="' + esc(card.card_hash) + '">Approve this exact card</button>') +
+          (myHash ? '<button type="button" class="ccx-btn small ghost" data-live="card-no" data-entry="' + esc(x.work.id) + '" data-public="' + (cOk && bOk ? "1" : "0") + '">Withdraw my approval</button>' : "") + "</div>";
+      }
       h += '<form data-live-form="card" data-entry="' + esc(x.work.id) + '" class="dr-fields">' + field("Card headline", '<input name="headline" required maxlength="120" value="' + esc(card ? card.headline : x.work.title) + '">') + field("Summary (no fees or terms)", '<input name="summary" maxlength="600" value="' + esc(card ? card.summary : "") + '">') + '<div class="dr-row"><button class="ccx-btn small ghost" type="submit">Save card text (clears both approvals)</button></div></form>';
       if (side === "business" && canManage) h += '<form data-live-form="rehire" class="dr-row"><label>New deadline <input name="deadline" type="date" required value="' + isoIn(30) + '"></label><button class="ccx-btn" type="submit">Rehire: new brief, same scope, fresh terms</button></form><p class="ccx-muted">Rehire copies the brief scope into a new brief and invites ' + esc(row.creator_name) + " again. No fee, rights, signatures or messages carry over.</p>";
     }
@@ -674,7 +681,7 @@
         if (k === "received") return api.answerPayment(ds.report, true, "");
         if (k === "dispute") { var n = root.prompt("What is wrong with this payment?", ""); if (!n) return; return api.answerPayment(ds.report, false, n); }
         if (k === "card-yes") return api.approveCard(ds.entry, ds.hash, true);
-        if (k === "card-no") return api.approveCard(ds.entry, null, false);
+        if (k === "card-no") { if (ds.public === "1" && !root.confirm("Withdraw your approval? The card is taken off the creator\u2019s public portfolio right away.")) return; return api.approveCard(ds.entry, null, false); }
         if (k === "ext-approve") return api.answerExtension(ds.ext, true, "");
         if (k === "ext-decline") { var dn = root.prompt("Why not? (optional, shared with the other side)", ""); if (dn === null) return; return api.answerExtension(ds.ext, false, dn); }
         if (k === "ext-withdraw") return api.withdrawExtension(ds.ext);

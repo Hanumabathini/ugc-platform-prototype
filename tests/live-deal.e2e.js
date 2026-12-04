@@ -308,6 +308,19 @@ function creds() {
   ok(!e, 'brand: approved card', e);
   const pubBefore = await third.p.evaluate(async id => (await window.CH_AUTH.client.rpc('public_work_cards', { target_creator: id })).data.length, ids[1]);
   ok(pubBefore === 0, 'card not public with only one approval (and creator not discoverable)');
+  // HC-12.09: both approve -> public on the creator's own portfolio view; the creator withdraws -> gone at once
+  const myCards = () => creator.p.evaluate(async id => ((await window.CH_AUTH.client.rpc('public_work_cards', { target_creator: id })).data || []).length, ids[1]);
+  await creator.p.evaluate(h => { location.hash = '#/deal-room/live'; setTimeout(() => { location.hash = h; }, 50); }, dealHash); await ready(creator.p, 'deal');
+  ok(await myCards() === 0, 'HC-12.09 creator: card not public before the creator approves');
+  e = await act(creator.p, () => creator.p.click('button[data-live="card-yes"]'), 'deal');
+  ok(!e && await creator.p.getAttribute('[data-card-public]', 'data-card-public') === '1', 'HC-12.09 creator: both approved, card shown as public', e);
+  ok(await myCards() === 1, 'HC-12.09 server: the card is on the public portfolio');
+  e = await act(creator.p, () => creator.p.click('button[data-live="card-no"]'), 'deal');
+  ok(!e && await creator.p.getAttribute('[data-card-public]', 'data-card-public') === '0', 'HC-12.09 creator: withdrawn, card shown as private', e);
+  ok(await myCards() === 0, 'HC-12.09 server: the card left the public portfolio at once');
+  ok(!!(await creator.p.$('button[data-live="card-yes"]')) && !(await creator.p.$('button[data-live="card-no"]')), 'HC-12.09 creator: can approve again; no withdraw button without an approval');
+  await reload(brand.p, 'deal');
+  ok(/Creator not approved/.test(await brand.p.innerText('[data-card-public]')), 'HC-12.09 brand: sees the creator withdrew');
 
   // 14. Rehire: new brief + invitation, no terms carried over
   await reload(brand.p, 'deal');
