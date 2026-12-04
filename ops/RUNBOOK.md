@@ -1,0 +1,50 @@
+# Runbook (HC-19.05, HC-19.08, HC-19.09)
+
+## Moving parts
+- **Frontend**: static files in this repo, served by GitHub Pages from `main`. The "pages build
+  and deployment" workflow publishes on every merge.
+- **Database / Auth / Storage / Edge Functions**: Supabase project `creator-hub-beta`
+  (ref `fzslnrmxewcthtjnqqhy`). Migrations live in the private repo `ugc-platform`
+  (`supabase/migrations`, PR #13) and are applied in order. Edge Functions: `deal-media` and
+  `feed-media` (JWT verification on).
+- **Authorization lives in the database** (RLS and SECURITY DEFINER functions). The browser
+  is never trusted.
+
+## Deploying a change
+1. Branch, open a PR, and get the tests green: local stub suites, the live e2e against the real project, and CI ("Responsive design QA").
+2. If there is a database change, write a **new** migration (never edit an applied one). Run the DB suite: `TEST_DATABASE_URL=… node --test *.dbtest.cjs`. Apply it to the project. Then **immediately** run the live tests that use the Edge Functions and the pre-request hook:
+   ```
+   BASE_URL=https://hanumabathini.github.io/ugc-platform-prototype LIVE_CREDS=… node tests/live-feed.e2e.js
+   BASE_URL=… LIVE_CREDS=… node tests/live-media.e2e.js
+   ```
+   (On 2026-12-03 a new pre-request hook broke the Edge Functions for 19 minutes. These two runs caught it.)
+3. Merge. Wait for the Pages run, then **verify the deployed commit**: every changed file served by Pages must be byte-identical to `main`:
+   ```
+   for f in <changed files>; do curl -s "https://hanumabathini.github.io/ugc-platform-prototype/$f?cb=$RANDOM" | cmp - "$f"; done
+   ```
+4. Re-run the relevant live e2e against Pages. Run `node ops/health-check.mjs`.
+
+## Rolling back
+- **Frontend**: revert the merge commit on `main` (a new PR "Revert #N"). Pages republishes within about a minute. Then verify the files as above. Never force-push `main`.
+- **Database**: Postgres migrations are rolled **forward**. Write a new migration that undoes the change, for example `create or replace` the previous function body (copy it from the earlier migration file), or `drop trigger …`. Apply it, then run the DB suite and live-feed/live-media.
+  - Data loss: restore from the latest backup into a **new** project (BACKUP-RESTORE.md), then point `js/auth-config.js` at it.
+- **Edge Functions**: redeploy the previous source from `ugc-platform` (`supabase/functions/<name>/index.ts`).
+
+## Emergency switches (SQL editor, as the project owner)
+| Situation | Do this |
+|---|---|
+| The pre-request hook breaks every API call | `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';` (suspensions are then enforced only by the Auth ban until it is restored) |
+| An abusive account | Admin console (`admin.html`): Suspend, with a reason. This is audited. |
+| Harmful post or comment | Admin console: Moderation queue, then Remove |
+| Spam burst | Rate limits are triggers (`rate_limit_guard`). Lower a limit by recreating the trigger with a smaller number in a new migration. |
+| Leaked publishable key | It is public by design; RLS protects data. Rotate it only if abused (Dashboard > API keys), then update `js/auth-config.js`. |
+| Leaked service-role key or DB password | Rotate it in the Dashboard **immediately**, redeploy the Edge Functions, and review `audit_events`. |
+
+## Incidents
+1. Confirm the failure: `node ops/health-check.mjs`, `status.html`, and the failing live e2e.
+2. Find the change: the last merged PR and the last applied migration (`list_migrations` / `supabase_migrations.schema_migrations`).
+3. Roll back or forward-fix (above). Record what happened, the times (America/Chicago) and the fix in `run-notes.md` and the PR.
+4. Look for data effects in `audit_events` (admin console, Audit log).
+
+## Accounts used for verification
+Test accounts (brand, creator, an unrelated third business, and a platform admin) are kept outside this repository. Their passwords are never committed or printed. The test brand organization has a raised free-hire allowance, recorded in the audit log, because the e2e suites create hires on every run.
