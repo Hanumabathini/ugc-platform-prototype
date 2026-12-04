@@ -1,0 +1,30 @@
+name: Health check
+# HC-19.06 / HC-19.10: scheduled smoke check of the live site, Supabase Auth, the database
+# (public.health_check) and both Edge Functions. Uses only public values. A failed run makes
+# GitHub email the repository owner. Each run also touches the database, which keeps the
+# Free-plan project from pausing for inactivity.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ops/health-check.mjs'
+      - '.github/workflows/health-check.yml'
+permissions:
+  contents: read
+concurrency:
+  group: health-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check site, auth, database and functions
+        run: node ops/health-check.mjs

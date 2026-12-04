@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 3, 2026 10:40 PM CST from the HC master checklist (245 items).
+Generated Dec 3, 2026 10:48 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 80, In review 15, In progress 49, Pending 101 (of 245).
+**Totals:** Deployed 82, In review 17, In progress 50, Pending 96 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -41,7 +41,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-02.12 | Create usage-rights and licensing tables | In progress | usage terms (organic/paid, paid_usage_days) in agreement_versions; no separate licence table |
 | HC-02.13 | Create audit logs and moderation tables | In progress | audit_events deployed and written by every RPC; post_reports (HC-06); no moderation queue yet |
 | HC-02.14 | Configure indexes, constraints and relationships | In progress | Constraints/indexes per migration; DB suite 64/64 |
-| HC-02.15 | Implement migrations, backup and recovery procedures | In progress | Migrations versioned in PR #13; backup/recovery procedures not documented (HC-19.07) |
+| HC-02.15 | Implement migrations, backup and recovery procedures | In review | ops/backup.sh + ops/restore.sh + ops/BACKUP-RESTORE.md; backup→restore round trip verified on local Postgres (manifest match, refuses non-empty target and tampered backup); hosted backup needs the DB password (owner); Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
 
 ## 3. Authentication and authorization (P0)
 
@@ -261,8 +261,8 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 |---|---|---|---|
 | HC-16.01 | Preserve free creator registration and applications | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
 | HC-16.02 | Preserve free Digital Handshakes | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
-| HC-16.03 | Enforce first five free business hires server-side | In review | Append-only org_hires ledger written by trigger; BEFORE INSERT trigger on agreement_acceptances refuses the acceptance that would execute a 6th new hire (whichever side accepts last); default 5, per-org allowance only by platform admins (audited); Plans page reads the server count; Prototype PR (HC-16 hires) open; migration 070000 live; founding-hires dbtest 2/2 (DB 72/72); live-hires e2e 21/0 local against the real project |
-| HC-16.04 | Prevent duplicate or manipulated hire counts | In review | Hire = first executed agreement per (deal, creator); amendments and repeat acceptances never count; ledger and allowances have no browser grants and are immutable; org row locked against concurrent last-hire races; Prototype PR (HC-16 hires) open; migration 070000 live; founding-hires dbtest 2/2 (DB 72/72); live-hires e2e 21/0 local against the real project |
+| HC-16.03 | Enforce first five free business hires server-side | Deployed | Append-only org_hires ledger written by trigger; BEFORE INSERT trigger on agreement_acceptances refuses the acceptance that would execute a 6th new hire (whichever side accepts last); default 5, per-org allowance only by platform admins (audited); Plans page reads the server count; Prototype PR #39 → c59d234 (Pages run 47268856532); migration 070000 live (20261204043316); founding-hires dbtest 3/3 (DB 73/73); live-hires e2e 21/0 against Pages |
+| HC-16.04 | Prevent duplicate or manipulated hire counts | Deployed | Hire = first executed agreement per (deal, creator); amendments and repeat acceptances never count; ledger and allowances have no browser grants and are immutable; org row locked against concurrent last-hire races; Prototype PR #39 → c59d234 (Pages run 47268856532); migration 070000 live (20261204043316); founding-hires dbtest 3/3 (DB 73/73); live-hires e2e 21/0 against Pages |
 | HC-16.05 | Keep Phase 2 subscriptions clearly unavailable | In progress | Plans page shows Phase 2 tiers as unavailable (plans e2e) |
 | HC-16.06 | Document founding-cohort eligibility | Pending |  |
 | HC-16.07 | Finalize commercial terms and privacy policies | Pending |  |
@@ -313,17 +313,17 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-19.01 | Establish separate development and staging environments | Pending |  |
-| HC-19.02 | Configure production Supabase environment | Pending |  |
+| HC-19.01 | Establish separate development and staging environments | In progress | ops/STAGING.md documents environments and staging setup; blocked: Free plan allows 2 active projects (owner has others) — needs a free slot or Pro |
+| HC-19.02 | Configure production Supabase environment | Pending | Owner decision: production project (Pro recommended: daily backups, no pausing); checklist in ops/STAGING.md |
 | HC-19.03 | Review and approve database migrations | In progress | Migrations reviewed in ugc-platform PR #13 (open); applied to creator-hub-beta (beta, not production) |
-| HC-19.04 | Verify production authentication redirect URLs | Pending |  |
-| HC-19.05 | Configure deployment pipeline | In progress | Frontend: GitHub Pages deploy on merge to main; backend migrations applied by hand via Supabase MCP |
-| HC-19.06 | Configure production error monitoring | Pending |  |
-| HC-19.07 | Configure database backup schedules | Pending |  |
-| HC-19.08 | Document rollback procedures | Pending |  |
-| HC-19.09 | Verify deployed commit against approved SHA | In progress | Every PR: live files compared byte-for-byte with main after the Pages run |
-| HC-19.10 | Run production smoke tests | Pending |  |
-| HC-19.11 | Configure custom domain and HTTPS | Pending |  |
+| HC-19.04 | Verify production authentication redirect URLs | Pending | Steps documented in ops/STAGING.md; needs the production/staging domain first |
+| HC-19.05 | Configure deployment pipeline | In progress | Frontend: GitHub Pages deploy on merge to main; migrations applied by hand in order, then live-feed/live-media; procedure in ops/RUNBOOK.md; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-19.06 | Configure production error monitoring | In progress | Health monitoring: scheduled GitHub Actions check every 6 h (site, Auth, database health_check, Edge Functions; failure emails owner) + public status.html; error monitoring with stack traces needs a Sentry-type account (owner); Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-19.07 | Configure database backup schedules | In progress | Manual logical backups (ops/backup.sh, tested locally); no schedule: Free plan has no automatic backups and a scheduled dump needs the DB password stored privately (owner) or Pro daily backups; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-19.08 | Document rollback procedures | In review | ops/RUNBOOK.md: frontend revert PR, forward-fix migrations, function redeploy, restore into a new project, emergency switches (incl. disabling the pre-request hook); Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-19.09 | Verify deployed commit against approved SHA | In review | Every PR: changed files served by Pages compared byte-for-byte with main after the Pages run; procedure in ops/RUNBOOK.md; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-19.10 | Run production smoke tests | In review | ops/health-check.mjs (7 checks) scheduled every 6 h + status.html (status e2e 11/0 against the real project) + live e2e suites against Pages; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-19.11 | Configure custom domain and HTTPS | Pending | Needs a domain the owner buys; Pages custom domain + HTTPS are free (ops/README.md) |
 | HC-19.12 | Remove or isolate fictional demo data | In progress | Sample data isolated from real accounts (sample-scope 69/0; real feed has no samples) |
 
 ## 20. Customer validation and launch (P1)
