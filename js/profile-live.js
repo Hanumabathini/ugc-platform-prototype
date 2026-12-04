@@ -8,6 +8,9 @@
  *   - portfolio files go to the private portfolio-media bucket and are checked by the
  *     portfolio-media Edge Function before they can be attached; they are shown through
  *     short-lived signed URLs;
+ *   - onboarding (HC-04.01): my_creator_profile() also returns the four onboarding steps checked on the
+ *     server (20261203075000_onboarding_concept_link.sql); onboardingHtml() shows the missing ones with a
+ *     link to that editor step, and the list is re-read after every save;
  *   - #/in/<uuid> renders a real creator's profile through creator_profile(), which the server only
  *     returns to the creator, to signed-in accounts when the creator is listed, and to businesses
  *     in a deal with the creator.
@@ -16,7 +19,7 @@
   "use strict";
   var TYPES = { "image/jpeg": 5242880, "image/png": 5242880, "image/webp": 5242880, "video/mp4": 52428800, "video/quicktime": 52428800 };
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  var S = { creator: false, loaded: false, server: null, state: "", msg: "", at: null, urls: {}, uid: null };
+  var S = { creator: false, loaded: false, server: null, onboarding: null, state: "", msg: "", at: null, urls: {}, uid: null };
 
   function client() { var A = root.CH_AUTH; return A && A.configured && A.client && A.user && !A.demo ? A.client : null; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -106,6 +109,22 @@
       : S.state === "error" ? ' <button type="button" class="pf-btn sm" data-pl-push>Try again</button>' : "";
     return '<p class="pl-sync' + (S.state === "error" ? " bad" : "") + '" role="status" data-pl-sync="' + esc(S.state) + '">' + esc(t) + btn + "</p>";
   }
+  function onboardingHtml(where) {
+    var o = S.creator && S.onboarding;
+    if (!o || !o.steps) return "";
+    if (o.complete) return "";
+    return '<section class="pf-card pf-sec pl-onb" data-pl-onboarding="' + esc(o.done) + "/" + esc(o.total) + '" aria-labelledby="plOnb' + esc(where) + '">' +
+      '<h2 id="plOnb' + esc(where) + '">Finish your creator profile</h2>' +
+      '<p class="muted">' + esc(o.done) + " of " + esc(o.total) + " steps done. Brands see a complete profile when you apply or are invited; finish these to be ready to hire.</p>" +
+      '<ul class="pl-onb-steps">' + o.steps.map(function (x) {
+        return '<li data-step="' + esc(x.key) + '" data-done="' + (x.done ? "1" : "0") + '">' + (x.done ? '<span aria-hidden="true">✓</span> ' : '<span aria-hidden="true">○</span> ') +
+          '<span class="sr-only">' + (x.done ? "Done: " : "To do: ") + "</span>" + esc(x.label) +
+          (x.done ? "" : ' <button type="button" class="pf-btn sm" data-pl-step="' + esc(x.step) + '">Add</button>') + "</li>";
+      }).join("") + "</ul></section>";
+  }
+  function refreshOnboarding() {
+    return rpc("my_creator_profile").then(function (j) { if (j && j.onboarding) S.onboarding = j.onboarding; }, function () {});
+  }
   function paintStatus() {
     var el = document.querySelector("[data-pl-sync]");
     if (el) { var tmp = document.createElement("div"); tmp.innerHTML = statusHtml(); if (tmp.firstChild) el.replaceWith(tmp.firstChild); else el.remove(); }
@@ -119,7 +138,7 @@
     return rpc("my_creator_profile").then(function (j) {
       S.loaded = true;
       if (!j || !UUID.test(String(j.id || ""))) { S.creator = false; return; }
-      S.creator = true; S.server = j;
+      S.creator = true; S.server = j; S.onboarding = j.onboarding || null;
       if (j.saved) { cache(j); S.state = "synced"; }
       else S.state = (root.pfStore && root.pfStore().creator) ? "local" : "";
       return signUrls(fromServer(j).portfolio).then(rerender);
@@ -132,6 +151,7 @@
     return rpc("save_creator_profile", { profile: toServer(s) }).then(function (j) {
       if (!j || !UUID.test(String(j.id || ""))) throw new Error("The server did not return your profile.");
       S.server = j; cache(j); setStatus("saved");
+      refreshOnboarding().then(rerender);
       var c = client(); if (c) c.functions.invoke("portfolio-media", { body: { action: "purge" } }).catch(function () {});
       return signUrls(fromServer(j).portfolio).then(rerender);
     }, function (e) { setStatus("error", e.message); });
@@ -174,7 +194,9 @@
 
   document.addEventListener("click", function (e) {
     var b = e.target && e.target.closest && e.target.closest("[data-pl-push]");
-    if (b) { e.preventDefault(); push(); }
+    if (b) { e.preventDefault(); push(); return; }
+    var st = e.target && e.target.closest && e.target.closest("[data-pl-step]");
+    if (st && typeof root.editProfile === "function") { e.preventDefault(); root.editProfile(+st.getAttribute("data-pl-step") || 1); }
   });
   document.addEventListener("ch-auth-ready", function () { load(); });
   if (client()) load();
@@ -194,7 +216,7 @@
     enabled: function () { return !!(S.creator && client()); },
     isRealId: function (id) { return UUID.test(String(id || "")); },
     url: function (path) { return (path && S.urls[path]) || ""; },
-    statusHtml: statusHtml, upload: upload, push: push, load: load, renderPublic: renderPublic,
+    statusHtml: statusHtml, onboardingHtml: onboardingHtml, upload: upload, push: push, load: load, renderPublic: renderPublic,
     toServer: toServer, fromServer: fromServer, toProfile: toProfile,
     _state: S
   };

@@ -644,6 +644,13 @@ html,body{overflow-x:clip}
 
 /* HC-04 creator profile on the database (js/profile-live.js) */
 .pl-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--tint-1, #f4f8f8);font-size:14px;color:var(--ink)}
+.pl-onb{margin:0 0 12px}
+.pl-onb h2{font-size:17px;margin:0 0 4px}
+.pl-onb p{margin:0 0 8px;font-size:14px}
+.pl-onb-steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.pl-onb-steps li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink)}
+.pl-onb-steps li[data-done="1"]{color:var(--muted-teal, #347679)}
+.pl-onb-steps li .pf-btn{margin-left:auto;min-height:32px;padding:4px 14px;border-radius:999px;line-height:1.2}
 .pl-sync.bad{border-color:#b42318;color:#8a1c12;background:#fff5f4}
 .pf-avail{font-weight:600;color:var(--ink)}
 .pf-avail.available::before,.pf-avail.limited::before,.pf-avail.unavailable::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#1f7a4d}
