@@ -169,7 +169,7 @@
   function termsTable(v) {
     var r = [["Fee", money(v.amount_minor, v.currency)], ["Deposit", v.deposit_minor ? money(v.deposit_minor, v.currency) + " due " + day(v.deposit_due_date) : "None"],
       ["Payment due", v.payment_due_days + " days after delivery deadline or approval"], ["Deliverables", v.deliverables], ["Production deadline", day(v.production_deadline)],
-      ["Revisions included", v.revision_allowance], ["Review window", v.review_days ? v.review_days + " days from each submission; the brand can extend it once by 7 days" : "None"], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
+      ["Revisions included", v.revision_allowance], ["Review window", v.review_days ? v.review_days + " days from each submission; the brand can extend it once by 7 days. With no decision by then, the content is approved automatically (payment is not moved)" : "None"], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
       ["AI and likeness", v.ai_and_likeness === "permitted" ? "Permitted" : "Not permitted"], ["Exclusivity", v.exclusivity || "None"], ["Cancellation", v.cancellation_terms], ["Disputes", v.dispute_procedure]];
     return '<table class="ccx-table"><tbody>' + r.map(function (x) { return '<tr><th scope="row">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
   }
@@ -247,10 +247,11 @@
         '<button class="ccx-btn small" type="submit">Ask to move the deadline</button></form>';
     }
     var rv = d.review;
-    if (!d.review_days) h += '<p class="ccx-muted" data-review-window="none">No review window in the signed terms.</p>';
+    if (!d.review_days) h += '<p class="ccx-muted" data-review-window="none">No review window in the signed terms, so deliveries are never approved automatically.</p>';
     else if (rv) {
       var late = rv.due < today;
       h += '<p data-review-window="open">Round ' + esc(rv.round) + " submitted " + esc(day(rv.submitted_on)) + ". Review due <b>" + esc(day(rv.due)) + "</b>" + (rv.extended ? " " + pill("Extended once") : "") + (late ? " " + pill("Review window closed", "warn") : "") + "</p>" +
+        '<p class="ccx-muted" data-auto-approval>With no decision by the end of that day, the content is approved automatically. Payment is not moved: the fee due date starts from the next day.</p>' +
         (side === "business" && canAct && !d.review_extension_used && !late ? '<div class="dr-row"><button type="button" class="ccx-btn small ghost" data-live="review-extend">Extend review by 7 days (once per deal)</button></div>' : "");
     } else h += '<p class="ccx-muted" data-review-window="idle">Review window: ' + esc(d.review_days) + " days from each submission" + (d.review_extension_used ? "; the one-time extension is used." : "; the brand can extend it once by 7 days.") + "</p>";
     var past = exts.filter(function (e) { return e !== pending; });
@@ -333,7 +334,7 @@
     else {
       h += x.submissions.length ? '<ol data-rounds>' + x.submissions.map(function (sub) {
         return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.concept_version ? '<span data-concept-link="' + esc(sub.concept_version) + '">' + pill("Built on approved concept v" + sub.concept_version, "completed") + "</span> " : "") + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") + roundFiles(sub, x.media || []) +
-          (sub.review ? "<br>" + pill(sub.review.decision === "approved" ? "Approved" : "Changes requested", sub.review.decision === "approved" ? "completed" : "revisions") + (sub.review.feedback ? " " + esc(sub.review.feedback) : "") :
+          (sub.review ? "<br>" + pill(sub.review.auto_approved ? "Approved automatically" : sub.review.decision === "approved" ? "Approved" : "Changes requested", sub.review.decision === "approved" ? "completed" : "revisions") + (sub.review.feedback ? " " + esc(sub.review.feedback) : "") :
             side === "business" && canManage ? '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button><button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div></form>' : ' <span class="ccx-muted">In review</span>') + "</li>";
       }).join("") + "</ol>" : '<p class="ccx-muted">Nothing submitted yet.</p>';
       var openRound = row.delivery_status === "not_submitted" || row.delivery_status === "changes_requested";
@@ -405,7 +406,7 @@
       v.acceptances.forEach(function (a) { ev.push([a.accepted_at, (a.party === "business" ? "Brand" : "Creator") + " accepted version " + v.version]); });
       v.declines.forEach(function (d) { ev.push([d.declined_at || d.created_at, "Creator declined version " + v.version]); });
     });
-    x.submissions.forEach(function (sub) { ev.push([sub.created_at, "V" + sub.round + " submitted"]); if (sub.review) ev.push([sub.review.created_at, "V" + sub.round + (sub.review.decision === "approved" ? " approved" : " changes requested")]); });
+    x.submissions.forEach(function (sub) { ev.push([sub.created_at, "V" + sub.round + " submitted"]); if (sub.review) ev.push([sub.review.created_at, "V" + sub.round + (sub.review.auto_approved ? " approved automatically (review window closed)" : sub.review.decision === "approved" ? " approved" : " changes requested")]); });
     x.obligations.forEach(function (o) { o.reports.forEach(function (r) { ev.push([r.reported_at, "Brand reported a payment"]); if (r.receipt) ev.push([r.receipt.responded_at, r.receipt.status === "confirmed" ? "Creator confirmed receipt" : "Creator disputed a payment"]); }); });
     ev.sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
     h += '<section class="dr-card" aria-labelledby="lvTl"><header class="dr-sec"><h2 id="lvTl">Decision timeline</h2><p>Times shown in your time zone.</p></header><ol>' + ev.map(function (e) { return "<li>" + esc(stamp(e[0])) + " · " + esc(e[1]) + "</li>"; }).join("") + "</ol></section>";
@@ -455,8 +456,9 @@
       }
       return api.me(true).then(function (m) {
         if (parts[0] && parts[1]) {
-          return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([]),
-            api.dealDates ? api.dealDates(parts[0], parts[1]).catch(function () { return null; }) : null]).then(function (r) {
+          // deal_dates first: it applies an automatic approval (HC-08.13) before the deal is read.
+          var datesP = api.dealDates ? api.dealDates(parts[0], parts[1]).catch(function () { return null; }) : Promise.resolve(null);
+          return datesP.then(function (dates) { return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([]), dates]); }).then(function (r) {
             if (r[0]) r[0].dates = r[2];
             var x = r[0];
             if (!x) { el.innerHTML = '<div data-live-denied>' + head("Deal not available", "It does not exist, or this account is not a party to it. Deals are visible only to the invited creator and the brand's team.", m.side) + '<p><a href="#/deal-room/live">All connected deals</a></p></div>'; return; }
@@ -532,6 +534,8 @@
     }, function (e) {
       // Some failures change the record too (a rejected upload is listed as Rejected): reload, then explain.
       if (e && e.reload) return render(el, parts).then(function () { show(e); });
+      // HC-08.13: a review refused because the window closed; reload to show the automatic approval.
+      if (/approved automatically/.test(errText(e))) return render(el, parts).then(function () { show(e); });
       show(e);
     });
     function show(e) {
