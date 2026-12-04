@@ -641,3 +641,15 @@ html,body{overflow-x:clip}
 .pf-cover,.pf-creator .pf-cover.short{background:var(--tint-2)}
 .pf-wk-m{background:var(--tint-2)}
 .pf-wk-t{color:var(--head)}
+
+/* HC-04 creator profile on the database (js/profile-live.js) */
+.pl-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--tint-1, #f4f8f8);font-size:14px;color:var(--ink)}
+.pl-sync.bad{border-color:#b42318;color:#8a1c12;background:#fff5f4}
+.pf-avail{font-weight:600;color:var(--ink)}
+.pf-avail.available::before,.pf-avail.limited::before,.pf-avail.unavailable::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle;background:#1f7a4d}
+.pf-avail.limited::before{background:#b26b00}
+.pf-avail.unavailable::before{background:#8a8f94}
+.pf-wk-m video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--tint-2)}
+.ob-media .ob-media-now{margin:4px 0 8px;font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ob-media input[type=file]{max-width:100%;font-size:14px}
+.ob-media .hint[data-bad]{color:#8a1c12;font-weight:600}
