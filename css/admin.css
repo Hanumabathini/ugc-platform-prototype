@@ -147,7 +147,7 @@ code {
 }
 
 .admin-nav a[aria-current="page"] {
-  color: var(--aqua-splash);
+  color: var(--cloud-white); /* aqua on aqua-800 was 3.55:1; the aqua bar marks the page */
   border-left-color: var(--aqua-splash);
   background: var(--aqua-800);
 }
