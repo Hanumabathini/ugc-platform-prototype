@@ -134,6 +134,32 @@ const shot = async (p, name) => { if (OUT) await p.screenshot({ path: path.join(
     await admin.p.waitForFunction(id => !!document.querySelector('[data-live-item^="' + id + '"]'), postId, { timeout: 20000 });
     ok(/Removed/.test(await admin.p.locator(`[data-live-item^="${postId}"]`).innerText()), 'admin: resolved list says Removed');
 
+    // ---- abuse escalation (HC-15.09): a severe report hides the post at once and alerts the admins ----
+    const body2 = 'Automated escalation check ' + Date.now();
+    const made2 = await rpc(creator, 'create_post', { post_body: body2 });
+    const post2 = made2.data;
+    ok(post2 && !made2.error, 'creator: posts again', made2.error);
+    const badCat = await rpc(third, 'report_post', { target_post: post2, report_reason: 'x', report_category: 'nonsense' });
+    ok(badCat.error && /what kind of problem/.test(String(badCat.error.message || badCat.error)), 'third: unknown report category refused', JSON.stringify(badCat.error));
+    const sev = await rpc(third, 'report_post', { target_post: post2, report_reason: 'Threat (automated test)', report_category: 'violence' });
+    ok(!sev.error, 'third: reports the post as violence', sev.error);
+    const brandSees2 = await brand.p.evaluate(async id => (await window.CH_AUTH.client.from('posts').select('id').eq('id', id)).data, post2);
+    ok(Array.isArray(brandSees2) && brandSees2.length === 0, 'brand: severe report hides the post pending review (one reporter)', JSON.stringify(brandSees2));
+    const alert = await admin.p.evaluate(async () => ((await window.CH_AUTH.client.rpc('my_notifications', { page_size: 20 })).data || []).filter(n => n.kind === 'moderation.escalated'));
+    ok(alert.length >= 1 && /Urgent report: violence/.test(alert[0].title), 'admin: notified of the escalation', JSON.stringify(alert[0]));
+    await admin.p.selectOption('#live-queue-status', 'resolved');
+    await admin.p.selectOption('#live-queue-status', 'open');
+    const item2 = admin.p.locator(`[data-live-item^="${post2}"]`);
+    await item2.waitFor({ timeout: 20000 });
+    const txt2 = await item2.innerText();
+    ok(await item2.locator('[data-live-escalation="severe"]').count() === 1 && /Hidden pending review/.test(txt2) && /Categories: violence/.test(txt2), 'admin: queue marks it escalated, hidden pending review, with its category', txt2);
+    ok((await admin.p.locator('#live-queue [data-live-item]').first().getAttribute('data-live-item')).startsWith(post2), 'admin: severe escalation listed first');
+    await shot(admin.p, 'admin-queue-escalated');
+    await item2.locator('[data-live-moderate="remove"]').click();
+    await admin.p.waitForFunction(() => /^Removed\./.test(document.getElementById('live-queue-msg').textContent), null, { timeout: 20000 });
+    ok(await admin.p.locator(`[data-live-item^="${post2}"]`).count() === 0, 'admin: escalated item resolved');
+    await rpc(creator, 'delete_post', { target_post: post2 }).catch(() => {});
+
     // ---- suspend / reinstate (HC-15.03) ----
     await admin.p.fill('#live-accounts-q', third.me);
     await admin.p.click('#live-accounts-form button[type=submit]');

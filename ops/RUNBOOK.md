@@ -35,7 +35,7 @@
 |---|---|
 | The pre-request hook breaks every API call | `alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';` (suspensions are then enforced only by the Auth ban until it is restored) |
 | An abusive account | Admin console (`admin.html`): Suspend, with a reason. This is audited. |
-| Harmful post or comment | Admin console: Moderation queue, then Remove |
+| Harmful post or comment | Admin console: Moderation queue, then Remove. Reports in a severe category (violence, self-harm, child safety, hate) or from 3+ reporters are hidden automatically, marked *Escalated* and listed first, and every admin and moderator gets a Moderation notification (HC-15.09). Keep restores the content; Remove keeps it hidden. |
 | Spam burst | Rate limits are triggers (`rate_limit_guard`). Lower a limit by recreating the trigger with a smaller number in a new migration. |
 | Leaked publishable key | It is public by design; RLS protects data. Rotate it only if abused (Dashboard > API keys), then update `js/auth-config.js`. |
 | Leaked service-role key or DB password | Rotate it in the Dashboard **immediately**, redeploy the Edge Functions, and review `audit_events`. |
@@ -48,3 +48,9 @@
 
 ## Accounts used for verification
 Test accounts (brand, creator, an unrelated third business, and a platform admin) are kept outside this repository. Their passwords are never committed or printed. The test brand organization has a raised free-hire allowance, recorded in the audit log, because the e2e suites create hires on every run.
+
+### Scheduled: renew the test-account limit overrides before **Mar 4, 2027**
+The brand, creator and third test accounts have per-account daily-limit overrides (HC-15.08, `account_limit_overrides`), set for 90 days on Dec 4, 2026, so repeated e2e runs are not blocked by the defaults that real users keep. They expire around **Mar 4, 2027**; after that the live e2e suites start hitting "too many … today" again.
+1. Before Mar 4, 2027 (America/Chicago): as the platform admin, call `admin_set_limit_override(target_user, limit_key, new_max, override_note, days)` again for each test account and limit key (messages, briefs, invitations, applications, org_email_invitations, post_reports), at most 366 days. Each call is audited as `admin.limit_override_set`.
+2. Check with `admin_limit_overrides()` (new `expires_at`), then re-run `tests/live-limits.e2e.js` and `tests/live-deal.e2e.js` (rehire step) against the live site.
+3. Never apply overrides to real accounts.
