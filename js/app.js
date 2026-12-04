@@ -1923,6 +1923,17 @@
     initAuth();
     route();
   }
+  // HC-17.10: the skip link must not change the hash (the router owns it); move focus to the view instead.
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('.skip-link');
+    if (!a) return;
+    var t = document.getElementById('view');
+    if (!t) return;
+    ev.preventDefault();
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    t.focus();
+    t.scrollIntoView({ block: 'start' });
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

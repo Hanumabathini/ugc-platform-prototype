@@ -4,6 +4,8 @@ on:
     paths:
       - 'css/**'
       - 'index.html'
+      - '*.html'
+      - 'tests/a11y.e2e.js'
       - 'js/app.js'
       - 'command-center/**'
       - 'js/report-desk.js'
@@ -33,7 +35,7 @@ jobs:
       - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
         with:
           node-version: '24'
-      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1 axe-core@4.14.1
       - run: npx --no-install playwright install --with-deps chromium
       - name: Test local fictional demo
         run: |
@@ -45,6 +47,7 @@ jobs:
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
+          node tests/a11y.e2e.js qa-responsive/a11y
       - name: Collect screenshots and test results
         if: always()
         uses: actions/upload-artifact@v4

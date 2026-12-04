@@ -3,7 +3,7 @@
 
    Design system (locked, tokens defined ONCE in css/tokens.css — referenced here, never redefined):
    --deep-ocean #123B40 · --aqua-splash #85CED1 · --cloud-white #F5F8F7 · --graphite #20282C
-   --muted-teal #397D80 · --aqua-600 #518C90 · --aqua-800 #35676C.
+   --muted-teal #347679 · --aqua-600 #518C90 · --aqua-800 #35676C.
    Shared tints/lines/shadows (--tint-*, --line-*, --muted-ink, --faint-ink, --r, --shadow, --shadow-lg,
    --hover, --hover2) also live in tokens.css.
    Spacing: 8px unit; section padding only from 32/48/64/96/128px.

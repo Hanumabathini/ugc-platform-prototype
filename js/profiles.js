@@ -639,7 +639,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
   const b=B[pfSlug(p.company.name)]||{name:p.company.name,bg:'var(--strong)'};
 
-  h+=pfSec('Company','<div class="pf-exp">'+pfLogo(b,'lg')+'<div style="flex:1"><div class="t"><a href="'+brandHref(p.company.name)+'">'+esc(p.company.name)+'</a></div><div class="o">'+esc([p.company.industry,p.company.size].filter(Boolean).join(', '))+'</div><div class="d">'+esc(p.company.loc||'')+'</div>'+(p.company.about?'<p>'+esc(p.company.about)+'</p>':'')+'<div style="margin-top:10px"><a class="pf-btn sm" href="'+brandHref(p.company.name)+'">View company page</a></div></div></div>',{edit:own?2:0});
+  h+=pfSec('Company','<div class="pf-exp">'+pfLogo(b,'lg')+'<div style="flex:1"><div class="t">'+(p.company.name?'<a href="'+brandHref(p.company.name)+'">'+esc(p.company.name)+'</a>':'<span class="o">Company name not set yet</span>')+'</div><div class="o">'+esc([p.company.industry,p.company.size].filter(Boolean).join(', '))+'</div><div class="d">'+esc(p.company.loc||'')+'</div>'+(p.company.about?'<p>'+esc(p.company.about)+'</p>':'')+'<div style="margin-top:10px"><a class="pf-btn sm" href="'+brandHref(p.company.name)+'">View company page</a></div></div></div>',{edit:own?2:0});
 
  }
 
