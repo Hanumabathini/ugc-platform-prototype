@@ -28,7 +28,7 @@ function creds() {
   const third = blocks.find(b => /Unrelated/.test(b.name || ''));
   return { brand: blocks.find(b => b.role === 'business' && b !== third), creator: blocks.find(b => b.role === 'creator'), third };
 }
-const PAGES = ['', 'deals', 'calendar', 'payments', 'usage-rights', 'analytics'];
+const PAGES = ['', 'deals', 'chat', 'history', 'calendar', 'payments', 'usage-rights', 'analytics'];
 
 (async () => {
   const C = creds();
