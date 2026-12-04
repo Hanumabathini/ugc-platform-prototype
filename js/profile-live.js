@@ -11,6 +11,10 @@
  *   - onboarding (HC-04.01): my_creator_profile() also returns the four onboarding steps checked on the
  *     server (20261203075000_onboarding_concept_link.sql); onboardingHtml() shows the missing ones with a
  *     link to that editor step, and the list is re-read after every save;
+ *   - paid work (HC-04.06, 20261203076000_portfolio_consent.sql): a paid piece is linked to one of the
+ *     creator's signed deals (the brand is asked and decides on that deal page, js/consent-live.js) or,
+ *     when it was made off Creator Hub, the creator confirms the brand agreed. Until then the server
+ *     hides it from everyone else; the creator sees it labelled;
  *   - #/in/<uuid> renders a real creator's profile through creator_profile(), which the server only
  *     returns to the creator, to signed-in accounts when the creator is listed, and to businesses
  *     in a deal with the creator.
@@ -19,7 +23,7 @@
   "use strict";
   var TYPES = { "image/jpeg": 5242880, "image/png": 5242880, "image/webp": 5242880, "video/mp4": 52428800, "video/quicktime": 52428800 };
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  var S = { creator: false, loaded: false, server: null, onboarding: null, state: "", msg: "", at: null, urls: {}, uid: null };
+  var S = { creator: false, loaded: false, server: null, onboarding: null, deals: [], state: "", msg: "", at: null, urls: {}, uid: null };
 
   function client() { var A = root.CH_AUTH; return A && A.configured && A.client && A.user && !A.demo ? A.client : null; }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -47,7 +51,8 @@
       portfolio: (j.portfolio || []).map(function (x) {
         var m = x.media || null;
         return { title: x.title, type: x.type || "", brand: x.brand || "", format: x.format || "", link: x.link || "", result: x.result || "",
-          media: m ? m.id : "", mediaPath: m ? m.path : "", mediaMime: m ? m.mime : "", mediaName: m ? m.name : "" };
+          media: m ? m.id : "", mediaPath: m ? m.path : "", mediaMime: m ? m.mime : "", mediaName: m ? m.name : "",
+          deal: x.deal || "", dealTitle: x.dealTitle || "", attested: !!x.attested, consent: x.consent || "", shown: x.shown !== false };
       }),
       exp: j.exp || [], partners: j.partners || [], server: { saved: !!j.saved, updated_at: j.updated_at }
     };
@@ -61,7 +66,8 @@
       usage: d.usage || [], openTo: d.openTo !== false,
       availability: { status: a.status || "available", from: a.from || "", capacity: a.capacity === "" || a.capacity == null ? "" : String(a.capacity), note: a.note || "" },
       portfolio: (d.portfolio || []).filter(function (x) { return x && String(x.title || "").trim(); }).map(function (x) {
-        return { title: x.title, type: x.type, brand: x.brand, format: x.format, link: x.link, result: x.result, media: x.media || "" };
+        return { title: x.title, type: x.type, brand: x.brand, format: x.format, link: x.link, result: x.result, media: x.media || "",
+          deal: x.type === "paid" ? (x.deal || "") : "", attested: x.type === "paid" && !x.deal && !!x.attested };
       }),
       exp: d.exp || [], partners: d.partners || []
     };
@@ -139,6 +145,10 @@
       S.loaded = true;
       if (!j || !UUID.test(String(j.id || ""))) { S.creator = false; return; }
       S.creator = true; S.server = j; S.onboarding = j.onboarding || null;
+      rpc("my_deals").then(function (rows) {
+        S.deals = (rows || []).filter(function (d) { return d.my_side === "creator" && d.executed_agreement_id; })
+          .map(function (d) { return { id: d.brief_id, title: d.title || "Untitled deal", org: d.org_name || "" }; });
+      }, function () { S.deals = []; });
       if (j.saved) { cache(j); S.state = "synced"; }
       else S.state = (root.pfStore && root.pfStore().creator) ? "local" : "";
       return signUrls(fromServer(j).portfolio).then(rerender);
@@ -216,7 +226,7 @@
     enabled: function () { return !!(S.creator && client()); },
     isRealId: function (id) { return UUID.test(String(id || "")); },
     url: function (path) { return (path && S.urls[path]) || ""; },
-    statusHtml: statusHtml, onboardingHtml: onboardingHtml, upload: upload, push: push, load: load, renderPublic: renderPublic,
+    statusHtml: statusHtml, onboardingHtml: onboardingHtml, deals: function () { return S.deals.slice(); }, upload: upload, push: push, load: load, renderPublic: renderPublic,
     toServer: toServer, fromServer: fromServer, toProfile: toProfile,
     _state: S
   };

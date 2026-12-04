@@ -477,6 +477,7 @@ function pfWorkTile(it,p){
   +(who||it.format?'<div class="pf-wk-meta">'+[who,esc(it.format||'')].filter(Boolean).join(' · ')+'</div>':'')
   +(it.result?'<p class="pf-wk-r">'+esc(it.result)+'</p>':'')
   +(url?'<a class="pf-wk-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+PF_IC.play+' Watch</a>':'')
+  +(it.shown===false?'<p class="pf-wk-hidden" data-pf-hidden="'+esc(it.consent||'unconfirmed')+'">'+(it.consent==='pending'?'Only you can see this: waiting for the brand to approve.':it.consent==='declined'?'Only you can see this: the brand declined.':it.consent==='revoked'?'Only you can see this: the brand withdrew permission.':'Only you can see this: confirm the brand agreed, or link the deal, in Edit profile.')+'</p>':'')
   +'</div></article>'}
 
 function pfPartnerRow(x,B){
@@ -839,7 +840,15 @@ const obChips=(path,list,max)=>'<div class="ob-pick">'+list.map(x=>'<button type
 /* Repeatable rows in the wizard (portfolio, experience, partnerships). */
 const OB_LIST_MAX={portfolio:6,exp:5,partners:8};
 const OB_BLANK={portfolio:{title:'',type:'',brand:'',format:'',link:'',result:'',media:'',mediaPath:'',mediaMime:'',mediaName:''},exp:{role:'',org:'',dates:'',detail:''},partners:{brand:'',what:'',year:'',result:''}};
-function obList(list,i,k,el){(ob.d[list]=ob.d[list]||[])[i][k]=el.value;if(list==='portfolio'&&k==='type'){renderJoin();return}obPreview()}
+function obList(list,i,k,el){(ob.d[list]=ob.d[list]||[])[i][k]=el.value;if(list==='portfolio'&&(k==='type'||k==='deal')){renderJoin();return}obPreview()}
+function obAttest(i,el){const x=(ob.d.portfolio||[])[i];if(x){x.attested=!!el.checked;obPreview()}}
+function obPaidHTML(x,i){if(!(window.ProfileLive&&ProfileLive.enabled())||x.type!=='paid')return '';const deals=ProfileLive.deals(),id='ob-portfolio-'+i+'-deal';
+ const cur=deals.find(d=>d.id===x.deal);const st=x.consent==='granted'?'Shown: the brand approved.':x.consent==='declined'?'Hidden: the brand declined. You can ask again on the deal page.':x.consent==='revoked'?'Hidden: the brand withdrew permission.':x.consent==='pending'?'Hidden until the brand approves on the deal page.':'';
+ return '<div class="ob-field" data-ob-paid="'+i+'"><label for="'+id+'">Where was it made?</label><select id="'+id+'" onchange="obList(\'portfolio\','+i+',\'deal\',this)"><option value="">Off Creator Hub</option>'
+  +deals.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===x.deal?' selected':'')+'>'+esc(d.title)+(d.org?' · '+esc(d.org):'')+'</option>').join('')
+  +(x.deal&&!cur?'<option value="'+esc(x.deal)+'" selected>'+esc(x.dealTitle||'Linked deal')+'</option>':'')+'</select>'
+  +(x.deal?'<p class="pf-note" data-ob-consent="'+esc(x.consent||'new')+'">'+esc(cur&&cur.org?cur.org:'The brand')+' is asked before this piece shows to anyone but you. '+esc(st||'They are asked when you save.')+'</p>'
+   :'<label class="ob-toggle"><input type="checkbox" id="ob-portfolio-'+i+'-attested" onchange="obAttest('+i+',this)"'+(x.attested?' checked':'')+'> The brand agreed I can show this work publicly</label><p class="pf-note">Without this, paid work is shown only to you. Made on Creator Hub? Choose the deal so the brand can approve it there.</p>')+'</div>'}
 function obAdd(list){const a=ob.d[list]=ob.d[list]||[];if(a.length>=OB_LIST_MAX[list])return;a.push(Object.assign({},OB_BLANK[list]));renderJoin();const f=document.querySelectorAll('.ob-item[data-list="'+list+'"]');const last=f[f.length-1];if(last){const inp=last.querySelector('input,select');if(inp)inp.focus()}}
 function obDel(list,i){(ob.d[list]||[]).splice(i,1);renderJoin()}
 const obQ=v=>esc(v||'').replace(/"/g,'&quot;');
@@ -851,6 +860,7 @@ function obPortRow(x,i){const L='portfolio';
  return '<div class="ob-row">'+obIn2(L,i,'title','Title','e.g. 30 days with one serum',80)
   +'<div class="ob-field"><label for="ob-portfolio-'+i+'-type">Paid or Spec</label><select id="ob-portfolio-'+i+'-type" onchange="obList(\'portfolio\','+i+',\'type\',this)"><option value="">Choose one</option><option value="paid"'+(x.type==='paid'?' selected':'')+'>Paid: made for a brand</option><option value="spec"'+(x.type==='spec'?' selected':'')+'>Spec: made on my own</option></select></div></div>'
   +'<div class="ob-row">'+(x.type==='paid'?obIn2(L,i,'brand','Brand','Who it was made for',60,1):'')+obIn2(L,i,'format','Format','e.g. Vertical 9:16, voiceover',40,1)+'</div>'
+  +obPaidHTML(x,i)
   +obIn2(L,i,'link','Link','https://…',140,1)
   +obIn2(L,i,'result','What happened','e.g. Brand ran the hook as a paid ad',120,1)
   +(window.ProfileLive&&ProfileLive.enabled()?'<div class="ob-field ob-media" data-ob-media="'+i+'"><label for="ob-portfolio-'+i+'-file">Image or clip <small>(optional)</small></label>'
@@ -979,7 +989,7 @@ function obGo(delta){if(delta>0&&!obValidate()){renderJoin();const f=document.qu
 
 function obPublish(){const all=pfStore();const d=JSON.parse(JSON.stringify(ob.d));
 
- if(ob.kind==='creator'){const T=(v,n)=>String(v||'').trim().slice(0,n);d.portfolio=(d.portfolio||[]).filter(p=>T(p.title,80)).map(p=>({title:T(p.title,80),type:p.type==='paid'||p.type==='spec'?p.type:'',brand:p.type==='paid'?T(p.brand,60):'',format:T(p.format,40),link:T(p.link,140),result:T(p.result,120),media:p.media||'',mediaPath:p.mediaPath||'',mediaMime:p.mediaMime||'',mediaName:p.mediaName||''}));d.availability=Object.assign({status:'available',from:'',capacity:'',note:''},d.availability||{});d.availability.note=T(d.availability.note,200);d.availability.capacity=d.availability.capacity?Math.max(1,Math.round(+d.availability.capacity)):'';d.exp=(d.exp||[]).filter(e=>T(e.role,80)||T(e.org,80)).map(e=>({role:T(e.role,80),org:T(e.org,80),dates:T(e.dates,40),detail:T(e.detail,200)}));d.partners=(d.partners||[]).filter(x=>T(x.brand,60)).map(x=>({brand:T(x.brand,60),what:T(x.what,120),year:T(x.year,12),result:T(x.result,120)}));d.rate=d.rate?Math.max(0,Math.round(+d.rate)):'';d.turn=d.turn?Math.max(1,Math.round(+d.turn)):''}
+ if(ob.kind==='creator'){const T=(v,n)=>String(v||'').trim().slice(0,n);d.portfolio=(d.portfolio||[]).filter(p=>T(p.title,80)).map(p=>({title:T(p.title,80),type:p.type==='paid'||p.type==='spec'?p.type:'',brand:p.type==='paid'?T(p.brand,60):'',format:T(p.format,40),link:T(p.link,140),result:T(p.result,120),media:p.media||'',mediaPath:p.mediaPath||'',mediaMime:p.mediaMime||'',mediaName:p.mediaName||'',deal:p.type==='paid'?(p.deal||''):'',dealTitle:p.dealTitle||'',attested:p.type==='paid'&&!p.deal&&!!p.attested,consent:p.consent||'',shown:p.shown!==false}));d.availability=Object.assign({status:'available',from:'',capacity:'',note:''},d.availability||{});d.availability.note=T(d.availability.note,200);d.availability.capacity=d.availability.capacity?Math.max(1,Math.round(+d.availability.capacity)):'';d.exp=(d.exp||[]).filter(e=>T(e.role,80)||T(e.org,80)).map(e=>({role:T(e.role,80),org:T(e.org,80),dates:T(e.dates,40),detail:T(e.detail,200)}));d.partners=(d.partners||[]).filter(x=>T(x.brand,60)).map(x=>({brand:T(x.brand,60),what:T(x.what,120),year:T(x.year,12),result:T(x.result,120)}));d.rate=d.rate?Math.max(0,Math.round(+d.rate)):'';d.turn=d.turn?Math.max(1,Math.round(+d.turn)):''}
 
  all[ob.kind]=d;pfSave(all);const kind=ob.kind,was=ob.editing;ob=null;
 

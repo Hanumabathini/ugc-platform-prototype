@@ -20,7 +20,7 @@
     ['agreements', 'Terms, signatures and declines'],
     ['deliveries', 'Deliveries, approvals and change requests'],
     ['payments', 'Payments reported, confirmed or disputed'],
-    ['usage_rights', 'Usage-rights reminders (90, 60, 30 days and expiry)']
+    ['usage_rights', 'Usage-rights reminders (90, 60, 30 days and expiry) and portfolio permission requests']
   ];
   var CAT_LABEL = { applications: 'Application', invitations: 'Invitation', messages: 'Message', agreements: 'Agreement',
     deliveries: 'Delivery', payments: 'Payment', moderation: 'Moderation', usage_rights: 'Usage rights' };
