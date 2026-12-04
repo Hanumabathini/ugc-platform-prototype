@@ -667,7 +667,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
  h+=pfTrustCard(p,false);
 
- h+=pfPeople(p.id,own?'Creators to follow':'More creators');
+ if(!(window.CH_AUTH&&CH_AUTH.user&&!CH_AUTH.demo))h+=pfPeople(p.id,own?'Creators to follow':'More creators');
 
  h+='</aside></div>';
 

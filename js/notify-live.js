@@ -172,7 +172,10 @@
         '. The unread count refreshes every minute.</p></div></div>' + usageSection(rights);
       bind(el);
     }, function (e) {
-      el.innerHTML = '<div class="empty" data-nl-error><b>Notifications did not load.</b>' + esc(e.message) + ' Reload the page to try again.</div>';
+      el.innerHTML = '<div class="empty" data-nl-error role="alert"><b>Notifications did not load.</b> ' + esc(window.CH_errText ? window.CH_errText(e) : e && e.message) +
+        ' <button type="button" class="btn small" data-nl-retry>Try again</button></div>';
+      var rb = el.querySelector('[data-nl-retry]');
+      if (rb) rb.addEventListener('click', function () { rb.disabled = true; rb.textContent = 'Trying again\u2026'; mount(el); });
     });
   }
   function act(el, p, msg) {
