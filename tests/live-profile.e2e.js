@@ -77,6 +77,21 @@ function creds() {
     await p.evaluate(() => { location.hash = '#/profile'; });
     await p.waitForFunction(() => window.ProfileLive && window.ProfileLive._state.loaded, null, { timeout: 20000 });
     ok(await p.evaluate(() => window.ProfileLive.enabled()), 'creator: profile is connected to the account');
+    // ---- HC-04.01 onboarding: the steps come from the server ----
+    const ob0 = original.onboarding;
+    ok(ob0 && ob0.total === 4 && Array.isArray(ob0.steps) && ob0.steps.length === 4, 'server: my_creator_profile reports four onboarding steps', JSON.stringify(ob0));
+    if (ob0 && !ob0.complete) {
+      await p.waitForSelector('#pfRoot [data-pl-onboarding]', { timeout: 20000 });
+      const card = await p.evaluate(() => { const c = document.querySelector('#pfRoot [data-pl-onboarding]'); return { v: c.getAttribute('data-pl-onboarding'), adds: c.querySelectorAll('[data-pl-step]').length, text: c.innerText }; });
+      ok(card.v === ob0.done + '/4' && card.adds === 4 - ob0.done && /Finish your creator profile/.test(card.text), 'creator: onboarding card lists the missing steps with Add links', JSON.stringify(card));
+      if (OUT) await p.screenshot({ path: path.join(OUT, 'creator-onboarding-card.png') });
+      const firstMissing = ob0.steps.find(x => !x.done);
+      await p.locator('#pfRoot [data-pl-step]').first().click();
+      await p.waitForSelector('#joinRoot .ob-nav', { timeout: 10000 });
+      const field = { 1: '[data-f="headline"]', 2: '[data-f="about"]', 3: '[data-f="rate"]', 4: '#ob-portfolio-0-title' }[firstMissing.step];
+      ok(await p.evaluate(() => location.hash) === '#/join' && await p.locator(field).count() === 1, 'creator: Add opens the editor at the missing step ' + firstMissing.step);
+      await p.evaluate(() => { location.hash = '#/profile'; });
+    } else ok(true, 'creator: profile already complete before the run (card check skipped)');
     await p.evaluate(() => editProfile(1));
     await p.waitForSelector('[data-f="headline"]');
     await p.fill('[data-f="name"]', name);
@@ -127,6 +142,12 @@ function creds() {
     ok(piece.link === 'https://www.tiktok.com/@creator/video/1', 'server: link normalised to https', piece.link);
     ok(piece.media && piece.media.mime === 'image/png' && piece.media.path.indexOf(creator.me + '/') === 0, 'server: checked upload attached', JSON.stringify(piece.media));
     ok(s.portfolio.length === 1, 'server: piece with only a rejected file and no title not saved', s.portfolio.length);
+    ok(s.onboarding && s.onboarding.complete === true && s.onboarding.done === 4 && !!s.onboarding.completed_at, 'HC-04.01 server: onboarding complete and stamped after the full profile', JSON.stringify(s.onboarding));
+    await p.evaluate(() => { location.hash = '#/feed'; });
+    await p.waitForTimeout(200);
+    await p.evaluate(() => { location.hash = '#/profile'; });
+    await p.waitForSelector('#pfRoot [data-pf-avail]', { timeout: 20000 });
+    ok(await p.locator('[data-pl-onboarding]').count() === 0, 'creator: onboarding card gone once every step is done');
 
     // ---- the server, not the browser, is the source: clear the local cache and reload ----
     await p.evaluate(() => { localStorage.removeItem(pfStoreKey()); });

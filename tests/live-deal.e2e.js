@@ -213,11 +213,30 @@ function creds() {
   await brand.p.fill('form[data-live-form="review"] textarea[name="feedback"]', 'Open on the texture close-up; the hook lands late.');
   e = await act(brand.p, () => brand.p.click('form[data-live-form="review"] button[value="changes"]'), 'deal');
   ok(!e, 'brand: requested changes on V1', e);
+  // HC-09.10: the brand approves concept v1 before V2, so V2 (not V1) is linked to it
+  const cv = await creator.p.evaluate(async ([briefId, creatorId]) => {
+    const c = window.CH_AUTH.client;
+    const d = await c.rpc('save_concept_draft', { target_brief: briefId, draft: { deliverable: 'One video', hooks: ['E2E hook'], beats: ['Open on the texture'], shots: ['Close-up'], cta: 'Shop now', captions: '', onScreen: '', notes: '' } });
+    if (d.error) return { error: d.error.message };
+    const n = await c.rpc('save_concept_version', { target_brief: briefId, version_label: 'E2E concept' });
+    if (n.error) return { error: n.error.message };
+    const st = await c.rpc('my_concept_studio', { target_brief: briefId, target_creator: creatorId });
+    const v = st.data.versions.find(x => x.version === n.data);
+    const sh = await c.rpc('share_concept_version', { target_version: v.id });
+    return { id: v.id, version: n.data, error: sh.error && sh.error.message };
+  }, ids);
+  ok(cv && !cv.error && cv.id, 'creator: concept version shared for review', JSON.stringify(cv));
+  const dec = await brand.p.evaluate(async id => { const r = await window.CH_AUTH.client.rpc('decide_concept', { target_version: id, approve: true, decision_feedback: 'Approved by the e2e run' }); return r.error ? r.error.message : r.data; }, cv.id);
+  ok(dec === 'approved', 'brand: concept approved', dec);
   await reload(creator.p, 'deal');
   await creator.p.fill('form[data-live-form="submit"] input[name="url"]', 'https://example.com/creator-hub-test/v2');
   e = await act(creator.p, () => creator.p.click('form[data-live-form="submit"] button[type="submit"]'), 'deal');
   ok(!e, 'creator: V2 submitted', e);
   ok(await creator.p.locator('[data-rounds] li').count() === 2 && (await view(creator.p)).includes('/v1'), 'V1 kept alongside V2');
+  ok(await creator.p.locator('[data-round="1"] [data-concept-link]').count() === 0 && (await creator.p.locator('[data-round="2"] [data-concept-link]').getAttribute('data-concept-link')) === String(cv.version),
+    'HC-09.10: V2 shows "Built on approved concept v' + cv.version + '", V1 (before approval) shows none');
+  const links = await brand.p.evaluate(async ([briefId, creatorId]) => (await window.CH_AUTH.client.from('delivery_submissions').select('round, concept_version_id, concept_version').eq('brief_id', briefId).eq('creator_id', creatorId).order('round')).data, ids);
+  ok(links.length === 2 && links[0].concept_version_id === null && links[1].concept_version_id === cv.id, 'HC-09.10: server links V2 to the approved concept id (brand reads it too)', JSON.stringify(links));
   await reload(brand.p, 'deal');
   e = await act(brand.p, () => brand.p.click('form[data-live-form="review"] button[value="approve"]'), 'deal');
   ok(!e, 'brand: approved V2', e);

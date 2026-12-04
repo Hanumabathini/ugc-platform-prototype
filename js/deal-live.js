@@ -39,7 +39,7 @@
     return '<header class="dr-title"><div><h1>' + esc(title) + "</h1><p>" + esc(purpose) + '</p></div><div class="dr-title-fig"><b>' + esc(side === "business" ? "Brand" : side === "creator" ? "Creator" : "") + "</b><span>" + esc(side ? "account, connected" : "") + "</span></div></header>";
   }
   function banner(m) {
-    return '<div class="dr-sample" role="note" data-live-banner><p><b>Connected record.</b> Signed in as ' + esc(m.profile.display_name) + " (" + esc(m.side) + "). Everything on this page is saved to the shared Creator Hub database and is visible only to the people on each deal. The other Deal Room pages are still the browser-only demo.</p></div>";
+    return '<div class="dr-sample" role="note" data-live-banner><p><b>Connected record.</b> Signed in as ' + esc(m.profile.display_name) + " (" + esc(m.side) + "). Everything on this page is saved to the shared Creator Hub database and is visible only to the people on each deal. Overview, Deals, Chat, History, Calendar, Payments, Invoices, Usage rights, Analytics and Team read the same shared record; Briefs, Applicants and Deal Room Settings are still browser-only on this device.</p></div>";
   }
   function errBox() { return '<p class="dr-err" role="alert" data-live-err></p>'; }
 
@@ -247,11 +247,11 @@
     h += "</section>";
 
     // Delivery
-    h += '<section class="dr-card" aria-labelledby="lvDel"><header class="dr-sec"><h2 id="lvDel">Delivery</h2><p>Each round is kept: V1, V2 and so on are never overwritten. Feedback is pinned to its round.</p></header>';
+    h += '<section class="dr-card" aria-labelledby="lvDel"><header class="dr-sec"><h2 id="lvDel">Delivery</h2><p>Each round is kept: V1, V2 and so on are never overwritten. Feedback is pinned to its round. Each round is linked to the concept version the brand had approved when it was submitted.</p></header>';
     if (!executed) h += '<p class="ccx-muted">Delivery opens after the Handshake.</p>';
     else {
       h += x.submissions.length ? '<ol data-rounds>' + x.submissions.map(function (sub) {
-        return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") + roundFiles(sub, x.media || []) +
+        return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.concept_version ? '<span data-concept-link="' + esc(sub.concept_version) + '">' + pill("Built on approved concept v" + sub.concept_version, "completed") + "</span> " : "") + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") + roundFiles(sub, x.media || []) +
           (sub.review ? "<br>" + pill(sub.review.decision === "approved" ? "Approved" : "Changes requested", sub.review.decision === "approved" ? "completed" : "revisions") + (sub.review.feedback ? " " + esc(sub.review.feedback) : "") :
             side === "business" && canManage ? '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button><button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div></form>' : ' <span class="ccx-muted">In review</span>') + "</li>";
       }).join("") + "</ol>" : '<p class="ccx-muted">Nothing submitted yet.</p>';
