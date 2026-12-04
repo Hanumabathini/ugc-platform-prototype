@@ -56,6 +56,8 @@ async function authApi(route) {
     return send(200, pub(u));
   }
   if (p === '/auth/v1/logout') return route.fulfill({ status: 204, headers: cors });
+  // Database surfaces (the shared feed, HC-06) get empty results: this stub only models auth.
+  if (p.startsWith('/rest/v1/') || p.startsWith('/storage/v1/') || p.startsWith('/functions/v1/')) return send(200, []);
   return fail(404, 'not_found', p);
 }
 

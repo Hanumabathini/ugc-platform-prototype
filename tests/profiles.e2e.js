@@ -77,7 +77,18 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   await go('#/feed');
 
-  check(await page.locator('#view article.post a.pname[href^="#/in/"]').count() >= 1, 'feed post authors link to profiles');
+  // Signed in, Home is the shared database feed (HC-06): no sample posts, so no sample author links.
+  check(await page.locator('#view [data-feed-shared]').count() === 1 && await page.locator('#view article.post:not([data-live-post])').count() === 0, 'signed-in feed is the shared feed (no sample posts)');
+  // The signed-out demo keeps sample posts whose authors link to profiles.
+  {
+    const demo = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await demo.route('https://*.supabase.co/**', r => r.abort());
+    await demo.route('**/js/auth-config.js', r => r.fulfill({ contentType: 'text/javascript', body: "window.CH_AUTH_CONFIG={url:'',publishableKey:''};" }));
+    const dp = await demo.newPage();
+    await dp.goto(page.url().split('#')[0].replace(/index\.html.*$/, 'index.html') + '?demo=1#/feed'); await dp.waitForTimeout(600);
+    check(await dp.locator('#view article.post a.pname[href^="#/in/"]').count() >= 1, 'demo feed post authors link to profiles');
+    await demo.close();
+  }
 
 
   // Onboarding: validation, publish, persistence
