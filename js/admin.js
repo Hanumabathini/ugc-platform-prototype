@@ -734,10 +734,18 @@
   function boot() {
     if (!document.getElementById('admin-root')) return; // only run on admin.html
     var A = window.CH_AUTH;
-    if (A && A.user) { init('account'); return; }
+    // Real accounts never see the browser-local sample console: the database decides
+    // their platform role and js/admin-live.js renders only what it allows (HC-15).
+    function real() {
+      if (window.CH_ADMIN_LIVE && !(window.CH_AUTH && window.CH_AUTH.demo)) { started = true; window.CH_ADMIN_LIVE.start(); return; }
+      init('account');
+    }
+    if (A && A.user && !A.demo) { real(); return; }
     if (A && A.demo) { init('demo'); return; }
     // Auth guard dispatches ch-auth-ready once the session is confirmed.
-    document.addEventListener('ch-auth-ready', function () { init('account'); }, { once: true });
+    document.addEventListener('ch-auth-ready', function () {
+      if (window.CH_AUTH && window.CH_AUTH.demo) init('demo'); else real();
+    }, { once: true });
     // If nothing arrives (e.g. auth scripts failed to load), say so instead
     // of leaving a blank locked page. The guard itself redirects to login
     // when it can, so this is only a fallback.

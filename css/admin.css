@@ -685,3 +685,18 @@ html, body { overflow-x: clip; }
 .admin-nav a[aria-current="page"] { color: var(--head); border-left-color: var(--aqua-800); background: var(--tint-2); }
 .admin-signed-in { color: var(--ink); }
 .admin-table thead th { background: var(--tint-2); color: var(--head); border-bottom: 1px solid var(--line); }
+
+/* ---------- Live console (HC-15, real accounts) ---------- */
+.admin-live-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.admin-live-stat { background: var(--card); border: 1px solid var(--aqua-600); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.admin-live-stat-n { font-size: 1.6rem; font-weight: 700; color: var(--head); }
+.admin-live-stat-l { color: var(--ink); font-size: 0.9rem; }
+.admin-live-error { color: #9F1D1D; font-weight: 600; }
+.admin-live-suspended { color: #9F1D1D; font-weight: 600; }
+.admin-live-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.admin-live-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; margin: 0; }
+.admin-live-inline input { min-width: 150px; }
+.admin-live-queue { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.admin-live-item { background: var(--card); border: 1px solid var(--aqua-600); border-radius: 10px; padding: 12px 16px; }
+.admin-live-item-head { margin: 0 0 6px; }
+.admin-live-body { margin: 0 0 8px; padding: 8px 12px; border-left: 3px solid var(--aqua-600); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
