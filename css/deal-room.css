@@ -250,6 +250,8 @@
       keep them inline with the selects and buttons beside them. */
 .dr-filters label.ccx-check { flex: 0 1 auto; width: auto; margin: 0; min-height: 44px; }
 .dr-filters > .ccx-btn { min-height: 44px; }
+.dr-filters .dr-opp-count { flex: 1 0 100%; margin: 0; }
+[data-live-open] [data-live="save-brief"][aria-pressed="true"] { border-color: var(--x-ink); font-weight: 600; }
 /* 4. Link-buttons (a.ccx-btn) are inline blocks, so under 1024 px their 48 px
       min-height left the label stuck to the top. Centre them like real buttons (#view beats the shared :is(#hubDashboard, .ccx) rule). */
 #view .dr a.ccx-btn, #view .dr-deal a.ccx-btn { display: inline-flex; align-items: center; justify-content: center; }

@@ -910,6 +910,17 @@
     });
   }
   function openBriefs() { return rpc("open_briefs"); }
+  /* HC-04.08: server-side filters, sorting and paging over open briefs, with this creator's saved flag. */
+  function searchBriefs(f) {
+    f = f || {};
+    var min = parseFloat(f.min);
+    return rpc("search_open_briefs", {
+      search_text: f.q || null, min_budget_minor: min > 0 ? Math.round(min * 100) : null,
+      usage_filter: f.usage || null, platform_text: f.platform || null,
+      due_within_days: f.due ? parseInt(f.due, 10) : null, saved_only: !!f.saved, not_applied: !!f.notApplied,
+      sort_by: f.sort || "newest", page_size: f.size || 100, page_offset: 0 }).then(function (r) { return r || []; });
+  }
+  function saveBrief(briefId, keep) { return rpc("set_brief_saved", { target_brief: briefId, keep: !!keep }); }
   function orgBriefs(orgId) {
     return rows(from("briefs").select("id, status, current_version, created_at, brief_versions(version, title, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, description)").eq("org_id", orgId).order("created_at", { ascending: false }))
       .then(function (r) { return r.map(function (b) { var v = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {}; return Object.assign({ id: b.id, status: b.status, version: b.current_version, created_at: b.created_at }, v); }); });
@@ -1153,7 +1164,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
