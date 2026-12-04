@@ -169,7 +169,7 @@
   function termsTable(v) {
     var r = [["Fee", money(v.amount_minor, v.currency)], ["Deposit", v.deposit_minor ? money(v.deposit_minor, v.currency) + " due " + day(v.deposit_due_date) : "None"],
       ["Payment due", v.payment_due_days + " days after delivery deadline or approval"], ["Deliverables", v.deliverables], ["Production deadline", day(v.production_deadline)],
-      ["Revisions included", v.revision_allowance], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
+      ["Revisions included", v.revision_allowance], ["Review window", v.review_days ? v.review_days + " days from each submission; the brand can extend it once by 7 days" : "None"], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
       ["AI and likeness", v.ai_and_likeness === "permitted" ? "Permitted" : "Not permitted"], ["Exclusivity", v.exclusivity || "None"], ["Cancellation", v.cancellation_terms], ["Disputes", v.dispute_procedure]];
     return '<table class="ccx-table"><tbody>' + r.map(function (x) { return '<tr><th scope="row">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
   }
@@ -184,6 +184,7 @@
       field("Payment due (days)", '<input name="dueDays" type="number" min="0" max="180" required value="' + esc(s.payment_due_days != null ? s.payment_due_days : 15) + '">') +
       field("Production deadline", '<input name="deadline" type="date" required value="' + esc(s.production_deadline || b.deadline || isoIn(21)) + '">') +
       field("Revisions included", '<input name="revisions" type="number" min="0" max="20" required value="' + esc(s.revision_allowance != null ? s.revision_allowance : b.revision_allowance != null ? b.revision_allowance : 1) + '">') +
+      field("Review window (days, optional)", '<input name="reviewDays" type="number" min="1" max="30" placeholder="None" value="' + esc(s.review_days || "") + '">') +
       field("Usage", '<select name="usage">' + opts(USAGE, s.usage || b.usage || "organic") + "</select>") +
       field("Paid usage days", '<input name="paidDays" type="number" min="1" max="3650" value="' + esc(s.paid_usage_days || b.paid_usage_days || "") + '">') +
       field("Whitelisting", '<select name="whitelisting">' + opts([["not_permitted", "Not permitted"], ["permitted", "Permitted"]], s.whitelisting || "not_permitted") + "</select>") +
@@ -203,6 +204,7 @@
       deliverables: g("deliverables"), production_deadline: g("deadline"), revision_allowance: parseInt(g("revisions"), 10), usage: usage,
       whitelisting: g("whitelisting"), ai_and_likeness: g("ai"), exclusivity: g("exclusivity"), cancellation_terms: g("cancellation"), dispute_procedure: g("disputes") };
     if (usage !== "organic") { var p = parseInt(g("paidDays"), 10); if (!(p > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = p; }
+    if (g("reviewDays")) { var rd = parseInt(g("reviewDays"), 10); if (!(rd >= 1 && rd <= 30)) throw new Error("Review window: 1 to 30 days, or leave it empty."); t.review_days = rd; }
     return t;
   }
 
@@ -222,6 +224,47 @@
       (v.declines.length ? '<p class="ccx-muted">Declined: ' + esc(v.declines[0].reason || "") + "</p>" : "") + actions + "</article>";
   }
 
+  /* HC-08.08 / HC-08.11: the delivery deadline moves only by a mutual request; the review
+     window comes from the signed terms and the brand can extend it once by 7 days. */
+  var EXT_STATUS = { approved: ["Approved", "completed"], declined: ["Declined", "warn"], withdrawn: ["Withdrawn", ""], expired: ["Expired, date stands", ""], pending: ["Waiting for an answer", "review"] };
+  function datesSection(x, side, canAct) {
+    var d = x.dates;
+    if (!d || !d.signed) return "";
+    var other = side === "business" ? "creator" : "brand", today = new Date().toISOString().slice(0, 10);
+    var exts = d.extensions || [], pending = exts.filter(function (e) { return e.kind === "delivery" && e.status === "pending"; })[0];
+    var h = '<section class="dr-card" aria-labelledby="lvDates" data-dates><header class="dr-sec"><h2 id="lvDates">Dates</h2><p>The delivery deadline changes only when one side asks with a reason and the other agrees. Unanswered requests expire after 7 days and the date stands. Price, scope and rights do not change.</p></header>';
+    h += '<p data-deadline>Delivery deadline: <b>' + esc(day(d.deadline)) + "</b>" + (d.deadline !== d.signed_deadline ? ' <span class="ccx-muted">(signed: ' + esc(day(d.signed_deadline)) + ", moved by agreement)</span>" : "") + (d.delivery_approved ? " " + pill("Delivery approved", "completed") : "") + "</p>";
+    if (pending) {
+      var who = pending.mine ? "You" : pending.requested_side === "business" ? "The brand" : "The creator";
+      h += '<div class="dr-callout" data-ext-pending="' + esc(pending.id) + '"><p><b>' + esc(who) + " asked to move the deadline to " + esc(day(pending.to_date)) + "</b> (from " + esc(day(pending.from_date)) + "). Reason: " + esc(pending.reason) + ' <span class="ccx-muted">Expires ' + esc(day(pending.expires_on)) + " if unanswered.</span></p>" +
+        (pending.mine ? '<div class="dr-row"><button type="button" class="ccx-btn small ghost" data-live="ext-withdraw" data-ext="' + esc(pending.id) + '">Withdraw request</button></div>' :
+          canAct ? '<div class="dr-row"><button type="button" class="ccx-btn small" data-live="ext-approve" data-ext="' + esc(pending.id) + '">Approve new date</button> <button type="button" class="ccx-btn small ghost" data-live="ext-decline" data-ext="' + esc(pending.id) + '">Decline</button></div>' : '<p class="ccx-muted">An owner, admin or member of the brand answers this request.</p>') + "</div>";
+    } else if (canAct && !d.delivery_approved) {
+      var min = d.deadline > today ? d.deadline : today;
+      h += '<form data-live-form="ext-request" class="dr-filters" aria-label="Ask to move the deadline">' +
+        field("New deadline", '<input name="date" type="date" required min="' + esc(min) + '">') +
+        field("Reason for the " + other, '<input name="reason" type="text" required minlength="8" maxlength="500" placeholder="What changed, in a sentence">') +
+        '<button class="ccx-btn small" type="submit">Ask to move the deadline</button></form>';
+    }
+    var rv = d.review;
+    if (!d.review_days) h += '<p class="ccx-muted" data-review-window="none">No review window in the signed terms.</p>';
+    else if (rv) {
+      var late = rv.due < today;
+      h += '<p data-review-window="open">Round ' + esc(rv.round) + " submitted " + esc(day(rv.submitted_on)) + ". Review due <b>" + esc(day(rv.due)) + "</b>" + (rv.extended ? " " + pill("Extended once") : "") + (late ? " " + pill("Review window closed", "warn") : "") + "</p>" +
+        (side === "business" && canAct && !d.review_extension_used && !late ? '<div class="dr-row"><button type="button" class="ccx-btn small ghost" data-live="review-extend">Extend review by 7 days (once per deal)</button></div>' : "");
+    } else h += '<p class="ccx-muted" data-review-window="idle">Review window: ' + esc(d.review_days) + " days from each submission" + (d.review_extension_used ? "; the one-time extension is used." : "; the brand can extend it once by 7 days.") + "</p>";
+    var past = exts.filter(function (e) { return e !== pending; });
+    if (past.length) {
+      h += '<details data-ext-history><summary>Extension history (' + past.length + ")</summary><ul class=\"ccx-list\">" + past.map(function (e) {
+        var st = EXT_STATUS[e.status] || [e.status, ""];
+        return "<li>" + (e.kind === "review" ? "Review window extended to " + esc(day(e.to_date)) + " by the brand" :
+          esc(e.mine ? "You" : e.requested_side === "business" ? "Brand" : "Creator") + " asked for " + esc(day(e.to_date)) + " (from " + esc(day(e.from_date)) + "): " + esc(e.reason)) +
+          " " + pill(st[0], st[1]) + (e.decision_note ? ' <span class="ccx-muted">' + esc(e.decision_note) + "</span>" : "") + "</li>";
+      }).join("") + "</ul></details>";
+    }
+    return h + "</section>";
+  }
+
   function dealView(m, x, orgRole) {
     var row = x.row, side = row.my_side, them = side === "business" ? row.creator_name : row.org_name;
     var canSign = orgRole === "owner" || orgRole === "admin";
@@ -238,11 +281,17 @@
 
     // Milestones and licence clock, from the signed terms and payment obligations (same rules as the desk pages).
     if (root.DealReal && root.DealReal._normalise) {
-      var nd = root.DealReal._normalise(x);
-      h += '<section class="dr-card" aria-labelledby="lvMs" data-milestones><header class="dr-sec"><h2 id="lvMs">Milestones</h2><p>Stage: ' + esc(nd.stage.label) + ". Dates come from the signed version and change only through a new version both sides accept.</p></header>" +
+      var nx = x;
+      if (executed && x.dates && x.dates.deadline && x.dates.deadline !== executed.production_deadline) {
+        nx = Object.assign({}, x, { versions: x.versions.map(function (v) { return v.id === executed.id ? Object.assign({}, v, { production_deadline: x.dates.deadline }) : v; }) });
+      }
+      var nd = root.DealReal._normalise(nx);
+      h += '<section class="dr-card" aria-labelledby="lvMs" data-milestones><header class="dr-sec"><h2 id="lvMs">Milestones</h2><p>Stage: ' + esc(nd.stage.label) + ". Dates come from the signed version; the delivery deadline also moves when both sides agree an extension (see Dates).</p></header>" +
         (nd.milestones.length ? '<ul class="ccx-list">' + nd.milestones.map(function (ms) { return '<li data-milestone="' + esc(ms.source) + '"><b>' + esc(day(ms.date)) + "</b> · " + esc(ms.label) + " " + (ms.done ? pill("Done", "completed") : ms.overdue ? pill("Overdue", "warn") : pill("Upcoming")) + "</li>"; }).join("") + "</ul>" : '<p class="ccx-muted">No dated milestones yet. They appear once both sides sign the same version.</p>') +
         (nd.rights ? '<p data-rights>Usage: ' + esc(nd.rights.scope) + (nd.rights.perpetual ? ", no expiry" : nd.rights.end ? ", " + esc(day(nd.rights.start)) + " to " + esc(day(nd.rights.end)) : ". " + esc(nd.rights.text)) + "</p>" : "") + "</section>";
     }
+
+    h += datesSection(x, side, side === "creator" || canManage);
 
     // Brief and invitation
     var b = x.brief || {};
@@ -406,7 +455,9 @@
       }
       return api.me(true).then(function (m) {
         if (parts[0] && parts[1]) {
-          return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([])]).then(function (r) {
+          return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([]),
+            api.dealDates ? api.dealDates(parts[0], parts[1]).catch(function () { return null; }) : null]).then(function (r) {
+            if (r[0]) r[0].dates = r[2];
             var x = r[0];
             if (!x) { el.innerHTML = '<div data-live-denied>' + head("Deal not available", "It does not exist, or this account is not a party to it. Deals are visible only to the invited creator and the brand's team.", m.side) + '<p><a href="#/deal-room/live">All connected deals</a></p></div>'; return; }
             var org = r[1].filter(function (o) { return o.id === x.row.org_id; })[0];
@@ -552,6 +603,10 @@
         if (k === "dispute") { var n = root.prompt("What is wrong with this payment?", ""); if (!n) return; return api.answerPayment(ds.report, false, n); }
         if (k === "card-yes") return api.approveCard(ds.entry, ds.hash, true);
         if (k === "card-no") return api.approveCard(ds.entry, null, false);
+        if (k === "ext-approve") return api.answerExtension(ds.ext, true, "");
+        if (k === "ext-decline") { var dn = root.prompt("Why not? (optional, shared with the other side)", ""); if (dn === null) return; return api.answerExtension(ds.ext, false, dn); }
+        if (k === "ext-withdraw") return api.withdrawExtension(ds.ext);
+        if (k === "review-extend") { if (!root.confirm("Extend the review window by 7 days? This can be done once per deal.")) return; return api.extendReview(parts[0], parts[1]); }
         if (k === "media-delete") { if (!root.confirm("Delete this file? It has not been submitted, so the brand never saw it.")) return; return api.deleteMedia(ds.mediaId); }
       });
     });
@@ -561,6 +616,7 @@
       var k = f.getAttribute("data-live-form"), ds = f.dataset, g = function (n) { return f.elements[n] ? String(f.elements[n].value || "").trim() : ""; };
       var submitter = ev.submitter;
       act(el, parts, function () {
+        if (k === "ext-request") return api.requestExtension(parts[0], parts[1], g("date"), g("reason"));
         if (k === "opp-filter") {
           var nf = {};
           ["q", "min", "usage", "platform", "due", "sort"].forEach(function (n) { var v = g(n); if (v) nf[n] = v; });

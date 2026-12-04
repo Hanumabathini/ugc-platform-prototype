@@ -151,14 +151,18 @@
     }).join('') + '</ul>' + (more ? '<p style="margin:10px 0 0"><button class="btn small ghost" type="button" data-nl-more>Show ' + more + ' older</button></p>' : '');
   }
 
+  /* Only the newest load renders: an action (toggle, mark read) bumps the sequence first, so a
+     slower load that started before the click can never overwrite what the user just changed. */
   function mount(el) {
     if (!el) return Promise.resolve();
     state.el = el;
+    var seq = state.seq = (state.seq || 0) + 1;
     return Promise.all([
       rpc('my_notifications', { page_size: 50 }),
       rpc('my_notification_settings').catch(function () { return {}; }),
       rpc('my_usage_rights').catch(function () { return []; })
     ]).then(function (res) {
+      if (seq !== state.seq) return;
       var list = Array.isArray(res[0]) ? res[0] : [], settings = res[1] || {}, rights = res[2];
       var unread = list.filter(function (n) { return !n.read_at; }).length;
       state.unread = unread; window.CH_NOTIF_UNREAD = unread; paintBadge(unread);
@@ -174,6 +178,7 @@
         '. The unread count refreshes every minute.</p></div></div>' + usageSection(rights);
       bind(el);
     }, function (e) {
+      if (seq !== state.seq) return;
       el.innerHTML = '<div class="empty" data-nl-error role="alert"><b>Notifications did not load.</b> ' + esc(window.CH_errText ? window.CH_errText(e) : e && e.message) +
         ' <button type="button" class="btn small" data-nl-retry>Try again</button></div>';
       var rb = el.querySelector('[data-nl-retry]');
@@ -182,6 +187,7 @@
   }
   function act(el, p, msg) {
     state.busy = true;
+    state.seq = (state.seq || 0) + 1;
     var s = el.querySelector('[data-nl-status]');
     return p.then(function () { state.busy = false; return mount(el).then(function () { var t = el.querySelector('[data-nl-status]'); if (t && msg) t.textContent = msg; }); },
       function (e) { state.busy = false; if (s) s.textContent = e.message; });
