@@ -870,6 +870,14 @@
     ];
   }
   function renderCreators() {
+    /* Signed-in accounts: real, listed creators from the database with filters, comparison and team
+       shortlists (js/creators-live.js, HC-05.06/05.07/05.09/05.10). The sample directory below is the
+       signed-out demo only. */
+    if (signedInAccount()) {
+      return '<div class="view-head"><h1>Find creators</h1>' +
+        '<p class="lede">Creators who list their profile. Search, filter, compare up to four side by side and keep shortlists for your team.</p></div>' +
+        '<div data-creators-live aria-live="polite"><p class="small muted">Loading creators…</p></div>';
+    }
     /* The directory is the seed creators plus the market's professional
        creators (Rhea, Leo, Mina and the rest), added once — extendCreators
        is idempotent, so calling it on every render is safe. */
@@ -1097,6 +1105,12 @@
   }
 
   function bindCreators(root) {
+    if (signedInAccount()) {
+      var box = $('[data-creators-live]', root);
+      if (!window.CreatorsLive) { if (box) box.innerHTML = '<div class="empty" data-cl-error><b>Creator search did not load.</b>Reload the page to try again.</div>'; return; }
+      window.CreatorsLive.mount(box);
+      return;
+    }
     $all('[data-msg-creator]', root).forEach(function (b) { b.addEventListener('click', function () { window.messageCreator(b.getAttribute('data-msg-creator')); }); });
     var sel = $('#creatorRate', root);
     if (sel) sel.addEventListener('change', function () {
@@ -1691,7 +1705,7 @@
      fictional there, so no sample person or number is ever left unlabelled. The
      signed-out demo keeps the global banner. */
   var SAMPLE_NOTES = {
-    creators: 'These creator cards are fictional samples. Real creators reach you through briefs and invitations in the Deal Room.',
+    /* creators: real listed creators for signed-in accounts since HC-05.06 (js/creators-live.js). */
     network: 'The people and invitations listed here are fictional samples.',
     messaging: 'These conversations are fictional samples. Messages with a real deal partner are in that deal\'s workroom and on the Deal Room Chat page.',
     /* notifications: real for signed-in accounts since HC-13 (js/notify-live.js). */

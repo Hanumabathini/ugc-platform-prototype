@@ -664,3 +664,24 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 /* HC-15.09 inline report form (feed posts and comments) */
 .feed-report-form { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border: 1px solid var(--line-1); border-radius: 8px; background: #fff; max-width: 560px; }
 .feed-report-form select, .feed-report-form textarea { width: 100%; }
+
+/* Find creators on the shared database (js/creators-live.js, HC-05.06/05.07/05.09/05.10). */
+.cl-filters { display: grid; gap: 12px; margin-bottom: 16px; }
+.cl-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.cl-row input[type="search"] { flex: 1 1 240px; min-width: 0; }
+.cl-wrap label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.cl-wrap label.cl-check, .cl-check { flex-direction: row; align-items: center; gap: 6px; }
+.cl-card h3 { margin: 0 0 6px; font-size: 19px; }
+.cl-card p { margin: 0 0 8px; }
+.cl-chips { margin-bottom: 8px; }
+.cl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.cl-pager { justify-content: center; gap: 12px; margin-top: 16px; }
+.cl-compare { margin-bottom: 16px; }
+.cl-compare h2 { font-size: 21px; margin: 0 0 6px; }
+.cl-table-wrap { overflow-x: auto; margin-top: 12px; }
+.cl-table { width: 100%; border-collapse: collapse; min-width: 480px; }
+.cl-table th[scope="row"] { white-space: nowrap; color: var(--muted-ink); }
+.cl-msg:empty { display: none; }
+.cl-lists form { margin: 12px 0; }
+.cl-lists li input[data-cl-note] { width: min(100%, 320px); }
+.cl-lists #clNewList, .cl-lists #clRename { flex: 1 1 220px; min-width: 0; max-width: 360px; }
