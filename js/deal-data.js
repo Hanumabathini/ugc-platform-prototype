@@ -867,8 +867,9 @@
   function available(force) {
     if (cache.ok !== null && !force) return Promise.resolve(cache.ok);
     return session().then(function (s) {
-      if (!s) return (cache.ok = false);
-      return rpc("my_deals").then(function () { return (cache.ok = true); }, function () { return (cache.ok = false); });
+      if (!s) { cache.reason = "signed-out"; return (cache.ok = false); }
+      // A failure while signed in is "unreachable", not "signed out", and is not cached so Try again can recover.
+      return rpc("my_deals").then(function () { cache.reason = null; return (cache.ok = true); }, function (e) { cache.reason = "unreachable"; cache.error = e; cache.ok = null; return false; });
     });
   }
 
@@ -1151,6 +1152,7 @@
 
   D.live = {
     available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
+    unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
     postBrief: postBrief, openBriefs: openBriefs, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,

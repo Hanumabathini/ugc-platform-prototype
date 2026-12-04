@@ -364,7 +364,11 @@
     el.innerHTML = '<p class="dr-skel" aria-busy="true">Loading the shared record…</p>';
     if (!api) { el.innerHTML = unavailable("The connection module did not load."); return Promise.resolve(); }
     return api.available(true).then(function (ok) {
-      if (!ok) { el.innerHTML = unavailable("Sign in to use connected deals, or the shared database is unreachable right now."); return; }
+      if (!ok) {
+        var why = api.unavailableReason && api.unavailableReason();
+        el.innerHTML = why === "unreachable" ? unreachable(api.unavailableError()) : unavailable("Sign in to use connected deals.");
+        return;
+      }
       return api.me(true).then(function (m) {
         if (parts[0] && parts[1]) {
           return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([])]).then(function (r) {
@@ -416,6 +420,12 @@
     else an.innerHTML = '<p class="dr-err" data-an-error>Your numbers did not load. Reload the page to try again.</p>';
   }
 
+  function errText(e) { return root.CH_errText ? root.CH_errText(e) : (e && e.message) || "That did not work."; }
+  function unreachable(e) {
+    return '<div data-live-unavailable data-live-unreachable role="alert">' + head("Connected deals can\u2019t be loaded", errText(e), "") +
+      '<p>Your deals are safe on the shared record; nothing was changed. <button type="button" class="ccx-btn small" data-live="retry">Try again</button></p></div>';
+  }
+
   function unavailable(why) {
     return '<div data-live-unavailable>' + head("Connected deals are unavailable", why || "The shared record could not be reached.", "") +
       '<p>The rest of the Deal Room keeps working as a browser-only demo on this device. <a href="#/deal-room">Open the Deal Room</a> · <a href="auth.html">Sign in</a></p></div>';
@@ -437,7 +447,7 @@
     function show(e) {
       el.removeAttribute("aria-busy");
       var t = el.querySelector("[data-live-err]");
-      if (t) { t.textContent = (e && e.message) || "That did not work."; t.scrollIntoView({ block: "center" }); }
+      if (t) { t.textContent = errText(e); t.scrollIntoView({ block: "center" }); }
     }
   }
 
@@ -466,6 +476,7 @@
     el.addEventListener("click", function (ev) {
       var t = ev.target.closest("[data-live]"); if (!t || !el.contains(t)) return;
       var k = t.getAttribute("data-live"), ds = t.dataset;
+      if (k === "retry") { t.disabled = true; t.textContent = "Trying again\u2026"; render(el, parts); return; }
       if (k === "more-rows") {
         var sec = t.closest("section"); if (sec) [].forEach.call(sec.querySelectorAll("ul.ccx-list > li[hidden]"), function (li) { li.hidden = false; });
         var row = t.closest("[data-rows-more]"); var next = row && row.previousElementSibling && row.previousElementSibling.children[PAGE_LIST];

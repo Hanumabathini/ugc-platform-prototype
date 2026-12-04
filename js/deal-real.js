@@ -72,6 +72,7 @@
     var l = L();
     if (!l) return Promise.resolve(null);
     state.pending = l.available().then(function (ok) {
+      if (!ok && l.unavailableReason && l.unavailableReason() === "unreachable") throw (l.unavailableError() || new Error("Failed to fetch"));
       if (!ok) return null;
       return l.deals().then(function (list) {
         if (!Array.isArray(list)) return null; // not the real schema (e.g. a test stub)
@@ -591,7 +592,7 @@
     }).catch(function (e) {
       el.removeAttribute("aria-busy");
       el.setAttribute("data-real-error", "1");
-      el.innerHTML = '<section class="dr-card" role="alert"><h2>The shared record could not be read</h2><p>' + esc(e && e.message || "Unknown error") + '</p><p><button type="button" class="ccx-btn small" data-real-retry>Try again</button></p></section>';
+      el.innerHTML = '<section class="dr-card" role="alert"><h2>The shared record could not be read</h2><p>' + esc(root.CH_errText ? root.CH_errText(e) : (e && e.message) || "Unknown error") + ' Nothing on this page is shown from the browser-only demo while the record is unreachable.</p><p><button type="button" class="ccx-btn small" data-real-retry>Try again</button></p></section>';
       var b = el.querySelector("[data-real-retry]"); if (b) b.addEventListener("click", function () { mount(el, page, query, sub); });
     });
   }
