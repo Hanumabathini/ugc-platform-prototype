@@ -984,7 +984,9 @@
           row.executed_agreement_id ? rpc("deal_contacts", { target_agreement: row.executed_agreement_id }) : none,
           row.executed_agreement_id ? rpc("payment_summary", { target_agreement: row.executed_agreement_id }) : Promise.resolve(null),
           r[4][0] ? rows(from("work_cards").select("*").eq("entry_id", r[4][0].id)) : none,
-          ids.length ? rows(from("invoices").select("*").in("agreement_id", ids).order("issued_at", { ascending: true })).catch(function () { return []; }) : none
+          ids.length ? rows(from("invoices").select("*").in("agreement_id", ids).order("issued_at", { ascending: true })).catch(function () { return []; }) : none,
+          ids.length ? rows(from("agreement_offer_windows").select("*").in("agreement_id", ids)).catch(function () { return []; }) : none,
+          ids.length ? rows(from("agreement_withdrawals").select("*").in("agreement_id", ids)).catch(function () { return []; }) : none
         ]).then(function (s) {
           var obIds = s[3].map(function (o) { return o.id; });
           return Promise.all([obIds.length ? rows(from("payment_reports").select("*").in("obligation_id", obIds)) : none,
@@ -995,6 +997,8 @@
               versions.forEach(function (v) {
                 v.acceptances = s[0].filter(function (a) { return a.agreement_id === v.id; });
                 v.declines = s[1].filter(function (a) { return a.agreement_id === v.id; });
+                v.window = (s[9] || []).filter(function (w) { return w.agreement_id === v.id; })[0] || null;
+                v.withdrawal = (s[10] || []).filter(function (w) { return w.agreement_id === v.id; })[0] || null;
               });
               r[2].sort(function (a, b) { return a.round - b.round; }).forEach(function (sub) { sub.review = s[2].filter(function (x) { return x.submission_id === sub.id; })[0] || null; });
               reports.forEach(function (rp) { rp.receipt = receipts.filter(function (x) { return x.report_id === rp.id; })[0] || null; });
@@ -1118,6 +1122,8 @@
   function accept(agreementId, hash) { return rpc("accept_agreement", { target_agreement: agreementId, quoted_hash: hash }); }
   function counter(agreementId, hash, terms) { return rpc("counter_agreement", { target_agreement: agreementId, quoted_hash: hash, terms: terms }); }
   function decline(agreementId, hash, reason) { return rpc("decline_agreement", { target_agreement: agreementId, quoted_hash: hash, decline_reason: reason }); }
+  /* HC-07.09: the side that made an offer can withdraw it while it is open. */
+  function withdrawOffer(agreementId, reason) { return rpc("withdraw_offer", { target_agreement: agreementId, reason: reason || "" }); }
 
   /* Contacts: my own card (private), consent per executed version. */
   function myContact() { return me().then(function (m) { return rows(from("contact_cards").select("email, phone, handle").eq("user_id", m.id)).then(function (r) { return r[0] || { email: "", phone: "", handle: "" }; }); }); }
@@ -1210,7 +1216,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
