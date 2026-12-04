@@ -1015,9 +1015,23 @@
     });
   }
 
+  /* Like Promise.all(list.map(fn)), but at most `limit` calls in flight, in order.
+     A desk with ~150 executed deals used to fire ~150 payment_summary RPCs at once,
+     which exhausted the small beta instance on 2026-12-04. */
+  function mapLimit(list, limit, fn) {
+    var out = new Array(list.length), next = 0;
+    function worker() {
+      if (next >= list.length) return Promise.resolve();
+      var i = next++;
+      return Promise.resolve(fn(list[i], i)).then(function (v) { out[i] = v; return worker(); });
+    }
+    var ws = []; for (var k = 0; k < Math.min(limit, list.length); k++) ws.push(worker());
+    return Promise.all(ws).then(function () { return out; });
+  }
+
   /* Many my_deals() rows at once, for the desks: one query per table (chunked .in()),
      instead of ~12 per deal. Same shape as detail(row) per deal, minus the workroom-only
-     contacts and media. payment_summary stays one RPC per executed deal. */
+     contacts and media. payment_summary stays one RPC per executed deal, at most 4 in flight. */
   function detailMany(list) {
     if (!list.length) return Promise.resolve([]);
     var CH = 80, uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
@@ -1048,7 +1062,7 @@
         inAll("payment_obligations", "agreement_id", aIds), inAll("contact_consents", "agreement_id", aIds),
         inAll("work_cards", "entry_id", works.map(function (w) { return w.id; })),
         inAll("invoices", "agreement_id", aIds, "issued_at").catch(function () { return []; }),
-        Promise.all(list.map(function (d) { return d.executed_agreement_id ? rpc("payment_summary", { target_agreement: d.executed_agreement_id }).catch(function () { return null; }) : Promise.resolve(null); }))
+        mapLimit(list, 4, function (d) { return d.executed_agreement_id ? rpc("payment_summary", { target_agreement: d.executed_agreement_id }).catch(function () { return null; }) : Promise.resolve(null); })
       ]).then(function (s) {
         var obIds = s[3].map(function (o) { return o.id; });
         return Promise.all([inAll("payment_reports", "obligation_id", obIds), inAll("obligation_waivers", "obligation_id", obIds).catch(function () { return []; })]).then(function (rw) {
