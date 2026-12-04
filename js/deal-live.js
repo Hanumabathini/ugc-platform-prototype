@@ -213,7 +213,7 @@
     var b = acc("business"), c = acc("creator"), st = v.status;
     var mine = side === "business" ? b : c;
     var actions = "";
-    if ((st === "pending" || st === "partially_accepted") && !mine) {
+    if ((st === "pending" || st === "partially_accepted") && !mine && !(x.dates && x.dates.closed)) {
       if (side === "creator") actions = '<div class="dr-row"><button type="button" class="ccx-btn" data-live="accept" data-agreement="' + esc(v.id) + '" data-hash="' + esc(v.terms_hash) + '">Accept version ' + esc(v.version) + '</button><button type="button" class="ccx-btn ghost" data-live="show-counter">Counter</button><button type="button" class="ccx-btn ghost" data-live="decline" data-agreement="' + esc(v.id) + '" data-hash="' + esc(v.terms_hash) + '">Decline</button></div>';
       else if (canSign) actions = '<div class="dr-row"><button type="button" class="ccx-btn" data-live="accept" data-agreement="' + esc(v.id) + '" data-hash="' + esc(v.terms_hash) + '">Accept version ' + esc(v.version) + "</button></div>";
       else actions = '<p class="ccx-muted">Only an owner or admin of the brand can accept for the brand.</p>';
@@ -266,6 +266,51 @@
     return h + "</section>";
   }
 
+  /* HC-08.14: a signed deal ends only when both sides agree: completed once the delivery is
+     approved, or cancelled before then with what the business still pays. No money moves here. */
+  var CLOSURE_STATUS = { accepted: ["Accepted", "completed"], declined: ["Declined", "warn"], withdrawn: ["Withdrawn", ""], expired: ["Expired", ""], pending: ["Waiting for an answer", "review"] };
+  function closureSection(x, side, canAct) {
+    var d = x.dates;
+    if (!d || !d.signed) return "";
+    var cl = d.closures || [], cur = d.currency || "USD", left = d.money_left || { remaining: 0, waivable: 0 };
+    var pending = cl.filter(function (c) { return c.status === "pending"; })[0], done = cl.filter(function (c) { return c.status === "accepted"; })[0];
+    var what = function (c) { return c.kind === "completed" ? "mark the deal completed" : "cancel the deal"; };
+    var h = '<section class="dr-card" aria-labelledby="lvClose" data-closure><header class="dr-sec"><h2 id="lvClose">Close the deal</h2><p>A signed deal ends only when both sides agree. Mark it completed once the delivery is approved, or cancel it before then and say what the business still pays. Creator Hub never moves money: the business pays the creator directly.</p></header>';
+    if (done) {
+      h += '<p data-closed="' + esc(done.kind) + '">' + pill(done.kind === "completed" ? "Completed" : "Cancelled", done.kind === "completed" ? "completed" : "warn") + " on " + esc(day(String(done.decided_at).slice(0, 10))) + ". " +
+        (done.kind === "cancelled" ? "The business still pays <b>" + esc(money(done.still_owed_minor, done.currency || cur)) + "</b> directly to the creator; the rest of the unpaid fee is waived. " : "Payments carry on as signed. ") +
+        '<span class="ccx-muted">No more rounds, terms or extension requests. Messages and payment records still work.</span></p>';
+    } else if (pending) {
+      var who = pending.mine ? "You" : pending.requested_side === "business" ? "The brand" : "The creator";
+      h += '<div class="dr-callout" data-closure-pending="' + esc(pending.id) + '"><p><b>' + esc(who) + " asked to " + esc(what(pending)) + "</b>." +
+        (pending.kind === "cancelled" ? " The business would still pay <b>" + esc(money(pending.still_owed_minor, pending.currency || cur)) + "</b>; the rest of the unpaid fee would be waived. Reason: " + esc(pending.reason) : pending.reason ? " Note: " + esc(pending.reason) : "") +
+        ' <span class="ccx-muted">Expires ' + esc(day(pending.expires_on)) + " if unanswered.</span></p>" +
+        (pending.mine ? '<div class="dr-row"><button type="button" class="ccx-btn small ghost" data-live="closure-withdraw" data-closure-id="' + esc(pending.id) + '">Withdraw request</button></div>' :
+          canAct ? '<div class="dr-row"><button type="button" class="ccx-btn small" data-live="closure-accept" data-closure-id="' + esc(pending.id) + '" data-kind="' + esc(pending.kind) + '">' + (pending.kind === "completed" ? "Accept: deal completed" : "Accept cancellation") + '</button> <button type="button" class="ccx-btn small ghost" data-live="closure-decline" data-closure-id="' + esc(pending.id) + '">Decline</button></div>' :
+          '<p class="ccx-muted">An owner, admin or member of the brand answers this request.</p>') + "</div>";
+    } else if (canAct && d.delivery_approved) {
+      h += '<form data-live-form="closure-request" data-kind="completed" class="dr-filters" aria-label="Ask to mark the deal completed">' +
+        field("Note for the " + (side === "business" ? "creator" : "brand") + " (optional)", '<input name="reason" type="text" maxlength="500" placeholder="Thanks, all delivered">') +
+        '<button class="ccx-btn small" type="submit">Ask to mark completed</button></form>';
+    } else if (canAct) {
+      var max = Number(left.remaining || 0), min = Math.max(max - Number(left.waivable || 0), 0);
+      h += '<form data-live-form="closure-request" data-kind="cancelled" class="dr-filters" aria-label="Ask to cancel the deal">' +
+        field("What the business still pays (" + esc(cur) + ", " + esc((min / 100).toFixed(2)) + " to " + esc((max / 100).toFixed(2)) + ")", '<input name="owed" type="number" inputmode="decimal" step="0.01" min="' + esc((min / 100).toFixed(2)) + '" max="' + esc((max / 100).toFixed(2)) + '" required value="' + esc((min / 100).toFixed(2)) + '">') +
+        field("Reason for the " + (side === "business" ? "creator" : "brand"), '<input name="reason" type="text" required minlength="8" maxlength="500" placeholder="What changed, in a sentence">') +
+        '<button class="ccx-btn small ghost" type="submit">Ask to cancel the deal</button></form>' +
+        '<p class="ccx-muted">Not yet confirmed received: ' + esc(money(max, cur)) + (min ? "; " + esc(money(min, cur)) + " is reported as paid and stays owed until the creator confirms or disputes it" : "") + ". Check the signed cancellation terms before you agree an amount.</p>";
+    }
+    var past = cl.filter(function (c) { return c !== pending && c !== done; });
+    if (past.length) {
+      h += '<details data-closure-history><summary>Closure requests (' + past.length + ")</summary><ul class=\"ccx-list\">" + past.map(function (c) {
+        var st = CLOSURE_STATUS[c.status] || [c.status, ""];
+        return "<li>" + esc(c.mine ? "You" : c.requested_side === "business" ? "Brand" : "Creator") + " asked to " + esc(what(c)) + (c.kind === "cancelled" ? " (" + esc(money(c.still_owed_minor, c.currency || cur)) + " still paid)" : "") + (c.reason ? ": " + esc(c.reason) : "") +
+          " " + pill(st[0], st[1]) + (c.decision_note ? ' <span class="ccx-muted">' + esc(c.decision_note) + "</span>" : "") + "</li>";
+      }).join("") + "</ul></details>";
+    }
+    return h + "</section>";
+  }
+
   function dealView(m, x, orgRole) {
     var row = x.row, side = row.my_side, them = side === "business" ? row.creator_name : row.org_name;
     var canSign = orgRole === "owner" || orgRole === "admin";
@@ -273,7 +318,8 @@
     var latest = x.versions[x.versions.length - 1];
     var executed = x.versions.filter(function (v) { return v.id === row.executed_agreement_id; })[0];
     x.versions.forEach(function (v) { v.status = v.id === row.latest_agreement_id ? row.latest_status : v.id === row.executed_agreement_id ? "executed" : v.declines.length ? "declined" : "superseded"; });
-    var s = stateLabel(row), w = waitingOn(row);
+    var s = stateLabel(row), w = waitingOn(row), closed = x.dates && x.dates.closed;
+    if (closed) { s = closed === "completed" ? ["Completed", "completed"] : ["Cancelled", "warn"]; w = ""; }
     var h = '<p><a class="ccx-back" href="#/deal-room/live">All connected deals</a></p>' +
       head(row.title, (side === "business" ? "With " : "For ") + them + ". One record, the same for both sides.", side) +
       (side === "business" ? '<p class="ccx-muted"><a href="#/in/' + esc(row.creator_id) + '" data-live-creator-profile>View ' + esc(them) + '’s creator profile</a></p>' : "") +
@@ -292,7 +338,8 @@
         (nd.rights ? '<p data-rights>Usage: ' + esc(nd.rights.scope) + (nd.rights.perpetual ? ", no expiry" : nd.rights.end ? ", " + esc(day(nd.rights.start)) + " to " + esc(day(nd.rights.end)) : ". " + esc(nd.rights.text)) + "</p>" : "") + "</section>";
     }
 
-    h += datesSection(x, side, side === "creator" || canManage);
+    h += datesSection(x, side, (side === "creator" || canManage) && !closed);
+    h += closureSection(x, side, side === "creator" || canManage);
 
     // Brief and invitation
     var b = x.brief || {};
@@ -309,8 +356,8 @@
     } else {
       h += x.versions.slice().reverse().map(function (v) { return versionBlock(v, x, side, canSign); }).join("");
       var open = latest && (latest.status === "pending" || latest.status === "partially_accepted");
-      if (side === "creator" && open) h += '<div data-live-counter hidden><h3>Counteroffer</h3>' + termsForm("counter", latest, b) + "</div>";
-      if (side === "business" && canManage && latest && (latest.status === "declined" || latest.status === "executed") && !(x.summary && Number(x.summary.reported_unconfirmed_minor || 0) + Number(x.summary.confirmed_minor || 0) > 0))
+      if (side === "creator" && open && !closed) h += '<div data-live-counter hidden><h3>Counteroffer</h3>' + termsForm("counter", latest, b) + "</div>";
+      if (side === "business" && canManage && !closed && latest && (latest.status === "declined" || latest.status === "executed") && !(x.summary && Number(x.summary.reported_unconfirmed_minor || 0) + Number(x.summary.confirmed_minor || 0) > 0))
         h += '<details><summary>' + esc(latest.status === "executed" ? "Propose an amendment (both must accept it; signed terms stay in force until then)" : "Send revised terms") + "</summary>" + termsForm("propose", latest, b) + "</details>";
     }
     h += "</section>";
@@ -335,10 +382,10 @@
       h += x.submissions.length ? '<ol data-rounds>' + x.submissions.map(function (sub) {
         return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.concept_version ? '<span data-concept-link="' + esc(sub.concept_version) + '">' + pill("Built on approved concept v" + sub.concept_version, "completed") + "</span> " : "") + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") + roundFiles(sub, x.media || []) +
           (sub.review ? "<br>" + pill(sub.review.auto_approved ? "Approved automatically" : sub.review.decision === "approved" ? "Approved" : "Changes requested", sub.review.decision === "approved" ? "completed" : "revisions") + (sub.review.feedback ? " " + esc(sub.review.feedback) : "") :
-            side === "business" && canManage ? '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button><button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div></form>' : ' <span class="ccx-muted">In review</span>') + "</li>";
+            side === "business" && canManage && !closed ? '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button><button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div></form>' : ' <span class="ccx-muted">In review</span>') + "</li>";
       }).join("") + "</ol>" : '<p class="ccx-muted">Nothing submitted yet.</p>';
       var openRound = row.delivery_status === "not_submitted" || row.delivery_status === "changes_requested";
-      if (side === "creator" && row.delivery_status !== "approved") {
+      if (side === "creator" && row.delivery_status !== "approved" && !closed) {
         var mine = (x.media || []).filter(function (md) { return md.state !== "deleted"; }), used = attachedRounds(x.submissions);
         var ready = mine.filter(function (md) { return md.state === "verified" && !used[md.id]; });
         h += '<div data-media-panel><h3>Your files</h3><p class="ccx-muted">JPEG, PNG or WebP images and MP4 or MOV videos, up to 50 MB each. Files stay private: the brand sees a file only after you submit it in a round. Files are kept exactly as uploaded; there is no editing.</p>' +
@@ -363,13 +410,14 @@
       var sm = x.summary || {};
       h += '<p data-pay-summary>Owed ' + esc(money(sm.owed_minor, sm.currency)) + " · <b>Reported by brand, not yet confirmed " + esc(money(sm.reported_unconfirmed_minor, sm.currency)) + "</b> · <b>Confirmed received " + esc(money(sm.confirmed_minor, sm.currency)) + "</b> · Outstanding " + esc(money(sm.outstanding_minor, sm.currency)) + (Number(sm.disputed_minor) ? " · Disputed " + esc(money(sm.disputed_minor, sm.currency)) : "") + "</p>";
       h += '<ul class="ccx-list">' + x.obligations.filter(function (o) { return o.agreement_id === executed.id; }).map(function (o) {
-        return "<li><b>" + esc(o.kind === "deposit" ? "Deposit" : "Fee") + "</b> " + esc(money(o.amount_minor, o.currency)) + " due " + esc(day(o.due_date)) +
+        var owedHere = Number(o.amount_minor) - Number(o.waived_minor || 0);
+        return "<li><b>" + esc(o.kind === "deposit" ? "Deposit" : "Fee") + "</b> " + esc(money(owedHere, o.currency)) + (o.waived_minor ? ' <span class="ccx-muted" data-waived>(signed ' + esc(money(o.amount_minor, o.currency)) + "; " + esc(money(o.waived_minor, o.currency)) + " waived by cancellation)</span>" : "") + " due " + esc(day(o.due_date)) +
           (o.reports.length ? "<ul>" + o.reports.map(function (r) {
             return "<li>Brand reported " + esc(money(r.amount_minor, o.currency)) + " paid " + esc(day(r.paid_on)) + " by " + esc(r.method) + (r.reference ? " (" + esc(r.reference) + ")" : "") + " " +
               (r.receipt ? pill(r.receipt.status === "confirmed" ? "Receipt confirmed by creator" : "Disputed by creator", r.receipt.status === "confirmed" ? "completed" : "warn") + (r.receipt.note ? " " + esc(r.receipt.note) : "") :
                 side === "creator" ? '<button type="button" class="ccx-btn small" data-live="received" data-report="' + esc(r.id) + '">Confirm received</button> <button type="button" class="ccx-btn small ghost" data-live="dispute" data-report="' + esc(r.id) + '">Not received</button>' : pill("Awaiting creator confirmation")) + "</li>";
           }).join("") + "</ul>" : "") +
-          (side === "business" && canSign ? '<form data-live-form="pay" data-obligation="' + esc(o.id) + '" class="dr-row"><label>Amount <input name="amount" type="number" min="0.01" step="0.01" required value="' + esc(o.amount_minor / 100) + '"></label><label>Paid on <input name="date" type="date" required value="' + new Date().toISOString().slice(0, 10) + '"></label><label>Method <input name="method" required maxlength="60" value="Bank transfer"></label><label>Reference <input name="ref" maxlength="200"></label><button class="ccx-btn small" type="submit">Report payment made</button></form>' : "") + "</li>";
+          (side === "business" && canSign && owedHere > 0 ? '<form data-live-form="pay" data-obligation="' + esc(o.id) + '" class="dr-row"><label>Amount <input name="amount" type="number" min="0.01" step="0.01" required value="' + esc(owedHere / 100) + '"></label><label>Paid on <input name="date" type="date" required value="' + new Date().toISOString().slice(0, 10) + '"></label><label>Method <input name="method" required maxlength="60" value="Bank transfer"></label><label>Reference <input name="ref" maxlength="200"></label><button class="ccx-btn small" type="submit">Report payment made</button></form>' : "") + "</li>";
       }).join("") + "</ul>";
     }
     h += "</section>";
@@ -401,6 +449,11 @@
     // Decision timeline (from records both sides can read; routine messages excluded)
     var ev = [];
     if (row.applied_at) ev.push([row.applied_at, "Creator applied"]);
+    ((x.dates && x.dates.closures) || []).forEach(function (c) {
+      ev.push([c.created_at, (c.requested_side === "business" ? "Brand" : "Creator") + " asked to " + (c.kind === "completed" ? "mark the deal completed" : "cancel the deal")]);
+      if (c.status === "accepted") ev.push([c.decided_at, c.kind === "completed" ? "Deal completed" : "Deal cancelled, " + money(c.still_owed_minor, c.currency) + " still paid"]);
+      if (c.status === "declined") ev.push([c.decided_at, (c.kind === "completed" ? "Completion" : "Cancellation") + " declined"]);
+    });
     x.versions.forEach(function (v) {
       ev.push([v.created_at, "Version " + v.version + " proposed by the " + (v.proposed_by === row.creator_id ? "creator" : "brand")]);
       v.acceptances.forEach(function (a) { ev.push([a.accepted_at, (a.party === "business" ? "Brand" : "Creator") + " accepted version " + v.version]); });
@@ -610,6 +663,9 @@
         if (k === "ext-approve") return api.answerExtension(ds.ext, true, "");
         if (k === "ext-decline") { var dn = root.prompt("Why not? (optional, shared with the other side)", ""); if (dn === null) return; return api.answerExtension(ds.ext, false, dn); }
         if (k === "ext-withdraw") return api.withdrawExtension(ds.ext);
+        if (k === "closure-accept") { if (!root.confirm(ds.kind === "completed" ? "Mark this deal completed? No more rounds or terms can be added; payments carry on as signed." : "Cancel this deal? No more work can be added, and the rest of the unpaid fee is waived.")) return; return api.answerClosure(ds.closureId, true, "").then(function (r) { if (r === "expired") { var ce = new Error("This request expired because the deal changed since it was made (signed terms, a payment or the delivery). Ask again if it is still needed."); ce.reload = true; throw ce; } }); }
+        if (k === "closure-decline") { var cn = root.prompt("Why not? (optional, shared with the other side)", ""); if (cn === null) return; return api.answerClosure(ds.closureId, false, cn); }
+        if (k === "closure-withdraw") return api.withdrawClosure(ds.closureId);
         if (k === "review-extend") { if (!root.confirm("Extend the review window by 7 days? This can be done once per deal.")) return; return api.extendReview(parts[0], parts[1]); }
         if (k === "media-delete") { if (!root.confirm("Delete this file? It has not been submitted, so the brand never saw it.")) return; return api.deleteMedia(ds.mediaId); }
       });
@@ -621,6 +677,10 @@
       var submitter = ev.submitter;
       act(el, parts, function () {
         if (k === "ext-request") return api.requestExtension(parts[0], parts[1], g("date"), g("reason"));
+        if (k === "closure-request") {
+          if (ds.kind === "cancelled") { var ow = Math.round(parseFloat(g("owed")) * 100); if (!(ow >= 0)) throw new Error("Enter what the business still pays (0 or more)."); return api.requestClosure(parts[0], parts[1], "cancelled", g("reason"), ow); }
+          return api.requestClosure(parts[0], parts[1], "completed", g("reason"), null);
+        }
         if (k === "opp-filter") {
           var nf = {};
           ["q", "min", "usage", "platform", "due", "sort"].forEach(function (n) { var v = g(n); if (v) nf[n] = v; });

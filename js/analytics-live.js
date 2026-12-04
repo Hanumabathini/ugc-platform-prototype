@@ -30,9 +30,10 @@
     for (var i = 5; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0")); }
     return out;
   }
+  var CLOSED = { completed: "Completed", cancelled: "Cancelled" };
   function csv(a) {
-    var rows = [["Deal", a.side === "creator" ? "Brand" : "Creator", "Currency", "Agreed", "Confirmed paid", "Outstanding", "Delivery"]];
-    (a.deals || []).forEach(function (d) { rows.push([d.title, d.counterparty, d.currency, (d.agreed / 100).toFixed(2), (d.confirmed / 100).toFixed(2), (d.outstanding / 100).toFixed(2), DELIVERY[d.delivery] || d.delivery]); });
+    var rows = [["Deal", a.side === "creator" ? "Brand" : "Creator", "Currency", "Agreed", "Confirmed paid", "Outstanding", "Waived by cancellation", "Delivery", "Closed"]];
+    (a.deals || []).forEach(function (d) { rows.push([d.title, d.counterparty, d.currency, (d.agreed / 100).toFixed(2), (d.confirmed / 100).toFixed(2), (d.outstanding / 100).toFixed(2), (Number(d.waived || 0) / 100).toFixed(2), DELIVERY[d.delivery] || d.delivery, CLOSED[d.closed] || ""]); });
     return rows.map(function (r) { return r.map(function (v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) || /^[=+\-@]/.test(v) ? '"' + v.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"' : v; }).join(","); }).join("\n");
   }
 
@@ -49,7 +50,7 @@
         [[L[0], m.agreed, "agreed"], [L[1], m.confirmed, "confirmed"], [L[2], m.awaiting, "awaiting"], [L[3], m.disputed, "disputed"], [L[4], m.outstanding, "outstanding"]].map(function (t) {
           return '<div class="an-tile" data-an="' + t[2] + '"><span class="k">' + esc(t[0]) + '</span><span class="v">' + esc(money(t[1], m.currency)) + "</span>" +
             (t[2] === "outstanding" && +m.overdue > 0 ? '<span class="an-warn" data-an="overdue">' + esc(money(m.overdue, m.currency)) + " overdue</span>" : "") + "</div>";
-        }).join("") + "</div>";
+        }).join("") + (+m.waived > 0 ? '<div class="an-tile" data-an="waived"><span class="k">Waived by cancellation</span><span class="v">' + esc(money(m.waived, m.currency)) + "</span></div>" : "") + "</div>";
     });
     // months
     var months = last6(), byM = {}, cur = ((a.money || [])[0] || {}).currency;
@@ -75,12 +76,13 @@
         ' <span class="ccx-muted">' + esc(u.counterparty) + " · " + esc(u.detail) + "</span></li>";
     }).join("") + "</ul>" : '<p class="ccx-muted" data-an-empty="upcoming">Nothing due in the next 30 days.</p>');
     // per deal
+    var anyWaived = (a.deals || []).some(function (d) { return +d.waived > 0; });
     if ((a.deals || []).length) {
       h += '<h3 class="an-h3">Per deal</h3><div class="an-scroll"><table class="an-deals" data-an-deals><thead><tr><th scope="col">Deal</th><th scope="col">' + (creator ? "Brand" : "Creator") +
-        '</th><th scope="col">Agreed</th><th scope="col">Confirmed</th><th scope="col">Outstanding</th><th scope="col">Delivery</th></tr></thead><tbody>' +
+        '</th><th scope="col">Agreed</th><th scope="col">Confirmed</th><th scope="col">Outstanding</th>' + (anyWaived ? '<th scope="col">Waived</th>' : "") + '<th scope="col">Delivery</th></tr></thead><tbody>' +
         a.deals.map(function (d) {
           return '<tr><th scope="row"><a href="' + dealHref(d.brief_id, d.creator_id) + '">' + esc(d.title) + "</a></th><td>" + esc(d.counterparty) + "</td><td>" + esc(money(d.agreed, d.currency)) +
-            "</td><td>" + esc(money(d.confirmed, d.currency)) + "</td><td>" + esc(money(d.outstanding, d.currency)) + "</td><td>" + esc(DELIVERY[d.delivery] || d.delivery) + "</td></tr>";
+            "</td><td>" + esc(money(d.confirmed, d.currency)) + "</td><td>" + esc(money(d.outstanding, d.currency)) + "</td>" + (anyWaived ? "<td>" + esc(money(d.waived || 0, d.currency)) + "</td>" : "") + "<td>" + esc(DELIVERY[d.delivery] || d.delivery) + (d.closed ? " · " + esc(CLOSED[d.closed] || d.closed) : "") + "</td></tr>";
         }).join("") + '</tbody></table></div><p><button type="button" class="btn small ghost" data-an-csv>Download per-deal CSV</button></p>';
     }
     h += '<p class="ccx-muted an-fine">Updated ' + esc(new Date(a.generated_at || Date.now()).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })) + ". Performance results (views, sales) are not tracked here.</p>";
