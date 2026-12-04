@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 3, 2026 10:48 PM CST from the HC master checklist (245 items).
+Generated Dec 3, 2026 11:14 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 82, In review 17, In progress 50, Pending 96 (of 245).
+**Totals:** Deployed 86, In review 22, In progress 50, Pending 87 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -41,7 +41,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-02.12 | Create usage-rights and licensing tables | In progress | usage terms (organic/paid, paid_usage_days) in agreement_versions; no separate licence table |
 | HC-02.13 | Create audit logs and moderation tables | In progress | audit_events deployed and written by every RPC; post_reports (HC-06); no moderation queue yet |
 | HC-02.14 | Configure indexes, constraints and relationships | In progress | Constraints/indexes per migration; DB suite 64/64 |
-| HC-02.15 | Implement migrations, backup and recovery procedures | In review | ops/backup.sh + ops/restore.sh + ops/BACKUP-RESTORE.md; backup→restore round trip verified on local Postgres (manifest match, refuses non-empty target and tampered backup); hosted backup needs the DB password (owner); Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-02.15 | Implement migrations, backup and recovery procedures | Deployed | ops/backup.sh + ops/restore.sh + ops/BACKUP-RESTORE.md; backup→restore round trip verified on local Postgres (manifest match, refuses non-empty target and tampered backup); hosted backup needs the DB password (owner); Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
 
 ## 3. Authentication and authorization (P0)
 
@@ -199,31 +199,31 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-12.01 | Persist licensing duration and territories | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-12.01 | Persist licensing duration and territories | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages); territories are not modelled yet |
 | HC-12.02 | Persist organic and paid advertising rights | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
-| HC-12.03 | Track advertising authorization periods | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
-| HC-12.04 | Implement licence expiry calculations | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
-| HC-12.05 | Connect 30/60/90-day reminders | Pending |  |
+| HC-12.03 | Track advertising authorization periods | In review | Paid-ad authorization period tracked on the server: my_usage_rights() (starts at delivery approval, paid_usage_days of the current executed agreement) shown on Notifications; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-12.04 | Implement licence expiry calculations | In review | Expiry computed server-side (usage_rights_for): perpetual / not started / active / expiring / expired, days left; same rule as the desk; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-12.05 | Connect 30/60/90-day reminders | In review | Reminders at 90/60/30/7 days and at expiry, each only if the licence is longer than the threshold, once per user and agreement, both sides; created when the user opens the app (no email/scheduler on Free, see ops/README.md); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
 | HC-12.06 | Implement renewal requests | Pending |  |
 | HC-12.07 | Detect exclusivity conflicts | Pending |  |
 | HC-12.08 | Implement bilateral work-history consent | Deployed | Bilateral work-card approval (live-deal 63/0) |
 | HC-12.09 | Allow withdrawal of public portfolio consent | Pending |  |
-| HC-12.10 | Connect approved collaboration records to profiles | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-12.10 | Connect approved collaboration records to profiles | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages); territories are not modelled yet |
 
 ## 13. Notifications and synchronization (P1)
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-13.01 | Connect application notifications | Pending |  |
-| HC-13.02 | Connect invitation and agreement notifications | Pending |  |
+| HC-13.01 | Connect application notifications | In review | Database trigger on applications notifies the org owners/admins/members (not viewers); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-13.02 | Connect invitation and agreement notifications | In review | Triggers: invitation sent/accepted/declined; terms proposed or countered; one side signed (signers asked); signed by both; declined; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
 | HC-13.03 | Connect milestone and deadline reminders | Pending |  |
-| HC-13.04 | Connect delivery and revision notifications | Pending |  |
-| HC-13.05 | Connect invoice and payment notifications | Pending |  |
+| HC-13.04 | Connect delivery and revision notifications | In review | Triggers: delivery submitted (org), approved / changes requested with feedback (creator); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-13.05 | Connect invoice and payment notifications | In progress | Payments: reported (creator), confirmed/disputed (org) notify via triggers (Prototype PR (HC-13 notifications) open); invoice issuance does not notify yet |
 | HC-13.06 | Implement realtime updates | Pending |  |
-| HC-13.07 | Implement polling fallback | Pending |  |
-| HC-13.08 | Implement notification read status | Pending |  |
-| HC-13.09 | Connect per-deal mute settings | Pending |  |
-| HC-13.10 | Implement email preferences and opt-out | Pending |  |
+| HC-13.07 | Implement polling fallback | In review | Unread badge polls unread_notification_count() every 60 s and on tab focus; the open page re-renders when the count changes; Prototype PR (HC-13 notifications) open |
+| HC-13.08 | Implement notification read status | In review | Per-user read_at on the server; Mark read / Mark all as read / Open marks read; other users cannot read or mark (RLS + RPC checks); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-13.09 | Connect per-deal mute settings | In review | notification_mutes per (brief, creator) for each user; "Mute this deal" on a notification, Unmute in settings; moderation notices are never muted; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-13.10 | Implement email preferences and opt-out | In progress | Per-category preferences saved on the server and honoured; email opt-in saved but no email is sent: needs a custom SMTP provider (Supabase built-in email is Auth-only, team members only); Prototype PR (HC-13 notifications) open |
 
 ## 14. Analytics and reporting (P1)
 
@@ -317,12 +317,12 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-19.02 | Configure production Supabase environment | Pending | Owner decision: production project (Pro recommended: daily backups, no pausing); checklist in ops/STAGING.md |
 | HC-19.03 | Review and approve database migrations | In progress | Migrations reviewed in ugc-platform PR #13 (open); applied to creator-hub-beta (beta, not production) |
 | HC-19.04 | Verify production authentication redirect URLs | Pending | Steps documented in ops/STAGING.md; needs the production/staging domain first |
-| HC-19.05 | Configure deployment pipeline | In progress | Frontend: GitHub Pages deploy on merge to main; migrations applied by hand in order, then live-feed/live-media; procedure in ops/RUNBOOK.md; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
-| HC-19.06 | Configure production error monitoring | In progress | Health monitoring: scheduled GitHub Actions check every 6 h (site, Auth, database health_check, Edge Functions; failure emails owner) + public status.html; error monitoring with stack traces needs a Sentry-type account (owner); Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
-| HC-19.07 | Configure database backup schedules | In progress | Manual logical backups (ops/backup.sh, tested locally); no schedule: Free plan has no automatic backups and a scheduled dump needs the DB password stored privately (owner) or Pro daily backups; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
-| HC-19.08 | Document rollback procedures | In review | ops/RUNBOOK.md: frontend revert PR, forward-fix migrations, function redeploy, restore into a new project, emergency switches (incl. disabling the pre-request hook); Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
-| HC-19.09 | Verify deployed commit against approved SHA | In review | Every PR: changed files served by Pages compared byte-for-byte with main after the Pages run; procedure in ops/RUNBOOK.md; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
-| HC-19.10 | Run production smoke tests | In review | ops/health-check.mjs (7 checks) scheduled every 6 h + status.html (status e2e 11/0 against the real project) + live e2e suites against Pages; Prototype PR (HC-19 ops) open; health_check migration live (20261204044359) |
+| HC-19.05 | Configure deployment pipeline | In progress | Frontend: GitHub Pages deploy on merge to main; migrations applied by hand in order, then live-feed/live-media; procedure in ops/RUNBOOK.md; Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
+| HC-19.06 | Configure production error monitoring | In progress | Health monitoring: scheduled GitHub Actions check every 6 h (site, Auth, database health_check, Edge Functions; failure emails owner) + public status.html; error monitoring with stack traces needs a Sentry-type account (owner); Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
+| HC-19.07 | Configure database backup schedules | In progress | Manual logical backups (ops/backup.sh, tested locally); no schedule: Free plan has no automatic backups and a scheduled dump needs the DB password stored privately (owner) or Pro daily backups; Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
+| HC-19.08 | Document rollback procedures | Deployed | ops/RUNBOOK.md: frontend revert PR, forward-fix migrations, function redeploy, restore into a new project, emergency switches (incl. disabling the pre-request hook); Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
+| HC-19.09 | Verify deployed commit against approved SHA | Deployed | Every PR: changed files served by Pages compared byte-for-byte with main after the Pages run; procedure in ops/RUNBOOK.md; Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
+| HC-19.10 | Run production smoke tests | Deployed | ops/health-check.mjs (7 checks) scheduled every 6 h + status.html (status e2e 11/0 against the real project) + live e2e suites against Pages; Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
 | HC-19.11 | Configure custom domain and HTTPS | Pending | Needs a domain the owner buys; Pages custom domain + HTTPS are free (ops/README.md) |
 | HC-19.12 | Remove or isolate fictional demo data | In progress | Sample data isolated from real accounts (sample-scope 69/0; real feed has no samples) |
 

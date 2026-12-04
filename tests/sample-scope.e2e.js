@@ -12,9 +12,10 @@ const BASE = (process.env.BASE_URL || 'http://127.0.0.1:8765') + '/index.html';
 const OUT = process.argv[2] || ''; if (OUT) fs.mkdirSync(OUT, { recursive: true });
 let pass = 0, fail = 0; const errs = [];
 function ok(c, n, i) { if (c) { pass++; console.log('ok  ', n); } else { fail++; console.log('FAIL', n, i === undefined ? '' : ':: ' + i); } }
-const SAMPLE = ['#/creators', '#/notifications', '#/messaging', '#/network', '#/in/jules', '#/company/fern-and-field', '#/campaigns'];
+const SAMPLE = ['#/creators', '#/messaging', '#/network', '#/in/jules', '#/company/fern-and-field', '#/campaigns'];
 // #/feed is the shared database feed for signed-in accounts (HC-06): no sample posts, no note.
-const REAL = ['#/feed', '#/deal-room', '#/deal-room/deals', '#/settings', '#/profile', '#/plans'];
+// #/notifications is the shared database for signed-in accounts (HC-13).
+const REAL = ['#/feed', '#/notifications', '#/deal-room', '#/deal-room/deals', '#/settings', '#/profile', '#/plans'];
 const TITLES = { '#/feed': 'Home', '#/creators': 'Find Creators', '#/notifications': 'Notifications', '#/messaging': 'Messages', '#/deal-room': 'Deal Room', '#/settings': 'Settings', '#/plans': 'Plans', '#/campaigns': 'Find Deals' };
 (async () => {
   const b = await chromium.launch();

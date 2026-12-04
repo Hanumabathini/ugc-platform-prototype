@@ -513,7 +513,9 @@
       var realAcct = signedInAccount();
       var seedT = THREAD_SEED.map(function (x) { return x.id; }), seedN = NOTIF_SEED.map(function (x) { return x.id; });
       var msgCount = (window.THREADS || []).filter(function (t) { return !realAcct || seedT.indexOf(t.id) === -1; }).reduce(function (n, t) { return n + (Number(t.unread) || 0); }, 0);
-      var notifCount = (window.NOTIFICATIONS || []).filter(function (n) { return !n.read && (!realAcct || seedN.indexOf(n.id) === -1); }).length;
+      /* Real accounts: the server's unread count (js/notify-live.js polls it); demo: the walkthrough items. */
+      var notifCount = realAcct ? (Number(window.CH_NOTIF_UNREAD) || 0)
+        : (window.NOTIFICATIONS || []).filter(function (n) { return !n.read; }).length;
       var mc = $('#msgCount'); if (mc) { mc.textContent = msgCount; mc.hidden = msgCount === 0; }
       var nc = $('#notifCount'); if (nc) { nc.textContent = notifCount; nc.hidden = notifCount === 0; }
       var tc = $('#tabMsgCount'); if (tc) { tc.textContent = msgCount; tc.hidden = msgCount === 0; }
@@ -1057,6 +1059,12 @@
 
   /* ---------------- notifications shell (real content, no empty card) ---------------- */
   function renderNotifications() {
+    /* Signed-in accounts: real notifications from the database (js/notify-live.js, HC-13). */
+    if (signedInAccount()) {
+      return '<div class="view-head"><h1>Notifications</h1>' +
+        '<p class="lede">Activity on your real deals, the community feed and moderation decisions. Stored on the server; only you can read them.</p></div>' +
+        '<div data-notify-live aria-live="polite"><p class="small muted">Loading notifications…</p></div>';
+    }
     var list = window.NOTIFICATIONS || [];
     var unread = list.filter(function (n) { return !n.read; }).length;
     var html = '<div class="view-head"><h1>Notifications</h1>' +
@@ -1076,6 +1084,12 @@
     return html;
   }
   function bindNotifications(root) {
+    if (signedInAccount()) {
+      var box = $('[data-notify-live]', root);
+      if (!window.NotifyLive) { if (box) box.innerHTML = '<div class="empty" data-nl-error><b>Notifications did not load.</b>Reload the page to try again.</div>'; return; }
+      window.NotifyLive.mount(box);
+      return;
+    }
     var all = $('#markAllRead', root);
     if (all) all.addEventListener('click', function () { (window.NOTIFICATIONS || []).forEach(function (n) { n.read = true; }); writeUser('notifications.v1', window.NOTIFICATIONS); renderChrome(); route(true); });
     $all('[data-mark-read]', root).forEach(function (b) { b.addEventListener('click', function () { var n = (window.NOTIFICATIONS || []).find(function (x) { return x.id === b.getAttribute('data-mark-read'); }); if (n) { n.read = true; writeUser('notifications.v1', window.NOTIFICATIONS); } renderChrome(); route(true); }); });
@@ -1678,7 +1692,7 @@
     creators: 'These creator cards are fictional samples. Real creators reach you through briefs and invitations in the Deal Room.',
     network: 'The people and invitations listed here are fictional samples.',
     messaging: 'These conversations are fictional samples. Messages with a real deal partner are in that deal\'s workroom and on the Deal Room Chat page.',
-    notifications: 'These notifications are fictional samples. Updates on your real deals are on your Deal Room desk.',
+    /* notifications: real for signed-in accounts since HC-13 (js/notify-live.js). */
     campaigns: 'Briefs tagged Sample are fictional. Briefs without the tag were posted by real brands.',
     creator: 'This is a fictional sample profile. Its rates, work and partnerships are not real.',
     company: 'This is a fictional sample brand. Its briefs and details are not real.'
