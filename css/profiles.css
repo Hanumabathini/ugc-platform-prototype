@@ -644,6 +644,7 @@ html,body{overflow-x:clip}
 
 /* HC-04 creator profile on the database (js/profile-live.js) */
 .pl-sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--tint-1, #f4f8f8);font-size:14px;color:var(--ink)}
+.pf-wk-hidden{margin:6px 0 0;padding:6px 8px;border-radius:8px;background:#fff7e6;color:#6b4a00;font-size:13px;line-height:1.35}
 .pl-onb{margin:0 0 12px}
 .pl-onb h2{font-size:17px;margin:0 0 4px}
 .pl-onb p{margin:0 0 8px;font-size:14px}

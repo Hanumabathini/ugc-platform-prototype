@@ -119,6 +119,8 @@ function creds() {
     await p.fill('#ob-portfolio-0-title', 'Serum diary ' + stamp);
     await p.selectOption('#ob-portfolio-0-type', 'paid');
     await p.fill('#ob-portfolio-0-brand', 'Tidewell');
+    ok(await p.locator('#ob-portfolio-0-deal').count() === 1 && await p.locator('#ob-portfolio-0-deal').inputValue() === '', 'HC-04.06 creator: paid piece asks where it was made (Off Creator Hub by default)');
+    await p.check('#ob-portfolio-0-attested');
     await p.fill('#ob-portfolio-0-link', 'www.tiktok.com/@creator/video/1');
     await p.setInputFiles('#ob-portfolio-0-file', { name: 'still-' + stamp + '.png', mimeType: 'image/png', buffer: PNG });
     await p.waitForSelector('[data-ob-media="0"] .ob-media-now', { timeout: 40000 });
@@ -142,6 +144,7 @@ function creds() {
     ok(piece.link === 'https://www.tiktok.com/@creator/video/1', 'server: link normalised to https', piece.link);
     ok(piece.media && piece.media.mime === 'image/png' && piece.media.path.indexOf(creator.me + '/') === 0, 'server: checked upload attached', JSON.stringify(piece.media));
     ok(s.portfolio.length === 1, 'server: piece with only a rejected file and no title not saved', s.portfolio.length);
+    ok(piece.attested === true && piece.shown === true && !piece.deal, 'HC-04.06 server: off-platform paid piece shown because the creator confirmed the brand agreed', JSON.stringify({ a: piece.attested, s: piece.shown }));
     ok(s.onboarding && s.onboarding.complete === true && s.onboarding.done === 4 && !!s.onboarding.completed_at, 'HC-04.01 server: onboarding complete and stamped after the full profile', JSON.stringify(s.onboarding));
     await p.evaluate(() => { location.hash = '#/feed'; });
     await p.waitForTimeout(200);
@@ -182,6 +185,19 @@ function creds() {
     ok(await brand.p.evaluate(() => { const i = document.querySelector('[data-pf-media="image/png"] img'); return !!(i && i.naturalWidth > 0); }), 'brand: portfolio image loads for the brand');
     ok((await brand.p.locator('[data-sample-note]').count()) === 0, 'brand: no sample note on a real profile');
     if (OUT) await brand.p.locator('#pfRoot').screenshot({ path: path.join(OUT, 'brand-view-1280.png') });
+    // HC-04.06: without that confirmation the paid piece and its file are hidden from the brand; the creator sees it labelled
+    const unconf = await rpc(creator, 'save_creator_profile', { profile: Object.assign({}, s, { portfolio: s.portfolio.map(x => Object.assign({}, x, { media: x.media ? x.media.id : '', attested: false })) }) });
+    ok(!unconf.error && unconf.data.portfolio[0].shown === false, 'HC-04.06 server: unconfirmed paid piece hidden', unconf.error);
+    const bh = (await rpc(brand, 'creator_profile', { target: creator.me })).data;
+    const bf = await brand.p.evaluate(async path => { const r = await window.CH_AUTH.client.storage.from('portfolio-media').createSignedUrl(path, 60); return r.error ? 'error' : 'url'; }, piece.media.path);
+    ok(bh && bh.portfolio.length === 0 && bf === 'error', 'HC-04.06 brand: unconfirmed paid piece and its file are hidden', JSON.stringify({ n: bh && bh.portfolio.length, bf }));
+    await p.evaluate(() => { localStorage.removeItem(pfStoreKey()); });
+    await p.reload();
+    await p.waitForFunction(() => window.ProfileLive && window.ProfileLive._state.loaded, null, { timeout: 20000 });
+    await p.waitForSelector('#pfRoot [data-pf-hidden]', { timeout: 20000 });
+    ok(/Only you can see this/.test(await p.innerText('#pfRoot [data-pf-hidden]')), 'HC-04.06 creator: hidden paid piece labelled on the own profile');
+    const reconf = await rpc(creator, 'save_creator_profile', { profile: Object.assign({}, s, { portfolio: s.portfolio.map(x => Object.assign({}, x, { media: x.media ? x.media.id : '', attested: true })) }) });
+    ok(!reconf.error && reconf.data.portfolio[0].shown === true, 'creator: confirmation restored', reconf.error);
     const deals = (await rpc(brand, 'my_deals')).data || [];
     const deal = deals.filter(d => d.creator_id === creator.me)[0];
     if (deal) {
