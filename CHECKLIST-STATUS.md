@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 3, 2026 11:41 PM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 12:04 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 105, In review 13, In progress 50, Pending 77 (of 245).
+**Totals:** Deployed 105, In review 18, In progress 49, Pending 73 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -37,7 +37,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-02.08 | Create deals, milestones and deliverable tables | In progress | delivery_submissions/reviews + deal_media deployed; milestones derived from signed terms, no milestone table |
 | HC-02.09 | Create messaging and notification tables | In progress | messages table deployed (desk Chat tab, PR #31); no notifications table yet |
 | HC-02.10 | Create invoices and payment confirmation tables | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
-| HC-02.11 | Create portfolio and work-history tables | In progress | work_history_entries + work_cards deployed; portfolio storage not built |
+| HC-02.11 | Create portfolio and work-history tables | In review | work_history_entries + work_cards; portfolio_items + portfolio_media with the private portfolio-media bucket and portfolio-media Edge Function byte check (migration 073000 live as 20261204054956); Prototype PR #44 (HC-04 creator profile) open |
 | HC-02.12 | Create usage-rights and licensing tables | In progress | usage terms (organic/paid, paid_usage_days) in agreement_versions; no separate licence table |
 | HC-02.13 | Create audit logs and moderation tables | In progress | audit_events deployed and written by every RPC; post_reports (HC-06); no moderation queue yet |
 | HC-02.14 | Configure indexes, constraints and relationships | In progress | Constraints/indexes per migration; DB suite 64/64 |
@@ -65,11 +65,11 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | ID | Item | Status | Evidence |
 |---|---|---|---|
 | HC-04.01 | Complete creator onboarding | Pending |  |
-| HC-04.02 | Persist professional profiles | Pending |  |
-| HC-04.03 | Configure niches, skills and services | Pending |  |
-| HC-04.04 | Persist rates and availability | Pending |  |
-| HC-04.05 | Implement portfolio uploads | Pending |  |
-| HC-04.06 | Implement portfolio visibility and consent | In progress | Work-card publication needs both parties (work_cards); portfolio consent not built |
+| HC-04.02 | Persist professional profiles | In review | Name, headline, about, location and pronouns saved to the account (profiles + creator_profiles) by save_creator_profile from the #/join editor; reloads from the server with the browser cache cleared; experience and earlier partnerships saved; migration 073000_creator_profiles live (20261204054956) + portfolio-media Edge Function; creator-profiles dbtest 3/3 (DB 83/83); live-profile e2e 44/0 (creator, brand in a deal, unrelated account, anonymous, signed-out demo); Prototype PR #44 (HC-04 creator profile) open |
+| HC-04.03 | Configure niches, skills and services | In review | Niches (4), skills (8), formats, languages and services offered stored as cleaned, de-duplicated lists on the server; shown on the profile; migration 073000_creator_profiles live (20261204054956) + portfolio-media Edge Function; creator-profiles dbtest 3/3 (DB 83/83); live-profile e2e 44/0 (creator, brand in a deal, unrelated account, anonymous, signed-out demo); Prototype PR #44 (HC-04 creator profile) open |
+| HC-04.04 | Persist rates and availability | In review | Starting rate (whole USD), turnaround (1-90 days), paid-usage windows, open to deals, availability (available / limited / not taking work), from date, weekly capacity (1-50) and note; validated server-side; shown to brands; migration 073000_creator_profiles live (20261204054956) + portfolio-media Edge Function; creator-profiles dbtest 3/3 (DB 83/83); live-profile e2e 44/0 (creator, brand in a deal, unrelated account, anonymous, signed-out demo); Prototype PR #44 (HC-04 creator profile) open |
+| HC-04.05 | Implement portfolio uploads | In review | Up to 6 pieces per creator; image (JPEG/PNG/WebP, 5 MB) or clip (MP4/MOV, 50 MB) per piece: reserve -> owner-only upload -> portfolio-media Edge Function checks magic bytes, size and SHA-256 (fake image refused in e2e) -> attachable only if verified and owned; removed files purged; links normalised to https and non-web schemes refused; migration 073000_creator_profiles live (20261204054956) + portfolio-media Edge Function; creator-profiles dbtest 3/3 (DB 83/83); live-profile e2e 44/0 (creator, brand in a deal, unrelated account, anonymous, signed-out demo); Prototype PR #44 (HC-04 creator profile) open |
+| HC-04.06 | Implement portfolio visibility and consent | In progress | Work-card publication needs both parties (work_cards); portfolio visibility follows the creator listing switch (creator_profile_visible, files only through signed URLs to those who may see the profile); brand consent for showing paid pieces not built; Prototype PR #44 (HC-04 creator profile) open |
 | HC-04.07 | Connect opportunity discovery | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
 | HC-04.08 | Connect opportunity filters and saved deals | Pending |  |
 | HC-04.09 | Connect application submissions | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
