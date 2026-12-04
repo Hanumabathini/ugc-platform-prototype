@@ -45,6 +45,25 @@
 
   /* ---------------- the desk ---------------- */
 
+  // HC-17 / B14: the brand desk fetches applicants only for the briefs on screen (10 at a time).
+  var PAGE_BRIEFS = 10, PAGE_LIST = 20;
+  function briefItem(b, a) {
+    return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(money(b.budget_minor, b.currency)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
+          (a.length ? "<ul>" + a.map(function (x) {
+            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + " " +
+              (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
+          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + "</li>";
+  }
+  function moreBriefs(shown, total) {
+    if (total <= shown) return "";
+    return '<p class="dr-row" data-briefs-more><button type="button" class="ccx-btn small ghost" data-live="more-briefs">Show ' + Math.min(PAGE_BRIEFS, total - shown) + ' more briefs</button> <span class="ccx-muted" data-briefs-count>Showing ' + shown + " of " + total + "</span></p>";
+  }
+  // Long lists render the first 20 rows; the rest are revealed in place (no extra requests).
+  function moreRows(total, what) {
+    if (total <= PAGE_LIST) return "";
+    return '<p class="dr-row" data-rows-more><button type="button" class="ccx-btn small ghost" data-live="more-rows">Show all ' + total + " " + what + '</button> <span class="ccx-muted">Showing ' + PAGE_LIST + " of " + total + "</span></p>";
+  }
+
   function deskBusiness(m, orgs, briefs, deals, apps) {
     var org = orgs[0];
     if (!org) {
@@ -67,26 +86,21 @@
       field("Platforms", '<input name="platforms" maxlength="240" placeholder="Instagram Reels, TikTok">') +
       "</div>" + field("What you need", '<textarea name="description" rows="3" maxlength="5000" placeholder="Product, hook, must-show moments, what to avoid."></textarea>') +
       '<div class="dr-row"><button class="ccx-btn" type="submit">Publish brief</button></div></form></section>';
-    h += '<section class="dr-card" aria-labelledby="lvBriefs"><header class="dr-sec"><h2 id="lvBriefs">Your briefs and applicants</h2><p>Invite an applicant to start a private deal. An application is interest, not agreement.</p></header>' +
-      (briefs.length ? "<ul class=\"ccx-list\">" + briefs.map(function (b) {
-        var a = apps[b.id] || [];
-        return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(money(b.budget_minor, b.currency)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
-          (a.length ? "<ul>" + a.map(function (x) {
-            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + " " +
-              (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
-          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + "</li>";
-      }).join("") + "</ul>" : '<p class="ccx-muted">No briefs yet. Publish one above.</p>') + "</section>";
+    var shown = briefs.slice(0, Math.max(PAGE_BRIEFS, Object.keys(apps).length));
+    h += '<section class="dr-card" aria-labelledby="lvBriefs"><header class="dr-sec"><h2 id="lvBriefs">Your briefs and applicants</h2><p>Invite an applicant to start a private deal. An application is interest, not agreement.' +
+      (briefs.length > shown.length ? " Newest first; applicants load " + PAGE_BRIEFS + " briefs at a time." : "") + "</p></header>" +
+      (briefs.length ? '<ul class="ccx-list" data-live-briefs>' + shown.map(function (b) { return briefItem(b, apps[b.id] || []); }).join("") + "</ul>" + moreBriefs(shown.length, briefs.length) : '<p class="ccx-muted">No briefs yet. Publish one above.</p>') + "</section>";
     return h + dealsList(deals, "business");
   }
 
   function deskCreator(m, open, deals) {
     var h = dealsList(deals, "creator");
     h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open paid briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is free and is not agreement to terms.</p></header>' +
-      (open.length ? '<ul class="ccx-list">' + open.map(function (b) {
-        return "<li><div><b>" + esc(b.title) + "</b> <span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(money(b.budget_minor, b.currency)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
+      (open.length ? '<ul class="ccx-list" data-live-open>' + open.map(function (b, i) {
+        return "<li" + (i >= PAGE_LIST ? " hidden" : "") + "><div><b>" + esc(b.title) + "</b> <span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(money(b.budget_minor, b.currency)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
           (b.description ? '<br><span class="ccx-muted">' + esc(b.description) + "</span>" : "") + "</div>" +
           (b.i_applied ? pill("Applied") : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
-      }).join("") + "</ul>" : '<p class="ccx-muted">No open briefs right now.</p>') + "</section>";
+      }).join("") + "</ul>" + moreRows(open.length, "open briefs") : '<p class="ccx-muted">No open briefs right now.</p>') + "</section>";
     return h;
   }
 
@@ -110,12 +124,12 @@
   }
   function dealsList(deals, side) {
     return '<section class="dr-card" aria-labelledby="lvDeals"><header class="dr-sec"><h2 id="lvDeals">Connected deals</h2><p>The same record the other side sees, with whose turn it is.</p></header>' +
-      (deals.length ? '<ul class="ccx-list" data-live-deals>' + deals.map(function (d) {
+      (deals.length ? '<ul class="ccx-list" data-live-deals>' + deals.map(function (d, i) {
         var s = stateLabel(d), w = waitingOn(d);
-        return '<li data-deal="' + esc(d.brief_id) + ":" + esc(d.creator_id) + '"><a href="' + dealHref(d.brief_id, d.creator_id) + '"><b>' + esc(d.title) + "</b></a> " + pill(s[0], s[1]) +
+        return '<li' + (i >= PAGE_LIST ? " hidden" : "") + ' data-deal="' + esc(d.brief_id) + ":" + esc(d.creator_id) + '"><a href="' + dealHref(d.brief_id, d.creator_id) + '"><b>' + esc(d.title) + "</b></a> " + pill(s[0], s[1]) +
           ' <span class="ccx-muted">' + esc(side === "business" ? d.creator_name : d.org_name) + (d.executed_version ? " · signed v" + esc(d.executed_version) : d.latest_version ? " · v" + esc(d.latest_version) : "") + "</span> " +
           (w ? pill(w === side ? "Your turn" : "Waiting on the " + (w === "business" ? "brand" : "creator"), w === side ? "warn" : "") : "") + "</li>";
-      }).join("") + "</ul>" : '<p class="ccx-muted">No connected deals yet.</p>') + "</section>";
+      }).join("") + "</ul>" + moreRows(deals.length, "connected deals") : '<p class="ccx-muted">No connected deals yet.</p>') + "</section>";
   }
 
   /* ---------------- one deal ---------------- */
@@ -372,8 +386,10 @@
           return api.orgs().then(function (orgs) {
             return Promise.all([orgs[0] ? api.orgBriefs(orgs[0].id) : [], api.deals()]).then(function (r) {
               var briefs = r[0];
-              return Promise.all(briefs.map(function (b) { return api.applicants(b.id); })).then(function (lists) {
-                var apps = {}; briefs.forEach(function (b, i) { apps[b.id] = lists[i]; });
+              var first = briefs.slice(0, el._briefsShown || PAGE_BRIEFS);
+              return Promise.all(first.map(function (b) { return api.applicants(b.id); })).then(function (lists) {
+                var apps = {}; first.forEach(function (b, i) { apps[b.id] = lists[i]; });
+                el._briefs = briefs;
                 el.innerHTML = banner(m) + head("Connected deals", "Post a brief, invite an applicant, agree exact terms, then deliver and record payment, on the shared record.", "business") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskBusiness(m, orgs, briefs, r[1], apps) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
                 el.setAttribute("data-live-ready", "desk");
                 mountAnalytics(el);
@@ -425,6 +441,23 @@
     }
   }
 
+  function moreBriefsClick(el, t) {
+    var api = L(), list = el.querySelector("[data-live-briefs]"), all = el._briefs || [];
+    if (!list || !api) return;
+    var have = list.children.length, next = all.slice(have, have + PAGE_BRIEFS);
+    t.disabled = true; t.textContent = "Loading applicants…";
+    Promise.all(next.map(function (b) { return api.applicants(b.id); })).then(function (lists) {
+      list.insertAdjacentHTML("beforeend", next.map(function (b, i) { return briefItem(b, lists[i] || []); }).join(""));
+      el._briefsShown = list.children.length;
+      var row = el.querySelector("[data-briefs-more]");
+      if (row) row.outerHTML = moreBriefs(list.children.length, all.length);
+      var first = list.children[have]; if (first) { first.setAttribute("tabindex", "-1"); first.focus(); }
+    }, function (e) {
+      t.disabled = false; t.textContent = "Try again";
+      var err = el.querySelector("[data-live-err]"); if (err) err.textContent = "Applicants could not be loaded: " + ((e && e.message) || "network error");
+    });
+  }
+
   function mount(el, parts) {
     if (!el) return;
     parts = parts || [];
@@ -433,6 +466,14 @@
     el.addEventListener("click", function (ev) {
       var t = ev.target.closest("[data-live]"); if (!t || !el.contains(t)) return;
       var k = t.getAttribute("data-live"), ds = t.dataset;
+      if (k === "more-rows") {
+        var sec = t.closest("section"); if (sec) [].forEach.call(sec.querySelectorAll("ul.ccx-list > li[hidden]"), function (li) { li.hidden = false; });
+        var row = t.closest("[data-rows-more]"); var next = row && row.previousElementSibling && row.previousElementSibling.children[PAGE_LIST];
+        if (row) row.remove();
+        if (next) { var f = next.querySelector("a, button, input"); if (f) f.focus(); }
+        return;
+      }
+      if (k === "more-briefs") { moreBriefsClick(el, t); return; }
       if (k === "show-counter") { var c = el.querySelector("[data-live-counter]"); if (c) { c.hidden = false; c.querySelector("input").focus(); } return; }
       t.disabled = true;
       act(el, parts, function () {
