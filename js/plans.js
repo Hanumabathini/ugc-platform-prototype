@@ -133,6 +133,25 @@
   }
 
 
+  /* ---------------- server-side hire allowance (HC-16.03) ----------------
+     For a signed-in (non-demo) business the database is the source of truth: it
+     counts hires in an append-only ledger and refuses the acceptance that would
+     exceed the free allowance. The browser only displays what it is told. */
+  var server = { row: null, loading: false, loaded: false };
+  function signedIn() { return !!(root.CH_AUTH && root.CH_AUTH.user && !root.CH_AUTH.demo && root.CH_AUTH.client); }
+  function loadServerAllowance() {
+    if (!signedIn() || server.loading) return;
+    server.loading = true;
+    root.CH_AUTH.client.rpc('my_hire_allowances').then(function (r) {
+      server.loading = false;
+      if (r.error || !Array.isArray(r.data)) return;
+      server.loaded = true;
+      server.row = r.data[0] || null;
+      try { if (typeof root.CH_route === 'function' && /^#\/plans/.test(root.location.hash)) root.CH_route(true); } catch (e) {}
+    }, function () { server.loading = false; });
+  }
+  if (root.document) root.document.addEventListener('ch-auth-ready', loadServerAllowance);
+
   /* ---------------- the plan ---------------- */
   function foundingCap() { return FOUNDING_COHORT_HIRE_CAP; }
   function foundingRemaining(hires) { return Math.max(0, FOUNDING_COHORT_HIRE_CAP - (hires || 0)); }
@@ -142,6 +161,14 @@
     var rk = roleKey();
     var hires = hiresCount();
     var remaining = rk === 'business' ? foundingRemaining(hires) : null;
+    var cap = FOUNDING_COHORT_HIRE_CAP, source = 'browser';
+    if (signedIn()) {
+      if (!server.loaded) loadServerAllowance();
+      source = server.loaded ? 'server' : 'loading';
+      if (rk === 'business' && server.row) {
+        hires = server.row.hires_used; cap = server.row.free_hires; remaining = server.row.remaining;
+      } else if (rk === 'business') { hires = 0; remaining = cap; }
+    }
     var tier = rk === 'business' ? 'founding' : 'free';
     var out = {
       role: rk,
@@ -151,8 +178,10 @@
       briefsPosted: briefsCreatedCount(),
       activeBriefs: rk === 'business' ? activeBriefsCount() : 0,
       hires: hires,
-      foundingHireCap: FOUNDING_COHORT_HIRE_CAP,
+      foundingHireCap: cap,
       foundingHiresRemaining: remaining,
+      hireSource: source,
+      hireOrg: server.row ? server.row.org_name : null,
       applicationsToday: rk === 'creator' ? applicationsToday() : 0,
       applicationsRemaining: Infinity,
       proWaitlist: !!doc.proWaitlist,
@@ -170,12 +199,12 @@
   function canPostBrief(plan) {
     plan = plan || getPlan();
     if (plan.role !== 'business') return true;
-    return (plan.hires || 0) < FOUNDING_COHORT_HIRE_CAP;
+    return (plan.hires || 0) < (plan.foundingHireCap || FOUNDING_COHORT_HIRE_CAP);
   }
   function canHire(plan) {
     plan = plan || getPlan();
     if (plan.role !== 'business') return true;
-    return (plan.hires || 0) < FOUNDING_COHORT_HIRE_CAP;
+    return (plan.hires || 0) < (plan.foundingHireCap || FOUNDING_COHORT_HIRE_CAP);
   }
   function cohortCapMessage() {
     return 'The Founding Cohort includes your first ' + FOUNDING_COHORT_HIRE_CAP +
@@ -197,8 +226,8 @@
     if (!canPostBrief(p)) return cohortCapMessage();
     var used = p.hires;
     var left = p.foundingHiresRemaining;
-    return 'Founding Cohort — your first ' + FOUNDING_COHORT_HIRE_CAP + ' hires are free. ' +
-      used + ' of ' + FOUNDING_COHORT_HIRE_CAP + ' used, ' + left + ' remaining. No payment is taken.';
+    return 'Founding Cohort — your first ' + p.foundingHireCap + ' hires are free. ' +
+      used + ' of ' + p.foundingHireCap + ' used, ' + left + ' remaining. No payment is taken.';
   }
 
   /* ---------------- gates ---------------- */
@@ -302,6 +331,7 @@
     PLANS: PLANS,
     FOUNDING_COHORT_HIRE_CAP: FOUNDING_COHORT_HIRE_CAP,
     getPlan: getPlan,
+    refreshServerAllowance: function () { server.loaded = false; loadServerAllowance(); },
     currentRole: role,
     canPostBrief: canPostBrief,
     canHire: canHire,

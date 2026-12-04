@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 3, 2026 10:25 PM CST from the HC master checklist (245 items).
+Generated Dec 3, 2026 10:40 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 80, In review 13, In progress 49, Pending 103 (of 245).
+**Totals:** Deployed 80, In review 15, In progress 49, Pending 101 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -261,8 +261,8 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 |---|---|---|---|
 | HC-16.01 | Preserve free creator registration and applications | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
 | HC-16.02 | Preserve free Digital Handshakes | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
-| HC-16.03 | Enforce first five free business hires server-side | Pending |  |
-| HC-16.04 | Prevent duplicate or manipulated hire counts | Pending |  |
+| HC-16.03 | Enforce first five free business hires server-side | In review | Append-only org_hires ledger written by trigger; BEFORE INSERT trigger on agreement_acceptances refuses the acceptance that would execute a 6th new hire (whichever side accepts last); default 5, per-org allowance only by platform admins (audited); Plans page reads the server count; Prototype PR (HC-16 hires) open; migration 070000 live; founding-hires dbtest 2/2 (DB 72/72); live-hires e2e 21/0 local against the real project |
+| HC-16.04 | Prevent duplicate or manipulated hire counts | In review | Hire = first executed agreement per (deal, creator); amendments and repeat acceptances never count; ledger and allowances have no browser grants and are immutable; org row locked against concurrent last-hire races; Prototype PR (HC-16 hires) open; migration 070000 live; founding-hires dbtest 2/2 (DB 72/72); live-hires e2e 21/0 local against the real project |
 | HC-16.05 | Keep Phase 2 subscriptions clearly unavailable | In progress | Plans page shows Phase 2 tiers as unavailable (plans e2e) |
 | HC-16.06 | Document founding-cohort eligibility | Pending |  |
 | HC-16.07 | Finalize commercial terms and privacy policies | Pending |  |

@@ -1140,11 +1140,12 @@
       '</div></section>' +
       '<section class="section" aria-labelledby="billingSummary"><div class="section-head"><h2 id="billingSummary">Founding Cohort usage</h2></div>' +
       '<div class="card"><div class="kv"><span>Current plan</span><b>' + esc(p.plan.name) + ', ' + esc(p.plan.price) + '</b></div>' +
-      '<div class="kv"><span>Free hires used</span><b>' + p.hires + ' of ' + cap + '</b></div>' +
+      '<div class="kv"><span>Free hires used' + (p.hireOrg ? ' (' + esc(p.hireOrg) + ')' : '') + '</span><b data-hire-source="' + esc(p.hireSource || 'browser') + '">' + (p.hireSource === 'loading' ? 'Checking…' : p.hires + ' of ' + cap) + '</b></div>' +
       '<div class="kv"><span>Free hires remaining</span><b>' + left + '</b></div>' +
       '<div class="kv"><span>Briefs posted (this account)</span><b>' + p.briefsPosted + '</b></div>' +
       '<div class="kv"><span>Active briefs right now</span><b>' + p.activeBriefs + '</b></div>' +
       '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — you pay creators directly</b></div>' +
+      (p.hireSource === 'server' ? '<p class="small muted" style="margin:12px 0 0">Hires are counted by Creator Hub&rsquo;s server: a hire is the first time both sides accept an agreement for a deal and creator. Amendments never count again. When the free hires are used, completing a new agreement is refused until more are available.</p>' : '') +
       '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. A Business &amp; Agency workspace subscription is coming later and is not for sale yet.</p>' +
       '</div></section>' +
       '<section class="section" aria-labelledby="invoices"><div class="section-head"><h2 id="invoices">Invoices</h2></div>' +

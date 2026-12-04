@@ -56,6 +56,9 @@ async function stub(ctx) {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
     await stub(ctx);
     await signedIn(ctx, { role: 'business' });
+    // Signed-in accounts read hires from the server (HC-16.03); the stub answers like it.
+    let serverRow = { org_id: 'org-1', org_name: 'Test Co', hires_used: 2, free_hires: 5, remaining: 3 };
+    await ctx.route('**/rest/v1/rpc/my_hire_allowances', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([serverRow]) }));
     const p = await ctx.newPage();
     const errs = [];
     p.on('pageerror', e => errs.push(e.message));
@@ -76,7 +79,12 @@ async function stub(ctx) {
     }));
     check(before.cap === 5, 'hire cap constant is 5');
     check(before.canHire === true && before.canPost === true && before.hires < 5, 'business under cap can post and hire ' + JSON.stringify(before));
-    const after = await p.evaluate(() => {
+    const server = await p.evaluate(() => ({ hires: Plans.getPlan().hires, source: Plans.getPlan().hireSource, rem: Plans.getPlan().foundingHiresRemaining }));
+    check(server.source === 'server' && server.hires === 2 && server.rem === 3, 'signed-in business: hires come from the server ' + JSON.stringify(server));
+    check(/2 of 5/.test(await p.textContent('[data-hire-source]')), 'plans page shows the server count');
+    // Browser-local deals never move the server count; the server reaching the cap blocks.
+    serverRow = { org_id: 'org-1', org_name: 'Test Co', hires_used: 5, free_hires: 5, remaining: 0 };
+    const after = await p.evaluate(async () => {
       const S = CCStore;
       for (let i = 0; i < 5; i++) {
         const d = S.newDeal({
@@ -91,8 +99,10 @@ async function stub(ctx) {
         S.state.deals.unshift(d);
       }
       S.save();
+      Plans.refreshServerAllowance();
+      for (let i = 0; i < 40 && Plans.getPlan().hires !== 5; i++) await new Promise(r => setTimeout(r, 50));
       return {
-        hires: Plans.hiresCount(),
+        hires: Plans.getPlan().hires,
         canHire: Plans.canHire(),
         canPost: Plans.canPostBrief(),
         reason: Plans.hireBlockReason()
