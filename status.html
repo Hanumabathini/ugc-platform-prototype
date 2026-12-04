@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F8F7">
+<title>System status · Creator Hub</title>
+<meta name="description" content="Live status of Creator Hub: the site, sign-in and the database, checked from your browser, plus the scheduled health check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/auth-config.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="page">
+  <header class="site">
+    <a class="brand" href="index.html#/feed" aria-label="Creator Hub, home"><span class="brand-mark" aria-hidden="true">CH</span><span class="brand-name">Creator Hub</span></a>
+    <a href="index.html#/feed">Back to Creator Hub</a>
+  </header>
+  <main id="main">
+    <div class="page-hero">
+      <h1>System status</h1>
+      <p class="lede">These checks run in your browser right now. A scheduled check also runs every 6 hours on GitHub and emails the maintainer if anything fails.</p>
+    </div>
+    <p id="status-summary" role="status" aria-live="polite">Checking&hellip;</p>
+    <ul class="status-list" id="status-list"></ul>
+    <p><button type="button" class="btn" id="status-again">Check again</button>
+      <a class="btn ghost" href="https://github.com/Hanumabathini/ugc-platform-prototype/actions/workflows/health-check.yml">Scheduled check history</a></p>
+    <p class="muted">Creator Hub runs on a beta Supabase project (creator-hub-beta) and GitHub Pages. This page shows only public information: no account data is read.</p>
+  </main>
+  <footer class="page-foot">
+    <a href="about.html">About</a>
+    <a href="help.html">Help Center</a>
+    <a href="privacy.html">Privacy &amp; Terms</a>
+    <a href="status.html" aria-current="page">Status</a>
+    <span>Creator Hub, A gated hiring marketplace for UGC creators and brands, © 2026</span>
+  </footer>
+</div>
+<script src="js/status.js"></script>
+</body>
+</html>
