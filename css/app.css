@@ -585,3 +585,12 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 @media (max-width: 1024px) {
   .main { padding-bottom: calc(24px + 56px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Scoped sample note for signed-in accounts (replaces the global banner on routes that
+   still show fictional examples). Light only. */
+.sample-note { margin: 0 0 24px; padding: 8px 12px; border: 1px solid var(--line-1); border-left: 4px solid var(--aqua-splash); background: var(--tint-1); border-radius: 8px; font-size: 14px; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
+.sample-note b { margin-right: 8px; }
+.demo-banner[hidden] { display: none !important; }
+.post-head .who a.pname { color: inherit; text-decoration: none; }
+.post-head .who a.pname:hover b { text-decoration: underline; }
+.post-head .who a.pname:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; border-radius: 4px; }

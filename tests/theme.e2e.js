@@ -37,8 +37,11 @@ const measure = () => {
   const parse = c => {
     if (!c || c === 'transparent' || c === 'rgba(0, 0, 0, 0)') return null;
     const m = String(c).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-    if (!m) return null;
-    return [Number(m[1]), Number(m[2]), Number(m[3])];
+    if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+    // color-mix() resolves to color(srgb r g b [/ a]) with 0-1 channels.
+    const s = String(c).match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\)/);
+    if (!s || (s[4] !== undefined && Number(s[4]) === 0)) return null;
+    return [s[1], s[2], s[3]].map(v => Math.round(Number(v) * 255));
   };
   const lum = rgb => {
     if (!rgb) return null;
@@ -90,8 +93,11 @@ const measure = () => {
   };
   add(body, 'body');
   add(heading, 'heading');
-  const p = q('#view p, .dr-title p, .lede, .au-hero p, main p');
-  add(p, 'body-copy');
+  // First VISIBLE paragraph: a hidden one (the global banner is hidden for signed-in accounts) would drop the check.
+  const p = [...document.querySelectorAll('#view p, .dr-title p, .lede, .au-hero p, main p')].find(e => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width && r.height; });
+  // Pages without a visible <p> (the profile) sample their first visible block of running text.
+  const vis = e => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && r.width && r.height; };
+  add(p || [...document.querySelectorAll('#view *')].find(e => !e.children.length && e.textContent.trim().length > 20 && vis(e)), 'body-copy');
   return {
     href: location.href,
     heading: ((heading && heading.textContent) || '').trim().slice(0, 80),

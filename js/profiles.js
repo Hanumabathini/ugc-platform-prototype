@@ -738,7 +738,7 @@ function pfSyncAccount(){
  document.querySelectorAll('[data-composer-author]').forEach(function(el){el.textContent=id.name});
 }
 
-function pfOnRoute(target){pfSyncAccount();if(target==='profile')renderCurrentProfile();if(target==='join')renderJoin();if(target==='feed')renderHomeProfile();if(target!=='profile'&&target!=='join')document.title='Creator Hub'}
+function pfOnRoute(target){pfSyncAccount();if(target==='profile')renderCurrentProfile();if(target==='join')renderJoin();if(target==='feed')renderHomeProfile()}/* other routes: js/app.js sets the title (WCAG 2.4.2) */
 
 /* ---------- Home: profile card ---------- */
 

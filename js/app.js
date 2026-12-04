@@ -615,6 +615,21 @@
       return '<button type="button" class="reaction" data-post="' + esc(p.id) + '" data-kind="' + esc(k) + '" aria-pressed="' + pressed + '">' + esc(k) + ' <span>' + count + '</span></button>';
     }).join('');
   }
+  /* A post author links to their profile: your own posts to #/profile, a directory
+     creator to #/in/<id>, a sample brand to #/company/<id>. Unknown authors stay plain text. */
+  function postAuthorHref(p) {
+    if (!p || !p.author) return '';
+    if (p.mine || p.by === 'me') return '#/profile';
+    var a = String(p.author).trim().toLowerCase();
+    var c = (window.CREATORS || []).filter(function (x) {
+      var n = String(x.name || '').toLowerCase(), f = String(x.full || '').toLowerCase();
+      return n === a || f === a || (f && f.split(' ')[0] === a) || (n && n.replace(/\.$/, '') === a.replace(/\.$/, ''));
+    })[0];
+    if (c) return '#/in/' + c.id;
+    var slug = a.replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    try { if (typeof BRAND_EXTRA !== 'undefined' && Object.prototype.hasOwnProperty.call(BRAND_EXTRA, slug)) return '#/company/' + slug; } catch (e) {}
+    return '';
+  }
   function renderFeed() {
     var posts = visiblePosts();
     var idn = getIdentity();
@@ -641,7 +656,7 @@
       var reported = feedPrefs.reported.indexOf(p.id) !== -1;
       return '<article class="card post" data-post-id="' + esc(p.id) + '">' +
         '<div class="post-head"><span class="avatar" aria-hidden="true">' + esc(initialsOf(p.author)) + '</span>' +
-        '<span class="who"><b>' + esc(p.author) + '</b><span>' + esc(p.role || '') + ', ' + esc(p.time || '') + '</span></span>' +
+        '<span class="who">' + (postAuthorHref(p) ? '<a class="pname" href="' + esc(postAuthorHref(p)) + '"><b>' + esc(p.author) + '</b></a>' : '<b>' + esc(p.author) + '</b>') + '<span>' + esc(p.role || '') + ', ' + esc(p.time || '') + '</span></span>' +
         '<span class="menu-wrap"><button type="button" class="menu-btn" data-menu="' + esc(p.id) + '" aria-haspopup="true" aria-expanded="false" aria-label="More actions for this post">···</button>' +
         '<span class="menu" data-menu-for="' + esc(p.id) + '" hidden>' +
         '<button type="button" data-act="hide" data-post="' + esc(p.id) + '">Hide post</button>' +
@@ -977,6 +992,11 @@
       var text = input ? input.value.trim() : '';
       if (!text) return;
       var t = (window.THREADS || []).find(function (x) { return x.id === state.threadId; });
+      /* A direct conversation (conv:<id>) is owned by the marketplace store; the
+         thread here is only its mirror, rebuilt from the store when reopened.
+         Write to the store first so the message survives a refresh. */
+      var cid = String(state.threadId || '').indexOf('conv:') === 0 ? state.threadId.slice(5) : '';
+      try { var conv = cid && window.Market && window.Market.conversationById(cid); if (conv) window.Market.addMessage(conv, text); } catch (e) {}
       if (t) { (t.messages = t.messages || []).push({ from: 'me', text: text }); t.preview = text; writeUser('threads.v1', window.THREADS); }
       route(true);
     });
@@ -1608,6 +1628,48 @@
     var parts = h.split('/');
     return { route: parts[0] || 'feed', param: parts[1] || '', rest: parts.slice(2).join('/'), query: query };
   }
+  /* Sample scope (HC-19.12). A signed-in account does not get the global prototype
+     banner: its Deal Room desks, workroom, settings and own profile are real. Routes
+     that still show fictional examples get a scoped note naming exactly what is
+     fictional there, so no sample person or number is ever left unlabelled. The
+     signed-out demo keeps the global banner. */
+  var SAMPLE_NOTES = {
+    feed: 'The community posts here are fictional examples. Posts you write stay on this device until the shared feed is connected.',
+    creators: 'These creator cards are fictional samples. Real creators reach you through briefs and invitations in the Deal Room.',
+    network: 'The people and invitations listed here are fictional samples.',
+    messaging: 'These conversations are fictional samples. Messages with a real deal partner are in that deal\'s workroom and on the Deal Room Chat page.',
+    notifications: 'These notifications are fictional samples. Updates on your real deals are on your Deal Room desk.',
+    campaigns: 'Briefs tagged Sample are fictional. Briefs without the tag were posted by real brands.',
+    creator: 'This is a fictional sample profile. Its rates, work and partnerships are not real.',
+    company: 'This is a fictional sample brand. Its briefs and details are not real.'
+  };
+  function signedInAccount() {
+    var A = window.CH_AUTH;
+    return !!(A && A.user && !A.demo);
+  }
+  function isSampleProfile(kind, id) {
+    if (!id) return false;
+    if (kind === 'creator') return (window.CREATORS || []).some(function (c) { return c && c.id === id && !c.real; });
+    try { return typeof BRAND_EXTRA !== 'undefined' && Object.prototype.hasOwnProperty.call(BRAND_EXTRA, id); } catch (e) { return false; }
+  }
+  function applySampleScope(view) {
+    var real = signedInAccount();
+    var banner = document.getElementById('demoBanner');
+    if (banner) banner.hidden = real;
+    document.documentElement.classList.toggle('ch-real-account', real);
+    if (!real || !view) return;
+    var key = state.route, text = SAMPLE_NOTES[key] || '';
+    if ((key === 'creator' || key === 'company') && !isSampleProfile(key, state.param)) text = '';
+    if (!text) return;
+    var n = document.createElement('p');
+    n.className = 'sample-note';
+    n.setAttribute('role', 'note');
+    n.setAttribute('data-sample-note', key);
+    n.innerHTML = '<b>Sample content</b> ' + esc(text);
+    view.insertBefore(n, view.firstChild);
+  }
+  window.CH_sampleScope = function () { applySampleScope($('#view')); };
+
   function route(keepScroll) {
     var parsed = parseHash();
     /* Never let an autofilled login email sit in the search box: clear it
@@ -1742,7 +1804,12 @@
       profileMount = null;
     }
     view.innerHTML = html;
+    /* Every route has its own title (WCAG 2.4.2). Profile pages set theirs once mounted. */
+    var TITLES = { feed: 'Home', campaigns: 'Find Deals', campaignDetail: 'Brief', creators: 'Find Creators', 'deal-room': 'Deal Room',
+      messaging: 'Messages', notifications: 'Notifications', plans: 'Plans', settings: 'Settings', network: 'Network', admin: 'Admin', brief: 'Post a Deal' };
+    if (TITLES[state.route]) document.title = TITLES[state.route] + ', Creator Hub';
     try { if (binder) binder(view); } catch (e) { /* a binder failure must not blank the page */ }
+    try { applySampleScope(view); } catch (e) {}
     if (profileMount) mountProfiles(profileMount.target, profileMount.mountId, profileMount.fallback, profileMount.binder);
     if (state.route === 'feed') { try { if (typeof pfOnRoute === 'function') pfOnRoute('feed'); } catch (e) {} }
     try { renderToday(); } catch (e) {}

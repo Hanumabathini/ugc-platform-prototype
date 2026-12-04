@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F5F8F7">
 <title>Creator Hub — Dashboard</title>
+<!-- Sign-in lock (see js/auth-guard.js): hidden until a session is confirmed; signed out goes to auth.html. -->
+<style>html.ch-locked body{visibility:hidden}</style>
+<script>document.documentElement.classList.add('ch-locked')</script>
+<script defer src="js/vendor/supabase-js-2.119.0.min.js"></script>
+<script defer src="js/auth-config.js"></script>
+<script defer src="js/auth-client.js"></script>
+<script defer src="js/auth-guard.js"></script>
 <link rel="stylesheet" href="css/tokens.css">
 <style>
   html, body { overflow-x: clip; }
