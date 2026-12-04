@@ -50,7 +50,7 @@
     var nav = main.querySelector('.admin-sections');
     if (nav) nav.hidden = true;
     var lede = main.querySelector('.admin-lede');
-    if (lede) lede.textContent = 'This console runs the platform for real accounts on the shared database: accounts, organizations, suspensions, the moderation queue for feed reports, and the audit log. Access is decided by the server for every action, and every admin action is recorded. Creator Hub never holds or moves money; businesses pay creators directly.';
+    if (lede) lede.textContent = 'This console runs the platform for real accounts on the shared database: accounts, organizations, suspensions, the moderation queue for feed reports, restricted support access, and the audit log. Access is decided by the server for every action, and every admin action is recorded. Creator Hub never holds or moves money; businesses pay creators directly.';
     var wrap = document.createElement('div');
     wrap.id = 'admin-live';
     wrap.setAttribute('aria-live', 'polite');
@@ -71,7 +71,7 @@
     var admin = role === 'admin';
     var nav = '<nav class="admin-sections" aria-label="Admin sections"><a href="#live-overview">Overview</a>' +
       (admin ? '<a href="#live-accounts">Accounts</a><a href="#live-orgs">Organizations</a>' : '') +
-      '<a href="#live-moderation">Moderation</a>' + (admin ? '<a href="#live-audit">Audit log</a>' : '') + '</nav>';
+      '<a href="#live-moderation">Moderation</a><a href="#live-support">Support access</a>' + (admin ? '<a href="#live-audit">Audit log</a>' : '') + '</nav>';
     var overview = '<section class="admin-section" id="live-overview" aria-labelledby="live-overview-title">' +
       '<h2 id="live-overview-title">Overview</h2><p class="admin-section-intro">Live counts from the shared database. Your platform role: <strong data-live-role>' + esc(role) + '</strong>.</p>' +
       '<div class="admin-live-stats" id="live-stats"></div></section>';
@@ -97,7 +97,7 @@
       '<div id="live-org-members"></div></section>';
     var moderation = '<section class="admin-section" id="live-moderation" aria-labelledby="live-moderation-title">' +
       '<h2 id="live-moderation-title">Moderation queue</h2>' +
-      '<p class="admin-section-intro">Feed posts and comments reported by members, most-reported first. Three different reporters hide an item for everyone until it is reviewed. <strong>Remove</strong> keeps it hidden for everyone but its author; <strong>Keep</strong> restores it. Both close the reports and are recorded.</p>' +
+      '<p class="admin-section-intro">Feed posts and comments reported by members. Escalated items come first: a report in a severe category (violence, self-harm, child safety, hate) or three different reporters hide an item for everyone until it is reviewed, and every admin and moderator is notified. <strong>Remove</strong> keeps it hidden for everyone but its author; <strong>Keep</strong> restores it. Both close the reports and are recorded.</p>' +
       '<div class="admin-filters"><label class="admin-field">Show<select id="live-queue-status"><option value="open">Open reports</option><option value="resolved">Resolved</option></select></label></div>' +
       '<p class="admin-count" id="live-queue-msg" role="status"></p><ul class="admin-live-queue" id="live-queue"></ul></section>';
     var audit = !admin ? '' :
@@ -107,11 +107,19 @@
       '<div class="admin-filters"><label class="admin-field">Event type<select id="live-audit-prefix">' +
       '<option value="">All events</option><option value="admin.">Admin actions</option><option value="org">Organizations and teams</option>' +
       '<option value="brief.">Deals</option><option value="agreement.">Agreements</option><option value="payment">Payments</option>' +
-      '<option value="post.">Feed posts</option><option value="comment.">Feed comments</option><option value="media.">Media</option></select></label></div>' +
+      '<option value="post.">Feed posts</option><option value="comment.">Feed comments</option><option value="media.">Media</option><option value="support.">Support access</option><option value="moderation.">Escalations</option></select></label></div>' +
       '<p class="admin-count" id="live-audit-msg" role="status"></p>' +
       '<div class="admin-table-wrap"><table class="admin-table" id="live-audit-table"><thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Organization</th><th scope="col">Detail</th></tr></thead><tbody id="live-audit-tbody"></tbody></table></div>' +
       '<p><button type="button" class="admin-btn" id="live-audit-more" hidden>Load more</button></p></section>';
-    return nav + overview + accounts + orgs + moderation + audit;
+    var support = '<section class="admin-section" id="live-support" aria-labelledby="live-support-title">' +
+      '<h2 id="live-support-title">Support access</h2>' +
+      '<p class="admin-section-intro">You cannot look at an account unless its holder grants support access from Settings (up to 72 hours), or an admin opens it with a written justification (up to 24 hours; the account holder is notified and sees the reason). The view is a read-only summary: no messages, files or payment details, and no way to act as the user. Every grant, view and early end is in the audit log.</p>' +
+      (admin ? '<form class="admin-filters" id="live-support-form"><label class="admin-field">Account ID<input name="target" id="live-support-target" required autocomplete="off" placeholder="Account ID from Accounts"></label>' +
+        '<label class="admin-field admin-field-grow">Justification (the account holder sees it)<input name="why" id="live-support-why" required maxlength="500" autocomplete="off"></label>' +
+        '<label class="admin-field">Hours<select name="hours" id="live-support-hours"><option>1</option><option selected>4</option><option>8</option><option>24</option></select></label>' +
+        '<button type="submit" class="admin-btn">Open read-only access</button></form>' : '') +
+      '<p class="admin-count" id="live-support-msg" role="status"></p><ul class="admin-live-queue" id="live-support-list"></ul><div id="live-support-view"></div></section>';
+    return nav + overview + accounts + orgs + moderation + support + audit;
   }
 
   /* ---------- Overview ---------- */
@@ -188,9 +196,11 @@
     return '<li class="admin-live-item" data-live-item="' + esc(key) + '">' +
       '<p class="admin-live-item-head"><strong>' + esc(i.kind === 'comment' ? 'Comment' : 'Post') + ' by ' + esc(i.author_name) + '</strong>' +
       (i.author_suspended ? ' <span class="admin-tag">Author suspended</span>' : '') +
-      (i.hidden ? ' <span class="admin-tag">Hidden</span>' : '') + (i.deleted ? ' <span class="admin-tag">Deleted by author</span>' : '') +
+      (i.escalation ? ' <span class="admin-tag admin-tag-alert" data-live-escalation="' + esc(i.escalation) + '">' + esc(i.escalation === 'severe' ? 'Escalated: severe' : 'Escalated: repeated reports') + '</span>' : '') +
+      (i.hidden ? ' <span class="admin-tag">' + (i.escalation && open ? 'Hidden pending review' : 'Hidden') + '</span>' : '') + (i.deleted ? ' <span class="admin-tag">Deleted by author</span>' : '') +
       ' &middot; ' + esc(i.reporters) + (i.reporters === 1 ? ' reporter' : ' reporters') + ' &middot; last ' + esc(when(i.last_reported)) + '</p>' +
       '<blockquote class="admin-live-body">' + esc(i.body) + '</blockquote>' +
+      ((i.categories || []).length ? '<p class="admin-fineprint">Categories: ' + i.categories.map(function (c) { return esc(String(c).replace(/_/g, ' ')); }).join(', ') + '</p>' : '') +
       '<p class="admin-fineprint">Reasons: ' + (i.reasons || []).map(esc).join('; ') + '</p>' +
       (open
         ? '<p class="admin-live-actions"><button type="button" class="admin-btn" data-live-moderate="remove" data-post="' + esc(i.post_id) + '" data-comment="' + esc(i.comment_id || '') + '">Remove</button> ' +
@@ -235,12 +245,55 @@
     }).catch(function (e) { say('live-audit-msg', e.message, true); });
   }
 
+  /* ---------- Support access (HC-15.07) ---------- */
+  function loadSupport() {
+    return rpc('admin_support_grants').then(function (list) {
+      state.support = list || [];
+      $('live-support-list').innerHTML = state.support.map(function (g) {
+        return '<li class="admin-live-item" data-live-grant="' + esc(g.id) + '"><p class="admin-live-item-head"><strong>' + esc(g.account_name || g.account_id) + '</strong> ' +
+          '<span class="admin-tag' + (g.active ? '' : ' admin-tag-muted') + '">' + (g.active ? 'Active until ' + esc(when(g.expires_at)) : (g.revoked_at ? 'Ended ' + esc(when(g.revoked_at)) : 'Expired')) + '</span> &middot; ' +
+          esc(g.source === 'user' ? 'Granted by the account holder' : 'Opened by ' + (g.opened_by_name || 'an admin')) + ' &middot; ' + esc(g.views) + (g.views === 1 ? ' view' : ' views') + '</p>' +
+          '<p class="admin-fineprint">Reason: ' + esc(g.reason) + '</p>' +
+          (g.active ? '<p class="admin-live-actions"><button type="button" class="admin-btn" data-live-support-view="' + esc(g.account_id) + '">View read-only summary</button>' +
+            (state.role === 'admin' ? ' <button type="button" class="admin-btn admin-btn-quiet" data-live-support-end="' + esc(g.id) + '">End access</button>' : '') + '</p>' : '') + '</li>';
+      }).join('');
+      say('live-support-msg', state.support.length ? state.support.filter(function (g) { return g.active; }).length + ' active.' : 'No support access has been granted.');
+    }).catch(function (e) { say('live-support-msg', e.message, true); });
+  }
+  function showSupport(target) {
+    say('live-support-msg', 'Loading the read-only summary…');
+    return rpc('support_account_view', { target_user: target }).then(function (v) {
+      var a = v.account || {}, st = v.status || {}, act = v.activity || {};
+      $('live-support-view').innerHTML = '<section class="admin-live-support" data-live-support-snapshot="' + esc(a.id) + '" aria-labelledby="live-support-view-title">' +
+        '<h3 id="live-support-view-title">Read-only: ' + esc(a.display_name) + '</h3>' +
+        '<p class="admin-fineprint">Access ' + esc(v.grant.source === 'user' ? 'granted by the account holder' : 'opened by you') + ', ends ' + esc(when(v.grant.expires_at)) + '. This view was recorded in the audit log.</p>' +
+        '<dl class="admin-live-kv"><dt>Email</dt><dd>' + esc(a.email) + '</dd><dt>Account type</dt><dd>' + esc(a.account_type) + '</dd><dt>Signed up</dt><dd>' + esc(when(a.created_at)) + '</dd>' +
+        '<dt>Status</dt><dd>' + (st.suspended ? 'Suspended: ' + esc(st.suspension_reason) : 'Active') + (st.platform_role ? ', platform ' + esc(st.platform_role) : '') + '</dd>' +
+        '<dt>Organizations</dt><dd>' + ((v.organizations || []).map(function (o) { return esc(o.name) + ' (' + esc(o.role) + ')'; }).join(', ') || 'None') + '</dd>' +
+        '<dt>Activity</dt><dd>' + esc(act.posts) + ' posts, ' + esc(act.briefs) + ' briefs, ' + esc(act.applications) + ' applications, ' + esc(act.reports_against_open) + ' open reports against them</dd></dl>' +
+        '<h4>Recent account events</h4><ul class="admin-fineprint">' + ((v.recent_events || []).map(function (e) { return '<li><code>' + esc(e.action) + '</code> ' + esc(when(e.occurred_at)) + '</li>'; }).join('') || '<li>None</li>') + '</ul>' +
+        '<p><button type="button" class="admin-btn admin-btn-quiet" data-live-support-close>Close</button></p></section>';
+      say('live-support-msg', 'Showing a read-only summary. The view is recorded.');
+      return loadSupport();
+    }).catch(function (e) { say('live-support-msg', e.message, true); });
+  }
+
   /* ---------- Wiring ---------- */
   function bind(wrap) {
     wrap.addEventListener('submit', function (ev) {
       var f = ev.target;
       if (f.id === 'live-accounts-form') { ev.preventDefault(); loadAccounts(); }
       else if (f.id === 'live-orgs-form') { ev.preventDefault(); loadOrgs(); }
+      else if (f.id === 'live-support-form') {
+        ev.preventDefault();
+        var why = f.why.value.trim(), target = f.target.value.trim();
+        if (why.length < 20) { say('live-support-msg', 'Write a justification of at least 20 characters. The account holder will see it.', true); f.why.focus(); return; }
+        f.querySelector('button').disabled = true;
+        rpc('admin_open_support_access', { target_user: target, justification: why, access_hours: Number(f.hours.value) })
+          .then(function () { f.reset(); f.querySelector('button').disabled = false; return loadSupport(); })
+          .then(function () { say('live-support-msg', 'Read-only access opened. The account holder was notified with your justification.'); })
+          .catch(function (e) { f.querySelector('button').disabled = false; say('live-support-msg', e.message, true); });
+      }
       else if (f.hasAttribute('data-live-suspend')) {
         ev.preventDefault();
         var id = f.getAttribute('data-live-suspend');
@@ -273,6 +326,16 @@
           .then(function () { return loadQueue(); })
           .then(function () { say('live-queue-msg', (decision === 'remove' ? 'Removed. ' : 'Kept. ') + ($('live-queue-msg').textContent || '')); loadOverview(); })
           .catch(function (e) { b.parentNode.querySelectorAll('button').forEach(function (x) { x.disabled = false; }); say('live-queue-msg', e.message, true); });
+      } else if (b.hasAttribute('data-live-support-view')) {
+        showSupport(b.getAttribute('data-live-support-view'));
+      } else if (b.hasAttribute('data-live-support-close')) {
+        $('live-support-view').innerHTML = '';
+      } else if (b.hasAttribute('data-live-support-end')) {
+        b.disabled = true;
+        rpc('revoke_support_access', { grant_id: b.getAttribute('data-live-support-end') })
+          .then(function () { $('live-support-view').innerHTML = ''; return loadSupport(); })
+          .then(function () { say('live-support-msg', 'Support access ended.'); })
+          .catch(function (e) { b.disabled = false; say('live-support-msg', e.message, true); });
       } else if (b.id === 'live-audit-more') {
         loadAudit(true);
       }
@@ -302,7 +365,7 @@
       if (who && A && A.user) who.textContent = 'Signed in as ' + (A.user.email || 'account') + ', platform ' + state.role;
       wrap.innerHTML = sections(state.role);
       bind(wrap);
-      var jobs = [loadOverview(), loadQueue()];
+      var jobs = [loadOverview(), loadQueue(), loadSupport()];
       if (state.role === 'admin') jobs.push(loadAccounts(), loadOrgs(), loadAudit(false));
       return Promise.all(jobs).then(function () { wrap.setAttribute('data-live-ready', state.role); });
     }).catch(function (e) {

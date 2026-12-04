@@ -206,7 +206,12 @@ function creds() {
 
   await card(third.p, postId).locator('[data-feed-menu]').click();
   ok(await card(third.p, postId).locator('[data-feed="edit"], [data-feed="delete"]').count() === 0, 'third: menu has no edit/delete');
-  e = await act(third.p, () => card(third.p, postId).locator('[data-feed="report"]').click());
+  await card(third.p, postId).locator('[data-feed="report"]').click();
+  const rform = card(third.p, postId).locator('[data-feed-form="report"]');
+  ok(await rform.count() === 1 && await rform.locator('select[name=category] option').count() === 9, 'third: report opens an inline form with categories (no browser prompt)');
+  await rform.locator('select[name=category]').selectOption('spam');
+  await rform.locator('textarea[name=body]').fill('Misleading claim (automated test).');
+  e = await act(third.p, () => rform.locator('button[type=submit]').click());
   if (/many reports today/.test(e || '')) {
     // report_post allows 30 reports per account per rolling day; repeated e2e runs can use them up.
     ok(await card(third.p, postId).count() === 1, 'third: daily report limit (30) enforced with plain wording; post stays visible', e);

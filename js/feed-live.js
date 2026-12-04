@@ -75,7 +75,7 @@
     removeComment: function (id) { return rpc("delete_comment", { target_comment: id }); },
     react: function (id, kind, on) { return rpc("set_reaction", { target_post: id, reaction_kind: kind, reacted: !!on }); },
     follow: function (who, on) { return rpc("set_follow", { target_profile: who, following: !!on }); },
-    report: function (id, reason, comment) { return rpc("report_post", { target_post: id, report_reason: reason, target_comment: comment || null }); },
+    report: function (id, reason, comment, category) { return rpc("report_post", { target_post: id, report_reason: reason, target_comment: comment || null, report_category: category || "other" }); },
     imageUrls: function (paths) {
       var c = client(); if (!c || !paths.length) return Promise.resolve({});
       return c.storage.from("post-media").createSignedUrls(paths, 600).then(function (r) {
@@ -216,6 +216,21 @@
       var u = ev.target.closest("[data-feed-unblock]"); if (!u) return;
       run(function () { return api.block(u.getAttribute("data-feed-unblock"), false); });
     });
+    // HC-15.09: reports carry a category; severe ones are hidden at once and go to the admins.
+    var REPORT_CATS = [["spam", "Spam"], ["scam", "Scam or fraud"], ["harassment", "Harassment or bullying"], ["hate", "Hate speech"],
+      ["sexual", "Sexual content"], ["violence", "Violence or threats"], ["self_harm", "Self-harm"], ["child_safety", "Child safety"], ["other", "Something else"]];
+    function reportForm(host, post, comment) {
+      if (!host) return;
+      var old = host.querySelector(':scope > [data-feed-form="report"]'); if (old) { old.remove(); return; }
+      var id = "rp-" + (comment || post);
+      host.insertAdjacentHTML("beforeend", '<form class="feed-report-form" data-feed-form="report" data-post="' + esc(post) + '" data-comment="' + esc(comment || "") + '">' +
+        '<p class="fineprint">Report this ' + (comment ? "comment" : "post") + ' to the Creator Hub team. Serious reports hide it right away until a moderator reviews it.</p>' +
+        '<label for="' + id + '-c">What kind of problem?</label> <select id="' + id + '-c" name="category" required>' +
+        REPORT_CATS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === "other" ? " selected" : "") + '>' + c[1] + '</option>'; }).join("") + '</select>' +
+        '<label for="' + id + '-b">What is wrong?</label><textarea id="' + id + '-b" name="body" rows="2" maxlength="500" required></textarea>' +
+        '<div><button class="btn small" type="submit">Send report</button> <button class="btn small ghost" type="button" data-feed="cancel">Cancel</button></div></form>');
+      host.querySelector(':scope > [data-feed-form="report"] select').focus();
+    }
     el.addEventListener("click", function (ev) {
       var m = ev.target.closest("[data-feed-menu]");
       if (m) {
@@ -246,7 +261,7 @@
       }
       if (k === "reply") { var rf = el.querySelector('[data-feed-form="reply"][data-parent="' + ds.comment + '"]'); if (rf) { rf.hidden = !rf.hidden; if (!rf.hidden) rf.querySelector("textarea").focus(); } return; }
       if (k === "delete") { if (!root.confirm("Delete this post? It is removed for everyone.")) return; return run(function () { return api.remove(ds.post); }); }
-      if (k === "report") { var r = root.prompt("What is wrong with this post? (sent to the Creator Hub team)", ""); if (!r) return; return run(function () { return api.report(ds.post, r); }); }
+      if (k === "report") return reportForm(el.querySelector('[data-post-id="' + ds.post + '"]'), ds.post, "");
       if (k === "edit") {
         var art = el.querySelector('[data-post-id="' + ds.post + '"]'), body = art.querySelector("[data-post-body]");
         body.outerHTML = '<form data-feed-form="edit" data-post="' + esc(ds.post) + '"><label class="sr-only" for="e-' + esc(ds.post) + '">Edit your post</label><textarea id="e-' + esc(ds.post) + '" name="body" rows="3" maxlength="3000" required>' + esc(body.textContent) + '</textarea><div><button class="btn small" type="submit">Save</button> <button class="btn small ghost" type="button" data-feed="cancel">Cancel</button></div></form>';
@@ -254,7 +269,7 @@
       }
       if (k === "cancel") return paint();
       if (k === "delete-comment") { if (!root.confirm("Delete this comment?")) return; return run(function () { return api.removeComment(ds.comment); }); }
-      if (k === "report-comment") { var rc = root.prompt("What is wrong with this comment?", ""); if (!rc) return; return run(function () { return api.report(ds.post, rc, ds.comment); }); }
+      if (k === "report-comment") return reportForm(el.querySelector('[data-comment="' + ds.comment + '"]'), ds.post, ds.comment);
       if (k === "edit-comment") {
         var li = el.querySelector('[data-comment="' + ds.comment + '"]'), cb = li.querySelector("[data-comment-body]");
         cb.outerHTML = '<form data-feed-form="edit-comment" data-comment="' + esc(ds.comment) + '"><label class="sr-only" for="ec-' + esc(ds.comment) + '">Edit your comment</label><textarea id="ec-' + esc(ds.comment) + '" name="body" rows="2" maxlength="2000" required>' + esc(cb.textContent) + '</textarea><button class="btn small" type="submit">Save</button></form>';
@@ -270,6 +285,7 @@
       if (k === "reply") return run(function () { return api.comment(ds.post, v, ds.parent); });
       if (k === "edit") return run(function () { return api.edit(ds.post, v); });
       if (k === "edit-comment") return run(function () { return api.editComment(ds.comment, v); });
+      if (k === "report") return run(function () { return api.report(ds.post, v, ds.comment || null, f.elements.category.value); });
     });
     document.addEventListener("click", function () { [].forEach.call(el.querySelectorAll(".menu"), function (x) { x.hidden = true; }); });
     return load(false);
