@@ -661,3 +661,6 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .st-shared ol { padding-left: 20px; }
 [data-concept-comments] form label { display: block; font-weight: 600; font-size: 14px; margin: 12px 0 4px; }
 [data-concept-comments] form input, [data-concept-comments] form select, [data-concept-comments] form textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); color: var(--ink); }
+/* HC-15.09 inline report form (feed posts and comments) */
+.feed-report-form { display: grid; gap: 8px; margin-top: 12px; padding: 12px; border: 1px solid var(--line-1); border-radius: 8px; background: #fff; max-width: 560px; }
+.feed-report-form select, .feed-report-form textarea { width: 100%; }
