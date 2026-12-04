@@ -45,6 +45,35 @@ window.CH_errText = function (e) {
 
   }
 
+  // HC-15.10 / HC-19.06: when an API call made through client.rpc comes back with an error for a
+  // signed-in account, record the function, error code, short message and route (the server strips
+  // ids and email addresses and keeps at most 60 per account per hour). Fire-and-forget; never
+  // changes what the caller receives. Admins see the totals in admin.html > Monitoring.
+  if (client && typeof client.rpc === 'function') {
+    var origRpc = client.rpc.bind(client), logged = 0, recent = {};
+    var noteRefusal = function (fn, err) {
+      try {
+        var A = window.CH_AUTH;
+        if (!A || A.demo || !A.user || logged >= 30) return;
+        var msg = String((err && (err.message || err.error_description)) || ''), code = String((err && err.code) || '');
+        if (!code && /failed to fetch|networkerror|load failed|network request failed/i.test(msg)) code = 'network';
+        var key = fn + '|' + code + '|' + msg, now = Date.now();
+        if (recent[key] && now - recent[key] < 5000) return;
+        recent[key] = now; logged++;
+        origRpc('log_client_refusal', { fn_name: fn, err_code: code.slice(0, 12), err_message: msg.slice(0, 240), at_route: String(location.pathname.split('/').pop() + location.hash).slice(0, 80) })
+          .then(function () {}, function () {});
+      } catch (e) {}
+    };
+    client.rpc = function (fn, args, opts) {
+      var b = origRpc(fn, args, opts);
+      if (fn === 'log_client_refusal' || !b || typeof b.then !== 'function') return b;
+      var then = b.then;
+      b.then = function (ok, bad) {
+        return then.call(b, function (r) { if (r && r.error) noteRefusal(fn, r.error); return r; }).then(ok, bad);
+      };
+      return b;
+    };
+  }
   // Folder the site is served from (works on GitHub Pages sub-paths and locally).
 
   var base = new URL('.', location.href).href;
