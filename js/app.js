@@ -481,7 +481,8 @@
         '<div class="kv"><span>Unread messages</span><b>' + unreadMsg + '</b></div>' +
         '<div class="kv"><span>Unread notifications</span><b>' + unreadNotif + '</b></div>' +
         '<div class="kv"><span>Invitations waiting</span><b>' + invites + '</b></div>' +
-        (latest ? '<p class="small muted" style="margin:12px 0 0">Latest in the feed: ' + esc(latest.author) + ' — ' + esc(String(latest.text || '').slice(0, 120)) + '…</p>'
+        (signedInAccount() ? '<p class="small muted" style="margin:12px 0 0"><a href="#/feed">Open the community feed</a> for the latest posts from members.</p>' :
+         latest ? '<p class="small muted" style="margin:12px 0 0">Latest in the feed: ' + esc(latest.author) + ' — ' + esc(String(latest.text || '').slice(0, 120)) + '…</p>'
                 : '<p class="small muted" style="margin:12px 0 0">Nothing in the feed yet — be the first to post.</p>') +
         '</div>';
     } catch (e) {
@@ -635,7 +636,40 @@
     try { if (typeof BRAND_EXTRA !== 'undefined' && Object.prototype.hasOwnProperty.call(BRAND_EXTRA, slug)) return '#/company/' + slug; } catch (e) {}
     return '';
   }
+  /* Signed-in accounts read and write the shared feed (js/feed-live.js); no sample posts. */
+  function renderLiveFeed() {
+    var idn = getIdentity();
+    var mode = state.liveSort || 'for_you';
+    return '<div class="view-head"><h1>Work worth talking about.</h1>' +
+      '<p class="lede">Share work, lessons and ideas with creators and businesses.</p></div>' +
+      '<div class="feed-layout"><div class="feed-main">' +
+      '<section aria-labelledby="feedTitle" data-feed-shared><div class="section-head"><h2 id="feedTitle">Community feed</h2></div>' +
+      '<div class="card"><div class="composer"><span class="avatar" aria-hidden="true">' + esc(idn.initials || '?') + '</span>' +
+      '<textarea id="composerText" maxlength="3000" placeholder="Share something useful — a lesson, a result, a question for the community…" aria-label="Write a post"></textarea>' +
+      '<button class="btn" type="button" id="composerPost">Post</button></div>' +
+      '<p class="small muted" style="margin:8px 0 0"><label class="composer-image">Add an image <input id="composerImage" type="file" accept="image/jpeg,image/png,image/webp"></label> <span data-composer-file></span> · JPEG, PNG or WebP up to 5 MB. Use #tags in the text to add topics.</p>' +
+      '<p class="small muted" style="margin:6px 0 0">Posting as <span data-composer-author>' + esc(idn.name || 'You') + '</span> to every signed-in Creator Hub member. Keep it honest and specific — no claims you cannot stand behind.</p>' +
+      '<p class="form-error" role="alert" data-feed-err></p></div>' +
+      '<div class="toolbar"><label for="sortBy">Show:</label><select id="sortBy">' +
+      [['for_you', 'For you'], ['following', 'Following'], ['latest', 'Latest']].map(function (o) { return '<option value="' + o[0] + '"' + (mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+      '</select><span class="spacer"></span><span class="small muted" data-feed-count></span></div>' +
+      (state.tag ? '<p class="active-filter">Filtered by #' + esc(state.tag) + ' <button type="button" id="clearTag">Clear ✕</button></p>' : '') +
+      '<div class="feed-blocks small" data-feed-blocks hidden></div>' +
+      '<div data-feed-live aria-live="polite"><p class="small muted">Loading the community feed…</p></div>' +
+      '</section></div></div>';
+  }
+  function bindLiveFeed(root) {
+    var clear = $('#clearTag', root);
+    if (clear) clear.addEventListener('click', function () { state.tag = ''; route(true); });
+    var sort = $('#sortBy', root);
+    if (sort) sort.addEventListener('change', function () { state.liveSort = sort.value; });
+    if (!window.FeedLive) { var box = $('[data-feed-live]', root); if (box) box.innerHTML = '<div class="empty" data-feed-unavailable><b>The community feed did not load.</b>Reload the page to try again.</div>'; return; }
+    var only = (/[?&]post=([0-9a-f-]{36})/i.exec(location.hash) || [])[1] || null;
+    window.FeedLive.mount(root, { only: only, mode: state.liveSort || 'for_you', search: state.route === 'feed' ? state.search : '', tag: state.tag,
+      onTag: function (tag) { state.tag = tag; state.search = ''; var s = $('#globalSearch'); if (s) s.value = ''; route(true); } });
+  }
   function renderFeed() {
+    if (signedInAccount()) return renderLiveFeed();
     var posts = visiblePosts();
     var idn = getIdentity();
     var composerName = idn.signedIn ? esc(idn.name) : 'You';
@@ -678,6 +712,7 @@
     return html;
   }
   function bindFeed(root) {
+    if (signedInAccount()) return bindLiveFeed(root);
     var sort = $('#sortBy', root);
     if (sort) sort.addEventListener('change', function () { state.sort = sort.value; route(true); });
     var clear = $('#clearTag', root);
@@ -1639,7 +1674,6 @@
      fictional there, so no sample person or number is ever left unlabelled. The
      signed-out demo keeps the global banner. */
   var SAMPLE_NOTES = {
-    feed: 'The community posts here are fictional examples. Posts you write stay on this device until the shared feed is connected.',
     creators: 'These creator cards are fictional samples. Real creators reach you through briefs and invitations in the Deal Room.',
     network: 'The people and invitations listed here are fictional samples.',
     messaging: 'These conversations are fictional samples. Messages with a real deal partner are in that deal\'s workroom and on the Deal Room Chat page.',
