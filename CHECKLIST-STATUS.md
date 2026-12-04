@@ -1,0 +1,360 @@
+# Creator Hub checklist status
+
+Generated Dec 3, 2026 8:57 PM CST from the HC master checklist (245 items).
+
+Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
+
+**Totals:** Deployed 60, In review 25, In progress 52, Pending 108 (of 245).
+
+creator-hub-beta is a beta Supabase project, not production (see HC-19).
+
+## 1. Repository consolidation (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-01.01 | Identify the canonical production repository and branch | In progress | Canonical: ugc-platform-prototype main (GitHub Pages) + private ugc-platform (migrations via PR #13); documented here |
+| HC-01.02 | Audit all existing branches and commits | Pending |  |
+| HC-01.03 | Review PR #3 — responsive navigation | Pending |  |
+| HC-01.04 | Review PR #8 — community feed | Pending |  |
+| HC-01.05 | Review PR #9 — connected workroom | Pending |  |
+| HC-01.06 | Review PR #11 — authenticated agreements | Pending |  |
+| HC-01.07 | Review private backend dependencies and migrations | In progress | All live migrations mirrored on ugc-platform PR #13 branch db/deal-room-connect (not merged) |
+| HC-01.08 | Reconcile the three open Creator Hub PRs | Pending |  |
+| HC-01.09 | Remove obsolete implementations after dependency checks | Pending |  |
+| HC-01.10 | Update README, AGENTS.md and architecture documentation | Pending |  |
+
+## 2. Database infrastructure (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-02.01 | Finalize Supabase database architecture | In progress | Schema in 16 migrations, all applied to creator-hub-beta (list_migrations) |
+| HC-02.02 | Create user profiles and account tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
+| HC-02.03 | Create company and organization tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
+| HC-02.04 | Create organization membership and permission tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
+| HC-02.05 | Create feed, comments, reactions and following tables | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-02.06 | Create briefs, applications and shortlist tables | In progress | briefs/applications deployed (live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged)); shortlist not built |
+| HC-02.07 | Create agreements and agreement-version tables | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-02.08 | Create deals, milestones and deliverable tables | In progress | delivery_submissions/reviews + deal_media deployed; milestones derived from signed terms, no milestone table |
+| HC-02.09 | Create messaging and notification tables | In progress | messages table deployed (desk Chat tab, PR #31); no notifications table yet |
+| HC-02.10 | Create invoices and payment confirmation tables | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
+| HC-02.11 | Create portfolio and work-history tables | In progress | work_history_entries + work_cards deployed; portfolio storage not built |
+| HC-02.12 | Create usage-rights and licensing tables | In progress | usage terms (organic/paid, paid_usage_days) in agreement_versions; no separate licence table |
+| HC-02.13 | Create audit logs and moderation tables | In progress | audit_events deployed and written by every RPC; post_reports (HC-06); no moderation queue yet |
+| HC-02.14 | Configure indexes, constraints and relationships | In progress | Constraints/indexes per migration; DB suite 64/64 |
+| HC-02.15 | Implement migrations, backup and recovery procedures | In progress | Migrations versioned in PR #13; backup/recovery procedures not documented (HC-19.07) |
+
+## 3. Authentication and authorization (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-03.01 | Verify email registration and login | Deployed | Live sign-in used by every live e2e (three real accounts); auth.e2e (stubbed) passes |
+| HC-03.02 | Verify email confirmation | In progress | auth.e2e covers confirmation, recovery, session and logout against a stub; not yet verified against the live project by test |
+| HC-03.03 | Implement and test password recovery | In progress | auth.e2e covers confirmation, recovery, session and logout against a stub; not yet verified against the live project by test |
+| HC-03.04 | Implement secure session persistence and logout | In progress | auth.e2e covers confirmation, recovery, session and logout against a stub; not yet verified against the live project by test |
+| HC-03.05 | Separate creator and business permissions | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed |
+| HC-03.06 | Implement authorized workspace switching | Pending |  |
+| HC-03.07 | Implement organization invitations | Deployed | PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
+| HC-03.08 | Implement owner, reviewer and approver permissions | In progress | owner/admin/member/viewer org roles enforced server-side (PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0); reviewer/approver split not built |
+| HC-03.09 | Implement server-side admin authorization | Pending |  |
+| HC-03.10 | Enable and test Row Level Security | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed |
+| HC-03.11 | Test unauthorized account access | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed |
+| HC-03.12 | Implement account deletion and personal-data export | Pending |  |
+
+## 4. Creator workspace (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-04.01 | Complete creator onboarding | Pending |  |
+| HC-04.02 | Persist professional profiles | Pending |  |
+| HC-04.03 | Configure niches, skills and services | Pending |  |
+| HC-04.04 | Persist rates and availability | Pending |  |
+| HC-04.05 | Implement portfolio uploads | Pending |  |
+| HC-04.06 | Implement portfolio visibility and consent | In progress | Work-card publication needs both parties (work_cards); portfolio consent not built |
+| HC-04.07 | Connect opportunity discovery | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-04.08 | Connect opportunity filters and saved deals | Pending |  |
+| HC-04.09 | Connect application submissions | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-04.10 | Connect application history and status | In progress | Creator desk shows real deals/history (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-04.11 | Connect invitations and offer responses | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-04.12 | Connect creator analytics and work history | In progress | Creator desk shows real deals/history (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+
+## 5. Business workspace (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-05.01 | Complete business onboarding | Pending |  |
+| HC-05.02 | Persist company profiles | Pending |  |
+| HC-05.03 | Implement team membership management | Deployed | PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
+| HC-05.04 | Connect campaign brief creation | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-05.05 | Implement brief editing, publishing and closing | In progress | publish/close via set_brief_status deployed; editing a published brief not built |
+| HC-05.06 | Connect creator discovery | Pending |  |
+| HC-05.07 | Implement creator filtering | Pending |  |
+| HC-05.08 | Connect applicant management | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-05.09 | Connect creator comparison | Pending |  |
+| HC-05.10 | Implement shortlist management | Pending |  |
+| HC-05.11 | Connect creator invitations | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-05.12 | Implement private creator roster and rehiring | In progress | Rehire deployed (live-deal); private roster not built |
+
+## 6. Community Home feed (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-06.01 | Preserve the approved single-column feed | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.02 | Connect real user posts to the database | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.03 | Enable text and image publishing | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.04 | Implement post editing and deletion | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.05 | Implement comments and replies | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.06 | Implement reactions | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.07 | Implement reposts and sharing | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.08 | Implement following and unfollowing | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.09 | Connect personalized feed retrieval | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.10 | Implement content reporting and blocking | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.11 | Verify removed Network and Messages side panels | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+
+## 7. Digital Handshake and hiring (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-07.01 | Connect invitations to real creator accounts | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.02 | Implement offer creation | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.03 | Persist exact deliverable requirements | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.04 | Persist compensation and currency | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.05 | Persist deadlines and revision limits | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.06 | Persist paid and organic usage rights | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.07 | Implement versioned counteroffers | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.08 | Require explicit bilateral agreement | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.09 | Implement offer expiration and withdrawal | Pending |  |
+| HC-07.10 | Prevent unauthorized agreement changes | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.11 | Generate shared private deal records | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-07.12 | Record tamper-resistant agreement history | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+
+## 8. Deal Room (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-08.01 | Connect business Campaign Desk | Deployed | Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages |
+| HC-08.02 | Connect creator Production Desk | Deployed | Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages |
+| HC-08.03 | Synchronize shared deals across accounts | Deployed | Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages |
+| HC-08.04 | Implement private deal-scoped chat | Deployed | Deal-scoped messages + desk Chat tab (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-08.05 | Enforce pre-Handshake contact restrictions | Deployed | Contacts locked until Handshake and mutual consent (live-deal 63/0) |
+| HC-08.06 | Connect campaign timelines | Deployed | Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages |
+| HC-08.07 | Connect milestone management | In progress | Milestones derived from signed terms and obligations; no editing UI |
+| HC-08.08 | Implement mutual deadline extensions | Pending |  |
+| HC-08.09 | Implement deliverable submission | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged); files attached per round: Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-08.10 | Connect written review and revision feedback | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-08.11 | Implement review-window extensions | Pending |  |
+| HC-08.12 | Enforce authorized content approvals | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-08.13 | Implement server-side automatic content approval rules | Pending |  |
+| HC-08.14 | Implement deal closure and cancellation | Pending |  |
+| HC-08.15 | Implement disputes and escalation records | In progress | Payment disputes recorded (answer_payment_report); no general dispute record |
+| HC-08.16 | Connect deal activity history | Deployed | Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages |
+| HC-08.17 | Verify deep links and cross-device persistence | Deployed | Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages |
+
+## 9. Creator Studio (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-09.01 | Connect private concept drafts | Pending |  |
+| HC-09.02 | Persist hooks, scripts and shot lists | Pending |  |
+| HC-09.03 | Persist captions and calls to action | Pending |  |
+| HC-09.04 | Implement version history | Pending |  |
+| HC-09.05 | Connect concept-sharing permissions | Pending |  |
+| HC-09.06 | Implement business feedback | Pending |  |
+| HC-09.07 | Connect concept approval | Pending |  |
+| HC-09.08 | Enforce expiring share links server-side | Pending |  |
+| HC-09.09 | Connect hook and template library | Pending |  |
+| HC-09.10 | Connect approved concepts to deliverables | Pending |  |
+
+## 10. Media and file management (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-10.01 | Configure private media storage | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-10.02 | Implement secure upload authorization | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-10.03 | Validate file types and upload limits | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-10.04 | Implement resumable uploads where needed | Pending | Single upload up to 50 MB; resumable (TUS) uploads not implemented |
+| HC-10.05 | Implement file scanning and quarantine | In progress | Uploads quarantined as pending until the deal-media function checks bytes (magic bytes, size, SHA-256); rejected bytes removed. No antivirus scanning |
+| HC-10.06 | Implement signed download URLs | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-10.07 | Connect image previews | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-10.08 | Connect deliverable version management | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-10.09 | Implement media deletion and retention policies | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+| HC-10.10 | Test unauthorized media access | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
+
+## 11. Invoices and payment records (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-11.01 | Connect invoice generation | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
+| HC-11.02 | Implement persistent invoice numbering | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
+| HC-11.03 | Validate compensation calculations | In progress | Payment reports, receipts and obligations deployed (live-deal, live-desk-actions); partial/overdue views partial |
+| HC-11.04 | Generate downloadable invoice PDFs | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
+| HC-11.05 | Connect external payment-rail records | In progress | Payment reports, receipts and obligations deployed (live-deal, live-desk-actions); partial/overdue views partial |
+| HC-11.06 | Implement business payment reporting | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
+| HC-11.07 | Implement creator receipt confirmation | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
+| HC-11.08 | Support partial payments | In progress | Payment reports, receipts and obligations deployed (live-deal, live-desk-actions); partial/overdue views partial |
+| HC-11.09 | Track outstanding and overdue balances | In progress | Payment reports, receipts and obligations deployed (live-deal, live-desk-actions); partial/overdue views partial |
+| HC-11.10 | Implement invoice history and export | Deployed | PR #31 (0212293); migration 064000_invoices live; invoices dbtest; live-desk-actions 52/0 |
+| HC-11.11 | Ensure HC never automatically collects or releases funds | Deployed | No checkout or escrow anywhere; business pays creator directly; Creator Hub only records reports (live-deal, live-desk-actions) |
+
+## 12. Usage rights and work history (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-12.01 | Persist licensing duration and territories | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-12.02 | Persist organic and paid advertising rights | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
+| HC-12.03 | Track advertising authorization periods | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-12.04 | Implement licence expiry calculations | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-12.05 | Connect 30/60/90-day reminders | Pending |  |
+| HC-12.06 | Implement renewal requests | Pending |  |
+| HC-12.07 | Detect exclusivity conflicts | Pending |  |
+| HC-12.08 | Implement bilateral work-history consent | Deployed | Bilateral work-card approval (live-deal 63/0) |
+| HC-12.09 | Allow withdrawal of public portfolio consent | Pending |  |
+| HC-12.10 | Connect approved collaboration records to profiles | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+
+## 13. Notifications and synchronization (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-13.01 | Connect application notifications | Pending |  |
+| HC-13.02 | Connect invitation and agreement notifications | Pending |  |
+| HC-13.03 | Connect milestone and deadline reminders | Pending |  |
+| HC-13.04 | Connect delivery and revision notifications | Pending |  |
+| HC-13.05 | Connect invoice and payment notifications | Pending |  |
+| HC-13.06 | Implement realtime updates | Pending |  |
+| HC-13.07 | Implement polling fallback | Pending |  |
+| HC-13.08 | Implement notification read status | Pending |  |
+| HC-13.09 | Connect per-deal mute settings | Pending |  |
+| HC-13.10 | Implement email preferences and opt-out | Pending |  |
+
+## 14. Analytics and reporting (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-14.01 | Connect real creator earnings records | In progress | Desk analytics computed from the shared record with source labels (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-14.02 | Connect business campaign spending | In progress | Desk analytics computed from the shared record with source labels (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-14.03 | Connect application conversion analytics | In progress | Desk analytics computed from the shared record with source labels (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-14.04 | Connect campaign completion metrics | In progress | Desk analytics computed from the shared record with source labels (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-14.05 | Connect upcoming deadlines and licence expiry | In progress | Desk analytics computed from the shared record with source labels (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages) |
+| HC-14.06 | Validate imported performance CSV data | In progress | report-desk.test (CSV parser guardrails) passes |
+| HC-14.07 | Separate paid and organic performance | Pending |  |
+| HC-14.08 | Label brand-reported results accurately | In progress | Source labels and sample scope (sample-scope 69/0 against Pages) |
+| HC-14.09 | Exclude sample data from real analytics | In progress | Source labels and sample scope (sample-scope 69/0 against Pages) |
+| HC-14.10 | Implement chart filters and report exports | Pending |  |
+
+## 15. Administration and moderation (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-15.01 | Connect real account administration | Pending |  |
+| HC-15.02 | Connect organization management | Pending |  |
+| HC-15.03 | Implement account suspension and reinstatement | Pending |  |
+| HC-15.04 | Implement content moderation queue | Pending |  |
+| HC-15.05 | Connect user reports | In progress | Feed reports stored, hidden from reporter, auto-hidden at 3 reporters (Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project); no admin queue yet |
+| HC-15.06 | Implement administrator audit logging | In progress | audit_events written by every RPC; no admin viewer yet |
+| HC-15.07 | Implement restricted support access | Pending |  |
+| HC-15.08 | Implement spam and rate-limit protections | In progress | Rate limits in feed (posts/comments/reports/images) and media reservations; DB tests |
+| HC-15.09 | Implement abuse escalation procedures | Pending |  |
+| HC-15.10 | Connect operational monitoring | Pending |  |
+
+## 16. Pricing and commercial rules (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-16.01 | Preserve free creator registration and applications | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
+| HC-16.02 | Preserve free Digital Handshakes | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
+| HC-16.03 | Enforce first five free business hires server-side | Pending |  |
+| HC-16.04 | Prevent duplicate or manipulated hire counts | Pending |  |
+| HC-16.05 | Keep Phase 2 subscriptions clearly unavailable | In progress | Plans page shows Phase 2 tiers as unavailable (plans e2e) |
+| HC-16.06 | Document founding-cohort eligibility | Pending |  |
+| HC-16.07 | Finalize commercial terms and privacy policies | Pending |  |
+| HC-16.08 | Verify no unintended payment or checkout paths | Pending |  |
+
+## 17. UI/UX and accessibility (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-17.01 | Preserve the approved Aqua Splash design system | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone; PR #33 → adb143a (Pages run 47248557257); light-only e2e 48/0 against Pages |
+| HC-17.02 | Audit typography and spacing consistency | Pending |  |
+| HC-17.03 | Audit creator and business navigation | Pending |  |
+| HC-17.04 | Verify desktop sidebar behavior | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
+| HC-17.05 | Verify tablet and mobile navigation | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
+| HC-17.06 | Remove unwanted duplicate panels | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
+| HC-17.07 | Audit forms and validation messages | Pending |  |
+| HC-17.08 | Audit loading, empty and error states | In progress | Loading/empty/error states for desks, workroom, media and feed |
+| HC-17.09 | Audit charts and table responsiveness | Pending |  |
+| HC-17.10 | Audit keyboard navigation and focus states | Pending |  |
+| HC-17.11 | Audit color contrast and accessibility | In progress | PR #33 → adb143a (Pages run 47248557257); light-only e2e 48/0 against Pages; open: some buttons at 4.45:1 (below AA 4.5:1) |
+| HC-17.12 | Test reduced-motion settings | Pending |  |
+| HC-17.13 | Verify every button, link and route | Pending |  |
+
+## 18. Testing and quality assurance (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-18.01 | Run authentication test suite | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.02 | Run marketplace test suite | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.03 | Run profile test suite | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.04 | Run plans test suite | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.05 | Run Command Center store tests | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.06 | Run responsive-design tests | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.07 | Run Deal Room end-to-end tests | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.08 | Run Deal Studio tests | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.09 | Run dashboard tests | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.10 | Run reporting tests | In review | Run green each milestone (latest full local suite in qa-b6/suite2); logs under /workspace/creator-hub-review/qa-* |
+| HC-18.11 | Test two independent authenticated accounts | In review | Two real accounts + unrelated third account in live-deal, live-desk, live-desk-actions, live-media, live-feed (all green against Pages) |
+| HC-18.12 | Test unrelated third-account access denial | In review | Two real accounts + unrelated third account in live-deal, live-desk, live-desk-actions, live-media, live-feed (all green against Pages) |
+| HC-18.13 | Test across multiple devices and sessions | In progress | Fresh sign-in/second context checks in live-deal; 390px checks |
+| HC-18.14 | Test database failures and network interruptions | Pending |  |
+| HC-18.15 | Test concurrent edits and duplicate requests | Pending |  |
+| HC-18.16 | Test file upload and authorization failures | In review | live-media (GIF, renamed text, overwrite, third/anon denial) and live-feed (GIF, renamed image) green |
+| HC-18.17 | Run security and dependency scans | Pending |  |
+| HC-18.18 | Integrate all required tests into release CI | Pending |  |
+
+## 19. Production deployment (P0)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-19.01 | Establish separate development and staging environments | Pending |  |
+| HC-19.02 | Configure production Supabase environment | Pending |  |
+| HC-19.03 | Review and approve database migrations | In progress | Migrations reviewed in ugc-platform PR #13 (open); applied to creator-hub-beta (beta, not production) |
+| HC-19.04 | Verify production authentication redirect URLs | Pending |  |
+| HC-19.05 | Configure deployment pipeline | In progress | Frontend: GitHub Pages deploy on merge to main; backend migrations applied by hand via Supabase MCP |
+| HC-19.06 | Configure production error monitoring | Pending |  |
+| HC-19.07 | Configure database backup schedules | Pending |  |
+| HC-19.08 | Document rollback procedures | Pending |  |
+| HC-19.09 | Verify deployed commit against approved SHA | In progress | Every PR: live files compared byte-for-byte with main after the Pages run |
+| HC-19.10 | Run production smoke tests | Pending |  |
+| HC-19.11 | Configure custom domain and HTTPS | Pending |  |
+| HC-19.12 | Remove or isolate fictional demo data | In progress | Sample data isolated from real accounts (sample-scope 69/0; real feed has no samples) |
+
+## 20. Customer validation and launch (P1)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-20.01 | Recruit an initial creator testing cohort | Pending |  |
+| HC-20.02 | Recruit initial business testing partners | Pending |  |
+| HC-20.03 | Conduct creator onboarding usability tests | Pending |  |
+| HC-20.04 | Conduct business hiring usability tests | Pending |  |
+| HC-20.05 | Complete one real end-to-end collaboration | Pending |  |
+| HC-20.06 | Verify real creator payment confirmation | Pending |  |
+| HC-20.07 | Collect structured customer feedback | Pending |  |
+| HC-20.08 | Resolve launch-blocking customer issues | Pending |  |
+| HC-20.09 | Prepare help center and onboarding guides | Pending |  |
+| HC-20.10 | Prepare launch marketing and distribution | Pending |  |
+| HC-20.11 | Obtain final founder approval | Pending |  |
+| HC-20.12 | Release the production platform | Pending |  |
+
+## 21. Phase 2 — monetization and scaling (P2)
+
+| ID | Item | Status | Evidence |
+|---|---|---|---|
+| HC-21.01 | Finalize Creator Premium subscription features | Pending |  |
+| HC-21.02 | Finalize Business and Agency subscription features | Pending |  |
+| HC-21.03 | Implement subscription billing after approval | Pending |  |
+| HC-21.04 | Implement server-side paid entitlements | Pending |  |
+| HC-21.05 | Implement subscription cancellation and renewal | Pending |  |
+| HC-21.06 | Implement customer acquisition analytics | Pending |  |
+| HC-21.07 | Develop referral and partnership programs | Pending |  |
+| HC-21.08 | Optimize marketplace matching | Pending |  |
+| HC-21.09 | Conduct database load and scalability tests | Pending |  |
+| HC-21.10 | Evaluate native mobile applications | Pending |  |
+
