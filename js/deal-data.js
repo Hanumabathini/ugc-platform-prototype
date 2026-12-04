@@ -926,6 +926,10 @@
   function requestExtension(briefId, creatorId, newDate, reason) { return rpc("request_deadline_extension", { target_brief: briefId, target_creator: creatorId, new_date: newDate, reason: reason }); }
   function answerExtension(id, approve, note) { return rpc("answer_deadline_extension", { target_extension: id, approve: !!approve, note: note || "" }); }
   function withdrawExtension(id) { return rpc("withdraw_deadline_extension", { target_extension: id }); }
+  /* HC-08.14: closing a signed deal (completed after approval, cancelled before it). The other side decides. */
+  function requestClosure(briefId, creatorId, kind, reason, stillOwedMinor) { return rpc("request_deal_closure", { target_brief: briefId, target_creator: creatorId, closure_kind: kind, reason: reason || "", still_owed_minor: kind === "cancelled" ? stillOwedMinor : null }); }
+  function answerClosure(id, accept, note) { return rpc("answer_deal_closure", { target_closure: id, accept: !!accept, note: note || "" }); }
+  function withdrawClosure(id) { return rpc("withdraw_deal_closure", { target_closure: id }); }
   function extendReview(briefId, creatorId) { return rpc("extend_review_window", { target_brief: briefId, target_creator: creatorId }); }
   function orgBriefs(orgId) {
     return rows(from("briefs").select("id, status, current_version, created_at, brief_versions(version, title, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, description)").eq("org_id", orgId).order("created_at", { ascending: false }))
@@ -965,7 +969,8 @@
         pair("delivery_submissions"),
         pair("messages"),
         pair("work_history_entries"),
-        rows(from("deal_media").select("*").eq("brief_id", briefId).eq("creator_id", creatorId).order("created_at", { ascending: true })).catch(function () { return []; })
+        rows(from("deal_media").select("*").eq("brief_id", briefId).eq("creator_id", creatorId).order("created_at", { ascending: true })).catch(function () { return []; }),
+        pair("deal_closures").catch(function () { return []; })
       ]).then(function (r) {
         var versions = r[1], ids = versions.map(function (v) { return v.id; });
         var subIds = r[2].map(function (s) { return s.id; });
@@ -982,7 +987,9 @@
           ids.length ? rows(from("invoices").select("*").in("agreement_id", ids).order("issued_at", { ascending: true })).catch(function () { return []; }) : none
         ]).then(function (s) {
           var obIds = s[3].map(function (o) { return o.id; });
-          return (obIds.length ? rows(from("payment_reports").select("*").in("obligation_id", obIds)) : none).then(function (reports) {
+          return Promise.all([obIds.length ? rows(from("payment_reports").select("*").in("obligation_id", obIds)) : none,
+            obIds.length ? rows(from("obligation_waivers").select("*").in("obligation_id", obIds)).catch(function () { return []; }) : none]).then(function (rw) {
+            var reports = rw[0], waivers = rw[1];
             var repIds = reports.map(function (x) { return x.id; });
             return (repIds.length ? rows(from("payment_receipts").select("*").in("report_id", repIds)) : none).then(function (receipts) {
               versions.forEach(function (v) {
@@ -991,9 +998,9 @@
               });
               r[2].sort(function (a, b) { return a.round - b.round; }).forEach(function (sub) { sub.review = s[2].filter(function (x) { return x.submission_id === sub.id; })[0] || null; });
               reports.forEach(function (rp) { rp.receipt = receipts.filter(function (x) { return x.report_id === rp.id; })[0] || null; });
-              s[3].forEach(function (o) { o.reports = reports.filter(function (x) { return x.obligation_id === o.id; }); });
+              s[3].forEach(function (o) { o.reports = reports.filter(function (x) { return x.obligation_id === o.id; }); o.waived_minor = waivers.filter(function (w) { return w.obligation_id === o.id; }).reduce(function (t, w) { return t + Number(w.waived_minor); }, 0); });
               return {
-                row: row, brief: r[0], versions: versions, submissions: r[2],
+                row: row, brief: r[0], versions: versions, submissions: r[2], closures: r[6] || [],
                 messages: r[3].sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; }),
                 work: r[4][0] || null, card: s[7][0] || null,
                 obligations: s[3], consents: s[4], contacts: s[5] || [],
@@ -1008,9 +1015,23 @@
     });
   }
 
+  /* Like Promise.all(list.map(fn)), but at most `limit` calls in flight, in order.
+     A desk with ~150 executed deals used to fire ~150 payment_summary RPCs at once,
+     which exhausted the small beta instance on 2026-12-04. */
+  function mapLimit(list, limit, fn) {
+    var out = new Array(list.length), next = 0;
+    function worker() {
+      if (next >= list.length) return Promise.resolve();
+      var i = next++;
+      return Promise.resolve(fn(list[i], i)).then(function (v) { out[i] = v; return worker(); });
+    }
+    var ws = []; for (var k = 0; k < Math.min(limit, list.length); k++) ws.push(worker());
+    return Promise.all(ws).then(function () { return out; });
+  }
+
   /* Many my_deals() rows at once, for the desks: one query per table (chunked .in()),
      instead of ~12 per deal. Same shape as detail(row) per deal, minus the workroom-only
-     contacts and media. payment_summary stays one RPC per executed deal. */
+     contacts and media. payment_summary stays one RPC per executed deal, at most 4 in flight. */
   function detailMany(list) {
     if (!list.length) return Promise.resolve([]);
     var CH = 80, uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
@@ -1031,7 +1052,8 @@
       })).then(function (r) { return [].concat.apply([], r); });
     })();
     return Promise.all([briefsP, inAll("agreement_versions", "brief_id", briefIds, "version"), inAll("delivery_submissions", "brief_id", briefIds),
-      inAll("messages", "brief_id", briefIds), inAll("work_history_entries", "brief_id", briefIds)]).then(function (r) {
+      inAll("messages", "brief_id", briefIds), inAll("work_history_entries", "brief_id", briefIds),
+      inAll("deal_closures", "brief_id", briefIds).catch(function () { return []; })]).then(function (r) {
       var versions = mine(r[1]), subs = mine(r[2]), msgs = mine(r[3]), works = mine(r[4]);
       var aIds = versions.map(function (v) { return v.id; });
       return Promise.all([
@@ -1040,12 +1062,14 @@
         inAll("payment_obligations", "agreement_id", aIds), inAll("contact_consents", "agreement_id", aIds),
         inAll("work_cards", "entry_id", works.map(function (w) { return w.id; })),
         inAll("invoices", "agreement_id", aIds, "issued_at").catch(function () { return []; }),
-        Promise.all(list.map(function (d) { return d.executed_agreement_id ? rpc("payment_summary", { target_agreement: d.executed_agreement_id }).catch(function () { return null; }) : Promise.resolve(null); }))
+        mapLimit(list, 4, function (d) { return d.executed_agreement_id ? rpc("payment_summary", { target_agreement: d.executed_agreement_id }).catch(function () { return null; }) : Promise.resolve(null); })
       ]).then(function (s) {
-        return inAll("payment_reports", "obligation_id", s[3].map(function (o) { return o.id; })).then(function (reports) {
+        var obIds = s[3].map(function (o) { return o.id; });
+        return Promise.all([inAll("payment_reports", "obligation_id", obIds), inAll("obligation_waivers", "obligation_id", obIds).catch(function () { return []; })]).then(function (rw) {
+          var reports = rw[0], waivers = rw[1];
           return inAll("payment_receipts", "report_id", reports.map(function (x) { return x.id; })).then(function (receipts) {
             reports.forEach(function (rp) { rp.receipt = receipts.filter(function (x) { return x.report_id === rp.id; })[0] || null; });
-            s[3].forEach(function (o) { o.reports = reports.filter(function (x) { return x.obligation_id === o.id; }); });
+            s[3].forEach(function (o) { o.reports = reports.filter(function (x) { return x.obligation_id === o.id; }); o.waived_minor = waivers.filter(function (w) { return w.obligation_id === o.id; }).reduce(function (t, w) { return t + Number(w.waived_minor); }, 0); });
             versions.forEach(function (v) {
               v.acceptances = s[0].filter(function (a) { return a.agreement_id === v.id; });
               v.declines = s[1].filter(function (a) { return a.agreement_id === v.id; });
@@ -1064,7 +1088,7 @@
                 messages: pairOf(msgs).sort(function (a, c) { return a.created_at < c.created_at ? -1 : 1; }),
                 work: work, card: work ? (s[5].filter(function (x) { return x.entry_id === work.id; })[0] || null) : null,
                 obligations: inIds(s[3]), consents: inIds(s[4]), contacts: [],
-                summary: Array.isArray(sum) ? sum[0] : sum, invoices: inIds(s[6]), media: []
+                summary: Array.isArray(sum) ? sum[0] : sum, invoices: inIds(s[6]), media: [], closures: pairOf(mine(r[5]))
               };
             });
           });
@@ -1170,7 +1194,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, extendReview: extendReview, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,

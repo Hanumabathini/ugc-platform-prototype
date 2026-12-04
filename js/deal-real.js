@@ -39,7 +39,9 @@
     { key: "revision", label: "In revision" },
     { key: "approved", label: "Approved" },
     { key: "reported", label: "Payment reported" },
-    { key: "paid", label: "Paid and confirmed" }
+    { key: "paid", label: "Paid and confirmed" },
+    { key: "completed", label: "Completed" },
+    { key: "cancelled", label: "Cancelled" }
   ];
   var ROLE_TEXT = {
     owner: ["Owner", "Signs terms, records payments, manages the team."],
@@ -101,14 +103,15 @@
       else if (r.receipt && r.receipt.status === "disputed") { disputed = true; lastReceipt = r.receipt; }
       else reported += Number(r.amount_minor);
     });
-    var amt = Number(o.amount_minor), key;
-    if (confirmed >= amt) key = "confirmed";
+    var amt = Number(o.amount_minor) - Number(o.waived_minor || 0), key;
+    if (amt <= 0 && confirmed <= 0) key = "waived";
+    else if (confirmed >= amt) key = "confirmed";
     else if (reported > 0) key = "reported";
     else if (disputed) key = "disputed";
     else if (iso(o.due_date) < now) key = "overdue";
     else key = "due";
-    var labels = { confirmed: "Confirmed received", reported: "Reported by brand, awaiting creator", disputed: "Disputed by creator", overdue: "Overdue", due: "Due" };
-    return { key: key, label: labels[key], reported: reported, confirmed: confirmed, report: lastReport, receipt: lastReceipt };
+    var labels = { waived: "Waived by cancellation", confirmed: "Confirmed received", reported: "Reported by brand, awaiting creator", disputed: "Disputed by creator", overdue: "Overdue", due: "Due" };
+    return { key: key, label: labels[key], reported: reported, confirmed: confirmed, owed: Math.max(amt, 0), waived: Number(o.waived_minor || 0), report: lastReport, receipt: lastReceipt };
   }
 
   function normalise(x) {
@@ -135,6 +138,10 @@
     else if (obs.length && obs.every(function (p) { return p.pay.key === "confirmed"; })) k = "paid";
     else if (obs.some(function (p) { return p.pay.reported > 0 || p.pay.confirmed > 0; })) k = "reported";
     else k = "approved";
+    // HC-08.14: an accepted closure ends the stage; payments still due keep a turn below.
+    var closure = (x.closures || []).filter(function (c) { return c.status === "accepted"; })[0] || null;
+    d.closure = closure;
+    if (closure && ex) k = closure.kind;
     d.stage = STAGES.filter(function (s) { return s.key === k; })[0];
     if (!ex && latest && r.latest_status === "declined") d.stage = { key: "offered", label: "Terms declined" };
 
@@ -149,13 +156,15 @@
     else if (k === "submitted") turn = "business";
     else if (k === "reported") turn = obs.some(function (p) { return p.pay.key === "reported"; }) ? "creator" : "business";
     else if (k === "approved") turn = "business";
+    else if (k === "completed" || k === "cancelled") turn = obs.some(function (p) { return p.pay.key === "reported"; }) ? "creator" : obs.some(function (p) { return p.pay.key === "due" || p.pay.key === "overdue"; }) ? "business" : "";
     d.turn = turn;
 
     // Milestones from the signed terms and payment obligations.
     var ms = [];
     if (ex) {
-      ms.push({ date: iso(ex.production_deadline), label: "Delivery deadline", done: !!approved, source: "agreement_versions.production_deadline" });
-      obs.forEach(function (p) { ms.push({ date: iso(p.o.due_date), label: (p.o.kind === "deposit" ? "Deposit" : "Fee") + " due, " + money(p.o.amount_minor, p.o.currency), done: p.pay.key === "confirmed", source: "payment_obligations.due_date" }); });
+      var cancelled = closure && closure.kind === "cancelled";
+      ms.push({ date: iso(ex.production_deadline), label: "Delivery deadline" + (cancelled && !approved ? " (deal cancelled, nothing to deliver)" : ""), done: !!approved || !!cancelled, source: "agreement_versions.production_deadline" });
+      obs.forEach(function (p) { ms.push({ date: iso(p.o.due_date), label: (p.o.kind === "deposit" ? "Deposit" : "Fee") + " due, " + money(p.pay.owed, p.o.currency) + (p.pay.waived ? " (" + money(p.pay.waived, p.o.currency) + " waived by cancellation)" : ""), done: p.pay.key === "confirmed" || p.pay.key === "waived", source: "payment_obligations.due_date" }); });
     } else if (d.brief.deadline) ms.push({ date: iso(d.brief.deadline), label: "Brief deadline", done: false, source: "brief_versions.deadline" });
     d.rights = rightsOf(ex, d.approvedAt, now);
     if (d.rights && d.rights.end) ms.push({ date: d.rights.end, label: "Paid usage ends", done: false, source: "agreement_versions.paid_usage_days" });
@@ -171,6 +180,11 @@
       add(v.created_at, "Version " + v.version + " proposed by the " + (v.proposed_by === r.creator_id ? "creator" : "brand") + (v.amount_minor != null ? ", " + money(v.amount_minor, v.currency) : ""), "agreement_versions", "terms");
       (v.acceptances || []).forEach(function (a) { add(a.accepted_at, (a.party === "business" ? "Brand" : "Creator") + " accepted version " + v.version, "agreement_acceptances", "terms"); });
       (v.declines || []).forEach(function (dc) { add(dc.created_at, (dc.party === "business" ? "Brand" : "Creator") + " declined version " + v.version + (dc.reason ? ": " + dc.reason : ""), "agreement_declines", "terms"); });
+    });
+    (x.closures || []).forEach(function (c) {
+      var who = c.requested_side === "business" ? "Brand" : "Creator";
+      add(c.created_at, who + " asked to " + (c.kind === "completed" ? "mark the deal completed" : "cancel the deal") + (c.reason ? ": " + c.reason : ""), "deal_closures", "closure");
+      if (c.status === "accepted" || c.status === "declined") add(c.decided_at, (c.kind === "completed" ? "Deal completed" : "Deal cancelled") + (c.status === "declined" ? " request declined" : c.kind === "cancelled" ? ", " + money(c.still_owed_minor, c.currency) + " still paid" : ""), "deal_closures", "closure");
     });
     subs.forEach(function (s) { add(s.created_at, "V" + s.round + " submitted" + (s.concept_version ? " (built on approved concept v" + s.concept_version + ")" : ""), "delivery_submissions", "delivery"); if (s.review) add(s.review.created_at, "V" + s.round + (s.review.auto_approved ? " approved automatically (review window closed)" : s.review.decision === "approved" ? " approved" : " changes requested"), "delivery_reviews", "delivery"); });
     obs.forEach(function (p) { (p.o.reports || []).forEach(function (rp) { add(rp.reported_at, "Brand reported paying " + money(rp.amount_minor, p.o.currency), "payment_reports", "payment"); if (rp.receipt) add(rp.receipt.responded_at, rp.receipt.status === "confirmed" ? "Creator confirmed receipt" : "Creator disputed a payment", "payment_receipts", "payment"); }); });
@@ -221,7 +235,7 @@
     return '<header class="dr-title"><div><h1>' + esc(title) + "</h1><p>" + esc(purpose) + "</p></div>" +
       (figLabel ? '<div class="dr-title-fig"><b>' + esc(fig) + "</b><span>" + esc(figLabel) + "</span></div>" : "") + "</header>";
   }
-  function stagePill(d) { var k = d.stage.key; return pill(d.stage.label, k === "paid" ? "completed" : k === "submitted" ? "review" : k === "revision" ? "revisions" : ""); }
+  function stagePill(d) { var k = d.stage.key; return pill(d.stage.label, k === "paid" || k === "completed" ? "completed" : k === "submitted" ? "review" : k === "revision" ? "revisions" : ""); }
   function turnText(d, side) { return !d.turn ? '<span class="ccx-muted">No action open</span>' : d.turn === side ? pill("Your turn", "warn") : '<span class="ccx-muted">Waiting on the ' + (d.turn === "business" ? "brand" : "creator") + "</span>"; }
   function table(cols, rows, empty) { return U ? U.table(cols, rows, empty) : ""; }
   function emptyDesk(side) {
@@ -443,7 +457,7 @@
 
   /* ---------------- history ---------------- */
 
-  var TYPES = [["", "Every decision"], ["application", "Applications"], ["terms", "Terms and signatures"], ["delivery", "Deliveries and reviews"], ["payment", "Payments"], ["invoice", "Invoices"]];
+  var TYPES = [["", "Every decision"], ["application", "Applications"], ["terms", "Terms and signatures"], ["delivery", "Deliveries and reviews"], ["payment", "Payments"], ["invoice", "Invoices"], ["closure", "Closure and cancellation"]];
   function historyRows(data, f) {
     var all = []; data.deals.forEach(function (d) { d.events.forEach(function (e) { all.push({ d: d, e: e }); }); });
     return all.filter(function (x) { return (!f.deal || x.d.key === f.deal) && (!f.type || x.e.type === f.type); }).sort(function (a, b) { return a.e.at < b.e.at ? 1 : -1; });
