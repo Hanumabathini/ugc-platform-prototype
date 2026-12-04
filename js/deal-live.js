@@ -189,6 +189,14 @@
       '<section class="dr-card" data-live-status><p>' + pill(s[0], s[1]) + " " + (w ? pill(w === side ? "Your turn" : "Waiting on the " + (w === "business" ? "brand" : "creator"), w === side ? "warn" : "") : "") +
       (executed ? ' <b data-signed-version>Signed version ' + esc(executed.version) + "</b> · fingerprint <code>" + esc(short(executed.terms_hash)) + "</code>" : "") + "</p></section>";
 
+    // Milestones and licence clock, from the signed terms and payment obligations (same rules as the desk pages).
+    if (root.DealReal && root.DealReal._normalise) {
+      var nd = root.DealReal._normalise(x);
+      h += '<section class="dr-card" aria-labelledby="lvMs" data-milestones><header class="dr-sec"><h2 id="lvMs">Milestones</h2><p>Stage: ' + esc(nd.stage.label) + ". Dates come from the signed version and change only through a new version both sides accept.</p></header>" +
+        (nd.milestones.length ? '<ul class="ccx-list">' + nd.milestones.map(function (ms) { return '<li data-milestone="' + esc(ms.source) + '"><b>' + esc(day(ms.date)) + "</b> · " + esc(ms.label) + " " + (ms.done ? pill("Done", "completed") : ms.overdue ? pill("Overdue", "warn") : pill("Upcoming")) + "</li>"; }).join("") + "</ul>" : '<p class="ccx-muted">No dated milestones yet. They appear once both sides sign the same version.</p>') +
+        (nd.rights ? '<p data-rights>Usage: ' + esc(nd.rights.scope) + (nd.rights.perpetual ? ", no expiry" : nd.rights.end ? ", " + esc(day(nd.rights.start)) + " to " + esc(day(nd.rights.end)) : ". " + esc(nd.rights.text)) + "</p>" : "") + "</section>";
+    }
+
     // Brief and invitation
     var b = x.brief || {};
     h += '<section class="dr-card"><header class="dr-sec"><h2>Brief</h2><p>Version ' + esc(b.version) + " · " + esc(money(b.budget_minor, b.currency)) + " budget · " + esc(b.deliverable_count) + " deliverable(s) · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</p></header>" +
