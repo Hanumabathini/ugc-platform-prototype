@@ -75,7 +75,9 @@ const sum = (a, k) => a.reduce((t, x) => t + Number(x[k] || 0), 0);
         if (+m.overdue > +m.outstanding) tot = false;
       }
       ok(tot, who + ': money totals equal the per-deal rows; overdue is part of outstanding');
-      ok(a.deals.every(d => +d.confirmed + +d.outstanding >= +d.agreed && +d.outstanding >= 0), who + ': for each deal, confirmed plus outstanding covers the agreed fee');
+      // HC-08.14: a cancellation waives part of the fee, reported separately.
+      ok(a.deals.every(d => +d.confirmed + +d.outstanding + +(d.waived || 0) >= +d.agreed && +d.outstanding >= 0 && +(d.waived || 0) >= 0), who + ': for each deal, confirmed plus outstanding plus waived covers the agreed fee');
+      ok(a.money.every(m => +m.waived === sum(a.deals.filter(d => d.currency === m.currency), 'waived')), who + ': waived totals equal the per-deal rows');
       const c = a.completion;
       ok(c.approved + c.in_review + c.changes_requested + c.not_submitted === c.signed, who + ': delivery states add up to signed deals');
       ok(c.paid_in_full === a.deals.filter(d => +d.outstanding === 0).length, who + ': paid in full = deals with nothing outstanding', c.paid_in_full);
