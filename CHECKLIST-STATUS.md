@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 11:29 AM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 12:06 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 133, In review 13, In progress 40, Pending 59 (of 245).
+**Totals:** Deployed 134, In review 13, In progress 40, Pending 58 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -122,7 +122,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-07.06 | Persist paid and organic usage rights | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
 | HC-07.07 | Implement versioned counteroffers | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
 | HC-07.08 | Require explicit bilateral agreement | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
-| HC-07.09 | Implement offer expiration and withdrawal | Pending |  |
+| HC-07.09 | Implement offer expiration and withdrawal | Deployed | Every terms version is an offer open for 1 to 60 days (default 14), set in the terms form and kept outside the signed terms hash. After the last day it shows Expired and cannot be accepted; the creator can counter and the brand can send revised terms. The side that made an open offer can withdraw it with an optional reason; the other side is notified and can no longer accept or counter it. Offers made before the change never expire. Prototype PR #68 → 2a9ab28 (CI responsive success, Pages run 47393243770); live files match HEAD; migration 086000 offer_expiry_withdrawal live as 20261204174727 (MD5 5c104296 matches; live function hashes checked before applying; anon cannot execute withdraw_offer); offer-expiry dbtest 3/3 (DB 115/115); live-offer e2e against Pages, setup 22/0 (offer open 5 days from the terms form, withdrawn by the brand with a reason, creator cannot accept, counter or withdraw it, notified, third account sees nothing) and, after one test offer window was moved into the past by SQL, check 11/0 (Expired shown, accept refused, creator counters, new offer open 14 days, phone width); live-deal 78/0 against Pages; after the migration live-feed 51/0, live-media 67/0, live-deal 78/0 against Pages |
 | HC-07.10 | Prevent unauthorized agreement changes | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
 | HC-07.11 | Generate shared private deal records | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
 | HC-07.12 | Record tamper-resistant agreement history | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
