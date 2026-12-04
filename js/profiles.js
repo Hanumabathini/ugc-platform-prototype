@@ -395,7 +395,7 @@ function pfStrength(p){const port=p.portfolio||[];const c=p.kind==='creator'?[
 
 /* ---------- Small renderers ---------- */
 
-const pfAv=(p,sz,fs)=>'<span class="avatar" style="width:'+sz+'px;height:'+sz+'px;background:'+p.bg+';font-size:'+fs+'px">'+esc(p.initials)+'</span>';
+const pfAv=(p,sz,fs)=>'<span class="avatar" style="width:'+sz+'px;height:'+sz+'px;background:'+p.bg+';color:'+(p.bg==='var(--strong)'?'var(--on-strong)':'var(--cloud-white)')+';font-size:'+fs+'px">'+esc(p.initials)+'</span>';
 
 const pfLogo=(b,cls)=>'<span class="pf-logo '+(cls||'')+'" style="background:'+b.bg+'">'+esc(b.name.charAt(0))+'</span>';
 

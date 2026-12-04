@@ -147,7 +147,7 @@ code {
 }
 
 .admin-nav a[aria-current="page"] {
-  color: var(--aqua-splash);
+  color: var(--cloud-white); /* aqua on aqua-800 was 3.55:1; the aqua bar marks the page */
   border-left-color: var(--aqua-splash);
   background: var(--aqua-800);
 }
@@ -423,8 +423,8 @@ code {
 }
 
 .admin-table thead th {
-  background: var(--strong);
-  color: var(--on-strong);
+  background: var(--table-head);
+  color: var(--on-table-head);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -463,7 +463,7 @@ code {
   display: inline-block;
   font-size: 17px;
   font-weight: 600;
-  color: var(--head);
+  color: var(--deep-ocean); /* always on aqua-splash, in both schemes */
   background: var(--aqua-splash);
   border-radius: 4px;
   padding: 0 8px;

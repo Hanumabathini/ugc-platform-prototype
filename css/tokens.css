@@ -77,6 +77,9 @@
   --tint-4: color-mix(in srgb, var(--aqua-splash) 36%, var(--cloud-white));
   --muted: color-mix(in srgb, var(--graphite) 76%, var(--cloud-white));
   --overlay: rgba(32, 40, 44, 0.45);
+  /* Table header band: deep-ocean on light; a calm aqua tint on dark (no bright band). */
+  --table-head: var(--deep-ocean);
+  --on-table-head: var(--cloud-white);
 
   color-scheme: light;
 }
@@ -118,5 +121,7 @@
     --shadow: 0 1px 2px rgba(18, 59, 64, 0.45), 0 8px 24px -12px rgba(0, 0, 0, 0.55);
     --shadow-lg: var(--shadow);
     --overlay: rgba(18, 59, 64, 0.72);
+    --table-head: color-mix(in srgb, var(--aqua-splash) 22%, var(--deep-ocean));
+    --on-table-head: var(--cloud-white);
   }
 }
