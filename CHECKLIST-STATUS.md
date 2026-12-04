@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 3, 2026 8:57 PM CST from the HC master checklist (245 items).
+Generated Dec 3, 2026 9:30 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 60, In review 25, In progress 52, Pending 108 (of 245).
+**Totals:** Deployed 72, In review 13, In progress 52, Pending 108 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -31,7 +31,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-02.02 | Create user profiles and account tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
 | HC-02.03 | Create company and organization tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
 | HC-02.04 | Create organization membership and permission tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
-| HC-02.05 | Create feed, comments, reactions and following tables | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-02.05 | Create feed, comments, reactions and following tables | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
 | HC-02.06 | Create briefs, applications and shortlist tables | In progress | briefs/applications deployed (live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged)); shortlist not built |
 | HC-02.07 | Create agreements and agreement-version tables | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
 | HC-02.08 | Create deals, milestones and deliverable tables | In progress | delivery_submissions/reviews + deal_media deployed; milestones derived from signed terms, no milestone table |
@@ -98,17 +98,17 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-06.01 | Preserve the approved single-column feed | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.02 | Connect real user posts to the database | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.03 | Enable text and image publishing | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.04 | Implement post editing and deletion | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.05 | Implement comments and replies | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.06 | Implement reactions | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.07 | Implement reposts and sharing | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.08 | Implement following and unfollowing | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.09 | Connect personalized feed retrieval | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.10 | Implement content reporting and blocking | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
-| HC-06.11 | Verify removed Network and Messages side panels | In review | Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project |
+| HC-06.01 | Preserve the approved single-column feed | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.02 | Connect real user posts to the database | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.03 | Enable text and image publishing | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.04 | Implement post editing and deletion | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.05 | Implement comments and replies | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.06 | Implement reactions | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.07 | Implement reposts and sharing | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.08 | Implement following and unfollowing | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.09 | Connect personalized feed retrieval | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.10 | Implement content reporting and blocking | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
+| HC-06.11 | Verify removed Network and Messages side panels | Deployed | Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages |
 
 ## 7. Digital Handshake and hiring (P0)
 
@@ -248,7 +248,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-15.02 | Connect organization management | Pending |  |
 | HC-15.03 | Implement account suspension and reinstatement | Pending |  |
 | HC-15.04 | Implement content moderation queue | Pending |  |
-| HC-15.05 | Connect user reports | In progress | Feed reports stored, hidden from reporter, auto-hidden at 3 reporters (Prototype PR #35 (open); migrations 067000+068000 live on creator-hub-beta; DB tests community-feed 10/10; live-feed e2e 50/0 local against the real project); no admin queue yet |
+| HC-15.05 | Connect user reports | In progress | Feed reports stored, hidden from reporter, auto-hidden at 3 reporters (Prototype PR #35 → 0a36f47 (Pages run 47257188669); migrations 067000+068000 live; community-feed dbtest 10/10; live-feed e2e 50/0 against Pages); no admin queue yet |
 | HC-15.06 | Implement administrator audit logging | In progress | audit_events written by every RPC; no admin viewer yet |
 | HC-15.07 | Implement restricted support access | Pending |  |
 | HC-15.08 | Implement spam and rate-limit protections | In progress | Rate limits in feed (posts/comments/reports/images) and media reservations; DB tests |
