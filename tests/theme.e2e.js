@@ -1,5 +1,5 @@
-/* Sitewide theme: light by default, and the whole app follows
-   prefers-color-scheme: dark together. Local only, fictional data.
+/* Sitewide theme: light only. With the device in light or dark mode, every page
+   stays on Cloud White with dark text (meghana, 2026-12-03: no dark backgrounds). Local only, fictional data.
    Serve the repo: python3 -m http.server 8765
    Run: node tests/theme.e2e.js
    SHOTS=dir saves a 1440 screenshot per route and scheme. */
@@ -120,7 +120,8 @@ const measure = () => {
       reducedMotion: 'reduce'
     });
     await ctx.route('**/supabase.min.js', r => r.fulfill({ path: VENDOR, contentType: 'text/javascript' }));
-    const expectTone = scheme === 'dark' ? 'dark' : 'light';
+    // Light only: even with the device in dark mode, every page stays on Cloud White.
+    const expectTone = 'light';
 
     // auth.html in a signed-out context so a stub session cannot bounce us into the app.
     const authCtx = await browser.newContext({
@@ -158,17 +159,13 @@ const measure = () => {
       check(r.mediaDark === (scheme === 'dark'), `${t}: prefers-color-scheme matches`);
       check(r.bodyTone === expectTone, `${t}: body is ${expectTone} (${r.bodyBg})`);
       if (r.sidebarTone !== 'n/a') {
-        check(r.sidebarTone === expectTone || (scheme === 'dark' && r.sidebarTone === 'dark'),
-          `${t}: sidebar is ${expectTone} (${r.sidebarBg})`);
+        check(r.sidebarTone === expectTone, `${t}: sidebar is ${expectTone} (${r.sidebarBg})`);
       }
       if (r.panelTone !== 'n/a' && r.panelBg) {
-        // Transparent panels inherit the page; mid cards (graphite) in dark are ok if not light.
-        if (scheme === 'light') check(r.panelTone === 'light' || r.panelTone === 'n/a', `${t}: panel is light (${r.panelBg})`);
-        else check(r.panelTone !== 'light', `${t}: panel is not a light island (${r.panelBg}, ${r.panelTone})`);
+        check(r.panelTone === 'light' || r.panelTone === 'n/a', `${t}: panel is light (${r.panelBg})`);
       }
       if (name === 'deal-room/briefs' && r.hdTone !== 'n/a') {
-        if (scheme === 'light') check(r.hdTone === 'light', `${t}: hiring desk is light (${r.hdBg})`);
-        else check(r.hdTone !== 'light', `${t}: hiring desk follows dark (${r.hdBg})`);
+        check(r.hdTone === 'light', `${t}: hiring desk is light (${r.hdBg})`);
       }
       check(r.bodyContrast >= 4.5, `${t}: body contrast ${(r.bodyContrast || 0).toFixed(2)}`);
       for (const s of r.samples) {
