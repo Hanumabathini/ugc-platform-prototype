@@ -506,8 +506,13 @@
       if (promoText) promoText.textContent = getRole() === 'brand'
         ? 'Your first 5 hires are free in the Founding Cohort. A Business & Agency workspace subscription is coming later (month 4+) and is not for sale yet.'
         : 'Join, build a profile, apply to briefs and complete Digital Handshakes — 100% free in Phase 1. Creator Premium is coming later (month 4+) and is not for sale yet.';
-      var msgCount = (window.THREADS || []).reduce(function (n, t) { return n + (Number(t.unread) || 0); }, 0);
-      var notifCount = (window.NOTIFICATIONS || []).filter(function (n) { return !n.read; }).length;
+      /* Signed-in real accounts: badges count only their own threads and notifications,
+         never the fictional walkthrough items (THREAD_SEED / NOTIF_SEED ids). The
+         signed-out demo keeps counting the walkthrough items. */
+      var realAcct = signedInAccount();
+      var seedT = THREAD_SEED.map(function (x) { return x.id; }), seedN = NOTIF_SEED.map(function (x) { return x.id; });
+      var msgCount = (window.THREADS || []).filter(function (t) { return !realAcct || seedT.indexOf(t.id) === -1; }).reduce(function (n, t) { return n + (Number(t.unread) || 0); }, 0);
+      var notifCount = (window.NOTIFICATIONS || []).filter(function (n) { return !n.read && (!realAcct || seedN.indexOf(n.id) === -1); }).length;
       var mc = $('#msgCount'); if (mc) { mc.textContent = msgCount; mc.hidden = msgCount === 0; }
       var nc = $('#notifCount'); if (nc) { nc.textContent = notifCount; nc.hidden = notifCount === 0; }
       var tc = $('#tabMsgCount'); if (tc) { tc.textContent = msgCount; tc.hidden = msgCount === 0; }

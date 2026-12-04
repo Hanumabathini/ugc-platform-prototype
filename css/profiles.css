@@ -625,3 +625,19 @@ html,body{overflow-x:clip}
  .pf-skillrows dt{padding-top:0}
 }
 .pf-gl.usage .v{font-size:17px;font-family:var(--font-body)}
+
+/* Light only (no dark surfaces): onboarding hero, profile banner, covers and media
+   placeholders sit on light tints with dark ink. Covers with an image are unchanged. */
+.ob-hero{background:var(--tint-1);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.ob-hero h1{color:var(--head)}
+.ob-hero h1 em{color:var(--aqua-800)}
+.ob-hero p.lead{color:var(--ink)}
+.ob-pillars span{background:var(--card);border:1px solid var(--line);color:var(--head)}
+.pf-banner{background:var(--tint-1);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.pf-banner p,.pf-banner b{color:var(--ink)}
+.pf-banner b{color:var(--head)}
+.pf-banner .pf-btn{background:var(--strong);border-color:var(--strong);color:var(--on-strong)}
+.pf-banner .pf-btn:hover{background:var(--strong-hover)}
+.pf-cover,.pf-creator .pf-cover.short{background:var(--tint-2)}
+.pf-wk-m{background:var(--tint-2)}
+.pf-wk-t{color:var(--head)}
