@@ -186,6 +186,7 @@
     var s = stateLabel(row), w = waitingOn(row);
     var h = '<p><a class="ccx-back" href="#/deal-room/live">All connected deals</a></p>' +
       head(row.title, (side === "business" ? "With " : "For ") + them + ". One record, the same for both sides.", side) +
+      (side === "business" ? '<p class="ccx-muted"><a href="#/in/' + esc(row.creator_id) + '" data-live-creator-profile>View ' + esc(them) + '’s creator profile</a></p>' : "") +
       '<section class="dr-card" data-live-status><p>' + pill(s[0], s[1]) + " " + (w ? pill(w === side ? "Your turn" : "Waiting on the " + (w === "business" ? "brand" : "creator"), w === side ? "warn" : "") : "") +
       (executed ? ' <b data-signed-version>Signed version ' + esc(executed.version) + "</b> · fingerprint <code>" + esc(short(executed.terms_hash)) + "</code>" : "") + "</p></section>";
 
