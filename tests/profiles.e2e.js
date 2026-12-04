@@ -41,7 +41,7 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   await go('#/in/jules');
 
-  check(await page.isVisible('#profile.active'), 'creator profile route shows the profile page');
+  check(await page.isVisible('#pfRoot .pf-name') && /#\/in\/jules$/.test(page.url()), 'creator profile route shows the profile page');
 
   check((await page.textContent('#pfRoot .pf-name')).includes('Jules Ferreira'), 'creator name renders');
 
@@ -71,13 +71,13 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
 
   await setMode('brand'); await go('#/creators');
 
-  check(await page.locator('#creatorGrid a[href="#/in/jules"]').count() >= 1, 'Find Creators cards link to profiles');
+  check(await page.locator('#view a[href="#/in/jules"]').count() >= 1, 'Find Creators cards link to profiles');
 
-  check(await page.locator('#creatorGrid :text("✓ Verified")').count() === 0, 'Find Creators shows no fake verified pill');
+  check(await page.locator('#view :text("✓ Verified")').count() === 0, 'Find Creators shows no fake verified pill');
 
   await go('#/feed');
 
-  check(await page.locator('#postList a.pname[href^="#/in/"]').count() >= 1, 'feed post authors link to profiles');
+  check(await page.locator('#view article.post a.pname[href^="#/in/"]').count() >= 1, 'feed post authors link to profiles');
 
 
   // Onboarding: validation, publish, persistence
@@ -87,6 +87,9 @@ function check(cond, msg) { console.log((cond ? 'PASS ' : 'FAIL ') + msg); if (!
   await setMode('creator'); await go('#/join');
 
   await page.click('.ob-role >> nth=0');
+
+  // The name is prefilled from the signed-in account; clear it to test empty basics.
+  await page.fill('[data-f="name"]', '');
 
   await page.click('.ob-nav .pf-btn.primary');
 

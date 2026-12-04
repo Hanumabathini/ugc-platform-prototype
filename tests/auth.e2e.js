@@ -70,7 +70,13 @@ function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + 
     await ctx.route('https://fonts.googleapis.com/**', r => r.abort());
     await ctx.route('https://fonts.gstatic.com/**', r => r.abort());
     await ctx.route(STUB + '/**', authApi);
-    if (configured) await ctx.route('**/js/auth-config.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.CH_AUTH_CONFIG={url:'${STUB}',publishableKey:'sb_publishable_test'};` }));
+    // The committed js/auth-config.js points at the real project, so BOTH modes serve their own
+    // config: the stub project, or an explicitly empty one for the "not connected yet" checks.
+    // Requests to any real *.supabase.co host are refused, so this suite can never touch real accounts.
+    await ctx.route('https://*.supabase.co/**', r => r.abort());
+    await ctx.route('**/js/auth-config.js', r => r.fulfill({ contentType: 'text/javascript', body: configured
+      ? `window.CH_AUTH_CONFIG={url:'${STUB}',publishableKey:'sb_publishable_test'};`
+      : `window.CH_AUTH_CONFIG={url:'',publishableKey:''};` }));
     const page = await ctx.newPage();
     // Wrong-password and unconfirmed logins are deliberate 400s from the Auth API; the browser logs those as network
     // errors. Anything else (script errors, missing files) counts.
@@ -148,10 +154,8 @@ function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + 
   await page.waitForURL(/index\.html#\/feed/, { timeout: 8000 });
   await page.waitForFunction(() => !document.documentElement.classList.contains('ch-locked'));
   check('confirmed → creator layout', (await page.evaluate(() => document.body.dataset.mode)) === 'creator');
-  check('real name in account menu', (await page.textContent('#workspaceName')) === 'Ada Creator');
-  await page.evaluate(() => { document.querySelector('.account-menu').open = true; });
-  check('sign out shown in account menu', await page.locator('[data-auth-signout]').isVisible());
-  await page.evaluate(() => { document.querySelector('.account-menu').open = false; });
+  check('real name in the sidebar account', (await page.textContent('#identityName')) === 'Ada Creator', await page.textContent('#identityName'));
+  check('sign out shown in the sidebar', await page.locator('[data-auth-signout]').isVisible());
   // reload keeps session
   await page.reload(); await page.waitForFunction(() => !document.documentElement.classList.contains('ch-locked'));
   check('session survives reload', page.url().includes('index.html'));
@@ -159,7 +163,6 @@ function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + 
   await page.goto(BASE + 'auth.html?view=login'); await page.waitForURL(/index\.html/);
   check('signed in: login page sends you to the app', true);
   await page.waitForFunction(() => !document.documentElement.classList.contains('ch-locked'));
-  await page.evaluate(() => { document.querySelector('.account-menu').open = true; });
   await page.click('[data-auth-signout]');
   await page.waitForURL(/auth\.html\?view=login/);
   check('sign out → login', true);
