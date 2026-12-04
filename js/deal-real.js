@@ -172,7 +172,7 @@
       (v.acceptances || []).forEach(function (a) { add(a.accepted_at, (a.party === "business" ? "Brand" : "Creator") + " accepted version " + v.version, "agreement_acceptances", "terms"); });
       (v.declines || []).forEach(function (dc) { add(dc.created_at, (dc.party === "business" ? "Brand" : "Creator") + " declined version " + v.version + (dc.reason ? ": " + dc.reason : ""), "agreement_declines", "terms"); });
     });
-    subs.forEach(function (s) { add(s.created_at, "V" + s.round + " submitted" + (s.concept_version ? " (built on approved concept v" + s.concept_version + ")" : ""), "delivery_submissions", "delivery"); if (s.review) add(s.review.created_at, "V" + s.round + (s.review.decision === "approved" ? " approved" : " changes requested"), "delivery_reviews", "delivery"); });
+    subs.forEach(function (s) { add(s.created_at, "V" + s.round + " submitted" + (s.concept_version ? " (built on approved concept v" + s.concept_version + ")" : ""), "delivery_submissions", "delivery"); if (s.review) add(s.review.created_at, "V" + s.round + (s.review.auto_approved ? " approved automatically (review window closed)" : s.review.decision === "approved" ? " approved" : " changes requested"), "delivery_reviews", "delivery"); });
     obs.forEach(function (p) { (p.o.reports || []).forEach(function (rp) { add(rp.reported_at, "Brand reported paying " + money(rp.amount_minor, p.o.currency), "payment_reports", "payment"); if (rp.receipt) add(rp.receipt.responded_at, rp.receipt.status === "confirmed" ? "Creator confirmed receipt" : "Creator disputed a payment", "payment_receipts", "payment"); }); });
 
     // Invoices: issued by the creator from a payment obligation; numbers come from the server.
