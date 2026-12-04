@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8765';
 const VENDOR = path.join(__dirname, '..', 'js', 'vendor', 'supabase-js-2.119.0.min.js');
-const LIMITS = { briefs: 2000, invitations: 2000, applications: 2000, messages: 2000, org_email_invitations: 500, post_reports: 2000, support_grants: 200 };
+const LIMITS = { briefs: 2000, invitations: 2000, applications: 2000, messages: 2000, org_email_invitations: 500, post_reports: 2000, support_grants: 200, posts: 200 };
 const NOTE = 'Creator Hub e2e test account: raised so repeated test runs are not blocked';
 let pass = 0, fail = 0;
 function ok(c, name, info) { if (c) { pass++; console.log('ok  ', name); } else { fail++; console.log('FAIL', name, info === undefined ? '' : ':: ' + info); } }
