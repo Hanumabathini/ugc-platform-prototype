@@ -231,9 +231,15 @@ function creds() {
     ok(bt.includes('Chat') && bt.includes('History'), 'signed in: Chat and History tabs present');
   } finally {
     // Never leave the third account inside the brand (live-desk checks it sees no brand deals).
-    if (orgId) await B.p.evaluate(async a => { try { await DealData.live.removeMember(a.org, a.user); } catch (e) {} }, { org: orgId, user: thirdId });
+    // Also revoke any email invitation this run left pending (an interrupted run can leave one).
+    if (orgId) await B.p.evaluate(async a => {
+      try { await DealData.live.removeMember(a.org, a.user); } catch (e) {}
+      try { const r = await DealData.live.team(a.org); for (const m of r || []) if (m.pending && m.invite_kind === 'email') { try { await DealData.live.revokeOrgInvitation(m.invitation_id, 'email'); } catch (e) {} } } catch (e) {}
+    }, { org: orgId, user: thirdId }).catch(() => {});
     const still = orgId ? await T.p.evaluate(async org => { const r = await CH_AUTH.client.from('org_memberships').select('user_id').eq('org_id', org); return r.data ? r.data.length : 0; }, orgId) : 0;
     ok(still === 0, 'cleanup: third account is not a member of the brand', still);
+    const left = orgId ? await B.p.evaluate(async org => (await DealData.live.team(org)).filter(m => m.pending && m.invite_kind === 'email').length, orgId).catch(() => -1) : 0;
+    ok(left === 0, 'cleanup: no email invitations left pending', left);
   }
   ok(errs.length === 0, 'no page errors', errs.join(' | '));
   await browser.close();
