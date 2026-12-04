@@ -255,6 +255,51 @@ function creds() {
   ok(/Confirmed received \$500\.00/.test(sum), 'creator: confirmed amount counted', sum);
   await shot(creator.p, 'live-05-creator-approved-paid');
 
+  // 12b. HC-04.06 portfolio permission on this fresh deal: hidden until the brand agrees, withdrawable, ask again
+  {
+    const call = (s, n, a) => s.p.evaluate(async ([n, a]) => { const r = await window.CH_AUTH.client.rpc(n, a); return { data: r.data, error: r.error && r.error.message }; }, [n, a || {}]);
+    const orig = (await call(creator, 'my_creator_profile')).data;
+    const shape = o => ({ name: o.name, headline: o.headline, about: o.about, loc: o.loc, listed: !!o.listed, pron: o.pron, niches: o.niches, skills: o.skills,
+      formats: o.formats, services: o.services, langs: o.langs, rate: o.rate, turn: o.turn, usage: o.usage, openTo: o.openTo, availability: o.availability,
+      portfolio: (o.portfolio || []).filter(x => !/^E2E paid piece /.test(x.title)).map(x => ({ title: x.title, type: x.type, brand: x.brand, format: x.format, link: x.link, result: x.result,
+        media: x.media ? x.media.id : '', deal: x.deal || '', attested: !!x.attested })), exp: o.exp, partners: o.partners });
+    const back = shape(orig), title = 'E2E paid piece ' + Date.now();
+    const brandSees = async () => ((await call(brand, 'creator_profile', { target: ids[1] })).data || { portfolio: [] }).portfolio.some(x => x.title === title);
+    const pcState = async (pg) => { await pg.waitForSelector('[data-consent-live][data-pc-ready]', { timeout: 20000 }); return pg.getAttribute('[data-consent-live]', 'data-pc-ready'); };
+    try {
+      const sv = await call(creator, 'save_creator_profile', { profile: Object.assign({}, back, { portfolio: back.portfolio.slice(0, 5).concat([{ title, type: 'paid', deal: ids[0], format: '9:16' }]) }) });
+      const mine = sv.data && sv.data.portfolio.find(x => x.title === title);
+      ok(!sv.error && mine && mine.shown === false && mine.consent === 'pending' && mine.deal === ids[0], 'HC-04.06 creator: paid piece linked to the deal is pending and hidden', sv.error || JSON.stringify(mine));
+      ok(!(await brandSees()), 'HC-04.06 brand: the pending piece is not on the creator profile');
+      await reload(brand.p, 'deal');
+      ok(await pcState(brand.p) === 'pending' && (await brand.p.innerText('[data-consent-live]')).includes(title), 'HC-04.06 brand: deal page shows the request with the piece');
+      await shot(brand.p, 'live-05b-portfolio-permission-request');
+      await brand.p.click('[data-consent-live] [data-pc-act="grant"]');
+      await brand.p.waitForSelector('[data-consent-live][data-pc-ready="granted"]', { timeout: 20000 });
+      ok(await brandSees(), 'HC-04.06 brand: granted piece now shows on the creator profile');
+      const nk = ((await call(creator, 'my_notifications')).data || []).map(n => n.kind);
+      ok(nk.includes('portfolio.consent_granted'), 'HC-04.06 creator: notified that the brand agreed', nk.slice(0, 6).join(','));
+      // the confirm() is accepted by the page-wide dialog handler
+      await brand.p.fill('[data-consent-live] [data-pc-note]', 'Embargoed until launch');
+      await brand.p.click('[data-consent-live] [data-pc-act="revoke"]');
+      await brand.p.waitForSelector('[data-consent-live][data-pc-ready="revoked"]', { timeout: 20000 });
+      ok(!(await brandSees()), 'HC-04.06 brand: withdrawing hides the piece again');
+      await reload(creator.p, 'deal');
+      ok(await pcState(creator.p) === 'revoked' && /Embargoed until launch/.test(await creator.p.innerText('[data-consent-live]')), 'HC-04.06 creator: sees the withdrawal and the brand note');
+      await creator.p.click('[data-consent-live] [data-pc-act="ask"]');
+      await creator.p.waitForSelector('[data-consent-live][data-pc-ready="pending"]', { timeout: 20000 });
+      ok(true, 'HC-04.06 creator: asked again');
+      const tp = await call(third, 'portfolio_consent', { target_brief: ids[0], target_creator: ids[1] });
+      const td = await call(third, 'decide_portfolio_consent', { target_brief: ids[0], target_creator: ids[1], grant_consent: true });
+      ok(/Deal not found/.test(tp.error || '') && /not found/.test(td.error || ''), 'HC-04.06 third: cannot read or decide the request', (tp.error || 'ALLOWED') + ' / ' + (td.error || 'ALLOWED'));
+      const cd = await call(creator, 'decide_portfolio_consent', { target_brief: ids[0], target_creator: ids[1], grant_consent: true });
+      ok(/not found/.test(cd.error || ''), 'HC-04.06 creator: cannot approve their own request', cd.error || 'ALLOWED');
+    } finally {
+      const r = await call(creator, 'save_creator_profile', { profile: back });
+      ok(!r.error, 'cleanup: creator portfolio restored', r.error);
+    }
+  }
+
   // 13. Public card opt-in: both approve exact text
   await brand.p.reload(); await ready(brand.p, 'deal');
   e = await act(brand.p, () => brand.p.click('form[data-live-form="card"] button[type="submit"]'), 'deal');
