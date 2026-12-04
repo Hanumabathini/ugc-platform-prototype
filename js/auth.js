@@ -90,6 +90,10 @@
 
       return "We couldn't reach Creator Hub. Check your connection and try again.";
 
+    if (code === 'user_banned' || /banned/i.test(err.message || ''))
+
+      return 'This account is suspended. If you think this is a mistake, contact Creator Hub support.';
+
     if (ctx === 'login' && (code === 'invalid_credentials' || status === 400))
 
       return 'That email and password don\'t match an account. Check both and try again, or reset your password.';
