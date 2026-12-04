@@ -35,10 +35,12 @@ const PAGES = ['', 'deals', 'chat', 'history', 'calendar', 'payments', 'usage-ri
   ok(C.brand && C.creator && C.third, 'three test accounts in the credentials file');
   const browser = await chromium.launch();
   const errs = [];
+  const calls = {};
   async function session(who, acct, viewport) {
     const ctx = await browser.newContext({ viewport: viewport || { width: 1440, height: 900 } });
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(who + ': ' + e.message));
+    p.on('request', rq => { const u = rq.url(); if (/\/rest\/v1\/rpc\/payment_summaries\b/.test(u)) calls[who + ':batch'] = (calls[who + ':batch'] || 0) + 1; else if (/\/rest\/v1\/rpc\/payment_summary(\?|$)/.test(u)) calls[who + ':single'] = (calls[who + ':single'] || 0) + 1; });
     if (acct) {
       await p.goto(BASE + '/auth.html');
       await p.fill('#loginEmail', acct.email); await p.fill('#loginPassword', acct.password);
@@ -82,6 +84,7 @@ const PAGES = ['', 'deals', 'chat', 'history', 'calendar', 'payments', 'usage-ri
   // The desk reads the latest 40 deals in detail (deal-real.js) and says so; the connected-deals page lists all.
   const shown = truth ? truth.slice(0, 40) : [];
   const titles = [...new Set(shown.map(t => t.title))];
+  ok((calls['brand:single'] || 0) === 0 && (calls['brand:batch'] || 0) >= 1, 'brand desk: payment summaries come from one batched call, not one per deal', JSON.stringify(calls));
   ok(titles.every(t => dl.text.includes(t)), 'brand deals: every real deal title (latest 40) is listed');
   ok(truth && shown.every(t => dl.links.map(key).includes(t.href)), 'brand deals: every listed real deal links to its workroom', dl.links.length);
   if (truth && truth.length > 40) ok((dl.source || '').includes('showing the latest 40 of ' + truth.length), 'brand deals: source line says it shows the latest 40 of ' + truth.length, dl.source);

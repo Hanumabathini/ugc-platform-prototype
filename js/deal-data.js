@@ -1029,9 +1029,25 @@
     return Promise.all(ws).then(function () { return out; });
   }
 
+  /* Payment summaries for many deals in one call: payment_summaries(agreements[]), at most
+     500 ids per call. Returns one entry per deal, in order: [summaryRow] or null. If the batched
+     RPC is unavailable it falls back to payment_summary per deal, at most 4 in flight. */
+  function summariesFor(list) {
+    var ids = list.map(function (d) { return d.executed_agreement_id; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    if (!ids.length) return Promise.resolve(list.map(function () { return null; }));
+    var parts = []; for (var i = 0; i < ids.length; i += 500) parts.push(ids.slice(i, i + 500));
+    return Promise.all(parts.map(function (part) { return rpc("payment_summaries", { target_agreements: part }); }))
+      .then(function (r) {
+        var by = {}; [].concat.apply([], r.map(function (x) { return x || []; })).forEach(function (row) { by[row.agreement_id] = row; });
+        return list.map(function (d) { var row = d.executed_agreement_id && by[d.executed_agreement_id]; return row ? [row] : null; });
+      }, function () {
+        return mapLimit(list, 4, function (d) { return d.executed_agreement_id ? rpc("payment_summary", { target_agreement: d.executed_agreement_id }).catch(function () { return null; }) : Promise.resolve(null); });
+      });
+  }
+
   /* Many my_deals() rows at once, for the desks: one query per table (chunked .in()),
      instead of ~12 per deal. Same shape as detail(row) per deal, minus the workroom-only
-     contacts and media. payment_summary stays one RPC per executed deal, at most 4 in flight. */
+     contacts and media. payment summaries come from one payment_summaries() call (summariesFor). */
   function detailMany(list) {
     if (!list.length) return Promise.resolve([]);
     var CH = 80, uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
@@ -1062,7 +1078,7 @@
         inAll("payment_obligations", "agreement_id", aIds), inAll("contact_consents", "agreement_id", aIds),
         inAll("work_cards", "entry_id", works.map(function (w) { return w.id; })),
         inAll("invoices", "agreement_id", aIds, "issued_at").catch(function () { return []; }),
-        mapLimit(list, 4, function (d) { return d.executed_agreement_id ? rpc("payment_summary", { target_agreement: d.executed_agreement_id }).catch(function () { return null; }) : Promise.resolve(null); })
+        summariesFor(list)
       ]).then(function (s) {
         var obIds = s[3].map(function (o) { return o.id; });
         return Promise.all([inAll("payment_reports", "obligation_id", obIds), inAll("obligation_waivers", "obligation_id", obIds).catch(function () { return []; })]).then(function (rw) {
