@@ -28,9 +28,11 @@
   a { color: var(--link); }
   .wrap { max-width: 66ch; margin: 0 auto; padding: 0 32px; }
   @media (max-width: 760px) { .wrap { padding: 0 16px; } }
+  /* Light only: header, surface nav, notes and footer sit on light surfaces. */
   header.site {
-    background: var(--deep-ocean);
-    color: var(--cloud-white);
+    background: var(--bg-tint);
+    color: var(--ink);
+    border-bottom: 1px solid var(--line);
     padding: 32px 0;
   }
   header.site .wrap { max-width: none; }
@@ -39,18 +41,18 @@
     font-size: 40px;
     line-height: 1.1;
     margin: 0 0 8px;
-    color: var(--cloud-white);
+    color: var(--head);
   }
-  header.site p { margin: 0; color: var(--aqua-splash); }
+  header.site p { margin: 0; color: var(--muted); }
   nav.surfaces {
-    background: var(--deep-ocean);
-    border-top: 1px solid var(--aqua-800);
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
     padding: 16px 0;
   }
   nav.surfaces .wrap { max-width: none; display: flex; flex-wrap: wrap; gap: 8px 32px; }
-  nav.surfaces a { color: var(--aqua-splash); text-decoration: none; font-size: 17px; }
+  nav.surfaces a { color: var(--link); text-decoration: none; font-size: 17px; font-weight: 600; }
   nav.surfaces a:hover { text-decoration: underline; }
-  main section { padding: 64px 0; border-bottom: 1px solid var(--aqua-splash); }
+  main section { padding: 64px 0; border-bottom: 1px solid var(--line); }
   main section:last-of-type { border-bottom: 0; }
   h2 {
     font-family: Newsreader, Georgia, serif;
@@ -69,21 +71,25 @@
   p { margin: 0 0 16px; }
   p:last-child { margin-bottom: 0; }
   .note {
-    background: var(--deep-ocean);
-    color: var(--cloud-white);
+    background: var(--tint-1);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--aqua-600);
+    border-radius: 12px;
     padding: 32px;
     margin: 0 0 16px;
   }
-  .note p { color: var(--cloud-white); }
-  .note strong { color: var(--aqua-splash); }
+  .note p { color: var(--ink); }
+  .note strong { color: var(--head); }
   .price { font-size: 23px; color: var(--head); }
   footer.site {
-    background: var(--deep-ocean);
-    color: var(--cloud-white);
+    background: var(--bg-tint);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
     padding: 48px 0;
   }
   footer.site .wrap { max-width: none; }
-  footer.site p { margin: 0 0 8px; color: var(--aqua-splash); }
+  footer.site p { margin: 0 0 8px; color: var(--muted); }
   footer.site p:last-child { margin-bottom: 0; }
   @media (prefers-reduced-motion: reduce) {
     * { animation: none !important; transition: none !important; }

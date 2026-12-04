@@ -675,3 +675,13 @@ html, body { overflow-x: clip; }
 .skip-link { position: fixed; left: 16px; top: 8px; z-index: 100; background: var(--strong); color: var(--on-strong); padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; transform: translateY(-200%); transition: transform 150ms var(--ease-out); }
 .skip-link:focus { transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
+
+/* Light only: the admin sidebar is a light panel with dark ink (no dark surfaces). */
+.admin-sidebar { background: var(--card); color: var(--ink); border-right: 1px solid var(--line); }
+.admin-brand a { color: var(--head); }
+.admin-brand-note { color: var(--muted); }
+.admin-nav a { color: var(--head); }
+.admin-nav a:hover { background: var(--tint-1); }
+.admin-nav a[aria-current="page"] { color: var(--head); border-left-color: var(--aqua-800); background: var(--tint-2); }
+.admin-signed-in { color: var(--ink); }
+.admin-table thead th { background: var(--tint-2); color: var(--head); border-bottom: 1px solid var(--line); }
