@@ -32,6 +32,7 @@ The beta runs on a small Supabase instance. On 2026-12-04 several live e2e suite
   ```
 - It waits `GAP` seconds (default 90) between suites, and before each suite checks that one auth health request answers within 3 s; if not, it stops the batch.
 - It stops the batch at the first suite that times out, rather than retrying into a slow project.
+- The desks fan out one `payment_summary` call per executed deal. The test accounts collect a new deal on every e2e run (about 169 by Dec 4, 2026), so that fan-out is capped at 4 in flight (`mapLimit` in `js/deal-data.js`). Keep any new per-deal call capped the same way.
 - Run only the suites a change touches. Stub (demo) suites hit no backend and can run any time.
 - **If the project is slow or timing out:** stop all live runs. Probe gently, one request (an auth health check or a single sign-in) about every 10 minutes. Resume only after 3 consecutive fast probes (under 2 s). Do not restart the project without the owner's approval.
 
