@@ -499,7 +499,7 @@ function creatorProfileHTML(p){
 
  let h='<div class="pf pf-creator"><div class="pf-main">';
  if(own&&PF_NOTICE){h='<p class="inline-status" role="status">'+esc(PF_NOTICE)+'</p>'+h;PF_NOTICE=''}
- if(own&&window.ProfileLive&&ProfileLive.enabled())h=ProfileLive.statusHtml()+h;
+ if(own&&window.ProfileLive&&ProfileLive.enabled())h=ProfileLive.statusHtml()+ProfileLive.onboardingHtml('profile')+h;
  if(own&&p.anonymous)h+='<div class="pf-banner"><div><b>This is a placeholder profile</b><p>Brands search profiles, not inboxes. Add your niches, rates and best work. It takes about 3 minutes.</p></div><a class="pf-btn" href="#/join" onclick="return editProfile(1)">Build my profile</a></div>';
 
  // Header: who, what, and the four facts a brand checks first
@@ -765,7 +765,7 @@ function renderHomeProfile(){setTimeout(pfSyncAccount,0);const el=document.getEl
 
  const p=ownProfile(),st=pfStrength(p);
 
- el.innerHTML='<div class="card hp-card"><div class="hp-me">'+pfAv(p,56,20)+'<div class="who"><a href="#/profile">'+esc(p.name||'Your name')+'</a><div class="h">'+esc(p.headline||'Add a headline')+'</div><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted">Profile <b>'+st.pct+'%</b>, '+st.label+(st.next?', Next: '+st.next.toLowerCase():'')+'</div></div><a class="pf-btn sm" href="#/profile">View profile</a></div></div>'}
+ el.innerHTML='<div class="card hp-card"><div class="hp-me">'+pfAv(p,56,20)+'<div class="who"><a href="#/profile">'+esc(p.name||'Your name')+'</a><div class="h">'+esc(p.headline||'Add a headline')+'</div><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted">Profile <b>'+st.pct+'%</b>, '+st.label+(st.next?', Next: '+st.next.toLowerCase():'')+'</div></div><a class="pf-btn sm" href="#/profile">View profile</a></div></div>'+(kind==='creator'&&window.ProfileLive&&ProfileLive.enabled()?ProfileLive.onboardingHtml('home'):'')}
 
 /* ============================================================
 
