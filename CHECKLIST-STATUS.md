@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 5:30 AM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 5:49 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 131, In review 13, In progress 40, Pending 61 (of 245).
+**Totals:** Deployed 132, In review 13, In progress 40, Pending 60 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -143,7 +143,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-08.10 | Connect written review and revision feedback | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
 | HC-08.11 | Implement review-window extensions | Deployed | Optional signed term review_days (1-30, in the Handshake form and terms table; joins the terms hash only when set); the deal page shows the review due date for the waiting round; the brand can extend an open window once per deal by 7 days (closed windows, second tries and creators are refused); the creator is notified; Prototype PR #61 → 6690c0e (CI 47324600075, Pages run 47325068572); live files match HEAD; migration 083000 live as 20261204111128 (MD5 1767a963 matches; all 171 stored agreement hashes still match); deal-extensions dbtest 3/3 (DB 106/106); live-extensions e2e 22/0 (creator, brand, unrelated third account, phone width) and live-notify 38/0 against Pages; after the migration live-feed 51/0, live-media 67/0, live-deal 78/0 against Pages |
 | HC-08.12 | Enforce authorized content approvals | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
-| HC-08.13 | Implement server-side automatic content approval rules | Pending |  |
+| HC-08.13 | Implement server-side automatic content approval rules | Deployed | When the signed terms set a review window and the business makes no decision by the end of the due day, the delivery is approved automatically (no reviewer, auto_approved, audited). It is applied when either side opens the deal, on review attempts and in the reminder refresh, not by a timer. Payment is not moved: the business pays the creator directly and the fee is due from the day after the window closed. Both sides are notified; a late change request is refused; Prototype PR #63 → 16f3737 (Pages run 47327769616; no CI workflow covers these paths, so local suites ran first: live-deal 78/0, live-extensions 22/0, live-notify 38/0, live-feed 51/0, live-media 67/0, responsive 171/171); live files match HEAD; migration 084000 live as 20261204113528 (MD5 c8f8a68c matches; advisors show nothing new); auto-approval dbtest 2/2 (DB 108/108); live-autoapprove e2e (setup 8/0, one test submission backdated 4 days by SQL, check 18/0: both sides see Approved automatically, changes refused, fee due date set, both notified, third account sees nothing, phone width) against Pages; after the migration live-feed 51/0, live-media 67/0, live-deal 78/0 against Pages |
 | HC-08.14 | Implement deal closure and cancellation | Pending |  |
 | HC-08.15 | Implement disputes and escalation records | In progress | Payment disputes recorded (answer_payment_report); no general dispute record |
 | HC-08.16 | Connect deal activity history | Deployed | Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages |
