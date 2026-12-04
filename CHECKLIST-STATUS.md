@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 3, 2026 11:14 PM CST from the HC master checklist (245 items).
+Generated Dec 3, 2026 11:33 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 86, In review 22, In progress 50, Pending 87 (of 245).
+**Totals:** Deployed 95, In review 23, In progress 50, Pending 77 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -153,16 +153,16 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-09.01 | Connect private concept drafts | Pending |  |
-| HC-09.02 | Persist hooks, scripts and shot lists | Pending |  |
-| HC-09.03 | Persist captions and calls to action | Pending |  |
-| HC-09.04 | Implement version history | Pending |  |
-| HC-09.05 | Connect concept-sharing permissions | Pending |  |
-| HC-09.06 | Implement business feedback | Pending |  |
-| HC-09.07 | Connect concept approval | Pending |  |
-| HC-09.08 | Enforce expiring share links server-side | Pending |  |
-| HC-09.09 | Connect hook and template library | Pending |  |
-| HC-09.10 | Connect approved concepts to deliverables | Pending |  |
+| HC-09.01 | Connect private concept drafts | In review | concept_drafts per (brief, creator), readable only by the creator (RLS on, no table grants; my_concept_studio returns the draft to the creator only); third account refused; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.02 | Persist hooks, scripts and shot lists | In review | Hooks (A/B up to 6, character and seconds hint), beats and shot list saved by save_concept_draft and copied into versions; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.03 | Persist captions and calls to action | In review | Captions, on-screen text and call to action persisted in drafts and versions; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.04 | Implement version history | In review | concept_versions: numbered, labelled, body immutable (guard trigger); copy any version back into the draft; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.05 | Connect concept-sharing permissions | In review | Versions private until the creator shares one (one in review at a time); business sees shared versions only, needs can_manage_brief to comment or decide; viewers read only; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.06 | Implement business feedback | In review | Field-level comments from both sides and from link guests; changes requested needs feedback (10+ chars); notifications in the new Concepts category; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.07 | Connect concept approval | In review | decide_concept approve / request changes, capped at 1 + agreed revision allowance; audit events concept.approved / concept.changes_requested; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.08 | Enforce expiring share links server-side | In review | Outside links: random 64-hex token shown once, only its SHA-256 stored; read or comment mode; 1-30 day expiry and revoke checked in concept_by_link / comment_by_link; public concept.html (noindex, no-referrer); migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.09 | Connect hook and template library | In review | creator_library (hooks and beat/shot/CTA templates) private to the creator, reusable across deals; insert, save, remove; migration 072000_concept_studio live (20261204052422); concept-studio dbtest 3/3 (DB 80/80); live-studio e2e 27/0 (brand, creator, third account, anonymous link); Prototype PR #42 (HC-09 Creator Studio) open |
+| HC-09.10 | Connect approved concepts to deliverables | In progress | Approved concept shown to both sides in the deal room above Messages; deliveries are not yet linked to a concept version (Prototype PR #42 (HC-09 Creator Studio) open) |
 
 ## 10. Media and file management (P0)
 
@@ -201,9 +201,9 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 |---|---|---|---|
 | HC-12.01 | Persist licensing duration and territories | In progress | Usage scope and end date computed from signed terms in the desk (Prototype PR #29 (8ee8294) and #31 (0212293); live-desk 91/0, live-desk-actions 52/0 against Pages); territories are not modelled yet |
 | HC-12.02 | Persist organic and paid advertising rights | Deployed | live-deal e2e 63/0 against Pages (PR #29/#30); backend migrations 010000–050000 in ugc-platform PR #13 (open, not merged) |
-| HC-12.03 | Track advertising authorization periods | In review | Paid-ad authorization period tracked on the server: my_usage_rights() (starts at delivery approval, paid_usage_days of the current executed agreement) shown on Notifications; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
-| HC-12.04 | Implement licence expiry calculations | In review | Expiry computed server-side (usage_rights_for): perpetual / not started / active / expiring / expired, days left; same rule as the desk; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
-| HC-12.05 | Connect 30/60/90-day reminders | In review | Reminders at 90/60/30/7 days and at expiry, each only if the licence is longer than the threshold, once per user and agreement, both sides; created when the user opens the app (no email/scheduler on Free, see ops/README.md); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-12.03 | Track advertising authorization periods | Deployed | Paid-ad authorization period tracked on the server: my_usage_rights() (starts at delivery approval, paid_usage_days of the current executed agreement) shown on Notifications; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
+| HC-12.04 | Implement licence expiry calculations | Deployed | Expiry computed server-side (usage_rights_for): perpetual / not started / active / expiring / expired, days left; same rule as the desk; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
+| HC-12.05 | Connect 30/60/90-day reminders | Deployed | Reminders at 90/60/30/7 days and at expiry, each only if the licence is longer than the threshold, once per user and agreement, both sides; created when the user opens the app (no email/scheduler on Free, see ops/README.md); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
 | HC-12.06 | Implement renewal requests | Pending |  |
 | HC-12.07 | Detect exclusivity conflicts | Pending |  |
 | HC-12.08 | Implement bilateral work-history consent | Deployed | Bilateral work-card approval (live-deal 63/0) |
@@ -214,16 +214,16 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-13.01 | Connect application notifications | In review | Database trigger on applications notifies the org owners/admins/members (not viewers); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
-| HC-13.02 | Connect invitation and agreement notifications | In review | Triggers: invitation sent/accepted/declined; terms proposed or countered; one side signed (signers asked); signed by both; declined; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
+| HC-13.01 | Connect application notifications | Deployed | Database trigger on applications notifies the org owners/admins/members (not viewers); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
+| HC-13.02 | Connect invitation and agreement notifications | Deployed | Triggers: invitation sent/accepted/declined; terms proposed or countered; one side signed (signers asked); signed by both; declined; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
 | HC-13.03 | Connect milestone and deadline reminders | Pending |  |
-| HC-13.04 | Connect delivery and revision notifications | In review | Triggers: delivery submitted (org), approved / changes requested with feedback (creator); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
-| HC-13.05 | Connect invoice and payment notifications | In progress | Payments: reported (creator), confirmed/disputed (org) notify via triggers (Prototype PR (HC-13 notifications) open); invoice issuance does not notify yet |
+| HC-13.04 | Connect delivery and revision notifications | Deployed | Triggers: delivery submitted (org), approved / changes requested with feedback (creator); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
+| HC-13.05 | Connect invoice and payment notifications | In review | Payments: reported (creator), confirmed/disputed (org) notify via triggers (Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages); invoice issued notifies the business payments category via notif_on_invoice (migration 072000 live as 20261204052422); Prototype PR #42 (HC-09 Creator Studio) open |
 | HC-13.06 | Implement realtime updates | Pending |  |
-| HC-13.07 | Implement polling fallback | In review | Unread badge polls unread_notification_count() every 60 s and on tab focus; the open page re-renders when the count changes; Prototype PR (HC-13 notifications) open |
-| HC-13.08 | Implement notification read status | In review | Per-user read_at on the server; Mark read / Mark all as read / Open marks read; other users cannot read or mark (RLS + RPC checks); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
-| HC-13.09 | Connect per-deal mute settings | In review | notification_mutes per (brief, creator) for each user; "Mute this deal" on a notification, Unmute in settings; moderation notices are never muted; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR (HC-13 notifications) open |
-| HC-13.10 | Implement email preferences and opt-out | In progress | Per-category preferences saved on the server and honoured; email opt-in saved but no email is sent: needs a custom SMTP provider (Supabase built-in email is Auth-only, team members only); Prototype PR (HC-13 notifications) open |
+| HC-13.07 | Implement polling fallback | Deployed | Unread badge polls unread_notification_count() every 60 s and on tab focus; the open page re-renders when the count changes; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
+| HC-13.08 | Implement notification read status | Deployed | Per-user read_at on the server; Mark read / Mark all as read / Open marks read; other users cannot read or mark (RLS + RPC checks); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
+| HC-13.09 | Connect per-deal mute settings | Deployed | notification_mutes per (brief, creator) for each user; "Mute this deal" on a notification, Unmute in settings; moderation notices are never muted; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
+| HC-13.10 | Implement email preferences and opt-out | In progress | Per-category preferences saved on the server and honoured; email opt-in saved but no email is sent: needs a custom SMTP provider (Supabase built-in email is Auth-only, team members only); Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
 
 ## 14. Analytics and reporting (P1)
 
