@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 8:58 PM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 9:30 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 142, In review 13, In progress 40, Pending 50 (of 245).
+**Totals:** Deployed 143, In review 13, In progress 40, Pending 49 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -52,7 +52,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-03.03 | Implement and test password recovery | In progress | auth.e2e covers confirmation, recovery, session and logout against a stub; not yet verified against the live project by test |
 | HC-03.04 | Implement secure session persistence and logout | In progress | auth.e2e covers confirmation, recovery, session and logout against a stub; not yet verified against the live project by test |
 | HC-03.05 | Separate creator and business permissions | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed |
-| HC-03.06 | Implement authorized workspace switching | Pending |  |
+| HC-03.06 | Implement authorized workspace switching | Deployed | Active brand workspace chosen on the server (my_workspaces / switch_workspace): Settings → Workspaces and a desk switcher; switching into a workspace the account is not a member of is refused server-side, switches are audited, losing a membership clears the choice, and roles are unchanged. Prototype PR #81 → e6b6430 (CI run 47472165315 success); live files match HEAD (cmp 10/10: js/workspace-live.js, js/deal-data.js, js/deal-live.js, js/app.js, index.html, css/app.css, img/illus/workspaces.svg, img/icon/switch.svg, IMAGE-CREDITS.md, tests/live-workspaces.e2e.js); migration 091000 workspace_switching live as 20261205030513 (function MD5 2fed4ce8 matches the scratch build), on ugc-platform PR #13 (not merged); workspace-switching dbtest 3/3 (DB 129/129); live-workspaces e2e 33/0 against Pages; after the migration live-feed 51/0, live-media 67/0, live-deal 85/0; after the client change live-deal 85/0, live-desk 93/0, live-discovery 28/0, live-desk-actions 52/0, live-admin 46/0, live-support 25/0 against Pages |
 | HC-03.07 | Implement organization invitations | Deployed | PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
 | HC-03.08 | Implement owner, reviewer and approver permissions | In progress | owner/admin/member/viewer org roles enforced server-side (PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0); reviewer/approver split not built |
 | HC-03.09 | Implement server-side admin authorization | Deployed | platform_admins (no browser grants) + require_platform_role() in every admin_* function; ordinary accounts and anon refused; Prototype PR #37 → a34bc2c (Pages run 47265562949); migrations 069000/069100/069200 live (20261204040526, 20261204040819, 20261204042405); admin-moderation dbtest 6/6 (DB 70/70); live-admin e2e 38/0 against Pages |
