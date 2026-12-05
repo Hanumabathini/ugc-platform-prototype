@@ -6,8 +6,11 @@
  *   my_notifications, unread_notification_count, mark_notifications_read,
  *   my_notification_settings, set_notification_category, set_email_notifications,
  *   set_deal_mute, my_usage_rights.
- * The unread badge is polled every 60 s and when the tab regains focus (polling fallback, no
- * realtime socket). The signed-out demo keeps the sample notifications in js/app.js.
+ * HC-13.06: the account's own notification rows stream over Supabase Realtime (RLS limits them to
+ * the owner; the channel also filters on user_id). Each one refreshes the badge at once and fires a
+ * "ch-live-change" event; the open deal page or desk then shows "Show the latest" (js/deal-live.js).
+ * HC-13.07: the badge is still polled every 60 s and when the tab regains focus, so nothing is lost
+ * while the socket is down. The signed-out demo keeps the sample notifications in js/app.js.
  */
 (function () {
   'use strict';
@@ -77,7 +80,34 @@
       return n;
     }, function () { return state.unread || 0; });
   }
+  /* HC-13.06: realtime stream of the account's own notifications. */
+  function startRealtime() {
+    var A = window.CH_AUTH, c = A && A.client, me = A && A.user && A.user.id;
+    if (state.channel || !signedIn() || !c || typeof c.channel !== 'function' || !me) return;
+    var root = document.documentElement;
+    root.setAttribute('data-realtime', 'connecting');
+    try {
+      state.channel = c.channel('notif-' + me)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, onRow)
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'notifications', filter: 'user_id=eq.' + me }, onRow)
+        .subscribe(function (status) {
+          // SUBSCRIBED, CHANNEL_ERROR, TIMED_OUT or CLOSED; polling keeps working whatever the state.
+          root.setAttribute('data-realtime', String(status || '').toLowerCase());
+          if (status === 'SUBSCRIBED') refreshUnread();
+        });
+    } catch (e) { root.setAttribute('data-realtime', 'unavailable'); state.channel = null; }
+  }
+  function onRow(payload) {
+    var n = (payload && payload.new) || {};
+    if (!n.id) return;
+    window.CH_REALTIME_LAST = { id: n.id, kind: n.kind, at: Date.now() };
+    refreshUnread();
+    try {
+      document.dispatchEvent(new CustomEvent('ch-live-change', { detail: { id: n.id, kind: n.kind, category: n.category, brief_id: n.brief_id || null, creator_id: n.creator_id || null, post_id: n.post_id || null } }));
+    } catch (e) { /* very old browsers: the poll still refreshes */ }
+  }
   function startPolling() {
+    startRealtime();
     if (state.timer || !signedIn()) return;
     refreshUnread();
     state.timer = setInterval(function () { if (!document.hidden) refreshUnread(); }, POLL_MS);

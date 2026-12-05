@@ -825,14 +825,36 @@
     });
   }
 
+  /* HC-13.06: when a realtime notification concerns the open deal (or the desk), say so at once with a
+     "Show the latest" button. The page is never reloaded under the person: a half-typed message, an open
+     form or a running action stays exactly as it is until they choose to reload. */
+  function liveRefresh(el, parts) {
+    function onLive(ev) {
+      if (!document.body.contains(el)) { document.removeEventListener("ch-live-change", onLive); return; }
+      var d = (ev && ev.detail) || {}, onDeal = !!(parts[0] && parts[1]);
+      if (onDeal && !(d.brief_id === parts[0] && d.creator_id === parts[1])) return;
+      if (!onDeal && parts.length) return;
+      if (!el.hasAttribute("data-live-ready")) return; // still loading: the fresh render includes the change
+      var n = el.querySelector("[data-live-changed]");
+      if (!n) {
+        el.insertAdjacentHTML("afterbegin", '<p class="dr-callout lv-changed" data-live-changed role="status"><span>' + (onDeal ? "This deal" : "Your deals") + ' changed just now.</span> <button type="button" class="ccx-btn small" data-live="live-latest">Show the latest</button></p>');
+        n = el.querySelector("[data-live-changed]");
+      }
+      n.setAttribute("data-live-changed", String(Date.now()));
+    }
+    document.addEventListener("ch-live-change", onLive);
+  }
+
   function mount(el, parts) {
     if (!el) return;
     parts = parts || [];
     render(el, parts);
+    liveRefresh(el, parts);
     var api = L();
     el.addEventListener("click", function (ev) {
       var t = ev.target.closest("[data-live]"); if (!t || !el.contains(t)) return;
       var k = t.getAttribute("data-live"), ds = t.dataset;
+      if (k === "live-latest") { var y = window.scrollY; t.disabled = true; render(el, parts).then(function () { window.scrollTo(0, y); }); return; }
       if (k === "retry") { t.disabled = true; t.textContent = "Trying again\u2026"; render(el, parts); return; }
       if (k === "more-rows") {
         var sec = t.closest("section"); if (sec) [].forEach.call(sec.querySelectorAll("ul.ccx-list > li[hidden]"), function (li) { li.hidden = false; });
