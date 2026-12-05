@@ -685,3 +685,78 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .cl-lists form { margin: 12px 0; }
 .cl-lists li input[data-cl-note] { width: min(100%, 320px); }
 .cl-lists #clNewList, .cl-lists #clRename { flex: 1 1 220px; min-width: 0; max-width: 360px; }
+
+/* ---------------- Visual pass (B27): icons, illustrations, imagery ----------------
+   Images live in img/ (WebP photos, SVG illustrations and icons); sources and licences are in
+   IMAGE-CREDITS.md. Icons are CSS masks in currentColor, so they follow the link colour and are
+   invisible to assistive tech. Empty states carry a decorative illustration from CSS. */
+.nav a[data-route]::before, .nav a[href="admin.html"]::before, .mobile-menu-nav a::before {
+  content: ""; flex: 0 0 20px; width: 20px; height: 20px; background: currentColor; opacity: .85;
+  -webkit-mask: var(--ico) center / 20px no-repeat; mask: var(--ico) center / 20px no-repeat;
+}
+.nav a[data-route="feed"] { --ico: url(../img/icon/home.svg); }
+.nav a[data-route="brief"], .mobile-menu-nav a[href^="#/deal-room/briefs"] { --ico: url(../img/icon/brief.svg); }
+.nav a[data-route="creators"], .mobile-menu-nav a[href="#/creators"] { --ico: url(../img/icon/creators.svg); }
+.nav a[data-route="notifications"], .mobile-menu-nav a[href="#/notifications"] { --ico: url(../img/icon/bell.svg); }
+.nav a[data-route="deal-room"] { --ico: url(../img/icon/dealroom.svg); }
+.nav a[data-route="plans"], .mobile-menu-nav a[href="#/plans"] { --ico: url(../img/icon/plans.svg); }
+.nav a[data-route="settings"], .mobile-menu-nav a[href="#/settings"] { --ico: url(../img/icon/settings.svg); }
+.nav a[href="admin.html"], .mobile-menu-nav a[href="admin.html"] { --ico: url(../img/icon/admin.svg); }
+.nav a[data-route="campaigns"] { --ico: url(../img/icon/campaigns.svg); }
+.nav a .count { margin-left: auto; }
+
+.empty { background: url(../img/illus/empty.svg) 20px center / 96px auto no-repeat; padding-left: 136px; min-height: 104px; display: flow-root; }
+[data-notify-live] .empty, .empty[data-inbox] { background-image: url(../img/illus/empty-inbox.svg); }
+.empty[data-deals], .dr-empty.empty { background-image: url(../img/illus/empty-deals.svg); }
+@media (max-width: 560px) {
+  .empty { background-position: center 16px; background-size: 112px auto; padding: 96px 16px 20px; text-align: center; }
+}
+
+.ch-img { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--tint-1); }
+.ch-cover { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--tint-1); }
+.ch-figure { margin: 0; }
+.ch-figure figcaption { font-size: 13px; color: var(--muted-ink); margin-top: 6px; }
+
+/* Brief cards (Find Deals) and brief rows: category cover */
+.fd-card { overflow: hidden; }
+.fd-cover { margin: -16px -16px 12px; }
+.fd-cover img { aspect-ratio: 16 / 7; object-fit: cover; width: 100%; height: auto; display: block; }
+
+/* Avatars: generated monogram with a soft pattern when no photo exists; real uploads replace it */
+.ch-avatar { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: inline-block; background: var(--tint-2); }
+.ch-avatar img, .ch-avatar svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ch-avatar.lg { width: 72px; height: 72px; }
+.cl-card .cl-head { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; }
+.cl-card .cl-head h3 { margin: 0; }
+
+/* Plans: illustration per plan card */
+.plan-art { display: block; width: 100%; max-width: 180px; height: auto; margin: 0 0 8px; }
+.plans-hero { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; align-items: center; margin-bottom: 24px; }
+.plans-hero img { border-radius: 16px; }
+@media (max-width: 760px) { .plans-hero { grid-template-columns: minmax(0, 1fr); } }
+
+/* Desk welcome strip */
+.desk-art { float: right; width: 200px; height: auto; margin: -8px 0 8px 16px; }
+@media (max-width: 760px) { .desk-art { display: none; } }
+
+/* Onboarding steps */
+.ob-art { display: block; width: 160px; height: auto; margin: 0 0 8px; }
+.page-hero-art { margin-top: 24px; }
+.section-art { margin: 8px 0 24px; }
+.section-art img { aspect-ratio: 16 / 9; object-fit: cover; }
+.steps-row { list-style: none; margin: 16px 0 32px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.steps-row li { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.4; color: var(--muted-ink); }
+.steps-row li b { color: var(--ink); font-size: 15px; }
+.steps-row img { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line-1); border-radius: 12px; margin-bottom: 4px; }
+@media (max-width: 640px) { .steps-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.fd-thumb { float: right; width: 112px; margin: 0 0 8px 12px; }
+.fd-thumb-img { display: block; width: 112px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--tint-1); }
+.fd-brief-cover { margin: 0 0 12px; }
+.fd-brief-cover img { border-radius: 12px; aspect-ratio: 16 / 7; }
+@media (max-width: 420px) { .fd-thumb, .fd-thumb-img { width: 88px; } .fd-thumb-img { height: 66px; } }
+/* Avatar texture: a soft palette pattern behind every initials avatar (inline colours still win). */
+.avatar { position: relative; overflow: hidden; isolation: isolate; }
+.avatar::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url(../img/illus/avatar-pattern.svg) center / cover no-repeat; }
+.cc-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: -8px -8px 12px; }
+.cc-strip-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--tint-1); }
+.empty[data-search] { background-image: url(../img/illus/empty.svg); }

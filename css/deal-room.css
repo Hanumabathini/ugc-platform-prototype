@@ -443,3 +443,7 @@
 .pc-items { margin: 8px 0 12px; padding-left: 20px; display: grid; gap: 10px; }
 .pc-media { display: block; max-width: 220px; max-height: 220px; margin-top: 6px; border-radius: 8px; border: 1px solid var(--x-line); }
 [data-consent-live][hidden] { display: none; }
+/* B27: desk illustration beside the desk title (decorative; img/illus/desk.svg) */
+.dr-title-art { width: 180px; height: auto; margin-left: auto; align-self: center; }
+@media (max-width: 760px) { .dr-title-art { display: none; } }
+.dr-pthumb { float: right; width: 44px; height: 44px; object-fit: cover; border-radius: 8px; margin: 0 0 4px 8px; background: var(--tint-1); }
