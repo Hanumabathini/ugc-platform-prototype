@@ -4,7 +4,7 @@
 #   e.g. tests/run-live-serial.sh /tmp/live live-deal live-feed live-media
 # - A machine-wide lock refuses to start while another live run is going (never run concurrently).
 # - Before each suite, one auth health request must answer within 3 s, or the batch stops.
-# - Stops the batch at the first suite that times out, so a slow project is not hammered.
+# - Stops the batch at the first suite that times out (a TimeoutError, or any Playwright "Timeout 30000ms exceeded" message in its log), so a slow project is not hammered.
 # Writes <outdir>/<suite>.log, <outdir>/summary and <outdir>/.done.
 set -u
 OUT=${1:?outdir}; shift
@@ -25,7 +25,7 @@ for s in "$@"; do
   fi
   (cd "$HERE" && timeout 1200 node "tests/$s.e2e.js" "$OUT/$s" > "$OUT/$s.log" 2>&1); rc=$?
   echo "$(date +%H:%M:%S) $s exit=$rc $(tail -1 "$OUT/$s.log")" | tee -a "$OUT/summary"
-  if [ $rc -ne 0 ] && grep -q "TimeoutError" "$OUT/$s.log"; then
+  if [ $rc -ne 0 ] && grep -qE "TimeoutError|Timeout [0-9]+ms exceeded|timed out" "$OUT/$s.log"; then
     echo "$(date +%H:%M:%S) $s timed out; stopping batch so the project is not hammered" | tee -a "$OUT/summary"; break
   fi
 done
