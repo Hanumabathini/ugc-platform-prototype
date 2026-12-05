@@ -839,3 +839,13 @@ html:not(.ch-staff) .staff-only { display: none !important; }
 
 /* HC-17.09: boxes added by js/table-scroll.js around wide tables. */
 .tbl-scroll { overflow-x: auto; max-width: 100%; }
+
+/* Private roster (HC-05.12) */
+.ro-list { list-style: none; margin: 0; padding: 0; }
+.ro-item { padding: 12px 0; border-top: 1px solid var(--line-1, #dfe6e6); }
+.ro-item h3 { margin: 0 0 4px; font-size: 18px; }
+.ro-item p { margin: 0 0 6px; }
+.ro-star { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: #8a5a00; }
+.ro-note { overflow-wrap: anywhere; }
+.ro-edit, .ro-hire { margin: 8px 0; }
+.ro-edit input[name="note"] { width: min(100%, 360px); }

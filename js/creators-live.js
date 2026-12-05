@@ -15,7 +15,7 @@
 (function (root) {
   "use strict";
   var PAGE = 20;
-  var S = { q: "", niche: "", format: "", lang: "", rate: "", avail: "", open: true, sort: "recent", page: 0,
+  var S = { rosterIds: [], rosterEdit: false, roster: null, q: "", niche: "", format: "", lang: "", rate: "", avail: "", open: true, sort: "recent", page: 0,
     rows: [], total: 0, facets: null, compare: [], cmpRows: null, orgs: [], org: "", lists: [], list: "",
     msg: "", err: "", loading: false, blocked: "", box: null, seq: 0 };
   var AVAIL = { available: "Available", limited: "Limited availability", unavailable: "Not taking work" };
@@ -74,6 +74,8 @@
       '<div class="cl-actions"><label class="cl-check"><input type="checkbox" data-cl-cmp="' + esc(c.creator_id) + '" data-cl-cmp-name="' + esc(c.name) + '"' + (on ? " checked" : "") + (!on && S.compare.length >= 4 ? " disabled" : "") + "> Compare</label>" +
       (list && list.can_edit ? (inList ? '<span class="small muted" data-cl-in-list>On ' + esc(list.name) + "</span>"
         : '<button class="btn small" type="button" data-cl-add="' + esc(c.creator_id) + '">Save to ' + esc(list.name) + "</button>") : "") +
+      (S.rosterEdit && S.org ? (S.rosterIds.indexOf(c.creator_id) >= 0 ? '<span class="small muted" data-cl-in-roster>On your roster</span>'
+        : '<button class="btn small" type="button" data-cl-roster-add="' + esc(c.creator_id) + '">Add to roster</button>') : "") +
       "</div></article>";
   }
 
@@ -152,7 +154,7 @@
     var box = S.box; if (!box || !box.isConnected) return;
     if (S.blocked) { box.innerHTML = '<div class="empty" data-cl-creator><b>' + esc(S.blocked) + '</b>Creators find work on <a href="#/campaigns">Find Deals</a>.</div>'; return; }
     if (!box.querySelector("[data-cl-formslot]")) {
-      box.innerHTML = '<p class="cl-msg small" data-cl-msg role="status"></p><div data-cl-formslot></div><div data-cl-cmpslot></div><div data-cl-resslot></div><div data-cl-listslot></div>';
+      box.innerHTML = '<p class="cl-msg small" data-cl-msg role="status"></p><div data-cl-formslot></div><div data-cl-cmpslot></div><div data-cl-resslot></div><div data-cl-listslot></div><div data-cl-rosterslot></div>';
       drawForm();
     }
     var a = document.activeElement, fid = a && box.contains(a) && !a.closest("[data-cl-formslot]") ? a.id || "" : "";
@@ -230,6 +232,10 @@
       var id = n.getAttribute("data-cl-savenote"), inp = box.querySelector('[data-cl-note="' + id + '"]');
       act(rpc("shortlist_creator", { target_list: S.list, target_creator: id, entry_note: inp ? inp.value : "" }), "Note saved.");
     });
+    on("[data-cl-roster-add]", function (n) {
+      var id = n.getAttribute("data-cl-roster-add"); n.disabled = true;
+      if (S.roster) S.roster.add(id).then(function () { S.msg = "Added to your roster."; draw(); }, function (e) { S.msg = e.message || "Could not add."; draw(); });
+    });
     on("[data-cl-remove]", function (n) { act(rpc("unshortlist_creator", { target_list: S.list, target_creator: n.getAttribute("data-cl-remove") }), "Removed from the shortlist."); });
   }
 
@@ -240,7 +246,17 @@
     var facetsP = rpc("creator_search_facets").then(function (f) { S.facets = f && typeof f === "object" ? f : {}; },
       function (e) { if (/business accounts/i.test(e.message)) S.blocked = e.message; else S.facets = {}; });
     draw();
-    return Promise.all([orgsP, facetsP]).then(function () { if (S.blocked) { draw(); return; } drawForm(); return loadLists().then(search); });
+    return Promise.all([orgsP, facetsP]).then(function () {
+      if (S.blocked) { draw(); return; }
+      drawForm();
+      var slot = box.querySelector("[data-cl-rosterslot]");
+      if (slot && S.org && root.RosterLive) {
+        var fresh = slot.cloneNode(false); fresh.removeAttribute("data-ro-bound"); slot.parentNode.replaceChild(fresh, slot); slot = fresh;
+        root.RosterLive.mount(slot, { org: S.org, canEdit: canEditOrg(), onChange: function (ids, canEdit) { S.rosterIds = ids; S.rosterEdit = canEdit; if (S.rows.length) draw(); } })
+          .then(function (api) { S.roster = api; });
+      }
+      return loadLists().then(search);
+    });
   }
 
   root.CreatorsLive = { mount: mount, state: function () { return S; } };
