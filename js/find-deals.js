@@ -130,7 +130,9 @@
 
   function card(b) {
     var mine = M.myApplication(b.id), n = M.applicantCount(b);
-    return '<article class="fd-card' + (b.id === ui.sel ? " selected" : "") + '" data-brief="' + h(b.id) + '">' +
+    /* Category thumbnail (decorative; the niche is written beside it). js/images.js */
+    var thumb = root.CH_IMG ? '<span class="fd-thumb">' + root.CH_IMG.cover(b.niche, { cls: "fd-thumb-img", sizes: "112px" }) + "</span>" : "";
+    return '<article class="fd-card' + (b.id === ui.sel ? " selected" : "") + '" data-brief="' + h(b.id) + '">' + thumb +
       '<div class="fd-card-top"><span class="fd-logo" aria-hidden="true">' + initial(b.brand) + "</span>" +
       '<span class="fd-brand">' + h(b.brand) + "</span>" +
       '<span class="fd-niche">' + h(b.niche) + "</span></div>" +
@@ -181,6 +183,7 @@
     var payDue = (b.payDueDays != null ? (b.payDueDays === 0 ? "Paid on approval" : "Paid " + b.payDueDays + " days after approval") : b.payTerms);
     return '<article class="fd-brief-in" aria-labelledby="fdBriefTitle">' +
       '<button type="button" class="fd-back" data-back="1">Back to results</button>' +
+      (root.CH_IMG ? '<div class="fd-brief-cover">' + root.CH_IMG.cover(b.niche, { cls: "ch-cover", sizes: "(min-width: 1000px) 480px, 100vw" }) + "</div>" : "") +
       '<h2 id="fdBriefTitle" tabindex="-1">' + h(b.title) + "</h2>" +
       '<p class="small muted">' + h(b.niche) + ", " + h(b.brand) + "</p>" +
       (b.hook ? '<p class="fd-stand">“' + h(b.hook) + "”</p>" : "") +

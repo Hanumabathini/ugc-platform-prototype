@@ -47,6 +47,7 @@
   /* Title card: Newsreader title, one-line purpose, one real figure. */
   function titleCard(title, purpose, fig, figLabel, figKind) {
     return '<header class="dr-title"><div><h1>' + esc(title) + "</h1><p>" + esc(purpose) + "</p></div>" +
+      (/desk$/.test(title) ? '<img class="dr-title-art" src="img/illus/desk.svg" width="240" height="120" alt="">' : "") +
       (figLabel ? '<div class="dr-title-fig"><b class="dr-tick" data-count="' + esc(fig.raw == null ? "" : fig.raw) + '" data-kind="' + esc(figKind || "int") + '" data-cur="' + esc(fig.cur || "") + '">' + esc(fig.text) + "</b><span>" + esc(figLabel) + "</span></div>" : "") + "</header>";
   }
 
@@ -83,7 +84,7 @@
         return '<section class="dr-col" role="listitem" aria-label="' + esc(c.s.label) + ", " + plural(c.deals.length, "deal") + '"><h3>' + esc(c.s.label) + " <span>" + c.deals.length + "</span></h3>" +
           (c.deals.length ? '<ul>' + c.deals.map(function (d) {
             var w = D.waitingOn(d, role), days = D.daysInStage(d);
-            return '<li class="dr-pcard' + (w === "you" ? " you" : "") + (moved(d) ? " moved" : "") + '"><a href="' + esc(H(role, d.id)) + '"><b>' + esc(d.title) + "</b><span>" + esc(D.counterpart(d, role)) + "</span><small>" +
+            return '<li class="dr-pcard' + (w === "you" ? " you" : "") + (moved(d) ? " moved" : "") + '"><a href="' + esc(H(role, d.id)) + '">' + (root.CH_IMG && root.CH_IMG.coverKey(d.title) ? root.CH_IMG.cover(d.title, { cls: "dr-pthumb", sizes: "56px" }) : "") + "<b>" + esc(d.title) + "</b><span>" + esc(D.counterpart(d, role)) + "</span><small>" +
               (w === "you" ? "Waiting on you, " : w === "them" ? "Waiting on them, " : "") + plural(days, "day") + " in stage" + (d.sample ? ", sample" : "") + "</small></a></li>";
           }).join("") + "</ul>" : '<p class="dr-col-empty">None</p>') + "</section>";
       }).join("") + "</div></section>";

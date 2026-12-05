@@ -120,6 +120,7 @@
     if (!o || !o.steps) return "";
     if (o.complete) return "";
     return '<section class="pf-card pf-sec pl-onb" data-pl-onboarding="' + esc(o.done) + "/" + esc(o.total) + '" aria-labelledby="plOnb' + esc(where) + '">' +
+      '<img class="pl-onb-art" src="img/illus/onboard-profile.svg" width="240" height="160" alt="">' +
       '<h2 id="plOnb' + esc(where) + '">Finish your creator profile</h2>' +
       '<p class="muted">' + esc(o.done) + " of " + esc(o.total) + " steps done. Brands see a complete profile when you apply or are invited; finish these to be ready to hire.</p>" +
       '<ul class="pl-onb-steps">' + o.steps.map(function (x) {

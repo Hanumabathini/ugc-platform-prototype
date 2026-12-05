@@ -425,3 +425,5 @@ html,body{overflow-x:clip}
   .ccx-invoice header dl { min-width: 0; }
   .ccx-btn.small { text-align: center; }
 }
+/* B27: small illustration on Deal Room empty notes (decorative) */
+.ccx-empty{background:url(../img/illus/empty-deals.svg) left center/64px auto no-repeat;padding-left:76px;min-height:48px;display:flex;align-items:center}
