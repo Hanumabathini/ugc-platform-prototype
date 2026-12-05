@@ -203,6 +203,7 @@
   function deskCreator(m, open, deals, f) {
     f = f || {};
     var h = dealsList(deals, "creator");
+    h += '<section class="dr-card"><details data-app-history><summary><b>Your applications</b> <span class="ccx-muted">every brief you applied to or were invited to, with its stage, private to you</span></summary><div data-ah-body><p class="ccx-muted">Loading…</p></div></details></section>';
     var me = root.CH_AUTH && root.CH_AUTH.user ? root.CH_AUTH.user.id : "";
     if (me) h += '<section class="dr-card" data-review-tasks hidden></section>';
     if (me) h += '<section class="dr-card" aria-labelledby="lvTrack" data-track-desk><header class="dr-sec"><h2 id="lvTrack"><span class="ch-ico i-clock" aria-hidden="true"></span>Your delivery record</h2><p>Brands see this on your profile and card. A deal counts once you deliver or the agreed date passes; on time means your first submission arrived by the agreed date, including approved extensions. Deals cancelled before the date are left out.</p></header>' +

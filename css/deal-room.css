@@ -466,3 +466,8 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* HC-04.10 creator application history (js/application-history-live.js). */
+[data-app-history] > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+[data-ah-list] li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: flex-start; }
+.ccx-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
