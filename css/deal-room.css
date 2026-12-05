@@ -466,3 +466,17 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Invoices on the deal page + polite payment reminders (js/invoice-reminders-live.js, upgrade 8). Light only. */
+.ir-box { margin: .5rem 0 .25rem; padding: .6rem .75rem; border: 1px solid #e4e7ec; border-radius: 10px; background: #fafbfc; }
+.ir-inv { margin: 0 0 .35rem; }
+.ir-sum { margin: .25rem 0; }
+.ir-form { margin-top: .5rem; display: grid; gap: .5rem; }
+.ir-preview { margin: 0; padding: .6rem .75rem; border-left: 3px solid #7c9cf5; background: #fff; border-radius: 6px; color: #344054; }
+.ir-note { display: grid; gap: .25rem; }
+.ir-note textarea { width: 100%; box-sizing: border-box; }
+.ir-list ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+.ir-ok:empty { display: none; }
+.ir-ok { color: #067647; margin: .35rem 0 0; }
+.ir-doc { margin-top: 1rem; }
+@media print { .ir-doc, .ir-box { display: none !important; } }
