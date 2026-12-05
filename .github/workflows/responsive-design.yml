@@ -25,6 +25,7 @@ on:
       - '.github/workflows/responsive-design.yml'
       - 'tests/security-scan.test.js'
       - 'tests/payment-paths.test.js'
+      - 'tests/feature-switches.test.js'
       - 'tests/links-audit.e2e.js'
       - 'js/**'
       - 'js/vendor/**'
@@ -49,14 +50,18 @@ jobs:
           trap 'kill $!' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
           node tests/security-scan.test.js
+          node tests/feature-switches.test.js
           node tests/payment-paths.test.js
           node tests/responsive-design.e2e.js
           node tests/report-desk.test.js
+          node tests/session-reads.e2e.js
           node tests/creators-live.e2e.js
-          node tests/brief-recs.e2e.js
+          node tests/payment-presets.e2e.js
+          node tests/muse-copy.e2e.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
+          node tests/brief-recs.e2e.js
           node tests/a11y.e2e.js qa-responsive/a11y
       - name: Collect screenshots and test results
         if: always()

@@ -103,7 +103,9 @@ async function openIt(s) { s.state.armed = true; await s.p.locator(D + ' > summa
 
     s = await open(b, 'owner', { failFirst: true });
     await openIt(s);
-    ok(/Sign in to see recommendations/.test(await s.p.locator('[data-rec-load-error]').innerText()), 'a failed load shows the reason');
+    // Since the Muse fixes (main 58d56a9), CH_errText turns a server "Sign in ..." refusal on a signed-in page into the
+    // session-slow wording (CH_SESSION_TEXT) instead of asking to sign in again.
+    ok(/couldn\u2019t confirm your sign-in just now|Sign in to see recommendations/.test(await s.p.locator('[data-rec-load-error]').innerText()), 'a failed load shows the reason');
     await s.p.locator(D + ' > summary').click(); await s.p.locator(D + ' > summary').click(); await s.p.waitForSelector(D + '[data-rec-done="1"]', { timeout: 5000 }).catch(() => {});
     ok(await s.p.locator('[data-rec]').count() === 2, 'opening again retries after a failure');
     await s.ctx.close();
