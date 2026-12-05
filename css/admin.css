@@ -729,3 +729,6 @@ html, body { overflow-x: clip; }
 #live-free-apply .ch-ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; background: currentColor;
   -webkit-mask: url(../img/icon/check.svg) center / 18px no-repeat; mask: url(../img/icon/check.svg) center / 18px no-repeat; }
 #live-free-apply td { overflow-wrap: anywhere; }
+
+/* HC-17.09: boxes added by js/table-scroll.js around wide tables. */
+.tbl-scroll { overflow-x: auto; max-width: 100%; }

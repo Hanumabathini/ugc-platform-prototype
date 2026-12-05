@@ -836,3 +836,6 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 
 /* HC-17.03: links to the staff console are hidden unless js/nav-staff.js confirms a platform role (or the demo). */
 html:not(.ch-staff) .staff-only { display: none !important; }
+
+/* HC-17.09: boxes added by js/table-scroll.js around wide tables. */
+.tbl-scroll { overflow-x: auto; max-width: 100%; }
