@@ -1181,16 +1181,39 @@
   function mediaFn(action, id) {
     return client().functions.invoke("deal-media", { body: { action: action, media: id } }).then(function (r) { return r.error ? fnError(r.error) : r.data; });
   }
-  function uploadMedia(agreementId, file) {
+  /* HC-10.04: files above RESUMABLE_MIN go up in resumable 6 MB chunks (js/resumable-upload.js).
+     A stopped upload continues when the same file is chosen again for the same deal: the
+     reserved slot and the upload address are kept in this browser for up to 24 hours. */
+  var RESUMABLE_MIN = 6 * 1024 * 1024;
+  function reserveMedia(agreementId, file) {
+    return rpc("reserve_deal_media", { target_agreement: agreementId, file_name: file.name, file_type: file.type, file_bytes: file.size }).then(function (r) { return Array.isArray(r) ? r[0] : r; });
+  }
+  function uploadMedia(agreementId, file, onProgress) {
     var why = mediaProblem(file); if (why) return Promise.reject(new Error(why));
-    return rpc("reserve_deal_media", { target_agreement: agreementId, file_name: file.name, file_type: file.type, file_bytes: file.size }).then(function (r) {
-      var slot = Array.isArray(r) ? r[0] : r;
-      return client().storage.from("deal-media").upload(slot.object_path, file, { upsert: false, contentType: file.type, cacheControl: "0" }).then(function (u) {
-        if (u.error) fail(u.error);
-        return mediaFn("verify", slot.media_id);
-      }).then(function (res) {
+    var R = root.CH_RESUMABLE, big = R && file.size > D.live.RESUMABLE_MIN;
+    var key = big ? "deal-media." + agreementId + "." + [file.name, file.size, file.lastModified || 0].join("|") : null;
+    var prior = key ? R.saved(key) : null;
+    var resumedFrom = 0;
+    function put(slot, retry) {
+      if (!big) {
+        return client().storage.from("deal-media").upload(slot.object_path, file, { upsert: false, contentType: file.type, cacheControl: "0" }).then(function (u) {
+          if (u.error) fail(u.error); return slot;
+        });
+      }
+      return R.upload({ bucket: "deal-media", path: slot.object_path, file: file, key: key, extra: { media_id: slot.media_id }, onProgress: onProgress })
+        .then(function (r) { resumedFrom = r.resumedFrom; return slot; }, function (e) {
+          // a kept slot can expire or be cleaned up: start once more with a new reservation
+          if (e.fatal && retry) { R.forget(key); return reserveMedia(agreementId, file).then(function (s) { return put(s, false); }); }
+          throw e;
+        });
+    }
+    var slotP = prior && prior.extra && prior.extra.media_id && prior.path
+      ? Promise.resolve({ media_id: prior.extra.media_id, object_path: prior.path, reused: true })
+      : reserveMedia(agreementId, file);
+    return slotP.then(function (slot) { return put(slot, !!slot.reused); }).then(function (slot) {
+      return mediaFn("verify", slot.media_id).then(function (res) {
         if (res && res.state !== "verified") throw new Error("“" + file.name + "” was rejected: " + (res.reason || "the bytes did not match its type."));
-        return Object.assign({ media_id: slot.media_id }, res || {});
+        return Object.assign({ media_id: slot.media_id, resumed_from: resumedFrom, resumable: !!big }, res || {});
       });
     });
   }
@@ -1246,6 +1269,6 @@
     inviteByEmail: inviteByEmail, myOrgInvitations: myOrgInvitations, answerOrgInvitation: answerOrgInvitation,
     revokeOrgInvitation: revokeOrgInvitation, setMemberRole: setMemberRole, removeMember: removeMember,
     issueInvoice: issueInvoice, invoice: invoice,
-    detailMany: detailMany, uploadMedia: uploadMedia, deleteMedia: deleteMedia, mediaUrls: mediaUrls, mediaProblem: mediaProblem
+    detailMany: detailMany, uploadMedia: uploadMedia, RESUMABLE_MIN: RESUMABLE_MIN, deleteMedia: deleteMedia, mediaUrls: mediaUrls, mediaProblem: mediaProblem
   };
 })(window);
