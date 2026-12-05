@@ -689,8 +689,8 @@ html, body { overflow-x: clip; }
 /* ---------- Live console (HC-15, real accounts) ---------- */
 .admin-live-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .admin-live-stat { background: var(--card); border: 1px solid var(--aqua-600); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
-.admin-live-stat-n { font-size: 1.6rem; font-weight: 700; color: var(--head); }
-.admin-live-stat-l { color: var(--ink); font-size: 0.9rem; }
+.admin-live-stat-n { font-size: 26px; font-weight: 700; color: var(--head); }
+.admin-live-stat-l { color: var(--ink); font-size: 14px; }
 .admin-live-error { color: #9F1D1D; font-weight: 600; }
 .admin-live-suspended { color: #9F1D1D; font-weight: 600; }
 .admin-live-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
@@ -718,7 +718,7 @@ html, body { overflow-x: clip; }
 .admin-flagged { display: inline-block; color: #7A2E1F; font-weight: 600; margin-bottom: 4px; }
 .admin-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
 .admin-inline .admin-field input { min-width: 140px; }
-.admin-muted { color: #5B6668; font-size: .9em; }
+.admin-muted { color: #5B6668; font-size: 14px; }
 
 /* Reported reviews (js/reviews-live.js mountAdmin): hide with a reason, restore. */
 #live-reviews .ch-ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; background: currentColor;
