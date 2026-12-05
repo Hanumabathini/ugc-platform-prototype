@@ -719,3 +719,8 @@ html, body { overflow-x: clip; }
 .admin-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
 .admin-inline .admin-field input { min-width: 140px; }
 .admin-muted { color: #5B6668; font-size: .9em; }
+
+/* Reported reviews (js/reviews-live.js mountAdmin): hide with a reason, restore. */
+#live-reviews .ch-ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; background: currentColor;
+  -webkit-mask: url(../img/icon/star.svg) center / 18px no-repeat; mask: url(../img/icon/star.svg) center / 18px no-repeat; }
+#live-reviews td { overflow-wrap: anywhere; }
