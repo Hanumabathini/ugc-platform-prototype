@@ -17,7 +17,7 @@ function creator(n) { return { creator_id: id(n), name: 'Fixture ' + n, headline
 async function open(b, { role = 'business', viewer = false, notBusiness = false } = {}) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   await signedIn(ctx, { role, name: 'Fixture User' });
-  const calls = []; const lists = [];
+  const calls = []; const lists = []; const roster = [];
   await ctx.route(STUB + '/**', async r => {
     const u = new URL(r.request().url()); const body = r.request().postDataJSON ? (() => { try { return r.request().postDataJSON(); } catch (e) { return null; } })() : null;
     const j = (x, s = 200) => r.fulfill({ status: s, contentType: 'application/json', body: JSON.stringify(x) });
@@ -31,6 +31,11 @@ async function open(b, { role = 'business', viewer = false, notBusiness = false 
       ? { creator_id: x, counted: 0, delivered: 0, on_time: 0, on_time_pct: null, median_days_early: null, extended: 0, missed: 0 }
       : { creator_id: x, counted: 4, delivered: 4, on_time: 3, on_time_pct: 75, median_days_early: 1.5, extended: 1, missed: 0 }));
     if (fn === 'my_workspaces') return j([{ org_id: ORG, role: viewer ? 'viewer' : 'owner', name: 'Fixture Brand', kind: 'brand', is_active: true }]);
+    if (fn === 'org_roster') return j(roster.map(r => Object.assign({}, r, { can_edit: !viewer })));
+    if (fn === 'set_roster_entry') { const i = roster.findIndex(r => r.creator_id === body.target_creator); const base = i >= 0 ? roster[i] : { creator_id: body.target_creator, name: 'Fixture ' + Number(body.target_creator.slice(-2) - 10), headline: '', deals: 0, last_brief: null, last_title: null, last_approved_at: null, added_by_hand: true };
+      const row = Object.assign(base, { note: body.entry_note, preferred: body.is_preferred }); if (i < 0) roster.push(row); return j(null); }
+    if (fn === 'clear_roster_entry') { const i = roster.findIndex(r => r.creator_id === body.target_creator); if (i >= 0 && roster[i].added_by_hand) roster.splice(i, 1); else if (i >= 0) Object.assign(roster[i], { note: '', preferred: false }); return j(null); }
+    if (fn === 'rehire_creator') return j('00000000-0000-4000-8000-0000000000bb');
     if (fn === 'org_shortlists') return j(lists.map(l => Object.assign({}, l, { can_edit: !viewer })));
     if (fn === 'create_shortlist') { const l = { id: 'list-' + (lists.length + 1), name: body.list_name, entries: [] }; lists.unshift(l); return j(l.id); }
     if (fn === 'shortlist_creator') { const l = lists.find(x => x.id === body.target_list); l.entries = l.entries.filter(e => e.creator_id !== body.target_creator); l.entries.unshift({ creator_id: body.target_creator, visible: true, name: 'Fixture 1', headline: 'Head 1', rate: 100, turn: 1, note: body.entry_note }); return j(null); }
@@ -40,6 +45,7 @@ async function open(b, { role = 'business', viewer = false, notBusiness = false 
     if (/\/auth\/v1\/user/.test(u.pathname)) return j({ id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', email: 'member@example.com', user_metadata: {} });
     return j({});
   });
+  roster.push({ creator_id: id(7), name: 'Fixture 7', headline: 'Head 7', deals: 2, last_brief: '00000000-0000-4000-8000-0000000000aa', last_title: 'Spring launch', last_approved_at: '2026-11-20T12:00:00Z', note: 'Fast', preferred: true, added_by_hand: false });
   if (viewer) lists.push({ id: 'list-v', name: 'Team picks', entries: [{ creator_id: id(1), visible: true, name: 'Fixture 1', note: 'Great hooks', rate: 100, turn: 1 }, { creator_id: id(2), visible: false, note: '' }] });
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   await p.goto(BASE + '#/creators');
@@ -96,9 +102,29 @@ const ready = p => p.waitForSelector('[data-creators-live][data-cl-ready="1"]', 
     ok(s.calls.filter(c => c.fn === 'shortlist_creator').pop().body.entry_note === 'Loves skincare', 'note saved through shortlist_creator');
     await p.locator(`[data-cl-remove="${id(1)}"]`).click(); await p.waitForSelector('[data-cl-listempty]');
     ok(true, 'remove empties the list');
+    // private roster (HC-05.12)
+    await p.waitForSelector('[data-ro-ready="1"]', { timeout: 10000 });
+    ok(/Fixture 7/.test(await p.locator('[data-ro-list]').innerText()) && /2 approved collaborations/.test(await p.locator('[data-ro-list]').innerText()) && await p.locator(`[data-ro-id="${id(7)}"] [data-ro-preferred]`).count() === 1, 'roster: past collaborator with deals, last work and the preferred star');
+    ok(/private to your team/.test(await p.locator('.ro-roster').innerText()), 'roster: says it is private');
+    await p.locator(`[data-cl-roster-add="${id(1)}"]`).first().click();
+    await p.waitForSelector(`[data-ro-id="${id(1)}"]`);
+    ok(await p.locator(`[data-cl-card="${id(1)}"] [data-cl-in-roster]`).count() === 1, 'roster: card shows it is on the roster after Add to roster');
+    await p.fill(`[data-ro-id="${id(1)}"] input[name="note"]`, 'Met at the workshop'); await p.locator(`[data-ro-id="${id(1)}"] input[name="preferred"]`).check();
+    await p.locator(`[data-ro-id="${id(1)}"] [data-ro-save] button[type="submit"]`).click();
+    await p.waitForSelector(`[data-ro-id="${id(1)}"][data-ro-pref="1"]`);
+    ok(s.calls.filter(c => c.fn === 'set_roster_entry').pop().body.entry_note === 'Met at the workshop' && /Met at the workshop/.test(await p.locator(`[data-ro-id="${id(1)}"] [data-ro-note]`).innerText()), 'roster: note and star saved through set_roster_entry');
+    ok(await p.locator(`[data-ro-id="${id(1)}"] [data-ro-hire]`).count() === 0 && await p.locator(`[data-ro-id="${id(7)}"] [data-ro-hire]`).count() === 1, 'roster: Hire again only where there is approved work');
+    await p.locator(`[data-ro-id="${id(1)}"] [data-ro-act="clear"]`).click();
+    await p.waitForFunction(n => !document.querySelector(`[data-ro-id="${n}"]`), id(1));
+    ok(true, 'roster: a creator added by hand leaves when removed');
+    await p.locator(`[data-ro-id="${id(7)}"] [data-ro-hire] button[type="submit"]`).click();
+    await p.waitForFunction(() => /#\/deal-room\/live\/00000000-0000-4000-8000-0000000000bb\//.test(location.hash));
+    ok(s.calls.filter(c => c.fn === 'rehire_creator').pop().body.source_brief === '00000000-0000-4000-8000-0000000000aa', 'roster: Hire again rehires from the last approved brief and opens the new deal');
     await s.ctx.close();
 
     s = await open(b, { viewer: true });
+    await s.p.waitForSelector('[data-ro-ready="1"]', { timeout: 10000 });
+    ok(await s.p.locator('[data-ro-readonly]').count() === 1 && await s.p.locator('[data-ro-save], [data-ro-hire], [data-cl-roster-add]').count() === 0 && /Fast/.test(await s.p.locator('[data-ro-list]').innerText()), 'viewer: roster is read-only but readable');
     ok(await s.p.locator('[data-cl-readonly]').count() === 1 && await s.p.locator('[data-cl-newlist], [data-cl-add], [data-cl-remove], [data-cl-dellist]').count() === 0, 'viewer: read-only shortlists, no edit controls');
     ok(/Great hooks/.test(await s.p.locator('[data-cl-entries]').innerText()) && /No longer listed/.test(await s.p.locator(`[data-cl-entry="${id(2)}"]`).innerText()), 'viewer sees notes; unlisted creator shows no details');
     await s.ctx.close();
