@@ -8,7 +8,9 @@ The canonical frontend is this repository, branch `main`, published to GitHub Pa
 link above. Schema, Edge Functions and database operations live in the private
 `ugc-platform` repository; migrations are applied to the Supabase project `creator-hub-beta`
 and recorded on ugc-platform pull request #13 (open, not merged). Details:
-[docs/REPOSITORIES.md](docs/REPOSITORIES.md).
+[docs/REPOSITORIES.md](docs/REPOSITORIES.md). How the demo is put together:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Working notes for agents and contributors:
+[AGENTS.md](AGENTS.md).
 
 
 Creator Hub is a **gated hiring marketplace for UGC creators and brands**. Businesses post a
@@ -126,11 +128,12 @@ brief and invitation with fresh terms. Reads and writes go through `DealData.liv
 `js/deal-data.js`; the UI is `js/deal-live.js`. Row-level security and server functions enforce
 access, roles and state, so an unrelated account gets no rows and cannot write.
 
-The schema is the reviewed one from the private `ugc-platform` repo (`supabase/migrations`,
-main 4d149aa) plus two additive migrations (`20261203060000_deal_room_connect.sql`,
-`20261203061000_revoke_trigger_function_execute.sql`). The other Deal Room pages are still the
-browser-only demo. When the visitor is signed out or the database is unreachable, the page says so
-and the demo keeps working.
+The schema that is actually in use is recorded in the private `ugc-platform` repository,
+on open pull request #13 — not on backend `main` (that branch is still the older 7-migration
+tree at `4d149aa`). A reviewed snapshot of migration counts and Edge Functions is in
+[docs/BACKEND-REVIEW.md](docs/BACKEND-REVIEW.md). A full table-and-RPC list is the job of HC-02.01.
+When the visitor is signed out or the database is unreachable, the page says so and the
+fictional demo keeps working.
 
 ## Profiles and onboarding
 
@@ -139,8 +142,9 @@ and the demo keeps working.
 - `#/company/<brand-slug>` — a company page, e.g. `#/company/glowlab`
 - `#/join` — create or edit your profile (4 steps, live preview)
 
-Code lives in `js/profiles.js` and `css/profiles.css`. Profiles you create are saved in this
-browser only (`localStorage`), until the Supabase backend lands. No profile shows a verified
+Code lives in `js/profiles.js`, `js/profile-live.js` and `css/profiles.css`. For a signed-in
+creator the shared database is the source of truth (`my_creator_profile` / `save_creator_profile`
+on `creator-hub-beta`). Signed-out demo profiles stay in this browser (`localStorage`). No profile shows a verified
 badge or a reliability score: "completed collaborations" count only finished Digital Handshakes,
 and creator view counts are labelled self-reported.
 
@@ -219,7 +223,7 @@ page or component.
 
 | Area | Prototype (this repo) | Production (not here) |
 | --- | --- | --- |
-| Data | `localStorage` demo data, per browser; **Connected deals** on Supabase (`creator-hub-beta`) | Supabase backend for every Deal Room page |
+| Data | Signed-in: shared database (`creator-hub-beta`) for connected deals, feed, creator profiles, discovery and other live modules; signed-out: fictional per-browser demo data | Same backend, taken to production (see HC-19) |
 | Auth | Real Supabase Auth (PKCE) | Same — already real |
 | Payments | None — direct pay only, nothing wired up | Direct pay only; no escrow, no payout processing, no commission |
 | Pricing enforcement | Founding Cohort hire cap (first 5 hires free); creators uncapped and free | Phase 2 subscriptions, not for sale yet |

@@ -42,5 +42,6 @@ Authorization lives in the database (row-level security and `SECURITY DEFINER` f
 - [BACKEND-REVIEW.md](BACKEND-REVIEW.md) — private backend dependencies and migrations (HC-01.07)
 - [PR-RECONCILE.md](PR-RECONCILE.md) — reconcile open early prototype pull requests (HC-01.08)
 - [OBSOLETE.md](OBSOLETE.md) — obsolete-implementation check; nothing was removed (HC-01.09)
+- [ARCHITECTURE.md](ARCHITECTURE.md) and [AGENTS.md](../AGENTS.md) — architecture and contributor notes (HC-01.10)
 - [CHECKLIST-STATUS.md](../CHECKLIST-STATUS.md) — execution tracker for the HC Master Execution Checklist
 - [SECURITY-SCAN.md](../SECURITY-SCAN.md) — dependency and secret-scan notes
