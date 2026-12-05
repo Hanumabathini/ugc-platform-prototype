@@ -31,6 +31,10 @@ async function stub(ctx) {
     check(/100% free in Phase 1/.test(t) && /Digital Handshake/.test(t), w + ' plans page: creators free in Phase 1');
     check(/Creator Premium/.test(t) && /Coming later \(month 4\+\)/.test(t), w + ' plans page lists Creator Premium as coming later');
     check(/Nothing is for sale in Phase 1/.test(t), w + ' nothing for sale copy');
+    // Competitor-study item 5: Premium never sells application placement or pitches; applying is always free.
+    check(!/priority application|application placement|pitch credit|priority pitch/i.test(t), w + ' no paid placement or pitch credits in Creator Premium');
+    check(/Applying to briefs is always free/.test(t) && /Apply to every open brief, always free/.test(t), w + ' applying stated as always free');
+    check(/never changes where your applications appear/.test(t), w + ' Premium never changes application order');
     check(!/waitlist/i.test(t), w + ' no waitlist copy');
     check(!/\$149|\$249|\$29/.test(t), w + ' no old price points');
     check(await p.locator('[data-pro-upgrade], [data-plan-upgrade], [data-pro-join]').count() === 0, w + ' no upgrade/buy buttons');

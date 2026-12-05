@@ -34,13 +34,13 @@
     creator: {
       free: {
         id: 'free', name: 'Creator', price: 'Free',
-        blurb: 'Create a portfolio, apply to briefs and complete Digital Handshakes — 100% free in Phase 1.',
-        features: ['Public profile with portfolio', 'Apply to every open brief', 'Digital Handshake and private deal rooms', 'Direct pay from brands, 0% commission']
+        blurb: 'Create a portfolio and complete Digital Handshakes — 100% free in Phase 1. Applying to briefs is always free.',
+        features: ['Public profile with portfolio', 'Apply to every open brief, always free', 'Digital Handshake and private deal rooms', 'Direct pay from brands, 0% commission']
       },
       premium: {
         id: 'premium', name: 'Creator Premium', price: 'Coming later (month 4+)',
-        blurb: 'A job-seeker upgrade. Nothing is for sale in Phase 1.',
-        features: ['Profile view analytics (which brands viewed your portfolio)', 'Priority application placement', 'Direct pitch credits for unposted briefs', 'Automated usage-rights expiry alerts']
+        blurb: 'A job-seeker upgrade. Nothing is for sale in Phase 1. Premium never changes where your applications appear, and applying stays free.',
+        features: ['Profile view analytics (which brands viewed your portfolio)', 'Saved searches and brief alerts', 'Automated usage-rights expiry alerts']
       }
     },
     business: {
