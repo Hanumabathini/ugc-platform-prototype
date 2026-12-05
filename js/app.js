@@ -1527,7 +1527,7 @@
       '<div class="kv"><span>Completed collaborations</span><b>' + (window.DONE || []).length + ' finished Digital Handshakes</b></div>' +
       '<p style="margin-top:16px"><a class="btn" href="#/join">Edit your profile</a></p>' +
       '<p class="small muted">No verified badge, no reliability score: completed collaborations count only finished Digital Handshakes, and view counts are labelled self-reported.</p></div>' +
-      '<section class="card mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/deal-room/briefs/new">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>';
+      '<section class="card mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/deal-room/briefs/new">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html" class="staff-only">Admin</a></nav></section>';
   }
   function renderCreatorFallback(id) {
     var c = (window.CREATORS || []).find(function (x) { return x.id === id; });

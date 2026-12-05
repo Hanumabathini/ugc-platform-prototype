@@ -72,10 +72,11 @@ jobs:
           node-version: '24'
       - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
       - run: npx --no-install playwright install --with-deps chromium
-      - name: Verify every link, route and button, then type scale and headings (local fictional demo)
+      - name: Verify every link, route and button, then type scale, headings and navigation (local fictional demo)
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/creatorhub-links-server.log 2>&1 &
           trap 'kill $!' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
           node tests/links-audit.e2e.js
           node tests/type-audit.e2e.js
+          node tests/nav-audit.e2e.js
