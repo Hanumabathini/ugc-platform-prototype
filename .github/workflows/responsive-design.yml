@@ -24,6 +24,8 @@ on:
       - 'tests/responsive-design.e2e.js'
       - '.github/workflows/responsive-design.yml'
       - 'tests/security-scan.test.js'
+      - 'tests/links-audit.e2e.js'
+      - 'js/**'
       - 'js/vendor/**'
       - 'js/auth-config.js'
   workflow_dispatch:
@@ -60,3 +62,19 @@ jobs:
           path: qa-responsive/
           retention-days: 7
           if-no-files-found: warn
+  links-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Verify every link, route and button (local fictional demo)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/creatorhub-links-server.log 2>&1 &
+          trap 'kill $!' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          node tests/links-audit.e2e.js
