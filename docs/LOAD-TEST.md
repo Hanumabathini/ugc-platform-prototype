@@ -106,6 +106,18 @@ With the rewrite swapped in for `my_deals()` on the medium scratch database only
 6. **Over-granted tables** noted in docs/SCHEMA.md are an access issue, not a load issue; they are listed there for the same owner.
 7. Run this test again after any fix, and again at 10 times any real data volume.
 
+## 6a. Fixes shipped after this test (recommendations 1, 3 and 6)
+
+Three new migrations were written, tested on scratch databases, compared against the live function fingerprints, and applied to the beta project. Old migrations were not edited.
+
+| Migration | What it does | Measured on a scratch database with 20,000 creators |
+|---|---|---|
+| `20261203106000_my_deals_speed` | `my_deals()` starts from the caller's own applications, invitations and agreements (the shape of `ops/loadtest/my_deals_experiment.sql`). | creator 694 ms to 7 ms; business user 654 ms to 10 ms |
+| `20261203108000_feed_for_you_speed` | `community_feed('for_you')` scores only posts that can reach the requested page. A post's score is its age in hours plus at most 128 hours of bonuses, so no post older than the newest N posts minus 128 hours can place in the top N. JIT is switched off for the function, because inflated cost estimates were adding about 1 s per call by compiling the query. | first page 902 ms to about 55 ms (1,810 ms with JIT on) |
+| `20261203107000_revoke_overgrants` | Removes table privileges that were not needed on the four tables listed in docs/SCHEMA.md; signed-in users keep select. | not a speed change |
+
+How it was checked: each rewrite has a database test that compares the old and new output row for row (`deal-speed`, `feed-speed`: 48 user, offset and page-size combinations for the feed, 0 differences), and the feed test fails if the 128-hour bound is narrowed. The 20,000-creator figures are from one scratch run each, not a repeat of the full S/M/L benchmark above; they are not a promise for 100,000 creators. Run the benchmark again (recommendation 7) to get the new L column. Recommendations 2, 4 and 5 are still open.
+
 ## 7. Limits of this test
 
 - One box, shared with other work, default Postgres settings, no network or PostgREST layer; Supabase Free has its own CPU and connection limits that this test does not model.
