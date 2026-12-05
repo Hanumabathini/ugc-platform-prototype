@@ -228,7 +228,9 @@ function creds() {
   await brand.p.waitForSelector('[data-round="1"] [data-file-ready]', { timeout: 15000 });
   const v1 = await brand.p.evaluate(async () => {
     const f = document.querySelector('[data-round="1"] [data-file-ready]'), img = f.querySelector('img');
-    await new Promise(r => img.complete ? r() : (img.onload = img.onerror = r));
+    // the preview is loading="lazy": scroll to it as a user would, and never wait forever
+    f.scrollIntoView({ block: 'center' });
+    await new Promise(r => { if (img.complete && img.naturalWidth) return r(); img.onload = img.onerror = r; setTimeout(r, 15000); });
     const a = f.querySelector('[data-file-download]');
     const bytes = (await (await fetch(a.href)).arrayBuffer()).byteLength;
     return { w: img.naturalWidth, signed: /\/object\/sign\/deal-media\//.test(img.src) && /token=/.test(img.src), dl: /download=/.test(a.href), bytes };

@@ -102,7 +102,7 @@ function creds() {
   // 3. Brand: sees it with the image, reacts, comments, follows
   await brand.p.reload(); await ready(brand.p);
   await brand.p.waitForSelector('[data-post-id="' + postId + '"] [data-img-ready]', { timeout: 15000 });
-  const bimg = await card(brand.p, postId).locator('img').evaluate(async i => { await (i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })); return { w: i.naturalWidth, signed: /\/object\/sign\/post-media\//.test(i.src) }; });
+  const bimg = await card(brand.p, postId).locator('img').evaluate(async i => { i.scrollIntoView({ block: 'center' }); await (i.complete && i.naturalWidth ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 15000); })); return { w: i.naturalWidth, signed: /\/object\/sign\/post-media\//.test(i.src) }; });
   ok(bimg.w === 480 && bimg.signed, 'brand: post image renders from a signed URL', JSON.stringify(bimg));
   e = await act(brand.p, () => card(brand.p, postId).locator('[data-kind="applause"]').click());
   ok(!e && (await card(brand.p, postId).locator('[data-kind="applause"]').getAttribute('aria-pressed')) === 'true' && (await card(brand.p, postId).locator('[data-kind="applause"] span').textContent()) === '1', 'brand: applause recorded (1, pressed)', e);
