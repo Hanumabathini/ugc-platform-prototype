@@ -370,6 +370,7 @@
       if (state.role === 'admin' && window.CH_MONITOR) jobs.push(window.CH_MONITOR.mount(wrap, client())); // HC-15.10
       if (window.CH_FREE_APPLY) jobs.push(window.CH_FREE_APPLY.mount(wrap, client(), state.role)); // HC-16.01
       if (window.CH_REVIEWS) jobs.push(window.CH_REVIEWS.mountAdmin(wrap, client(), state.role)); // two-sided reviews: reported queue
+      if (window.DisputesLive) jobs.push(window.DisputesLive.mountAdmin(wrap, client(), state.role)); // HC-08.15: escalated disputes
       if (window.CH_BRIEF_MOD) jobs.push(window.CH_BRIEF_MOD.mount(wrap, client(), state.role)); // competitor-study item 2
       return Promise.all(jobs).then(function () { wrap.setAttribute('data-live-ready', state.role); });
     }).catch(function (e) {
