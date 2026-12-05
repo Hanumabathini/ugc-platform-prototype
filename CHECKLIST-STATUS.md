@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 7:46 PM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 8:58 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 141, In review 13, In progress 40, Pending 51 (of 245).
+**Totals:** Deployed 142, In review 13, In progress 40, Pending 50 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -58,7 +58,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-03.09 | Implement server-side admin authorization | Deployed | platform_admins (no browser grants) + require_platform_role() in every admin_* function; ordinary accounts and anon refused; Prototype PR #37 → a34bc2c (Pages run 47265562949); migrations 069000/069100/069200 live (20261204040526, 20261204040819, 20261204042405); admin-moderation dbtest 6/6 (DB 70/70); live-admin e2e 38/0 against Pages |
 | HC-03.10 | Enable and test Row Level Security | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed |
 | HC-03.11 | Test unauthorized account access | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed |
-| HC-03.12 | Implement account deletion and personal-data export | Pending |  |
+| HC-03.12 | Implement account deletion and personal-data export | Deployed | Settings → Your data: one-file JSON export of everything the account holds, and account deletion (type DELETE) that anonymises and closes the account server-side, refused while signed deals are open or the account is the last owner of a team; uploaded files purged. Prototype PR #79 → bb6de0f (CI run 47465189530 success); live files match HEAD (cmp 11/11: js/account-data-live.js, js/app.js, js/auth.js, js/auth-guard.js, index.html, auth.html, css/app.css, img/illus/account-data.svg, img/icon/download.svg, img/icon/trash.svg, IMAGE-CREDITS.md); migration 090000 account_data_export_deletion live as 20261205015441 (function MD5 a32e0e21 matches the scratch build), on ugc-platform PR #13 (not merged); account-data dbtest 3/3 (DB 126/126); live-account-data e2e 26/0 against Pages with a fresh disposable account; after the migration live-feed 51/0, live-media 67/0, live-deal 85/0 against Pages |
 
 ## 4. Creator workspace (P0)
 
