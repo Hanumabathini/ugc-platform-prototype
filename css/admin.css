@@ -711,3 +711,11 @@ html, body { overflow-x: clip; }
 .admin-live-health li.ok b { color: #1d6b3a; }
 .admin-live-health li.bad b { color: #a1261b; }
 #live-monitor h3 { margin-top: 24px; }
+
+/* Brief moderation (js/brief-moderation-live.js): staff-only flags, never shown to brands. */
+#live-briefs .ch-ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; margin-right: 6px; background: currentColor;
+  -webkit-mask: url(../img/icon/flag.svg) center / 18px no-repeat; mask: url(../img/icon/flag.svg) center / 18px no-repeat; }
+.admin-flagged { display: inline-block; color: #7A2E1F; font-weight: 600; margin-bottom: 4px; }
+.admin-inline { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+.admin-inline .admin-field input { min-width: 140px; }
+.admin-muted { color: #5B6668; font-size: .9em; }
