@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 9:45 PM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 10:03 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 144, In review 13, In progress 40, Pending 48 (of 245).
+**Totals:** Deployed 144, In review 13, In progress 41, Pending 47 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -339,7 +339,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-20.07 | Collect structured customer feedback | Pending |  |
 | HC-20.08 | Resolve launch-blocking customer issues | Pending |  |
 | HC-20.09 | Prepare help center and onboarding guides | Pending |  |
-| HC-20.10 | Prepare launch marketing and distribution | Pending |  |
+| HC-20.10 | Prepare launch marketing and distribution | In progress | Positioning copy live: every landing, plans and how-it-works page leads with "0% commission. You pay the creator directly." Distribution plan not started. Prototype PR #85 → 0577758 (CI success); live files match HEAD (cmp 7/7: js/app.js, css/app.css, css/auth.css, about.html, help.html, auth.html, dashboard.html); positioning e2e 58/0 against Pages (line before the page heading on Home, Plans, About/how it works, Help, sign-in, sign-up and dashboard; no competitor names in pages, scripts or styles); live-feed 51/0 against Pages |
 | HC-20.11 | Obtain final founder approval | Pending |  |
 | HC-20.12 | Release the production platform | Pending |  |
 
