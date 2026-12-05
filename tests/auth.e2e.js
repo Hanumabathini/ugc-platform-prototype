@@ -72,6 +72,7 @@ function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + 
     await ctx.route('https://fonts.googleapis.com/**', r => r.abort());
     await ctx.route('https://fonts.gstatic.com/**', r => r.abort());
     await ctx.route(STUB + '/**', authApi);
+    if (ctx.routeWebSocket) await ctx.routeWebSocket(/stub-project\.supabase\.test/, () => {}); // no Realtime server behind the stub (HC-13.06)
     // The committed js/auth-config.js points at the real project, so BOTH modes serve their own
     // config: the stub project, or an explicitly empty one for the "not connected yet" checks.
     // Requests to any real *.supabase.co host are refused, so this suite can never touch real accounts.

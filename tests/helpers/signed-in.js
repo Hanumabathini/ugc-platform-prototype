@@ -7,6 +7,9 @@ module.exports = async function signedIn(ctx, opts = {}) {
   await ctx.route('**/js/auth-config.js', r => r.fulfill({ contentType: 'text/javascript',
     body: `window.CH_AUTH_CONFIG={url:'${STUB}',publishableKey:'sb_publishable_test'};` }));
   await ctx.route(STUB + '/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+  // HC-13.06: the app opens a Realtime socket; the stub has no server, so accept it silently (the channel
+  // never joins and the 60 s poll stays the fallback) instead of logging a connection error.
+  if (ctx.routeWebSocket) await ctx.routeWebSocket(/stub-project\.supabase\.test/, () => {});
   const exp = Math.floor(Date.now() / 1000) + 3600;
   const meta = { full_name: opts.name || 'Test Member' };
   if (opts.role) meta.role = opts.role;
