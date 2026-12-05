@@ -28,6 +28,7 @@
   function stamp(d) { if (!d) return ""; var x = new Date(d); return isNaN(x) ? String(d) : x.toLocaleString(undefined, { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }); }
   function tz() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"; } catch (e) { return "UTC"; } }
   function isoIn(days) { var d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); }
+  function localIn(days) { var d = new Date(); d.setDate(d.getDate() + days); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function pill(t, tone) { return '<span class="ccx-pill' + (tone ? " " + tone : "") + '">' + esc(t) + "</span>"; }
   function opts(list, v) { return list.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
   function field(label, html) { return "<label>" + esc(label) + " " + html + "</label>"; }
@@ -170,7 +171,8 @@
     var r = [["Fee", money(v.amount_minor, v.currency)], ["Deposit", v.deposit_minor ? money(v.deposit_minor, v.currency) + " due " + day(v.deposit_due_date) : "None"],
       ["Payment due", v.payment_due_days + " days after delivery deadline or approval"], ["Deliverables", v.deliverables], ["Production deadline", day(v.production_deadline)],
       ["Revisions included", v.revision_allowance], ["Review window", v.review_days ? v.review_days + " days from each submission; the brand can extend it once by 7 days. With no decision by then, the content is approved automatically (payment is not moved)" : "None"], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
-      ["AI and likeness", v.ai_and_likeness === "permitted" ? "Permitted" : "Not permitted"], ["Exclusivity", v.exclusivity || "None"], ["Cancellation", v.cancellation_terms], ["Disputes", v.dispute_procedure]];
+      ["AI and likeness", v.ai_and_likeness === "permitted" ? "Permitted" : "Not permitted"], ["Exclusivity", v.exclusivity || "None"], ["Product category", v.category ? catLabel(v.category) : "Not set"],
+      ["Category exclusivity", v.exclusivity_days ? v.exclusivity_days + " days from signing: no other " + catLabel(v.category) + " brand in that time" : "None"], ["Cancellation", v.cancellation_terms], ["Disputes", v.dispute_procedure]];
     return '<table class="ccx-table"><tbody>' + r.map(function (x) { return '<tr><th scope="row">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
   }
 
@@ -193,6 +195,10 @@
       "</div>" +
       field("Deliverables", '<textarea name="deliverables" rows="2" required maxlength="2000">' + esc(s.deliverables || (b.deliverable_count ? b.deliverable_count + " x " + (b.title || "video") + (b.platforms ? " for " + b.platforms : "") : "")) + "</textarea>") +
       field("Exclusivity", '<input name="exclusivity" maxlength="1000" value="' + esc(s.exclusivity || "") + '" placeholder="None">') +
+      '<div class="dr-fields">' +
+      field("Product category (optional)", '<select name="category" data-terms-category><option value="">Not set</option>' + opts(CATS, s.category || "") + "</select>") +
+      field("Category exclusivity (days after signing, optional)", '<input name="exclDays" type="number" min="1" max="730" placeholder="None" value="' + esc(s.exclusivity_days || "") + '" data-terms-excl-days>') +
+      "</div>" +
       field("Cancellation", '<textarea name="cancellation" rows="2" required maxlength="2000">' + esc(s.cancellation_terms || "Either side may cancel in writing before production starts; after that, agreed work to date is paid.") + "</textarea>") +
       field("Disputes", '<textarea name="disputes" rows="2" required maxlength="2000">' + esc(s.dispute_procedure || "Both sides try to resolve it in writing within 10 business days.") + "</textarea>") +
       '<div class="dr-row"><button class="ccx-btn" type="submit">' + esc(kind === "counter" ? "Send counteroffer (you accept it)" : "Send offer") + "</button></div></form>";
@@ -206,6 +212,13 @@
       whitelisting: g("whitelisting"), ai_and_likeness: g("ai"), exclusivity: g("exclusivity"), cancellation_terms: g("cancellation"), dispute_procedure: g("disputes") };
     if (usage !== "organic") { var p = parseInt(g("paidDays"), 10); if (!(p > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = p; }
     if (g("reviewDays")) { var rd = parseInt(g("reviewDays"), 10); if (!(rd >= 1 && rd <= 30)) throw new Error("Review window: 1 to 30 days, or leave it empty."); t.review_days = rd; }
+    if (g("category")) t.category = g("category");
+    if (g("exclDays")) {
+      var xd = parseInt(g("exclDays"), 10);
+      if (!(xd >= 1 && xd <= 730)) throw new Error("Category exclusivity: 1 to 730 days, or leave it empty.");
+      if (!t.category) throw new Error("Pick the product category the exclusivity covers.");
+      t.exclusivity_days = xd;
+    }
     if (g("offerDays")) { var od = parseInt(g("offerDays"), 10); if (!(od >= 1 && od <= 60)) throw new Error("An offer can stay open for 1 to 60 days."); t.offer_valid_days = od; }
     return t;
   }
@@ -241,6 +254,33 @@
      an optional fee (paid by the business directly to the creator); the other side accepts or
      declines. On the business side only owners and admins (the Handshake signers) can act. */
   var REN_STATUS = { accepted: ["Accepted", "completed"], declined: ["Declined", "warn"], withdrawn: ["Withdrawn", ""], expired: ["Expired, unanswered", ""], pending: ["Waiting for an answer", "review"] };
+  /* HC-12.07: signed product category + category exclusivity, and conflicts with the creator's other signed deals. */
+  var CATS = [["beauty", "Beauty"], ["home", "Home"], ["tech", "Tech"], ["food", "Food & drink"], ["fitness", "Fitness"], ["fashion", "Fashion"],
+    ["finance", "Finance"], ["travel", "Travel"], ["parenting", "Parenting"], ["gaming", "Gaming"], ["other", "Other"]];
+  function catLabel(c) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === c) return CATS[i][1]; return c || ""; }
+  function exclusivitySection(x, side) {
+    var e = x.excl;
+    if (!e || !e.version || (!e.category && !(e.conflicts || []).length)) return "";
+    var list = e.conflicts || [];
+    var img = root.CH_IMG && e.category && e.category !== "other" ? root.CH_IMG.cover(e.category, { cls: "ch-sec-cover" }) : '<img src="img/illus/step-handshake.svg" width="96" height="64" loading="lazy" decoding="async" alt="">';
+    var h = '<section class="dr-card" aria-labelledby="lvExcl" data-exclusivity-live><header class="dr-sec"><h2 id="lvExcl"><span class="ch-ico i-alert" aria-hidden="true"></span>Category exclusivity</h2>' +
+      "<p>Creator Hub compares this deal with the creator's other signed deals in the same product category. A conflict is a warning, not a block: exclusivity wording can have exceptions only the two of you know, so talk it through before you accept.</p></header>";
+    h += '<div class="ch-sec-art">' + img + "<div>";
+    h += '<p data-excl-terms>Version ' + esc(e.version) + (e.signed ? " (signed)" : " (on the table)") + ": " + (e.category ? "<b>" + esc(catLabel(e.category)) + "</b>" : "no product category") +
+      (e.exclusivity_days ? ", exclusive for " + esc(e.exclusivity_days) + " day" + (e.exclusivity_days === 1 ? "" : "s") + (e.from ? " (" + (e.signed ? esc(day(e.from)) + " to " + esc(day(e.until)) : esc(day(localIn(0))) + " to " + esc(day(localIn(e.exclusivity_days))) + ", if signed today") + ")" : "") : ", no category exclusivity") + ".</p>";
+    if (!list.length) h += '<p class="ccx-muted" data-excl-clear>' + (e.category ? "No overlap with the creator's other signed " + esc(catLabel(e.category)) + " deals." : "") + "</p>";
+    h += "</div></div>";
+    if (list.length) {
+      h += '<div class="dr-callout" data-excl-conflicts="' + list.length + '"><p><span class="ch-ico i-alert" aria-hidden="true"></span><b>Possible conflict with ' + list.length + " signed deal" + (list.length === 1 ? "" : "s") + "</b></p><ul class=\"ccx-list\">" +
+        list.map(function (c) {
+          var who = side === "creator" ? '<a href="#/deal-room/live/' + esc(c.other_brief) + "/" + esc(x.row.creator_id) + '">' + esc(c.other_title || "Another deal") + "</a> with " + esc(c.other_org || "another brand") : "Another brand's signed " + esc(catLabel(c.category)) + " deal";
+          var why = c.other_exclusive && c.this_exclusive ? "both deals are exclusive" : c.other_exclusive ? "that deal is exclusive" : "this deal is exclusive";
+          return '<li data-excl-conflict>' + who + " · " + esc(day(c.other_from)) + (c.other_until && c.other_until !== c.other_from ? " to " + esc(day(c.other_until)) : "") + " · " + esc(why) + "</li>";
+        }).join("") + "</ul><p class=\"ccx-muted\">" + (side === "creator" ? "The business sees only the category and dates, never the other brand or deal." : "For the creator's privacy you see only the category and dates. Ask the creator whether their other commitment allows this deal.") + "</p></div>";
+    }
+    return h + "</section>";
+  }
+
   var USE_STATE = { active: ["Active", "completed"], expiring: ["Ending soon", "warn"], expired: ["Ended", "warn"], not_started: ["Not started", ""], perpetual: ["No expiry", "completed"] };
   function feeText(minor, cur) { return Number(minor) > 0 ? money(minor, cur) + ", paid directly by the business" : "No fee"; }
   function usageSection(x, side) {
@@ -399,6 +439,7 @@
 
     h += datesSection(x, side, (side === "creator" || canManage) && !closed);
     h += usageSection(x, side);
+    h += exclusivitySection(x, side);
     h += closureSection(x, side, side === "creator" || canManage);
 
     // Brief and invitation
@@ -580,8 +621,9 @@
           // deal_dates first: it applies an automatic approval (HC-08.13) before the deal is read.
           var datesP = api.dealDates ? api.dealDates(parts[0], parts[1]).catch(function () { return null; }) : Promise.resolve(null);
           return datesP.then(function (dates) { return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([]), dates,
-            api.dealUsage ? api.dealUsage(parts[0], parts[1]).catch(function () { return null; }) : null]); }).then(function (r) {
-            if (r[0]) { r[0].dates = r[2]; r[0].usage = r[3]; }
+            api.dealUsage ? api.dealUsage(parts[0], parts[1]).catch(function () { return null; }) : null,
+            api.dealExclusivity ? api.dealExclusivity(parts[0], parts[1]).catch(function () { return null; }) : null]); }).then(function (r) {
+            if (r[0]) { r[0].dates = r[2]; r[0].usage = r[3]; r[0].excl = r[4]; }
             var x = r[0];
             if (!x) { el.innerHTML = '<div data-live-denied>' + head("Deal not available", "It does not exist, or this account is not a party to it. Deals are visible only to the invited creator and the brand's team.", m.side) + '<p><a href="#/deal-room/live">All connected deals</a></p></div>'; return; }
             var org = r[1].filter(function (o) { return o.id === x.row.org_id; })[0];

@@ -39,6 +39,7 @@ Where the category images appear:
 - the sample creator directory;
 - placeholder portfolio tiles on **fictional sample** profiles in the signed-out demo only. On real accounts, a portfolio piece with no upload shows a neutral illustration, never a photo that could pass for the creator's own work;
 - Deal Room pipeline cards, when the deal title names a category.
+- the Category exclusivity section of a connected deal, for its signed product category.
 
 ## Illustrations and icons (`img/illus/*.svg`, `img/icon/*.svg`)
 
@@ -51,7 +52,7 @@ These were drawn for Creator Hub as hand-written SVG and are owned by the projec
   - the desk header (`desk`);
   - usage-rights renewals on the deal page (`usage-renewal`);
   - the avatar texture (`avatar-pattern`).
-- **Icons:** navigation and UI icons, applied as CSS masks in the current text colour.
+- **Icons:** navigation and UI icons, applied as CSS masks in the current text colour (`alert` marks exclusivity warnings on the deal page).
 
 ## Avatars
 
