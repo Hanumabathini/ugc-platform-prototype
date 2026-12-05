@@ -466,3 +466,7 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* HC-04.12 creator work history (js/work-history-live.js). */
+[data-work-history] > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+[data-wh-list] li { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: flex-start; }
