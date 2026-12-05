@@ -1636,6 +1636,7 @@
       '<button class="btn" type="button" data-set-role="creator" aria-pressed="' + (role === 'creator') + '">Creator</button>' +
       '<button class="btn" type="button" data-set-role="brand" aria-pressed="' + (role === 'brand') + '">Business</button></div>' +
       '<p class="small muted" style="margin:12px 0 0">Switching changes which layout you preview in this browser. It does not change the role chosen for your account at signup, and it never unlocks anything.</p></div></section>' + planHtml + '</div>' + seatsHtml +
+      '<section class="section" aria-labelledby="setWorkspace" data-workspace-live hidden></section>' +
       '<section class="section" aria-labelledby="setSupport" data-support-live hidden></section>' +
       '<section class="section" aria-labelledby="setData" data-account-data-live hidden></section>' +
       '<section class="section" aria-labelledby="setSignout"><div class="section-head"><h2 id="setSignout">Sign out</h2></div>' +
@@ -1643,6 +1644,7 @@
       (canSignOut ? '<button class="btn ghost" type="button" id="settingsSignOut">Sign out</button>' : '<p class="small muted" style="margin:0">Sign-out is unavailable until the session is confirmed.</p>') + '</div></section>';
   }
   function bindSettings(root) {
+    try { if (window.CH_WORKSPACE) window.CH_WORKSPACE.mount($('[data-workspace-live]', root)); } catch (e) {} // HC-03.06, real business accounts only
     try { if (window.CH_SUPPORT) window.CH_SUPPORT.mount($('[data-support-live]', root)); } catch (e) {} // HC-15.07, real accounts only
     try { if (window.CH_ACCOUNT_DATA) window.CH_ACCOUNT_DATA.mount($('[data-account-data-live]', root)); } catch (e) {} // HC-03.12, real accounts only
     $all('[data-set-role]', root).forEach(function (b) {

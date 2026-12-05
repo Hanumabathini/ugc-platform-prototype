@@ -65,6 +65,15 @@
     return '<p class="dr-row" data-rows-more><button type="button" class="ccx-btn small ghost" data-live="more-rows">Show all ' + total + " " + what + '</button> <span class="ccx-muted">Showing ' + PAGE_LIST + " of " + total + "</span></p>";
   }
 
+  /* HC-03.06: switch the active brand workspace. The server refuses workspaces this account is not
+     a member of; the desk then reloads for the new workspace. */
+  function workspaceSwitch(orgs) {
+    if (!orgs || orgs.length < 2) return "";
+    return '<form data-live-form="workspace" class="dr-row ws-switch" data-ws-switch>' +
+      '<span class="ch-ico i-switch" aria-hidden="true"></span><label for="lvWorkspace">Workspace</label> <select id="lvWorkspace" name="org">' +
+      orgs.map(function (o, i) { return '<option value="' + esc(o.id) + '"' + (i === 0 ? " selected" : "") + ">" + esc(o.name) + " (" + esc(o.role) + ")</option>"; }).join("") +
+      '</select> <button class="ccx-btn small ghost" type="submit">Switch</button> <a class="ccx-muted" href="#/settings">All workspaces</a></form>';
+  }
   function deskBusiness(m, orgs, briefs, deals, apps) {
     var org = orgs[0];
     if (!org) {
@@ -72,7 +81,7 @@
         '<form data-live-form="org" class="dr-fields">' + field("Brand name", '<input name="name" required maxlength="120" value="' + esc(m.companyHint) + '">') +
         '<div class="dr-row"><button class="ccx-btn" type="submit">Create brand workspace</button></div></form></section>';
     }
-    var h = '<section class="dr-card"><header class="dr-sec"><h2>' + esc(org.name) + "</h2><p>Your role: " + esc(org.role) + ". Owners and admins sign Handshakes; members prepare briefs and offers.</p></header></section>";
+    var h = '<section class="dr-card"><header class="dr-sec"><h2>' + esc(org.name) + "</h2><p>Your role: " + esc(org.role) + ". Owners and admins sign Handshakes; members prepare briefs and offers.</p></header>" + workspaceSwitch(orgs) + "</section>";
     h += '<section class="dr-card" aria-labelledby="lvPost"><header class="dr-sec"><h2 id="lvPost">Post a paid brief</h2><p>Budget and currency, deliverables, a deadline with its time zone, and usage are required before anyone can apply.</p></header>' +
       '<form data-live-form="brief" data-org="' + esc(org.id) + '"><div class="dr-fields">' +
       field("Title", '<input name="title" required maxlength="160" placeholder="30-second demo for a barrier serum">') +
@@ -791,6 +800,7 @@
       var k = f.getAttribute("data-live-form"), ds = f.dataset, g = function (n) { return f.elements[n] ? String(f.elements[n].value || "").trim() : ""; };
       var submitter = ev.submitter;
       act(el, parts, function () {
+        if (k === "workspace") return api.switchWorkspace(g("org")).then(function () { if (root.CH_WORKSPACE) root.CH_WORKSPACE.changed(); });
         if (k === "ext-request") return api.requestExtension(parts[0], parts[1], g("date"), g("reason"));
         if (k === "ren-request") {
           var rd = parseInt(g("days"), 10); if (!(rd >= 1 && rd <= 3650)) throw new Error("Renew for 1 to 3650 days.");
