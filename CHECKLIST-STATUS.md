@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 2:27 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 3:33 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 149, In review 13, In progress 41, Pending 42 (of 245).
+**Totals:** Deployed 150, In review 13, In progress 41, Pending 41 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -284,7 +284,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-17.10 | Audit keyboard navigation and focus states | Deployed | Visible focus ring on every focusable control checked by tabbing (demo feed, deal room, auth, real deal page); [tabindex] elements get the ring; skip link moves focus to the main view without changing the route; the scrollable deal board is keyboard-reachable; axe-core 4.14.1 WCAG 2.0/2.1/2.2 A+AA audit (tests/a11y.e2e.js, also in CI): 8 static pages, 19 demo routes, 4 routes at 390 px, 10 routes each signed in as creator and brand plus one real deal: 0 violations (58/0); before: 46 failing pages; Prototype PR #47 → 5bd744a (CI 47286274163 incl. axe step, Pages run 47286718606); a11y e2e 58/0, live-notify 38/0, live-profile 44/0, live-analytics 51/0, sample-scope 69/0 against Pages |
 | HC-17.11 | Audit color contrast and accessibility | Deployed | --muted-teal #397D80 -> #347679 (4.44:1 -> 4.9:1 on cloud white, 4.56:1 on the teal tint; same Aqua Splash hue) fixes buttons, avatars, links and flags; creator-card initials no longer grey on teal (1.52:1); link names match visible text; unread dot role=img; no empty company link; light-only 50/0, theme 232/0; axe-core 4.14.1 WCAG 2.0/2.1/2.2 A+AA audit (tests/a11y.e2e.js, also in CI): 8 static pages, 19 demo routes, 4 routes at 390 px, 10 routes each signed in as creator and brand plus one real deal: 0 violations (58/0); before: 46 failing pages; Prototype PR #47 → 5bd744a (CI 47286274163 incl. axe step, Pages run 47286718606); a11y e2e 58/0, live-notify 38/0, live-profile 44/0, live-analytics 51/0, sample-scope 69/0 against Pages |
 | HC-17.12 | Test reduced-motion settings | Deployed | Global prefers-reduced-motion rule (transition/animation none) on every page via tokens.css; checked with reduced motion: no element animates; responsive-design 171/171 under reduced motion; Prototype PR #47 → 5bd744a (CI 47286274163 incl. axe step, Pages run 47286718606); a11y e2e 58/0, live-notify 38/0, live-profile 44/0, live-analytics 51/0, sample-scope 69/0 against Pages |
-| HC-17.13 | Verify every button, link and route | Pending |  |
+| HC-17.13 | Verify every button, link and route | Deployed | Every button, link and route checked in a real browser, both roles: 9 pages of static links resolve (no dead # or javascript: links, new-tab links are noopener), every inline onclick names a function that exists, all 27 app routes render, and every enabled button on every route reacts when clicked. Fixed: company-page deal buttons are real links to the deal; two handlers that threw (applyToCamp, boardOpen) no longer break their buttons; empty Send in messages says what to do. Runs in CI as the links-audit job. Prototype PR #106 → 27c6f39 (CI 47503792815 success, responsive + links-audit jobs); live files match HEAD (cmp 8/8 incl. Pages); tests/links-audit.e2e.js 594/0 runs in CI; live-deal 85/0, live-notify 38/0, live-opportunities 23/0 against Pages |
 
 ## 18. Testing and quality assurance (P0)
 
