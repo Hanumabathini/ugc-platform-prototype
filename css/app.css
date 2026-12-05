@@ -770,6 +770,7 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .ch-ico.i-dealroom { --ico: url(../img/icon/dealroom.svg); } .ch-ico.i-settings { --ico: url(../img/icon/settings.svg); }
 .ch-ico.i-network { --ico: url(../img/icon/network.svg); } .ch-ico.i-messages { --ico: url(../img/icon/messages.svg); }
 .ch-ico.i-alert { --ico: url(../img/icon/alert.svg); } .ch-ico.i-download { --ico: url(../img/icon/download.svg); } .ch-ico.i-trash { --ico: url(../img/icon/trash.svg); } .ch-ico.i-switch { --ico: url(../img/icon/switch.svg); }
+.ch-ico.i-gift { --ico: url(../img/icon/gift.svg); } .ch-ico.i-globe { --ico: url(../img/icon/globe.svg); } .ch-ico.i-flag { --ico: url(../img/icon/flag.svg); }
 .btn .ch-ico { background: currentColor; }
 [data-acct-delete] > summary { cursor: pointer; font-weight: 600; }
 .btn.danger { background: #20282C; border-color: #20282C; color: #F5F8F7; } .btn.danger:disabled { opacity: .45; cursor: not-allowed; }
@@ -797,3 +798,12 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .ch-positioning { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 6px 14px; border-radius: 999px; background: #E3F3F3; color: #123B40; font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
 .ch-positioning b { font-weight: 800; }
 .ch-pos-ico { flex: 0 0 auto; width: 18px; height: 18px; background: #397D80; -webkit-mask: url(../img/icon/payments.svg) center / contain no-repeat; mask: url(../img/icon/payments.svg) center / contain no-repeat; }
+
+/* Competitor-study item 2: free / product-only brief labels and soft hints (never blocking). */
+.ccx-pill.comp { display: inline-flex; align-items: center; gap: 2px; margin: 0 6px 0 4px; background: #FFF4E0; color: #6B4A12; border: 1px solid #E8C98F; font-weight: 600; }
+.ccx-pill.comp .ch-ico { width: 14px; height: 14px; margin-right: 2px; background: currentColor; -webkit-mask-size: 14px; mask-size: 14px; }
+.ccx-pill.comp-unpaid { background: #F1F1EF; color: #3B4245; border-color: #CFD3D0; }
+.lv-hint { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid #C9922E; background: #FFF8EA; color: #4A3A16; border-radius: 6px; font-size: .92rem; }
+.lv-website { margin-top: 14px; padding: 12px 14px; border: 1px dashed var(--line, #cfd6d2); border-radius: 10px; }
+.lv-website p { margin: 0 0 8px; } .lv-website .dr-row { flex-wrap: wrap; gap: 8px; }
+.lv-website input { min-width: min(280px, 100%); }

@@ -33,6 +33,19 @@
   function opts(list, v) { return list.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
   function field(label, html) { return "<label>" + esc(label) + " " + html + "</label>"; }
   function usageText(u, days) { var t = (USAGE.filter(function (x) { return x[0] === u; })[0] || [u, u])[1]; return u === "organic" ? t : t + (days ? ", " + days + " days" : ""); }
+  /* Competitor-study item 2: free and product-only briefs are allowed and clearly labelled. */
+  function compPill(b) {
+    var c = b && b.compensation;
+    if (c === "product") return '<span class="ccx-pill comp comp-product" data-comp="product"><i class="ch-ico i-gift" aria-hidden="true"></i>Product only</span>';
+    if (c === "unpaid") return '<span class="ccx-pill comp comp-unpaid" data-comp="unpaid"><i class="ch-ico i-gift" aria-hidden="true"></i>Free / unpaid</span>';
+    return "";
+  }
+  function compText(b) {
+    var c = b && b.compensation;
+    if (c === "product") return "No cash fee, product: " + (b.product_details || "");
+    if (c === "unpaid") return "No fee (unpaid)";
+    return money(b.budget_minor, b.currency) + (b.product_details ? " + product: " + b.product_details : "");
+  }
   function short(h) { return h ? h.slice(0, 10) : ""; }
   function dealHref(b, c) { return "#/deal-room/live/" + encodeURIComponent(b) + "/" + encodeURIComponent(c); }
 
@@ -45,12 +58,43 @@
   function mbs(n) { return (Math.round((n || 0) / 104857.6) / 10) + " MB"; }
   function errBox() { return '<p class="dr-err" role="alert" data-live-err></p>'; }
 
+  /* Competitor-study item 2: soft hints next to the budget. They never block publishing.
+     The threshold (per deliverable, minor units of the brief's currency) is admin-configurable
+     on the server (platform_settings via brief_hints). */
+  function mountBriefHints(el, org) {
+    var api = L(), form = el.querySelector('form[data-live-form="brief"]'); if (!form || !api || !api.briefHints) return;
+    api.briefHints(org.id).then(function (hh) {
+      var floor = Number(hh.low_budget_per_deliverable_minor);
+      var hint = form.querySelector("[data-brief-hint]");
+      var update = function () {
+        var comp = form.elements.compensation.value, n = Math.max(1, parseInt(form.elements.count.value, 10) || 1);
+        var bud = Math.round(parseFloat(form.elements.budget.value || "0") * 100);
+        form.elements.budget.disabled = comp !== "paid";
+        if (comp !== "paid") form.elements.budget.value = "";
+        var low = comp === "paid" && bud >= 1 && floor > 0 && bud / n < floor;
+        var msg = low ? "Briefs at this budget get fewer applicants (under " + money(floor, form.elements.currency.value) + " per video). You can still publish."
+          : comp !== "paid" ? "This brief will be labelled " + (comp === "product" ? "Product only" : "Free / unpaid") + " for creators. Briefs without a cash fee get fewer applicants. You can still publish." : "";
+        hint.textContent = msg; hint.hidden = !msg; hint.setAttribute("data-low", low ? "1" : comp !== "paid" ? "free" : "");
+      };
+      ["input", "change"].forEach(function (t) { form.addEventListener(t, function (ev) { if (ev.target && /^(compensation|budget|count|currency)$/.test(ev.target.name)) update(); }); });
+      update();
+      var wp = el.querySelector("[data-website-prompt]");
+      if (wp && !hh.website) {
+        wp.hidden = false;
+        wp.innerHTML = '<p><i class="ch-ico i-globe" aria-hidden="true"></i><b>Add your company website.</b> Creators check who they will work for; briefs from brands with a website get more applicants. Optional.</p>' +
+          (wp.getAttribute("data-can-edit") ? '<form data-live-form="website" data-org="' + esc(org.id) + '" class="dr-row"><label>Website <input name="website" type="text" inputmode="url" autocomplete="url" maxlength="200" placeholder="https://yourbrand.com" required></label><button class="ccx-btn small" type="submit">Save website</button></form>'
+            : '<p class="ccx-muted">Ask an owner or admin of ' + esc(org.name) + " to add it.</p>");
+      }
+      form.setAttribute("data-hints-ready", "1");
+    }).catch(function () { /* hints are optional */ });
+  }
+
   /* ---------------- the desk ---------------- */
 
   // HC-17 / B14: the brand desk fetches applicants only for the briefs on screen (10 at a time).
   var PAGE_BRIEFS = 10, PAGE_LIST = 20;
   function briefItem(b, a) {
-    return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(money(b.budget_minor, b.currency)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
+    return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + compPill(b) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(compText(b)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
           (a.length ? "<ul>" + a.map(function (x) {
             return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + " " +
               (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
@@ -83,10 +127,12 @@
         '<div class="dr-row"><button class="ccx-btn" type="submit">Create brand workspace</button></div></form></section>';
     }
     var h = '<section class="dr-card"><header class="dr-sec"><h2>' + esc(org.name) + "</h2><p>Your role: " + esc(org.role) + ". Owners and admins sign Handshakes; members prepare briefs and offers.</p></header>" + workspaceSwitch(orgs) + "</section>";
-    h += '<section class="dr-card" aria-labelledby="lvPost"><header class="dr-sec"><h2 id="lvPost">Post a paid brief</h2><p>Budget and currency, deliverables, a deadline with its time zone, and usage are required before anyone can apply.</p></header>' +
+    h += '<section class="dr-card" aria-labelledby="lvPost"><header class="dr-sec"><h2 id="lvPost">Post a brief</h2><p>Paid, product-only or unpaid: say which, plus deliverables, a deadline with its time zone, and usage. Publishing is instant; free and product-only briefs are labelled for creators.</p></header>' +
       '<form data-live-form="brief" data-org="' + esc(org.id) + '"><div class="dr-fields">' +
       field("Title", '<input name="title" required maxlength="160" placeholder="30-second demo for a barrier serum">') +
-      field("Budget", '<input name="budget" type="number" min="1" step="0.01" required>') +
+      field("Compensation", '<select name="compensation" data-brief-comp>' + opts([["paid", "Paid (cash fee)"], ["product", "Product only (no cash)"], ["unpaid", "Unpaid / free"]], "paid") + "</select>") +
+      field("Budget", '<input name="budget" type="number" min="0" step="0.01" data-brief-budget>') +
+      field("Product the creator gets (optional for paid)", '<input name="product" maxlength="240" placeholder="Full-size serum, worth $48" data-brief-product>') +
       field("Currency", '<select name="currency">' + opts(CUR, "USD") + "</select>") +
       field("Deliverables (videos)", '<input name="count" type="number" min="1" max="100" value="1" required>') +
       field("Deadline", '<input name="deadline" type="date" required value="' + isoIn(21) + '">') +
@@ -95,8 +141,9 @@
       field("Paid usage days (paid only)", '<input name="paidDays" type="number" min="1" max="3650" placeholder="90">') +
       field("Revisions included", '<input name="revisions" type="number" min="0" max="20" value="1">') +
       field("Platforms", '<input name="platforms" maxlength="240" placeholder="Instagram Reels, TikTok">') +
-      "</div>" + field("What you need", '<textarea name="description" rows="3" maxlength="5000" placeholder="Product, hook, must-show moments, what to avoid."></textarea>') +
-      '<div class="dr-row"><button class="ccx-btn" type="submit">Publish brief</button></div></form></section>';
+      "</div>" + '<p class="lv-hint" data-brief-hint role="status" hidden></p>' + field("What you need", '<textarea name="description" rows="3" maxlength="5000" placeholder="Product, hook, must-show moments, what to avoid."></textarea>') +
+      '<div class="dr-row"><button class="ccx-btn" type="submit">Publish brief</button></div></form>' +
+      '<div class="lv-website" data-website-prompt data-org="' + esc(org.id) + '" data-can-edit="' + (org.role === "owner" || org.role === "admin" ? "1" : "") + '" hidden></div></section>';
     var shown = briefs.slice(0, Math.max(PAGE_BRIEFS, Object.keys(apps).length));
     h += '<section class="dr-card" aria-labelledby="lvBriefs"><header class="dr-sec"><h2 id="lvBriefs">Your briefs and applicants</h2><p>Invite an applicant to start a private deal. An application is interest, not agreement.' +
       (briefs.length > shown.length ? " Newest first; applicants load " + PAGE_BRIEFS + " briefs at a time." : "") + "</p></header>" +
@@ -137,10 +184,10 @@
   function deskCreator(m, open, deals, f) {
     f = f || {};
     var h = dealsList(deals, "creator");
-    h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open paid briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is free and is not agreement to terms. Saved briefs are private to you; a brief leaves your saved list when the brand closes it.</p></header>' +
+    h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is free and is not agreement to terms. Saved briefs are private to you; a brief leaves your saved list when the brand closes it.</p></header>' +
       oppForm(f, open.length ? Number(open[0].total_count || open.length) : 0, open.length) +
       (open.length ? '<ul class="ccx-list" data-live-open>' + open.map(function (b, i) {
-        return "<li" + (i >= PAGE_LIST ? " hidden" : "") + "><div><b>" + esc(b.title) + "</b> <span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(money(b.budget_minor, b.currency)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
+        return "<li" + (i >= PAGE_LIST ? " hidden" : "") + (b.compensation && b.compensation !== "paid" ? ' data-free-brief="' + esc(b.compensation) + '"' : "") + "><div><b>" + esc(b.title) + "</b> " + compPill(b) + "<span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(compText(b)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
           (b.description ? '<br><span class="ccx-muted">' + esc(b.description) + "</span>" : "") + "</div>" +
           saveBtn(b) + (b.i_applied ? pill("Applied") : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
       }).join("") + "</ul>" + moreRows(open.length, "open briefs") : '<p class="ccx-muted" data-opp-empty>' + (oppActive(f) ? "No open briefs match these filters." : "No open briefs right now.") + "</p>") + "</section>";
@@ -191,7 +238,7 @@
     var b = brief || {};
     var cur = s.currency || b.currency || "USD";
     return '<form data-live-form="' + kind + '"' + (s.id ? ' data-agreement="' + esc(s.id) + '" data-hash="' + esc(s.terms_hash) + '"' : "") + '><div class="dr-fields">' +
-      field("Fee", '<input name="amount" type="number" min="0.01" step="0.01" required value="' + esc(s.amount_minor ? s.amount_minor / 100 : b.budget_minor ? b.budget_minor / 100 : "") + '">') +
+      field(b.compensation && b.compensation !== "paid" ? "Fee (0 for product-only or unpaid)" : "Fee", '<input name="amount" type="number" min="0" step="0.01" required value="' + esc(s.amount_minor != null ? s.amount_minor / 100 : b.budget_minor ? b.budget_minor / 100 : b.compensation && b.compensation !== "paid" ? 0 : "") + '">') +
       field("Currency", '<select name="currency">' + opts(CUR, cur) + "</select>") +
       field("Payment due (days)", '<input name="dueDays" type="number" min="0" max="180" required value="' + esc(s.payment_due_days != null ? s.payment_due_days : 15) + '">') +
       field("Production deadline", '<input name="deadline" type="date" required value="' + esc(s.production_deadline || b.deadline || isoIn(21)) + '">') +
@@ -454,7 +501,7 @@
 
     // Brief and invitation
     var b = x.brief || {};
-    h += '<section class="dr-card"><header class="dr-sec"><h2>Brief</h2><p>Version ' + esc(b.version) + " · " + esc(money(b.budget_minor, b.currency)) + " budget · " + esc(b.deliverable_count) + " deliverable(s) · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</p></header>" +
+    h += '<section class="dr-card"><header class="dr-sec"><h2>Brief ' + compPill(b) + '</h2><p>Version ' + esc(b.version) + " · " + esc(compText(b)) + (b.compensation && b.compensation !== "paid" ? "" : " budget") + " · " + esc(b.deliverable_count) + " deliverable(s) · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</p></header>" +
       (b.description ? "<p>" + esc(b.description) + "</p>" : "") +
       (row.invitation_status === "pending" && side === "creator" ? '<div class="dr-row"><button type="button" class="ccx-btn" data-live="invite-yes" data-invitation="' + esc(row.invitation_id) + '" data-version="' + esc(row.invitation_version) + '">Accept invitation to discuss terms</button><button type="button" class="ccx-btn ghost" data-live="invite-no" data-invitation="' + esc(row.invitation_id) + '" data-version="' + esc(row.invitation_version) + '">Decline</button></div>' : "") +
       (!row.invitation_status && side === "business" && canManage ? '<button type="button" class="ccx-btn" data-live="invite" data-brief="' + esc(row.brief_id) + '" data-creator="' + esc(row.creator_id) + '">Invite to deal</button>' : "") +
@@ -664,13 +711,14 @@
                 el.innerHTML = banner(m) + head("Connected deals", "Post a brief, invite an applicant, agree exact terms, then deliver and record payment, on the shared record.", "business") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskBusiness(m, orgs, briefs, r[1], apps) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
                 el.setAttribute("data-live-ready", "desk");
                 mountAnalytics(el);
+                if (orgs[0]) mountBriefHints(el, orgs[0]);
               });
             });
           });
         }
         var f = oppFilters();
         return Promise.all([api.searchBriefs(f), api.deals()]).then(function (r) {
-          el.innerHTML = banner(m) + head("Connected deals", "Apply to paid briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1], f) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
+          el.innerHTML = banner(m) + head("Connected deals", "Apply to briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1], f) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
           el.setAttribute("data-live-ready", "desk");
           mountAnalytics(el);
         });
@@ -825,8 +873,12 @@
           return;
         }
         if (k === "org") return api.createOrg(g("name"));
+        if (k === "website") return api.setOrgWebsite(ds.org, g("website"));
         if (k === "brief") {
-          var usage = g("usage"), t = { title: g("title"), description: g("description"), budget_minor: Math.round(parseFloat(g("budget")) * 100), currency: g("currency"), deadline: g("deadline"), deadline_time_zone: g("tz"), usage: usage, deliverable_count: parseInt(g("count"), 10), revision_allowance: parseInt(g("revisions"), 10), platforms: g("platforms") };
+          var comp = g("compensation") || "paid", bud = Math.round(parseFloat(g("budget") || "0") * 100);
+          if (comp === "paid" && !(bud >= 1)) throw new Error("Add a budget above zero, or choose Product only or Unpaid.");
+          if (comp === "product" && !g("product")) throw new Error("Say which product the creator gets.");
+          var usage = g("usage"), t = { title: g("title"), description: g("description"), compensation: comp, product_details: g("product"), budget_minor: comp === "paid" ? bud : 0, currency: g("currency"), deadline: g("deadline"), deadline_time_zone: g("tz"), usage: usage, deliverable_count: parseInt(g("count"), 10), revision_allowance: parseInt(g("revisions"), 10), platforms: g("platforms") };
           if (usage !== "organic") { var pd = parseInt(g("paidDays"), 10); if (!(pd > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = pd; }
           if (!t.deadline_time_zone) throw new Error("Add the deadline time zone.");
           return api.postBrief(ds.org, t);
