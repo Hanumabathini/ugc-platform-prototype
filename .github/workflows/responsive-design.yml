@@ -49,6 +49,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/creatorhub-qa-server.log 2>&1 &
           trap 'kill $!' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          node tests/brand-kit.e2e.js
           node tests/security-scan.test.js
           node tests/feature-switches.test.js
           node tests/payment-paths.test.js
