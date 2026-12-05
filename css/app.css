@@ -769,9 +769,11 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .ch-ico.i-bell { --ico: url(../img/icon/bell.svg); } .ch-ico.i-creators { --ico: url(../img/icon/creators.svg); }
 .ch-ico.i-dealroom { --ico: url(../img/icon/dealroom.svg); } .ch-ico.i-settings { --ico: url(../img/icon/settings.svg); }
 .ch-ico.i-network { --ico: url(../img/icon/network.svg); } .ch-ico.i-messages { --ico: url(../img/icon/messages.svg); }
+.ch-ico.i-alert { --ico: url(../img/icon/alert.svg); }
 /* A section with a small decorative illustration beside its intro */
 .ch-sec-art { display: flex; gap: 14px; align-items: center; margin: 0 0 12px; }
 .ch-sec-art > div { flex: 1 1 auto; min-width: 0; }
 .ch-sec-art > div > p { margin: 4px 0; }
 .ch-sec-art > img { flex: 0 0 auto; width: 96px; height: 64px; }
+.ch-sec-art > img.ch-sec-cover { object-fit: cover; border-radius: 10px; background: var(--tint-1); }
 @media (max-width: 560px) { .ch-sec-art > img { display: none; } }

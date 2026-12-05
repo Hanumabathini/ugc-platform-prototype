@@ -928,6 +928,8 @@
   function withdrawExtension(id) { return rpc("withdraw_deadline_extension", { target_extension: id }); }
   /* HC-12.06: usage-rights renewals (server rules in deal_usage and friends). */
   function dealUsage(briefId, creatorId) { return rpc("deal_usage", { target_brief: briefId, target_creator: creatorId }); }
+  /* HC-12.07: category exclusivity and conflicts (the business view is redacted on the server). */
+  function dealExclusivity(briefId, creatorId) { return rpc("deal_exclusivity", { target_brief: briefId, target_creator: creatorId }); }
   function requestRenewal(briefId, creatorId, days, feeMinor, note) { return rpc("request_usage_renewal", { target_brief: briefId, target_creator: creatorId, extra_days: days, fee_minor: feeMinor || 0, note: note || "" }); }
   function answerRenewal(id, accept, note) { return rpc("answer_usage_renewal", { target_renewal: id, accept: !!accept, note: note || "" }); }
   function withdrawRenewal(id) { return rpc("withdraw_usage_renewal", { target_renewal: id }); }
@@ -1223,7 +1225,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
