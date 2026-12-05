@@ -94,14 +94,18 @@
     var rows = rights.map(function (r) {
       var l = label[r.state] || [r.state, ''];
       var scope = r.usage === 'organic' ? 'Organic only' : (r.usage === 'paid' ? 'Paid ads' : 'Organic and paid ads') + (r.paid_usage_days ? ', ' + r.paid_usage_days + ' days' : '');
+      // HC-12.06: ends_on includes accepted renewals
+      var renewed = r.ends_on && r.starts_on ? Math.round((Date.parse(r.ends_on) - Date.parse(r.starts_on)) / 864e5) - Number(r.paid_usage_days || 0) : 0;
+      if (renewed > 0) scope += ' + ' + renewed + ' renewed';
       var ends = r.ends_on ? day(r.ends_on) + (r.days_left >= 0 ? ' (' + r.days_left + ' day' + (r.days_left === 1 ? '' : 's') + ' left)' : ' (ended)') :
         (r.state === 'perpetual' ? 'Never' : 'Clock starts when the delivery is approved');
       return '<tr data-nl-right="' + esc(r.state) + '"><td><a href="#/deal-room/live/' + encodeURIComponent(r.brief_id) + '/' + encodeURIComponent(r.creator_id) + '">' + esc(r.title) + '</a><br><span class="small muted">' +
         (r.my_side === 'business' ? 'Creator: ' : 'Business: ') + esc(r.counterparty) + '</span></td><td>' + esc(scope) + '</td><td>' + esc(r.starts_on ? day(r.starts_on) : '—') +
-        '</td><td>' + esc(ends) + '</td><td><span class="nl-pill ' + l[1] + '">' + esc(l[0]) + '</span></td></tr>';
+        '</td><td>' + esc(ends) + '</td><td><span class="nl-pill ' + l[1] + '">' + esc(l[0]) + '</span>' +
+        (r.state === 'expiring' || r.state === 'expired' ? ' <a class="small" data-nl-renew href="#/deal-room/live/' + encodeURIComponent(r.brief_id) + '/' + encodeURIComponent(r.creator_id) + '">Renew</a>' : '') + '</td></tr>';
     }).join('');
-    return '<section class="section" data-nl-usage><div class="section-head"><h2>Usage rights</h2><p>From your signed agreements. Paid usage starts when the business approves the delivery. ' +
-      'Reminders arrive at 90, 60 and 30 days and when it ends.</p></div><div class="card">' +
+    return '<section class="section" data-nl-usage><div class="section-head"><h2><span class="ch-ico i-calendar" aria-hidden="true"></span>Usage rights</h2><p>From your signed agreements. Paid usage starts when the business approves the delivery. ' +
+      'Reminders arrive at 90, 60, 30 and 7 days and when it ends. Either side can propose a renewal on the deal page.</p></div><div class="card">' +
       (rights.length ? '<div class="nl-table-wrap"><table class="nl-table"><thead><tr><th>Deal</th><th>Scope</th><th>Starts</th><th>Ends</th><th>Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
         '<p class="small muted" style="margin:10px 0 0">' + paid.length + ' with paid usage, ' + (rights.length - paid.length) + ' organic only.</p>'
         : '<p class="small muted" data-nl-usage-empty>No signed agreements yet. Usage rights appear here once both sides sign.</p>') +
