@@ -1,0 +1,36 @@
+name: Release checks
+# HC-18.18. Every offline test (all tests/*.e2e.js and tests/*.test.js except the live ones) runs on each merge to main, so a
+# test added later is never forgotten in a workflow list. The per-PR "Responsive design QA" workflow stays the fast gate.
+# Live suites (tests/live-*.e2e.js) are not run here: they talk to the real Supabase project, one at a time, by hand
+# (tests/run-live-serial.sh; see ops/RUNBOOK.md). The scheduled health-check workflow covers production health.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - '.github/workflows/release-checks.yml'
+      - 'tests/run-offline-suite.sh'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903
+        with:
+          node-version: '24'
+      - run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright@1.56.1 axe-core@4.14.1
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Run every offline test
+        run: bash tests/run-offline-suite.sh qa-release
+      - name: Collect logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-checks
+          path: qa-release/
+          retention-days: 7
+          if-no-files-found: warn
