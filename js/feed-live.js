@@ -166,14 +166,21 @@
     function load(append) {
       el.setAttribute("aria-busy", "true");
       loadBlocks();
+      // Muse fixes: a slow read says so (with a retry) instead of an endless "Loading".
+      var stopSlow = !append && root.CH_slowNote ? root.CH_slowNote(el, function () { load(append); }) : function () {};
+      var seq = st.seq = (st.seq || 0) + 1;
       return api.feed(st.mode, append ? st.offset : 0, st.only).then(function (rows) {
+        stopSlow();
+        if (seq !== st.seq) return;
         rows = Array.isArray(rows) ? rows : [];
         st.posts = append ? st.posts.concat(rows) : rows;
         st.offset = st.posts.length; st.more = rows.length === PAGE;
         el.removeAttribute("aria-busy"); paint();
       }, function (e) {
+        stopSlow();
+        if (seq !== st.seq) return;
         el.removeAttribute("aria-busy");
-        el.innerHTML = '<div class="empty" data-feed-unavailable role="alert"><b>The community feed is unavailable right now.</b> ' + esc(root.CH_errText ? root.CH_errText(e) : (e && e.message) || "") +
+        el.innerHTML = '<div class="empty" data-feed-unavailable role="alert"><b>The community feed didn\u2019t load.</b> ' + esc(root.CH_errText ? root.CH_errText(e, "read") : (e && e.message) || "") +
           ' Your posts are safe. <button type="button" class="btn small" data-feed-retry>Try again</button></div>';
         el.setAttribute("data-feed-ready", "unavailable");
         var rb = el.querySelector("[data-feed-retry]");

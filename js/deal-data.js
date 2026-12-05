@@ -858,9 +858,22 @@
   function rpc(name, args) { var c = client(); if (!c) return Promise.reject(new Error("Not connected.")); return one(c.rpc(name, args || {})); }
   function from(t) { return client().from(t); }
 
+  /* Muse fixes: getSession() also comes back empty when the session exists but the auth server was too
+     slow to refresh it. That is not "signed out": while this page has a signed-in user (CH_AUTH.user),
+     an empty answer rejects with a CH_SESSION error, so the views say "couldn't load, try again" instead
+     of "Sign in". Only a page with no signed-in user resolves null. */
+  function sessionError(cause) {
+    var e = new Error((root.CH_SESSION_TEXT || "The sign-in could not be confirmed. Try again.") + "");
+    e.code = "CH_SESSION"; e.cause = cause; return e;
+  }
+  function signedInPage() { var A = root.CH_AUTH; return !!(A && A.user && !A.demo); }
   function session() {
     var c = client(); if (!c) return Promise.resolve(null);
-    return c.auth.getSession().then(function (r) { return (r.data && r.data.session) || null; }, function () { return null; });
+    return c.auth.getSession().then(function (r) {
+      var s = (r && r.data && r.data.session) || null;
+      if (!s && signedInPage()) throw sessionError(r && r.error);
+      return s;
+    }, function (e) { if (signedInPage()) throw sessionError(e); return null; });
   }
 
   /* True when this browser can use the shared record: configured, signed in, schema answers. */
@@ -869,8 +882,10 @@
     return session().then(function (s) {
       if (!s) { cache.reason = "signed-out"; return (cache.ok = false); }
       // A failure while signed in is "unreachable", not "signed out", and is not cached so Try again can recover.
-      return rpc("my_deals").then(function () { cache.reason = null; return (cache.ok = true); }, function (e) { cache.reason = "unreachable"; cache.error = e; cache.ok = null; return false; });
-    });
+      // Muse fixes: the my_deals answer is kept for the next deals() call (once, for 10 s), so opening the
+      // Overview reads my_deals once instead of twice.
+      return rpc("my_deals").then(function (rows) { cache.prefetched = { at: Date.now(), rows: rows }; cache.reason = null; return (cache.ok = true); }, function (e) { cache.reason = "unreachable"; cache.error = e; cache.ok = null; return false; });
+    }, function (e) { cache.reason = "unreachable"; cache.error = e; cache.ok = null; return false; });
   }
 
   /* The signed-in account's profile, created on first use from signup metadata
@@ -972,11 +987,17 @@
   function answerInvite(invitationId, version, accept) { return rpc("respond_to_invitation", { target_invitation: invitationId, seen_version: version, accept: !!accept }); }
 
   /* One row per collaboration, identical for both parties (same ids, same hash). */
-  function deals() { return rpc("my_deals"); }
+  function deals() {
+    var p = cache.prefetched; cache.prefetched = null;
+    if (p && Date.now() - p.at < 10000 && Array.isArray(p.rows)) return Promise.resolve(p.rows);
+    return rpc("my_deals");
+  }
 
   /* Everything one deal needs, each read limited by RLS to the two parties. */
   function deal(briefId, creatorId) {
-    return deals().then(function (list) {
+    // Always a fresh my_deals read: deal_dates() may have just applied an automatic approval.
+    cache.prefetched = null;
+    return rpc("my_deals").then(function (list) {
       var row = list.filter(function (d) { return d.brief_id === briefId && d.creator_id === creatorId; })[0];
       return row ? detail(row) : null;
     });
