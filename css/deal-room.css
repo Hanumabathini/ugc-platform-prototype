@@ -466,3 +466,12 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Brand-reported results (HC-14.06/07/08) */
+[data-results-live][hidden] { display: none; }
+.rs-more { margin: 10px 0; }
+.rs-more summary, .rs-new summary { cursor: pointer; font-size: 14px; }
+.rs-new { margin-top: 10px; }
+.rs-new textarea { width: 100%; font: inherit; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+.rs-replace { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.rs-totals td, .rs-rows td { white-space: nowrap; }

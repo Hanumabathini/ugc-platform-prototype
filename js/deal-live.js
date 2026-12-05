@@ -632,6 +632,9 @@
     // Disputes and escalation (HC-08.15): drawn by js/disputes-live.js; works on a closed deal too
     if (executed) h += '<section class="dr-card" data-disputes-live hidden></section>';
 
+    // Brand-reported results (HC-14.06/07/08): drawn by js/results-live.js; paid and organic kept apart
+    if (executed) h += '<section class="dr-card" data-results-live hidden></section>';
+
     // Portfolio permission (HC-04.06): drawn by js/consent-live.js after the page renders
     if (executed) h += '<section class="dr-card" data-consent-live hidden></section>';
 
@@ -731,6 +734,8 @@
             var dpEl = el.querySelector("[data-disputes-live]");
             if (dpEl && root.DisputesLive) root.DisputesLive.mount(dpEl, { brief: x.row.brief_id, creator: x.row.creator_id, side: x.row.my_side,
               canEdit: x.row.my_side === "creator" || (x.row.my_org_role || (org && org.role)) !== "viewer" });
+            var rsEl = el.querySelector("[data-results-live]");
+            if (rsEl && root.ResultsLive) root.ResultsLive.mount(rsEl, { brief: x.row.brief_id, creator: x.row.creator_id, side: x.row.my_side });
             var pcEl = el.querySelector("[data-consent-live]");
             if (pcEl && root.ConsentLive) root.ConsentLive.mount(pcEl, { brief: x.row.brief_id, creator: x.row.creator_id,
               counterparty: x.row.my_side === "business" ? x.row.creator_name : x.row.org_name });
