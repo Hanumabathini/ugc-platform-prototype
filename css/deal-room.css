@@ -466,3 +466,15 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Brief Q&A and screening question (js/brief-qa-live.js, research idea A2). Light only. */
+.qa-box { margin: .35rem 0; }
+.qa-box summary { cursor: pointer; }
+.qa-list { list-style: none; margin: .3rem 0; padding: 0; display: grid; gap: .4rem; }
+.qa-list > li { padding: .4rem .6rem; border: 1px solid #e4e7ec; border-radius: 8px; background: #fcfcfd; }
+.qa-ask, .qa-ans { margin: .1rem 0; }
+.qa-ans { color: #344054; }
+.qa-form, .qa-screen { display: grid; gap: .25rem; margin: .3rem 0; }
+.qa-form textarea, .qa-screen textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.qa-brand { margin: .4rem 0; padding: .45rem .65rem; border: 1px dashed #d0d5dd; border-radius: 8px; }
+.qa-applicant { display: inline-block; margin: .15rem 0; padding: .1rem .45rem; border-left: 3px solid #A4BCFD; background: #F5F8FF; border-radius: 4px; font-size: 14px; }
