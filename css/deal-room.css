@@ -466,3 +466,9 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Kick-off checklist (js/kickoff-live.js, research idea C1). Light only. */
+.ko-card .ko-table th[scope="row"] { font-weight: 400; }
+.ko-tick { display: inline-flex; gap: .35rem; align-items: center; white-space: nowrap; }
+.ko-stalled { background: #fffaeb; border: 1px solid #fedf89; border-radius: 8px; padding: .5rem .7rem; }
+.ko-done p { margin: 0; }
