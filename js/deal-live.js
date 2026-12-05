@@ -42,6 +42,7 @@
   function banner(m) {
     return '<div class="dr-sample" role="note" data-live-banner><p><b>Connected record.</b> Signed in as ' + esc(m.profile.display_name) + " (" + esc(m.side) + "). Everything on this page is saved to the shared Creator Hub database and is visible only to the people on each deal. Overview, Deals, Chat, History, Calendar, Payments, Invoices, Usage rights, Analytics and Team read the same shared record; Briefs, Applicants and Deal Room Settings are still browser-only on this device.</p></div>";
   }
+  function mbs(n) { return (Math.round((n || 0) / 104857.6) / 10) + " MB"; }
   function errBox() { return '<p class="dr-err" role="alert" data-live-err></p>'; }
 
   /* ---------------- the desk ---------------- */
@@ -505,7 +506,9 @@
               (md.reject_reason ? ' <span class="ccx-muted">' + esc(md.reject_reason) + "</span>" : "") +
               (!used[md.id] ? ' <button class="ccx-btn small ghost" type="button" data-live="media-delete" data-media-id="' + esc(md.id) + '">Delete</button>' : "") + "</li>";
           }).join("") + "</ul>" : '<p class="ccx-muted" data-media-empty>No files uploaded yet.</p>') +
-          '<form data-live-form="media" data-agreement="' + esc(executed.id) + '"><label>Add files <input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" required></label><div class="dr-row"><button class="ccx-btn small" type="submit">Upload</button></div></form></div>';
+          '<form data-live-form="media" data-agreement="' + esc(executed.id) + '"><label>Add files <input name="files" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime" required></label><div class="dr-row"><button class="ccx-btn small" type="submit">Upload</button></div>' +
+            '<p class="small lv-upload" role="status" aria-live="polite" data-upload-progress hidden><progress max="100" value="0"></progress> <span></span></p>' +
+            '<p class="small muted" style="margin:4px 0 0">Large videos upload in parts. If the connection drops, the upload continues by itself; if it stops, choose the same file again and it carries on from where it stopped.</p></form></div>';
         if (openRound) h += '<form data-live-form="submit" data-agreement="' + esc(executed.id) + '"><div class="dr-fields">' + field("Link to the cut (https://, optional when files are attached)", '<input name="url" type="url" pattern="https://.*" placeholder="https://drive.example/your-cut">') + field("Note", '<input name="note" maxlength="2000">') + "</div>" +
           (ready.length ? '<fieldset data-media-pick><legend>Files in this round</legend>' + ready.map(function (md) { return '<label><input type="checkbox" name="asset" value="' + esc(md.id) + '" checked> ' + esc(md.display_name) + "</label>"; }).join(" ") + "</fieldset>" : "") +
           '<div class="dr-row"><button class="ccx-btn" type="submit">Submit V' + (x.submissions.length + 1) + "</button></div></form>";
@@ -841,7 +844,15 @@
           var files = [].slice.call((f.elements.files && f.elements.files.files) || []);
           if (!files.length) throw new Error("Choose a file to upload.");
           var bad = files.map(api.mediaProblem).filter(Boolean); if (bad.length) throw new Error(bad.join(" "));
-          return files.reduce(function (p, file) { return p.then(function () { return api.uploadMedia(ds.agreement, file); }); }, Promise.resolve())
+          var prog = f.querySelector("[data-upload-progress]");
+          var onProgress = function (file) { return function (sent, total, from) {
+            if (!prog) return;
+            prog.hidden = false;
+            prog.querySelector("progress").value = total ? Math.round(sent * 100 / total) : 0;
+            prog.querySelector("span").textContent = "Uploading “" + file.name + "”: " + mbs(sent) + " of " + mbs(total) + (from ? " (continued from " + mbs(from) + ")" : "");
+            prog.setAttribute("data-sent", String(sent)); prog.setAttribute("data-from", String(from || 0));
+          }; };
+          return files.reduce(function (p, file) { return p.then(function () { return api.uploadMedia(ds.agreement, file, onProgress(file)); }); }, Promise.resolve())
             .catch(function (err) { err.reload = true; throw err; });
         }
         if (k === "review") { var approve = !submitter || submitter.value === "approve"; if (!approve && !g("feedback")) throw new Error("Write what should change before requesting a revision."); return api.review(ds.submission, approve, g("feedback")); }
