@@ -54,7 +54,7 @@ These were drawn for Creator Hub as hand-written SVG and are owned by the projec
   - Your data in Settings (`account-data`);
   - Workspaces in Settings (`workspaces`);
   - the avatar texture (`avatar-pattern`).
-- **Icons:** navigation and UI icons, applied as CSS masks in the current text colour (`alert` marks exclusivity warnings and deletion blockers; `download` and `trash` are for Your data in Settings; `switch` is for switching workspaces). `gift` labels product-only and unpaid briefs, `globe` is the company-website prompt, and `flag` marks briefs flagged by moderators.
+- **Icons:** navigation and UI icons, applied as CSS masks in the current text colour (`alert` marks exclusivity warnings and deletion blockers; `download` and `trash` are for Your data in Settings; `switch` is for switching workspaces). `gift` labels product-only and unpaid briefs, `globe` is the company-website prompt, and `flag` marks briefs flagged by moderators. `clock` marks a creator's on-time delivery record (with `payments` for a brand's payment record).
 
 ## Avatars
 

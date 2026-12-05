@@ -770,7 +770,7 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .ch-ico.i-dealroom { --ico: url(../img/icon/dealroom.svg); } .ch-ico.i-settings { --ico: url(../img/icon/settings.svg); }
 .ch-ico.i-network { --ico: url(../img/icon/network.svg); } .ch-ico.i-messages { --ico: url(../img/icon/messages.svg); }
 .ch-ico.i-alert { --ico: url(../img/icon/alert.svg); } .ch-ico.i-download { --ico: url(../img/icon/download.svg); } .ch-ico.i-trash { --ico: url(../img/icon/trash.svg); } .ch-ico.i-switch { --ico: url(../img/icon/switch.svg); }
-.ch-ico.i-gift { --ico: url(../img/icon/gift.svg); } .ch-ico.i-globe { --ico: url(../img/icon/globe.svg); } .ch-ico.i-flag { --ico: url(../img/icon/flag.svg); }
+.ch-ico.i-clock { --ico: url(../img/icon/clock.svg); } .ch-ico.i-gift { --ico: url(../img/icon/gift.svg); } .ch-ico.i-globe { --ico: url(../img/icon/globe.svg); } .ch-ico.i-flag { --ico: url(../img/icon/flag.svg); }
 .btn .ch-ico { background: currentColor; }
 [data-acct-delete] > summary { cursor: pointer; font-weight: 600; }
 .btn.danger { background: #20282C; border-color: #20282C; color: #F5F8F7; } .btn.danger:disabled { opacity: .45; cursor: not-allowed; }
@@ -811,3 +811,11 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .lv-cap { flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #dfe3e0); }
 .lv-cap input[type="number"] { width: 6em; }
 .lv-cap[data-cap-full] [data-cap-state] { color: #6B4A12; font-weight: 600; }
+/* Competitor-study item 4: two-sided track record. */
+.tr-rec { display: inline-flex; align-items: flex-start; gap: 0; color: #1F4E50; font-size: .9em; line-height: 1.35; }
+.tr-rec.tr-new { color: #5B6663; }
+.tr-rec .ch-ico { width: 15px; height: 15px; margin: 2px 5px 0 0; flex: none; vertical-align: 0; }
+.tr-slot:empty { display: none; }
+.tr-own { margin: 6px 0 0; color: #3F4A47; }
+.tr-mine li { align-items: center; gap: 8px; }
+.tr-more summary { cursor: pointer; color: #1F4E50; font-weight: 600; margin-top: 6px; }
