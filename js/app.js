@@ -1046,7 +1046,11 @@
     if (send) send.addEventListener('click', function () {
       var input = $('#msgInput', root);
       var text = input ? input.value.trim() : '';
-      if (!text) return;
+      if (!text) {
+        /* HC-17.13: an empty Send answers instead of doing nothing. */
+        if (input) { input.setAttribute('aria-invalid', 'true'); input.placeholder = 'Write a message first'; input.focus(); input.addEventListener('input', function () { input.removeAttribute('aria-invalid'); input.placeholder = 'Write a message\u2026'; }, { once: true }); }
+        return;
+      }
       var t = (window.THREADS || []).find(function (x) { return x.id === state.threadId; });
       /* A direct conversation (conv:<id>) is owned by the marketplace store; the
          thread here is only its mirror, rebuilt from the store when reopened.
