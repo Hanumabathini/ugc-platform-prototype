@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 4:43 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 4:59 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 154, In review 13, In progress 40, Pending 38 (of 245).
+**Totals:** Deployed 155, In review 13, In progress 39, Pending 38 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -12,7 +12,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-01.01 | Identify the canonical production repository and branch | In progress | Canonical: ugc-platform-prototype main (GitHub Pages) + private ugc-platform (migrations via PR #13); documented here |
+| HC-01.01 | Identify the canonical production repository and branch | Deployed | Canonical frontend is ugc-platform-prototype main, published to GitHub Pages; schema and Edge Functions live in private ugc-platform (PR #13 open, not merged); documented in docs/REPOSITORIES.md. Prototype PR #114 → c19be52; Pages cmp 2/2 (docs/REPOSITORIES.md, README.md). Responsive design QA did not run (workflow path filter excludes markdown). |
 | HC-01.02 | Audit all existing branches and commits | Pending |  |
 | HC-01.03 | Review PR #3 — responsive navigation | Pending |  |
 | HC-01.04 | Review PR #8 — community feed | Pending |  |
