@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 12:14 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 12:30 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 144, In review 13, In progress 42, Pending 46 (of 245).
+**Totals:** Deployed 145, In review 13, In progress 41, Pending 46 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -259,7 +259,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-16.01 | Preserve free creator registration and applications | In progress | Creator registration and Handshakes are free in code (plans.js); applying is stated as always free on Plans, dashboard pricing and the open-briefs desk, and Creator Premium no longer lists priority application placement or pitch credits (no plan changes application order); not yet a server-side rule. Prototype PR #92 → cdee561 (CI success); live files match HEAD (cmp 4/4); plans e2e 60/0 and positioning 58/0 against Pages |
+| HC-16.01 | Preserve free creator registration and applications | Deployed | Creator registration and applying are free: there are no plan, subscription or boost tables on the server. Applied time is set by the server and can never change (trigger applications_fixed_order; brief, creator and version fixed too), brands see applicants first come, first seen (applied time, then id), and free_applying_audit() checks on the live schema that no function touching applications mentions plans, tiers, premium, priority or boosts; staff see the 5 checks on admin.html. Plans, dashboard pricing and the open-briefs desk say applying is always free; Creator Premium has no priority placement or pitch credits (Prototype PR #92 → cdee561 (CI success); live files match HEAD (cmp 4/4); plans e2e 60/0 and positioning 58/0 against Pages). Prototype PR #96 → fba544c (CI success); live files match HEAD (cmp 5/5); migration 096000 free_applying live as 20261205060126 (function fingerprint d07b8422 = scratch; anon cannot run the audit); free-applying dbtest 2/2 (DB 143/143); live-free-applying e2e 14/0, live-admin 46/0, live-opportunities 23/0, live-applicant-cap 24/0, live-deal 85/0 against Pages |
 | HC-16.02 | Preserve free Digital Handshakes | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
 | HC-16.03 | Enforce first five free business hires server-side | Deployed | Append-only org_hires ledger written by trigger; BEFORE INSERT trigger on agreement_acceptances refuses the acceptance that would execute a 6th new hire (whichever side accepts last); default 5, per-org allowance only by platform admins (audited); Plans page reads the server count; Prototype PR #39 → c59d234 (Pages run 47268856532); migration 070000 live (20261204043316); founding-hires dbtest 3/3 (DB 73/73); live-hires e2e 21/0 against Pages |
 | HC-16.04 | Prevent duplicate or manipulated hire counts | Deployed | Hire = first executed agreement per (deal, creator); amendments and repeat acceptances never count; ledger and allowances have no browser grants and are immutable; org row locked against concurrent last-hire races; Prototype PR #39 → c59d234 (Pages run 47268856532); migration 070000 live (20261204043316); founding-hires dbtest 3/3 (DB 73/73); live-hires e2e 21/0 against Pages |
