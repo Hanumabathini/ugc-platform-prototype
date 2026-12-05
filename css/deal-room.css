@@ -466,3 +466,9 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* HC-14.10 chart filters (js/analytics-live.js). */
+.an-filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 0 0 12px; }
+.an-f { display: flex; flex-direction: column; gap: 2px; font-size: 13px; font-weight: 600; }
+.an-f select { min-height: 36px; }
+.an-filters .an-fine { flex-basis: 100%; }
