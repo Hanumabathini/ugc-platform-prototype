@@ -40,7 +40,7 @@
     }).join("");
   }
   function currentList() { return S.lists.filter(function (l) { return l.id === S.list; })[0] || null; }
-  function canEditOrg() { var o = S.orgs.filter(function (x) { return x.id === S.org; })[0]; return !!o && o.role !== "viewer"; }
+  function canEditOrg() { var o = S.orgs.filter(function (x) { return x.id === S.org; })[0]; return !!o && ["owner", "admin", "member"].indexOf(o.role) >= 0; }
 
   function filtersHtml() {
     var f = S.facets || {};
@@ -125,7 +125,7 @@
     if (S.orgs.length > 1) h += '<label>Brand <select id="clOrg">' + S.orgs.map(function (o) { return '<option value="' + esc(o.id) + '"' + (o.id === S.org ? " selected" : "") + ">" + esc(o.name || "Brand") + "</option>"; }).join("") + "</select></label> ";
     if (S.lists.length) h += '<label>Shortlist <select id="clList">' + S.lists.map(function (l) { return '<option value="' + esc(l.id) + '"' + (l.id === S.list ? " selected" : "") + ">" + esc(l.name) + " (" + arr(l.entries).length + ")</option>"; }).join("") + "</select></label>";
     if (canEditOrg()) h += '<form class="cl-row" data-cl-newlist><label for="clNewList">New shortlist</label><input id="clNewList" maxlength="60" placeholder="e.g. Spring launch"><button class="btn small" type="submit">Create shortlist</button></form>';
-    else h += '<p class="small muted" data-cl-readonly>You are a viewer on this brand, so shortlists are read-only.</p>';
+    else h += '<p class="small muted" data-cl-readonly>Your role on this brand cannot change shortlists, so they are read-only.</p>';
     var l = currentList();
     if (!l) return h + (S.lists.length ? "" : '<p class="small muted" data-cl-nolists>No shortlists yet.</p>') + "</div></section>";
     if (l.can_edit) h += '<form class="cl-row" data-cl-rename><label for="clRename">Name</label><input id="clRename" maxlength="60" value="' + esc(l.name) + '"><button class="btn small" type="submit">Rename</button>' +

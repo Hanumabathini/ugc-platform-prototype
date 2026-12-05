@@ -46,7 +46,9 @@
   var ROLE_TEXT = {
     owner: ["Owner", "Signs terms, records payments, manages the team."],
     admin: ["Admin", "Signs terms and records payments."],
+    approver: ["Approver", "Reads the record; approves delivered work and concepts. Does not prepare or sign terms."],
     member: ["Member", "Prepares terms, reviews deliveries, messages creators."],
+    reviewer: ["Reviewer", "Reads the record; asks for changes with written feedback or comments; cannot approve."],
     viewer: ["Viewer", "Reads the record; cannot act."]
   };
 
@@ -487,7 +489,7 @@
 
   /* ---------------- team ---------------- */
 
-  var ROLE_ORDER = ["owner", "admin", "member", "viewer"];
+  var ROLE_ORDER = ["owner", "admin", "approver", "member", "reviewer", "viewer"];
   function roleOptions(myRole, selected) {
     return ROLE_ORDER.filter(function (r) { return myRole === "owner" || r !== "owner"; }).map(function (r) { return '<option value="' + r + '"' + (r === selected ? " selected" : "") + ">" + esc(ROLE_TEXT[r][0]) + "</option>"; }).join("");
   }
@@ -514,7 +516,7 @@
       return '<section class="dr-card" data-real-team="' + esc(o.id) + '"><header class="dr-sec"><h2>' + esc(o.name) + "</h2><p>Your role: " + esc((ROLE_TEXT[o.role] || [o.role])[0]) + "</p></header>" +
         table([{ label: "Name" }, { label: "Role" }, { label: "Can do" }, { label: "Since" }, { label: "" }], rows, "Only you so far.") + form + "</section>";
     }).join("") : '<p class="ccx-empty">No brand workspace yet. Create one in <a href="#/deal-room/live">Connected deals</a>, or accept an invitation above.</p>';
-    return head("Team", "Who can act for your brand. Roles are enforced on the server: only owners and admins sign terms, record payments or manage the team.", String(orgs.length), orgs.length === 1 ? "workspace" : "workspaces") +
+    return head("Team", "Who can act for your brand. Roles are enforced on the server: only owners and admins sign terms, record payments or manage the team; approvers approve delivered work and concepts; reviewers ask for changes but cannot approve.", String(orgs.length), orgs.length === 1 ? "workspace" : "workspaces") +
       source("organizations, org_memberships, org_invitations, org_email_invitations via org_team() and my_org_invitations()", data) + inv + body;
   }
 

@@ -1028,15 +1028,19 @@
               r[2].sort(function (a, b) { return a.round - b.round; }).forEach(function (sub) { sub.review = s[2].filter(function (x) { return x.submission_id === sub.id; })[0] || null; });
               reports.forEach(function (rp) { rp.receipt = receipts.filter(function (x) { return x.report_id === rp.id; })[0] || null; });
               s[3].forEach(function (o) { o.reports = reports.filter(function (x) { return x.obligation_id === o.id; }); o.waived_minor = waivers.filter(function (w) { return w.obligation_id === o.id; }).reduce(function (t, w) { return t + Number(w.waived_minor); }, 0); });
-              return {
+              var out = {
                 row: row, brief: r[0], versions: versions, submissions: r[2], closures: r[6] || [],
                 messages: r[3].sort(function (a, b) { return a.created_at < b.created_at ? -1 : 1; }),
                 work: r[4][0] || null, card: s[7][0] || null,
                 obligations: s[3], consents: s[4], contacts: s[5] || [],
                 summary: Array.isArray(s[6]) ? s[6][0] : s[6],
                 invoices: s[8] || [],
-                media: r[5] || [], renewals: r[7] || []
+                media: r[5] || [], renewals: r[7] || [], recommendations: {}
               };
+              /* HC-03.08: private reviewer recommendations on the one delivery still waiting for a decision (brand side only). */
+              var waiting = r[2].filter(function (x) { return !x.review; }).slice(-1)[0];
+              if (row.my_side !== "business" || !waiting) return out;
+              return rpc("delivery_recommendations_for", { target_submission: waiting.id }).then(function (recs) { out.recommendations[waiting.id] = recs || []; return out; }, function () { return out; });
             });
           });
         });
@@ -1230,6 +1234,8 @@
       var out = {}; (r.data || []).forEach(function (x) { if (x.signedUrl && !x.error) out[x.path] = x.signedUrl; }); return out;
     });
   }
+  /* HC-03.08: a reviewer's (or any deciding member's) private recommendation on a delivery; the creator never sees it. */
+  function recommend(submissionId, approve, note) { return rpc("recommend_delivery", { target_submission: submissionId, recommend_approve: !!approve, rec_note: note || "" }); }
   function review(submissionId, approve, feedback) { return rpc("review_delivery", { target_submission: submissionId, approve: !!approve, review_feedback: feedback || "" }); }
 
   /* Money: the brand reports an outside payment; the creator confirms or disputes it. */
@@ -1269,7 +1275,7 @@
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
-    submit: submit, review: review, reportPayment: reportPayment, answerPayment: answerPayment,
+    submit: submit, review: review, recommend: recommend, reportPayment: reportPayment, answerPayment: answerPayment,
     sendMessage: sendMessage, saveCard: saveCard, approveCard: approveCard, rehire: rehire,
     inviteByEmail: inviteByEmail, myOrgInvitations: myOrgInvitations, answerOrgInvitation: answerOrgInvitation,
     revokeOrgInvitation: revokeOrgInvitation, setMemberRole: setMemberRole, removeMember: removeMember,
