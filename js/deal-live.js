@@ -627,6 +627,9 @@
     }
     h += "</section>";
 
+    // Working milestones (HC-08.07): drawn by js/milestones-live.js after the page renders
+    if (executed) h += '<section class="dr-card" data-milestones-live hidden></section>';
+
     // Portfolio permission (HC-04.06): drawn by js/consent-live.js after the page renders
     if (executed) h += '<section class="dr-card" data-consent-live hidden></section>';
 
@@ -720,6 +723,9 @@
               root.StudioLive.mount(stEl, { brief: x.row.brief_id, creator: x.row.creator_id, deliverables: terms.deliverables || "",
                 counterparty: x.row.my_side === "business" ? x.row.creator_name : x.row.org_name });
             } else if (stEl) stEl.innerHTML = '<p class="dr-err" data-st-unavailable>The Studio did not load. Reload the page to try again.</p>';
+            var msEl = el.querySelector("[data-milestones-live]");
+            if (msEl && root.MilestonesLive) root.MilestonesLive.mount(msEl, { brief: x.row.brief_id, creator: x.row.creator_id, side: x.row.my_side,
+              canEdit: x.row.my_side === "creator" || (x.row.my_org_role || (org && org.role)) !== "viewer", closed: !!(x.dates && x.dates.closed) });
             var pcEl = el.querySelector("[data-consent-live]");
             if (pcEl && root.ConsentLive) root.ConsentLive.mount(pcEl, { brief: x.row.brief_id, creator: x.row.creator_id,
               counterparty: x.row.my_side === "business" ? x.row.creator_name : x.row.org_name });
