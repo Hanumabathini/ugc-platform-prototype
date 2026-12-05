@@ -807,3 +807,7 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .lv-website { margin-top: 14px; padding: 12px 14px; border: 1px dashed var(--line, #cfd6d2); border-radius: 10px; }
 .lv-website p { margin: 0 0 8px; } .lv-website .dr-row { flex-wrap: wrap; gap: 8px; }
 .lv-website input { min-width: min(280px, 100%); }
+/* Competitor-study item 3: applicant limit per brief. */
+.lv-cap { flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line, #dfe3e0); }
+.lv-cap input[type="number"] { width: 6em; }
+.lv-cap[data-cap-full] [data-cap-state] { color: #6B4A12; font-weight: 600; }
