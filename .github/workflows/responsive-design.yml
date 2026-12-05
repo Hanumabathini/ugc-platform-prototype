@@ -54,13 +54,15 @@ jobs:
           node tests/payment-paths.test.js
           node tests/responsive-design.e2e.js
           node tests/report-desk.test.js
+          node tests/session-reads.e2e.js
           node tests/creators-live.e2e.js
           node tests/payment-presets.e2e.js
-          node tests/intro-video.e2e.js
+          node tests/muse-copy.e2e.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
           node tests/a11y.e2e.js qa-responsive/a11y
+          node tests/intro-video.e2e.js
       - name: Collect screenshots and test results
         if: always()
         uses: actions/upload-artifact@v4
