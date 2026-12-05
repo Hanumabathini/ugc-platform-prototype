@@ -466,3 +466,15 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Offer health check (js/offer-health-live.js, research idea B1). Light only. */
+.oh-panel { margin: .6rem 0; padding: .6rem .8rem; border: 1px solid #e4e7ec; border-radius: 10px; background: #fcfcfd; }
+.oh-panel p { margin: 0 0 .35rem; }
+.oh-clear { color: #067647; }
+.oh-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.oh-flag { padding: .45rem .6rem; border-radius: 8px; background: #fff; border-left: 3px solid #fdb022; }
+.oh-flag.oh-high { border-left-color: #f04438; }
+.oh-tag { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: #b54708; }
+.oh-high .oh-tag { color: #b42318; }
+.oh-flag details { margin: .2rem 0; }
+.oh-flag details p { margin: .25rem 0 0; color: #475467; }
