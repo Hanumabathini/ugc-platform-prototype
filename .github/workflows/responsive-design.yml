@@ -25,6 +25,8 @@ on:
       - '.github/workflows/responsive-design.yml'
       - 'tests/security-scan.test.js'
       - 'tests/payment-paths.test.js'
+      - 'tests/feature-switches.test.js'
+      - 'docs/FEATURE-SWITCHES.md'
       - 'tests/links-audit.e2e.js'
       - 'js/**'
       - 'js/vendor/**'
@@ -49,6 +51,7 @@ jobs:
           trap 'kill $!' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
           node tests/security-scan.test.js
+          node tests/feature-switches.test.js
           node tests/payment-paths.test.js
           node tests/responsive-design.e2e.js
           node tests/report-desk.test.js
