@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 4:19 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 4:43 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 153, In review 13, In progress 41, Pending 38 (of 245).
+**Totals:** Deployed 154, In review 13, In progress 40, Pending 38 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -40,7 +40,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-02.11 | Create portfolio and work-history tables | Deployed | work_history_entries + work_cards; portfolio_items + portfolio_media with the private portfolio-media bucket and portfolio-media Edge Function byte check (migration 073000 live as 20261204054956); Prototype PR #44 → ab6af33 (Pages run 47279240216); live-profile e2e 44/0 against Pages; after the migration live-feed 50/0, live-media 67/0, live-deal 63/0 against Pages |
 | HC-02.12 | Create usage-rights and licensing tables | In progress | usage terms (organic/paid, paid_usage_days) in agreement_versions; no separate licence table |
 | HC-02.13 | Create audit logs and moderation tables | In progress | audit_events deployed and written by every RPC; post_reports (HC-06); no moderation queue yet |
-| HC-02.14 | Configure indexes, constraints and relationships | In progress | Constraints/indexes per migration; DB suite 153/153. Slow-query pass (migration 100000_delivery_record_speed, live as 20261205100718): the time-zone check in deal_delivery_rows scanned pg_timezone_names once per deal (about 330 ms per scan); my_delivery_record 3860 -> 218 ms, creator_delivery_records -> 84 ms, my_deals 575 -> 166 ms for the busiest test creator (346 deals); results identical to the earlier versions (dbtest); live-track-record 24/0, live-extensions 22/0, live-closure 35/0, live-deal 85/0 against Pages |
+| HC-02.14 | Configure indexes, constraints and relationships | Deployed | Constraints, foreign keys and checks in every migration, RLS on every table. Indexes: every foreign key that cascades or sets null on a parent delete, and the brief-version keys that applications and invitations join through, now has a covering index (38 added, performance advisor listed 66 uncovered); the 28 NO ACTION actor columns (set_by, decided_by, reported_by, ...) are left unindexed on purpose, written once and never filtered on. The 21 advisor unused-index notes are kept: the project has no real traffic yet, so they are not evidence of waste. Earlier slow-query pass (migration 100000_delivery_record_speed, live as 20261205100718): my_delivery_record 3860 -> 218 ms, creator_delivery_records -> 84 ms, my_deals 575 -> 166 ms for the busiest test creator (346 deals), results identical (dbtest). Backend PR #13 branch db/deal-room-connect (commit 86ce249, not merged); migration 20261203101000_fk_indexes live as fk_indexes after a drift check (58 migrations before, 59 after; safe_time_zone fingerprint 9e0f7ffa = scratch); fk-indexes dbtest 4/4, DB suite 157/157 on PG17; live check: 38 fk_idx indexes, 0 cascading or set-null foreign keys without a covering index; live-feed 51/0, live-media 67/0, live-deal 85/0, live-desk 93/0, live-extensions 22/0 against Pages (two earlier 20 s page-load timeouts in live-media and live-deal passed on rerun) |
 | HC-02.15 | Implement migrations, backup and recovery procedures | Deployed | ops/backup.sh + ops/restore.sh + ops/BACKUP-RESTORE.md; backup→restore round trip verified on local Postgres (manifest match, refuses non-empty target and tampered backup); hosted backup needs the DB password (owner); Prototype PR #40 → db54413 (Pages run 47269741573); scheduled health-check run 47269744564 succeeded, 7/7 against live; status e2e 11/0 against Pages; health_check migration live (20261204044359) |
 
 ## 3. Authentication and authorization (P0)
