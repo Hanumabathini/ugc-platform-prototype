@@ -2,6 +2,15 @@
 
 Live demo: https://hanumabathini.github.io/ugc-platform-prototype/
 
+## Repositories
+
+The canonical frontend is this repository, branch `main`, published to GitHub Pages at the
+link above. Schema, Edge Functions and database operations live in the private
+`ugc-platform` repository; migrations are applied to the Supabase project `creator-hub-beta`
+and recorded on ugc-platform pull request #13 (open, not merged). Details:
+[docs/REPOSITORIES.md](docs/REPOSITORIES.md).
+
+
 Creator Hub is a **gated hiring marketplace for UGC creators and brands**. Businesses post a
 paid brief, creators apply, both sides accept the same terms, and the business pays the creator
 directly. All people, brands, rates, and contacts in the demo are fictional.
