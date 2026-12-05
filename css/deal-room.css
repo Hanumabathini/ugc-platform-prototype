@@ -162,7 +162,7 @@
 .drc figcaption b { display: block; font-family: var(--font-display); font-size: 20px; color: var(--x-head); }
 .drc figcaption span { font-size: 13px; color: var(--x-muted); }
 .drc svg { width: 100%; height: auto; display: block; overflow: visible; }
-.drc-scroll { overflow-x: auto; }
+.drc-scroll { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
 .drc-grid { stroke: var(--x-line); stroke-width: 1; }
 .drc-axis { fill: var(--x-muted); font-size: 12px; font-family: var(--font-body); }
 .drc-lab { fill: var(--x-ink); font-weight: 600; }

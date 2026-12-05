@@ -30,10 +30,17 @@
       "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return i ? "<td>" + esc(c) + "</td>" : '<th scope="row">' + esc(c) + "</th>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></details>";
   }
 
+  /* The chart is drawn 1:1 (its viewBox width is its minimum width), so axis text stays 12px on a phone and
+     the chart scrolls sideways inside its own labelled region instead of shrinking to illegible text. */
+  function scrollBox(title, svg) {
+    svg = svg.replace(/<svg( style="[^"]*")? ?viewBox="0 0 (\d+) /, function (m, st, w) { return '<svg style="min-width:' + w + 'px" viewBox="0 0 ' + w + " "; });
+    return '<div class="drc-scroll" role="region" aria-label="' + esc(title) + ', chart. Scrolls sideways on narrow screens">' + svg + "</div>";
+  }
+
   function frame(title, desc, svg, extra, empty) {
     var id = nextId("drc");
     return '<figure class="drc" aria-labelledby="' + id + '"><figcaption id="' + id + '"><b>' + esc(title) + "</b>" + (desc ? "<span>" + esc(desc) + "</span>" : "") + "</figcaption>" +
-      (empty ? '<p class="drc-empty">' + esc(empty) + "</p>" : svg + (extra || "")) + "</figure>";
+      (empty ? '<p class="drc-empty">' + esc(empty) + "</p>" : scrollBox(title, svg) + (extra || "")) + "</figure>";
   }
 
   /* Grouped vertical bars. o = { title, desc, fmt, series:[{key,label,cls}], data:[{label, values:{key:n}, href}], empty } */
@@ -112,7 +119,7 @@
     });
     var legend = '<ul class="drc-legend"><li><i class="open" aria-hidden="true"></i>Upcoming</li><li><i class="late" aria-hidden="true"></i>Overdue</li><li><i class="done" aria-hidden="true"></i>Done</li><li><i class="today" aria-hidden="true"></i>Today</li></ul>';
     var flat = []; rows.forEach(function (r) { r.items.forEach(function (m) { flat.push([r.label, m.label, m.when, m.overdue ? "Overdue" : m.done ? "Done" : "Upcoming"]); }); });
-    return frame(o.title, o.desc, '<div class="drc-scroll"><svg viewBox="0 0 ' + W + " " + H + '" role="group" aria-label="' + esc(o.title) + '" style="min-width:560px">' + g + "</svg></div>", legend + table(o.title, ["Deal", "Milestone", "Date", "State"], flat));
+    return frame(o.title, o.desc, '<svg viewBox="0 0 ' + W + " " + H + '" role="group" aria-label="' + esc(o.title) + '">' + g + "</svg>", legend + table(o.title, ["Deal", "Milestone", "Date", "State"], flat));
   }
 
   /* Usage-rights expiry: days left per licence, with the reminder windows marked. o = { title, desc, windows:[30,60,90], items:[{title, who, end, daysLeft, href}] } */
