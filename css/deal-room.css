@@ -466,3 +466,12 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Kill fee and payment-term presets (research idea B2, js/payment-presets-live.js). */
+.pp { border: 1px solid var(--x-line, #d9dee3); border-radius: 12px; padding: 10px 14px 4px; margin: 8px 0 12px; min-width: 0; }
+.pp legend { font-weight: 600; padding: 0 4px; }
+.pp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
+.pp-row > span { font-size: 14px; margin-right: 4px; }
+.pp-row [aria-pressed="true"] { background: var(--x-ink, #12343b); color: #fff; }
+.pp [data-pp-preview] { font-size: 14px; overflow-wrap: anywhere; }
+.pp-fee { margin-top: 10px; }
