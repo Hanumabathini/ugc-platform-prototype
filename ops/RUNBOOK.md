@@ -11,7 +11,7 @@
   is never trusted.
 
 ## Deploying a change
-1. Branch, open a PR, and get the tests green: local stub suites, the live e2e against the real project, and CI ("Responsive design QA").
+1. Branch, open a PR, and get the tests green: local stub suites, the live e2e against the real project, and CI ("Responsive design QA" on the PR; after the merge, "Release checks" runs every offline test with `bash tests/run-offline-suite.sh`, which picks up new tests by itself, so a test never has to be added to a workflow list to count).
 2. If there is a database change, write a **new** migration (never edit an applied one). Run the DB suite: `TEST_DATABASE_URL=… node --test *.dbtest.cjs`. Apply it to the project. Then **immediately** run the live tests that use the Edge Functions and the pre-request hook:
    ```
    BASE_URL=https://hanumabathini.github.io/ugc-platform-prototype LIVE_CREDS=… node tests/live-feed.e2e.js
@@ -31,7 +31,8 @@ The beta runs on a small Supabase instance. On 2026-12-04 several live e2e suite
   LIVE_CREDS=… [BASE_URL=…] [GAP=90] bash tests/run-live-serial.sh <outdir> live-deal live-feed live-media
   ```
 - It waits `GAP` seconds (default 90) between suites, and before each suite checks that one auth health request answers within 3 s; if not, it stops the batch.
-- It stops the batch at the first suite that times out, rather than retrying into a slow project.
+- It stops the batch at the first suite whose log shows a timeout (`TimeoutError` or Playwright's `Timeout 30000ms exceeded`), rather than retrying into a slow project. (Until 2026-12-05 it matched only `TimeoutError`, so a batch carried on after a `waitForSelector` timeout.)
+- **2026-12-05 finding:** at 08:04-08:17 America/Chicago, about 170 requests in 13 minutes (two suites) were enough to push origin time to 20-185 s for trivial reads, although health probes at 08:03 and 08:05 had answered in 0.3 s. The instance recovers only after a long idle and collapses within minutes of a test session, which points to CPU or disk-IO starvation. One suite per long idle period is the most it can take until the compute is upgraded (owner decision).
 - The desks fan out one `payment_summary` call per executed deal. The test accounts collect a new deal on every e2e run (about 169 by Dec 4, 2026), so that fan-out is capped at 4 in flight (`mapLimit` in `js/deal-data.js`). Keep any new per-deal call capped the same way.
 - Run only the suites a change touches. Stub (demo) suites hit no backend and can run any time.
 - **If the project is slow or timing out:** stop all live runs. Probe gently, one request (an auth health check or a single sign-in) about every 10 minutes. Resume only after 3 consecutive fast probes (under 2 s). Do not restart the project without the owner's approval.
