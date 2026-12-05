@@ -1154,7 +1154,7 @@
     var head = '<div class="view-head plans-hero"><div>' + POSITIONING + '<h1>Plans &amp; billing</h1>' +
       '<p class="lede">' + (isBiz
         ? 'Phase 1 is the Founding Cohort: your first ' + (p.foundingHireCap || 5) + ' hires are free. A Business &amp; Agency workspace subscription is coming later (month 4+) and is not for sale yet.'
-        : 'Creators are 100% free in Phase 1 — create a profile, apply to briefs and complete Digital Handshakes. Creator Premium is coming later (month 4+) and is not for sale yet.') + '</p></div>' + heroImg + '</div>';
+        : 'Creators are 100% free in Phase 1 — create a profile and complete Digital Handshakes. Applying to briefs is always free. Creator Premium is coming later (month 4+) and is not for sale yet.') + '</p></div>' + heroImg + '</div>';
     if (!isBiz) {
       return head +
         '<section aria-labelledby="creatorPlans"><div class="section-head"><h2 id="creatorPlans">Creator plans</h2><p>Phase 1 is free. Phase 2 is listed so you can see what is coming — nothing is for sale.</p></div><div class="plan-grid">' +
@@ -1165,7 +1165,7 @@
         '<div class="card"><div class="kv"><span>Applications today</span><b>' + p.applicationsToday + '</b></div>' +
         '<div class="kv"><span>Completed hires (Digital Handshakes)</span><b>' + p.hires + '</b></div>' +
         '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — creators are paid directly by businesses</b></div>' +
-        '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. Applying and completing a Digital Handshake stay free in Phase 1.</p></div></section>';
+        '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. Applying to briefs is always free, and no plan changes where your application appears; completing a Digital Handshake stays free in Phase 1.</p></div></section>';
     }
     var invoices = [];
     try { invoices = window.Plans.invoices() || []; } catch (e) {}
