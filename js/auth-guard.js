@@ -18,6 +18,8 @@
 
     if (leaving) return; leaving = true;
 
+    if (A.accountDeleted) { location.replace(A.authUrl + '?deleted=1'); return; } // HC-03.12: after delete_my_account
+
     var next = A.safeNext(location.hash);
 
     location.replace(A.authUrl + '?view=login' + (next !== '#/feed' ? '&next=' + encodeURIComponent(next) : ''));
