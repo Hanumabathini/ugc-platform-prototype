@@ -490,10 +490,26 @@
     return h + "</section>";
   }
 
+  /* HC-03.08: private recommendations on the delivery waiting for a decision. Only the brand's team sees them. */
+  var REC_ROLE = { owner: "Owner", admin: "Admin", approver: "Approver", member: "Member", reviewer: "Reviewer" };
+  function recPanel(x, sub, canRecommend) {
+    var recs = (x.recommendations && x.recommendations[sub.id]) || [];
+    var list = recs.length ? '<ul class="lv-recs" data-recs>' + recs.map(function (r) {
+      return "<li><b>" + esc(r.name || "Teammate") + "</b> " + (REC_ROLE[r.org_role] ? '<span class="ccx-muted">(' + esc(REC_ROLE[r.org_role]) + ")</span> " : "") + pill(r.recommendation === "approve" ? "Recommends approving" : "Recommends changes", r.recommendation === "approve" ? "completed" : "revisions") + (r.note ? "<br>" + esc(r.note) : "") + "</li>";
+    }).join("") + "</ul>" : "";
+    var form = canRecommend ? '<form data-live-form="recommend" data-submission="' + esc(sub.id) + '" class="lv-rec-form"><fieldset><legend>Your recommendation (private to your team; you cannot approve)</legend>' +
+      '<label><input type="radio" name="choice" value="approve" required> Recommend approving V' + esc(sub.round) + '</label> <label><input type="radio" name="choice" value="changes"> Recommend changes</label>' +
+      '<label>Note <textarea name="note" rows="2" maxlength="1000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit">Save recommendation</button></div></fieldset></form>' : "";
+    return (list || form) ? '<div class="lv-rec" data-rec-panel="' + esc(sub.id) + '">' + (list ? "<p class=\"ccx-muted\">Team recommendations (the creator does not see these)</p>" : "") + list + form + "</div>" : "";
+  }
   function dealView(m, x, orgRole) {
     var row = x.row, side = row.my_side, them = side === "business" ? row.creator_name : row.org_name;
     var canSign = orgRole === "owner" || orgRole === "admin";
     var canManage = canSign || orgRole === "member";
+    // HC-03.08: an approver approves or asks for changes but prepares and signs nothing; a reviewer only asks for changes.
+    var canApprove = canManage || orgRole === "approver";
+    var canAsk = canApprove || orgRole === "reviewer";
+    var isReviewer = orgRole === "reviewer";
     var latest = x.versions[x.versions.length - 1];
     var executed = x.versions.filter(function (v) { return v.id === row.executed_agreement_id; })[0];
     x.versions.forEach(function (v) { v.status = v.id === row.latest_agreement_id ? row.latest_status : v.id === row.executed_agreement_id ? "executed" : v.declines.length ? "declined" : "superseded"; });
@@ -565,7 +581,7 @@
       h += x.submissions.length ? '<ol data-rounds>' + x.submissions.map(function (sub) {
         return '<li data-round="' + esc(sub.round) + '"><b>V' + esc(sub.round) + "</b> " + (sub.concept_version ? '<span data-concept-link="' + esc(sub.concept_version) + '">' + pill("Built on approved concept v" + sub.concept_version, "completed") + "</span> " : "") + (sub.content_url ? '<a href="' + esc(sub.content_url) + '" rel="noopener" target="_blank">' + esc(sub.content_url) + "</a>" : "") + ' <span class="ccx-muted">' + esc(stamp(sub.created_at)) + "</span>" + (sub.note ? "<br>" + esc(sub.note) : "") + roundFiles(sub, x.media || []) +
           (sub.review ? "<br>" + pill(sub.review.auto_approved ? "Approved automatically" : sub.review.decision === "approved" ? "Approved" : "Changes requested", sub.review.decision === "approved" ? "completed" : "revisions") + (sub.review.feedback ? " " + esc(sub.review.feedback) : "") :
-            side === "business" && canManage && !closed ? '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row"><button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button><button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div></form>' : ' <span class="ccx-muted">In review</span>') + "</li>";
+            side === "business" && canAsk && !closed ? recPanel(x, sub, isReviewer) + '<form data-live-form="review" data-submission="' + esc(sub.id) + '"><label>Feedback (required to request changes) <textarea name="feedback" rows="2" maxlength="4000"></textarea></label><div class="dr-row">' + (canApprove ? '<button class="ccx-btn small" type="submit" name="act" value="approve">Approve V' + esc(sub.round) + '</button>' : "") + '<button class="ccx-btn small ghost" type="submit" name="act" value="changes">Request changes</button></div>' + (canApprove ? "" : '<p class="ccx-muted">Reviewers ask for changes; an approver, member, admin or owner approves.</p>') + '</form>' : (side === "business" ? recPanel(x, sub, false) : "") + ' <span class="ccx-muted">In review</span>') + "</li>";
       }).join("") + "</ol>" : '<p class="ccx-muted">Nothing submitted yet.</p>';
       var openRound = row.delivery_status === "not_submitted" || row.delivery_status === "changes_requested";
       if (side === "creator" && row.delivery_status !== "approved" && !closed) {
@@ -727,10 +743,10 @@
             } else if (stEl) stEl.innerHTML = '<p class="dr-err" data-st-unavailable>The Studio did not load. Reload the page to try again.</p>';
             var msEl = el.querySelector("[data-milestones-live]");
             if (msEl && root.MilestonesLive) root.MilestonesLive.mount(msEl, { brief: x.row.brief_id, creator: x.row.creator_id, side: x.row.my_side,
-              canEdit: x.row.my_side === "creator" || (x.row.my_org_role || (org && org.role)) !== "viewer", closed: !!(x.dates && x.dates.closed) });
+              canEdit: x.row.my_side === "creator" || ["owner", "admin", "member"].indexOf(x.row.my_org_role || (org && org.role)) >= 0, closed: !!(x.dates && x.dates.closed) });
             var dpEl = el.querySelector("[data-disputes-live]");
             if (dpEl && root.DisputesLive) root.DisputesLive.mount(dpEl, { brief: x.row.brief_id, creator: x.row.creator_id, side: x.row.my_side,
-              canEdit: x.row.my_side === "creator" || (x.row.my_org_role || (org && org.role)) !== "viewer" });
+              canEdit: x.row.my_side === "creator" || ["owner", "admin", "member"].indexOf(x.row.my_org_role || (org && org.role)) >= 0 });
             var pcEl = el.querySelector("[data-consent-live]");
             if (pcEl && root.ConsentLive) root.ConsentLive.mount(pcEl, { brief: x.row.brief_id, creator: x.row.creator_id,
               counterparty: x.row.my_side === "business" ? x.row.creator_name : x.row.org_name });
@@ -976,6 +992,7 @@
           return files.reduce(function (p, file) { return p.then(function () { return api.uploadMedia(ds.agreement, file, onProgress(file)); }); }, Promise.resolve())
             .catch(function (err) { err.reload = true; throw err; });
         }
+        if (k === "recommend") { var pick = f.querySelector('input[name="choice"]:checked'); if (!pick) throw new Error("Choose approve or changes."); return api.recommend(ds.submission, pick.value === "approve", g("note")); }
         if (k === "review") { var approve = !submitter || submitter.value === "approve"; if (!approve && !g("feedback")) throw new Error("Write what should change before requesting a revision."); return api.review(ds.submission, approve, g("feedback")); }
         if (k === "pay") return api.reportPayment(ds.obligation, Math.round(parseFloat(g("amount")) * 100), g("date"), g("method"), g("ref"));
         if (k === "card") return api.saveCard(ds.entry, g("headline"), g("summary"));
