@@ -446,7 +446,7 @@
 /* B27: desk illustration beside the desk title (decorative; img/illus/desk.svg) */
 .dr-title-art { width: 180px; height: auto; margin-left: auto; align-self: center; }
 @media (max-width: 760px) { .dr-title-art { display: none; } }
-.dr-pthumb { float: right; width: 44px; height: 44px; object-fit: cover; border-radius: 8px; margin: 0 0 4px 8px; background: var(--tint-1); }
+.dr-pthumb { float: right; width: 44px; height: 44px; object-fit: cover; border-radius: 8px; margin: 0 0 4px 8px; background: var(--img-ph); }
 
 /* Working milestones (HC-08.07) */
 [data-milestones-live][hidden] { display: none; }
