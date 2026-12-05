@@ -96,7 +96,7 @@
   function briefItem(b, a) {
     return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + compPill(b) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(compText(b)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
           (a.length ? "<ul>" + a.map(function (x) {
-            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + '<br><span class="tr-slot" data-track-c="' + esc(x.creator_id) + '"></span> ' +
+            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + '<br><span class="tr-slot" data-track-c="' + esc(x.creator_id) + '"></span> <span class="tr-slot" data-review-c="' + esc(x.creator_id) + '"></span> ' +
               (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
           }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + capControl(b, a.filter(function (x) { return x.status !== "withdrawn"; }).length) + "</li>";
   }
@@ -144,7 +144,8 @@
         '<div class="dr-row"><button class="ccx-btn" type="submit">Create brand workspace</button></div></form></section>';
     }
     var h = '<section class="dr-card"><header class="dr-sec"><h2>' + esc(org.name) + "</h2><p>Your role: " + esc(org.role) + ". Owners and admins sign Handshakes; members prepare briefs and offers.</p></header>" +
-      '<p class="tr-own" data-track-own>Your payment record, as creators see it on your briefs: <span data-track-o="' + esc(org.id) + '" data-track-full></span></p>' + workspaceSwitch(orgs) + "</section>";
+      '<p class="tr-own" data-track-own>Your payment record, as creators see it on your briefs: <span data-track-o="' + esc(org.id) + '" data-track-full></span></p><p class="tr-own">Your reviews from creators: <span data-review-o="' + esc(org.id) + '"></span></p>' + workspaceSwitch(orgs) + "</section>" +
+      '<section class="dr-card" data-review-tasks hidden></section>';
     h += '<section class="dr-card" aria-labelledby="lvPost"><header class="dr-sec"><h2 id="lvPost">Post a brief</h2><p>Paid, product-only or unpaid: say which, plus deliverables, a deadline with its time zone, and usage. Publishing is instant; free and product-only briefs are labelled for creators.</p></header>' +
       '<form data-live-form="brief" data-org="' + esc(org.id) + '"><div class="dr-fields">' +
       field("Title", '<input name="title" required maxlength="160" placeholder="30-second demo for a barrier serum">') +
@@ -203,13 +204,14 @@
     f = f || {};
     var h = dealsList(deals, "creator");
     var me = root.CH_AUTH && root.CH_AUTH.user ? root.CH_AUTH.user.id : "";
+    if (me) h += '<section class="dr-card" data-review-tasks hidden></section>';
     if (me) h += '<section class="dr-card" aria-labelledby="lvTrack" data-track-desk><header class="dr-sec"><h2 id="lvTrack"><span class="ch-ico i-clock" aria-hidden="true"></span>Your delivery record</h2><p>Brands see this on your profile and card. A deal counts once you deliver or the agreed date passes; on time means your first submission arrived by the agreed date, including approved extensions. Deals cancelled before the date are left out.</p></header>' +
       '<p data-track-c="' + esc(me) + '" data-track-full></p><div data-track-mine-slot><p class="ccx-muted">Loading your deals…</p></div></section>';
     h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is always free and is not agreement to terms. You need at least one portfolio piece on your profile to apply. Saved briefs are private to you; a brief leaves your saved list when the brand closes it.</p></header>' +
       oppForm(f, open.length ? Number(open[0].total_count || open.length) : 0, open.length) +
       (open.length ? '<ul class="ccx-list" data-live-open>' + open.map(function (b, i) {
         return "<li" + (i >= PAGE_LIST ? " hidden" : "") + (b.compensation && b.compensation !== "paid" ? ' data-free-brief="' + esc(b.compensation) + '"' : "") + "><div><b>" + esc(b.title) + "</b> " + compPill(b) + "<span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(compText(b)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
-          (b.description ? '<br><span class="ccx-muted">' + esc(b.description) + "</span>" : "") + '<br><span class="tr-slot" data-track-b="' + esc(b.brief_id) + '"></span></div>' +
+          (b.description ? '<br><span class="ccx-muted">' + esc(b.description) + "</span>" : "") + '<br><span class="tr-slot" data-track-b="' + esc(b.brief_id) + '"></span> <span class="tr-slot" data-review-b="' + esc(b.brief_id) + '"></span><details class="rv-more" data-review-list-b="' + esc(b.brief_id) + '"><summary>Reviews of this brand</summary><div data-review-body><p class="ccx-muted">Loading…</p></div></details></div>' +
           saveBtn(b) + (b.applicant_cap != null ? ' <span class="ccx-muted" data-cap-places>' + esc(b.applicant_count) + " of " + esc(b.applicant_cap) + " places</span>" : "") + (b.i_applied ? pill("Applied") : b.accepting === false ? '<span class="ccx-pill warn" data-cap-closed>Applications closed (limit reached)</span>' : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
       }).join("") + "</ul>" + moreRows(open.length, "open briefs") : '<p class="ccx-muted" data-opp-empty>' + (oppActive(f) ? "No open briefs match these filters." : "No open briefs right now.") + "</p>") + "</section>";
     return h;
@@ -519,6 +521,8 @@
     h += usageSection(x, side);
     h += exclusivitySection(x, side);
     h += closureSection(x, side, side === "creator" || canManage);
+    /* Two-sided reviews: filled by js/reviews-live.js once the deal is closed or completed. */
+    if (x.dates && x.dates.closed) h += '<section class="dr-card" data-review-deal data-brief="' + esc(row.brief_id) + '" data-creator="' + esc(row.creator_id) + '"><p class="ccx-muted">Loading reviews…</p></section>';
 
     // Brief and invitation
     var b = x.brief || {};

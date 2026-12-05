@@ -817,5 +817,17 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .tr-rec .ch-ico { width: 15px; height: 15px; margin: 2px 5px 0 0; flex: none; vertical-align: 0; }
 .tr-slot:empty { display: none; }
 .tr-own { margin: 6px 0 0; color: #3F4A47; }
+.ch-ico.i-star { --ico: url(../img/icon/star.svg); }
+.rv-sum { display: inline-flex; align-items: center; gap: 4px; color: #3F4A47; }
+.rv-sum.rv-new { color: #6B7471; }
+.rv-stars { color: #A16207; letter-spacing: 1px; }
+.rv-list { margin: 6px 0; padding: 0; list-style: none; }
+.rv-item { flex-direction: column; }
+.rv-item > div { overflow-wrap: anywhere; }
+.rv-pick { border: 0; padding: 0; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 12px; }
+.rv-pick legend { font-weight: 600; margin-bottom: 4px; }
+.rv-pick label { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+.rv-more summary, .rv-report summary { cursor: pointer; color: #2F5D50; font-size: 13px; min-height: 28px; }
+.rv-msg:empty { display: none; }
 .tr-mine li { align-items: center; gap: 8px; }
 .tr-more summary { cursor: pointer; color: #1F4E50; font-weight: 600; margin-top: 6px; }
