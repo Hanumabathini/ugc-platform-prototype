@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 9:30 PM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 9:45 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 143, In review 13, In progress 40, Pending 49 (of 245).
+**Totals:** Deployed 144, In review 13, In progress 40, Pending 48 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -171,7 +171,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-10.01 | Configure private media storage | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
 | HC-10.02 | Implement secure upload authorization | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
 | HC-10.03 | Validate file types and upload limits | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
-| HC-10.04 | Implement resumable uploads where needed | Pending | Single upload up to 50 MB; resumable (TUS) uploads not implemented |
+| HC-10.04 | Implement resumable uploads where needed | Deployed | Deal files above 6 MB upload with TUS resumable 6 MB chunks: a dropped chunk resumes from the server offset, a stopped upload continues after a reload when the same file is chosen again (same reserved slot), with a progress bar; other accounts cannot write to the upload and unreserved paths are refused. Prototype PR #83 → 9a847e8 (CI run 47474281523 success); live files match HEAD (cmp 6/6: js/resumable-upload.js, js/deal-data.js, js/deal-live.js, index.html, css/app.css, tests/live-resumable.e2e.js); no database change (same deal-media storage policies and server byte check); live-resumable e2e 23/0 and live-media 67/0 against Pages |
 | HC-10.05 | Implement file scanning and quarantine | In progress | Uploads quarantined as pending until the deal-media function checks bytes (magic bytes, size, SHA-256); rejected bytes removed. No antivirus scanning |
 | HC-10.06 | Implement signed download URLs | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
 | HC-10.07 | Connect image previews | Deployed | Prototype PR #34 → 8ebc3eb (Pages run 47251151259); migration 066000_deal_media + deal-media Edge Function live; deal-media dbtest 6/6; live-media e2e 67/0 against Pages |
