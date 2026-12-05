@@ -150,9 +150,31 @@
     var f = box.querySelector("[data-cl-formslot]"); if (!f) return;
     f.innerHTML = filtersHtml(); bindForm(box);
   }
+  /* Muse fixes: say why this is closed and what the layout switch can and cannot do, right here, not
+     only in Settings. Sample creators belong to the signed-out demo; a signed-in account sees real,
+     listed creators only, and only a business account can search them. */
+  function previewing() { var A = root.CH_AUTH; return !!(A && A.role === "creator" && root.role === "brand"); }
+  function blockedHtml() {
+    var why = previewing()
+      ? "You are previewing the business layout from a creator account. The switch in Settings changes the layout only: it does not turn this account into a business, so business tools stay closed."
+      : "This account was created as a creator account.";
+    return '<div class="empty cl-gate" data-cl-creator><b>' + esc(S.blocked) + "</b>" +
+      "<p>" + esc(why) + "</p>" +
+      '<ul class="cl-gate-list" data-cl-gate-limits>' +
+      "<li>Find Creators searches real creators who chose to be listed. Only business accounts can search them, invite them or make offers.</li>" +
+      "<li>Sample creators are not shown to signed-in accounts. They appear only in the signed-out demo, so a real account never mistakes a sample for a real person.</li>" +
+      "<li>To hire creators, create a separate business account with another email address.</li></ul>" +
+      '<p class="cl-gate-actions"><a class="btn small" href="#/campaigns">Find Deals</a>' +
+      (previewing() ? ' <button type="button" class="btn small ghost" data-cl-back-creator>Back to the creator layout</button>' : "") +
+      ' <a class="small" href="#/settings">Layout switch in Settings</a></p></div>';
+  }
+  function bindBlocked(box) {
+    var b = box.querySelector("[data-cl-back-creator]");
+    if (b) b.addEventListener("click", function () { if (typeof root.setRole === "function") root.setRole("creator"); });
+  }
   function draw() {
     var box = S.box; if (!box || !box.isConnected) return;
-    if (S.blocked) { box.innerHTML = '<div class="empty" data-cl-creator><b>' + esc(S.blocked) + '</b>Creators find work on <a href="#/campaigns">Find Deals</a>.</div>'; return; }
+    if (S.blocked) { box.innerHTML = blockedHtml(); bindBlocked(box); return; }
     if (!box.querySelector("[data-cl-formslot]")) {
       box.innerHTML = '<p class="cl-msg small" data-cl-msg role="status"></p><div data-cl-formslot></div><div data-cl-cmpslot></div><div data-cl-resslot></div><div data-cl-listslot></div><div data-cl-rosterslot></div>';
       drawForm();

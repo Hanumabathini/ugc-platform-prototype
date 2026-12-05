@@ -1641,7 +1641,11 @@
       '<div class="card"><div class="settings-role" role="group" aria-label="Switch role">' +
       '<button class="btn" type="button" data-set-role="creator" aria-pressed="' + (role === 'creator') + '">Creator</button>' +
       '<button class="btn" type="button" data-set-role="brand" aria-pressed="' + (role === 'brand') + '">Business</button></div>' +
-      '<p class="small muted" style="margin:12px 0 0">Switching changes which layout you preview in this browser. It does not change the role chosen for your account at signup, and it never unlocks anything.</p></div></section>' + planHtml + '</div>' + seatsHtml +
+      '<p class="small muted" style="margin:12px 0 0">Switching changes which layout you preview in this browser. It does not change the role chosen for your account at signup, and it never unlocks anything.</p>' +
+      // Muse fixes: spell out what a preview of the other side can and cannot do.
+      '<p class="small muted" data-role-limits style="margin:8px 0 0">' + (window.CH_AUTH && window.CH_AUTH.user && !window.CH_AUTH.demo
+        ? 'Previewing the other side shows its layout only. Real records follow the account: a creator account cannot search creators, post briefs or make offers, and a business account cannot apply to real briefs. Sample people and briefs appear only in the signed-out demo.'
+        : 'This signed-out demo uses fictional sample people and briefs on both sides.') + '</p></div></section>' + planHtml + '</div>' + seatsHtml +
       '<section class="section" aria-labelledby="setWorkspace" data-workspace-live hidden></section>' +
       '<section class="section" aria-labelledby="setSupport" data-support-live hidden></section>' +
       '<section class="section" aria-labelledby="setData" data-account-data-live hidden></section>' +
