@@ -171,7 +171,7 @@
       '<label for="fdNote">Why you fit this brief</label><textarea id="fdNote" name="note" rows="3" placeholder="Your angle, a past video that fits, when you can film" aria-describedby="fdApplyMsg"></textarea>' +
       '<p class="fd-apply-msg" id="fdApplyMsg" role="alert">' + h(ui.msg) + "</p>" +
       '<button class="btn" type="submit">Send application</button>' +
-      '<p class="fd-fine">Applying is not an agreement. ' + h(b.brand) + " sees your rate and note; your contact details stay private until you both accept the same terms and you choose to share them.</p></form>";
+      '<p class="fd-fine">Applying is not an agreement. Your rate and the brief\u2019s terms become version 1 of the Digital Handshake, proposed by you, so ' + h(b.brand) + " can accept it, send changes or decline. " + h(b.brand) + " sees your rate and note; your contact details stay private until you both accept the same terms and you choose to share them.</p></form>";
   }
 
   function briefView(b) {
@@ -279,7 +279,7 @@
   function submitApply(form) {
     var r = M.apply(ui.sel, { ask: form.ask.value, turnaround: form.turn.value, note: form.note.value });
     if (!r.ok) { ui.msg = r.msg; var p = el("fdApplyMsg"); if (p) p.textContent = r.msg; var bad = /rate/.test(r.msg) ? form.ask : form.note; bad.setAttribute("aria-invalid", "true"); bad.focus(); return; }
-    ui.msg = r.existing ? "You already applied to this brief." : "Application sent to " + M.brief(ui.sel).brand + ". It is saved and stays after a refresh.";
+    ui.msg = r.existing ? "You already applied to this brief." : "Application sent to " + M.brief(ui.sel).brand + ". Your rate and the brief\u2019s terms are now version 1 of the Digital Handshake, proposed by you. Nothing is agreed until " + M.brief(ui.sel).brand + " accepts it or sends changes. It is saved and stays after a refresh.";
     render();
     var box = el("fdApply"); if (box) { box.scrollIntoView({ block: "nearest" }); }
   }

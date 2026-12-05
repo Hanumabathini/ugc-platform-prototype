@@ -400,6 +400,8 @@ return out; }
       h += '<div class="ccx-pending"><p><b>Version ' + p.n + "</b> proposed by " + esc(d[p.proposedBy].name) + " on " + U.date(p.proposedOn) + ". " +
         "Creator: " + (p.accepted.creator ? "accepted " + U.date(p.accepted.creator) : "not yet accepted") + ". Business: " + (p.accepted.business ? "accepted "
 + U.date(p.accepted.business) : "not yet accepted") + ".</p>" +
+        // Muse fixes (copy only): an application's version 1 is made automatically from the brief and the rate.
+        (!a && p.n === 1 && d.origin === "application" && p.proposedBy === "creator" ? '<p class="ccx-muted" data-from-application>Version 1 was made from the application: the brief\u2019s terms with the creator\u2019s rate. It is a proposal, not an agreement. ' + esc(d.business.name) + " can accept it, send changes or decline.</p>" : "") +
         (a ? "<p class=\"ccx-muted\">Changes from the accepted version " + a.n + " are marked. Version " + a.n + " stays binding until both accept version " +
 p.n + ".</p>" : "") +
         termsTable(p.terms, a && a.terms) + '<div class="ccx-actions">' +

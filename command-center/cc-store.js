@@ -196,6 +196,14 @@ Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, la
       state.people.creator = cleanName(state.people.creator);
       state.people.business = cleanName(state.people.business);
 
+      /* Muse fixes: deals saved with a blank party name (an application from an account whose signup
+         role was not creator) get the stored name or the plain role word. */
+      state.deals.forEach(function (d) {
+        ["creator", "business"].forEach(function (side) {
+          if (d && d[side] && typeof d[side] === "object" && !String(d[side].name == null ? "" : d[side].name).trim()) d[side].name = d[side].local ? partyName(side) : (side === "creator" ? "Creator" : "Business");
+        });
+      });
+
       /* Guard the capacity limit: a finite number of at least 1. */
       if (!Number.isFinite(state.creator.capacityPerWeek) || state.creator.capacityPerWeek < 1) state.creator.capacityPerWeek = 3;
 
@@ -255,8 +263,9 @@ Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, la
   function newDeal(o) {
     var d = {
       id: uid("deal"), title: o.title || "Untitled collaboration",
-      creator: { name: o.creatorName, local: !!o.creatorLocal },
-      business: { name: o.businessName, local: !!o.businessLocal },
+      // Muse fixes: a party is never nameless ("Private to Wayfarer Rail and ."); fall back to the role word.
+      creator: { name: String(o.creatorName == null ? "" : o.creatorName).trim() || (o.creatorLocal ? partyName("creator") : "Creator"), local: !!o.creatorLocal },
+      business: { name: String(o.businessName == null ? "" : o.businessName).trim() || (o.businessLocal ? partyName("business") : "Business"), local: !!o.businessLocal },
       /* Account ids of the parties involved, stamped for the creating side. A deal that
          names no involvement by the current account is dropped on load. */
       creatorUid: o.creatorUid || (o.creatorLocal ? activeUid : ""),
