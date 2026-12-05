@@ -141,8 +141,10 @@ async function open(ctx, hash, w) {
       check('390: opened the brief that was tapped', await p.evaluate(t => location.hash === '#/campaigns/' + t, target));
       await p.screenshot({ path: out + '/m7-brief-390.png' });
       await p.click('.fd-back'); await p.waitForTimeout(300);
-      const y = await p.evaluate(() => scrollY);
-      check('390: Back returns to the same place in the list', Math.abs(y - 900) < 60, String(y));
+      /* "The same place" means the tapped brief is back on screen. scrollY itself can differ from the 900 we scrolled to: lazy
+         images above the fold change height and the browser's scroll anchoring moves scrollY to keep the content steady. */
+      const back = await p.evaluate(t => { const c = document.querySelector('.fd-card[data-brief="' + t + '"]'); if (!c) return null; const r = c.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, h: innerHeight, y: scrollY }; }, target);
+      check('390: Back returns to the same place in the list', !!back && back.top >= 0 && back.top < back.h && back.y > 300, JSON.stringify(back));
     } else {
       check(w + ': brief opens beside or above the list', titleTop < 900, String(titleTop));
       await p.screenshot({ path: out + '/m7-brief-' + w + '.png' });

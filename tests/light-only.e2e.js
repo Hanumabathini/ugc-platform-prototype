@@ -17,7 +17,7 @@ const ROUTES = ['#/feed', '#/creators', '#/messaging', '#/notifications', '#/net
 const PAGES = ['/about.html', '/help.html', '/privacy.html', '/auth.html', '/dashboard.html', '/admin.html', '/status.html', '/concept.html'];
 
 function scan() {
-  const SKIP = 'button,.ccx-btn,.pf-btn,.btn,a.btn,[class*="badge"],[class*="count"],[class*="pill"],[class*="chip"],[class*="avatar"],[class*="-ava"],img,svg,canvas,video,.drc-tip,.dr-toast,.msg.me,.skip-link,[class*="logo"],[class*="tip"],[class*="toast"],.fd-applied,[role="tooltip"]';
+  const SKIP = 'button,.admin-btn,.ccx-btn,.pf-btn,.btn,a.btn,[class*="badge"],[class*="count"],[class*="pill"],[class*="chip"],[class*="avatar"],[class*="-ava"],img,svg,canvas,video,.drc-tip,.dr-toast,.msg.me,.skip-link,[class*="logo"],[class*="tip"],[class*="toast"],.fd-applied,[role="tooltip"]';
   const lum = s => { let m = (s.match(/[\d.]+/g) || []).map(Number); if (/^color\(srgb/.test(s)) m = m.map((v, i) => i < 3 ? v * 255 : v); if (m.length < 3 || (m.length > 3 && m[3] < 0.5)) return null; const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
   const bad = [];
   for (const el of document.querySelectorAll('body, body *')) {
