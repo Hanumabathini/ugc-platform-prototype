@@ -23,6 +23,9 @@ on:
       - 'tests/dashboard.e2e.js'
       - 'tests/responsive-design.e2e.js'
       - '.github/workflows/responsive-design.yml'
+      - 'tests/security-scan.test.js'
+      - 'js/vendor/**'
+      - 'js/auth-config.js'
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,6 +45,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/creatorhub-qa-server.log 2>&1 &
           trap 'kill $!' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/index.html >/dev/null && break; sleep 1; done
+          node tests/security-scan.test.js
           node tests/responsive-design.e2e.js
           node tests/report-desk.test.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
