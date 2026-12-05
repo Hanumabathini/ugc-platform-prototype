@@ -49,6 +49,7 @@ These were drawn for Creator Hub as hand-written SVG and are owned by the projec
   - the four-step hiring loop (`step-brief`, `step-apply`, `step-handshake`, `step-paid`);
   - onboarding (`onboard-profile`, `onboard-work`, `onboard-rates`, `onboard-publish`);
   - the desk header (`desk`);
+  - usage-rights renewals on the deal page (`usage-renewal`);
   - the avatar texture (`avatar-pattern`).
 - **Icons:** navigation and UI icons, applied as CSS masks in the current text colour.
 
