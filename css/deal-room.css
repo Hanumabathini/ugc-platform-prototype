@@ -466,3 +466,8 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* HC-11.09 payments board (js/payment-board-live.js). */
+[data-payment-board] > summary { cursor: pointer; min-height: 32px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pb-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+[data-pb-table] td, [data-pb-table] th { vertical-align: top; }
