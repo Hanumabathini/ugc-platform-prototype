@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 5:23 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 5:28 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 164, In review 13, In progress 38, Pending 30 (of 245).
+**Totals:** Deployed 165, In review 13, In progress 37, Pending 30 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -27,7 +27,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
 | ID | Item | Status | Evidence |
 |---|---|---|---|
-| HC-02.01 | Finalize Supabase database architecture | In progress | Schema in 16 migrations, all applied to creator-hub-beta (list_migrations) |
+| HC-02.01 | Finalize Supabase database architecture | Deployed | Schema documented in docs/SCHEMA.md and docs/SCHEMA-REFERENCE.md from the 62 migration files in ugc-platform (PR #13 branch; the old 16-migration figure was stale). All 62 applied cleanly in order to a scratch local PostgreSQL 17 database: 71 tables (RLS on for all), 49 policies, 328 functions (212 callable by signed-in users, 6 by signed-out visitors), 13 enums, 3 private storage buckets. Observation recorded: four tables (agreement_offer_windows, agreement_withdrawals, deal_closures, obligation_waivers) carry broader table grants than needed; RLS still blocks them; no change made. Live creator-hub-beta was not read or written. Prototype PR #136 → b1312cd; Pages cmp 5/5 (docs/SCHEMA.md, docs/SCHEMA-REFERENCE.md, README.md, docs/ARCHITECTURE.md, docs/REPOSITORIES.md). Responsive design QA did not run (markdown only). |
 | HC-02.02 | Create user profiles and account tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
 | HC-02.03 | Create company and organization tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
 | HC-02.04 | Create organization membership and permission tables | Deployed | RLS on every table; DB suite 64/64 (PG17); third-account probes in live-deal/live-media/live-feed; PR #31 (0212293); migrations 063000/065000 live; org-team + team-management dbtests; live-desk-actions 52/0 |
