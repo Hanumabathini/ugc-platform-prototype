@@ -405,13 +405,18 @@ function pfAbout(text){if(!text)return '';const long=text.length>320;return '<di
 
 /* Trust card: honest copy. Verification is not live, so no profile shows a verified
    badge — and no "Verified" pill is rendered anywhere in this file (P0-6). */
-function pfTrustCard(p,isBrand){const done=isBrand?pfBrandCompleted(p.name).length:(p.completed||[]).length;
+/* Muse fixes: on your own profile every "not verified" or zero item says what to do next, with a link.
+   kind: 'creator' | 'business' (own business member page) | undefined for someone else's profile. */
+function pfTrustCard(p,isBrand,own,kind){const done=isBrand?pfBrandCompleted(p.name).length:(p.completed||[]).length;
+ const biz=isBrand||kind==='business';
+ const nextVerify=own?' <a class="pf-next-step" data-pf-next="verify" href="#/join" onclick="return editProfile('+(biz?2:1)+')">'+(biz?'Add your company details':'Complete your profile')+'</a><span class="pf-next-note">Until verification is live, a complete profile and finished deals are what '+(biz?'creators':'businesses')+' check.</span>':'';
+ const nextDeal=own&&!done?' <a class="pf-next-step" data-pf-next="deal" href="'+(biz?'#/brief':'#/campaigns')+'">'+(biz?'Post a deal':'Find a paid brief')+'</a><span class="pf-next-note">Your first one is counted when a deal you sign here is finished.</span>':'';
 
  return '<section class="pf-card pf-sec"><h2>Trust &amp; verification</h2>'
 
- +'<div class="pf-trust"><span class="ti">'+PF_IC.shield+'</span><div><b>'+(isBrand?'Business':'Identity')+' not verified</b><span>Verification isn’t live in this prototype, so no profile shows a verified badge.</span></div></div>'
+ +'<div class="pf-trust"><span class="ti">'+PF_IC.shield+'</span><div><b>'+(isBrand?'Business':'Identity')+' not verified</b><span>Verification isn’t live in this prototype, so no profile shows a verified badge.'+nextVerify+'</span></div></div>'
 
- +'<div class="pf-trust'+(done?' ok':'')+'"><span class="ti">'+PF_IC.hand+'</span><div><b>'+done+' completed Digital Handshake'+(done===1?'':'s')+'</b><span>Counted only from agreements both sides signed and finished on Creator Hub.</span></div></div>'
+ +'<div class="pf-trust'+(done?' ok':'')+'"><span class="ti">'+PF_IC.hand+'</span><div><b>'+done+' completed Digital Handshake'+(done===1?'':'s')+'</b><span>Counted only from agreements both sides signed and finished on Creator Hub.'+nextDeal+'</span></div></div>'
 
  +'<div class="pf-trust"><span class="ti">'+PF_IC.lock+'</span><div><b>Contact details protected</b><span>Email and phone unlock for both sides once a Handshake is signed.</span></div></div>'
 
@@ -460,7 +465,7 @@ function pfGlance(p,own){
   +cell('Starting rate',svc&&svc.price!=null?'$'+esc(svc.price)+'<small> / video</small>':'',3)
   +cell('Turnaround',turn?esc(turn.replace('-day',''))+'<small> '+(parseInt(turn,10)===1?'day':'days')+'</small>':'',3)
   +cell('Usage windows',usage.length?esc(usage.map(u=>u.replace(/ days?$/,'d').replace(/ months?$/,'mo')).join(' · '))+'<small> paid usage</small>':'',3)
-  +cell('On Creator Hub',done+'<small> completed '+(done===1?'deal':'deals')+'</small>',0)
+  +(own&&!done?'<div class="pf-gl"><span class="k">On Creator Hub</span><a class="v add" data-pf-next="first-deal" href="#/campaigns">Find your first deal</a></div>':cell('On Creator Hub',done+'<small> completed '+(done===1?'deal':'deals')+'</small>',0))
   +'</div>'}
 
 /* Placeholder for a portfolio piece with no uploaded media (B27, IMAGE-CREDITS.md). Fictional sample
@@ -562,7 +567,7 @@ function creatorProfileHTML(p){
  if(own){h+='<section class="pf-card pf-sec"><h2>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h2><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', next: '+st.next.toLowerCase():'')+'</div>'
   +st.items.map(it=>'<div class="pf-next'+(it[1]?' done':'')+'"><span class="ck">'+(it[1]?PF_IC.check:'')+'</span><span>'+it[0]+'</span>'+(it[1]?'':'<a href="#/join" onclick="return editProfile('+(it[3]||1)+')">Add</a>')+'</div>').join('')+'</section>';
   h+=pfInsightsCard(p)}
- h+=pfTrustCard(p,false);
+ h+=pfTrustCard(p,false,own,'creator');
  if(!p.real&&!(own&&window.ProfileLive&&ProfileLive.enabled()))h+=pfPeople(p.id,own?'Creators to follow':'More creators');
  h+='</aside></div>';
  return h}
@@ -601,7 +606,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
   +'<h1 class="pf-name">'+esc(p.name||'Your name')+(p.pron?' <span class="pf-pron">('+esc(p.pron)+')</span>':'')+'</h1>'
 
-  +'<div class="pf-headline">'+(p.headline?esc(p.headline):own?'<span class="muted">Add a headline — e.g. “Skincare UGC creator, Natural-light routines”</span>':'')+'</div>'
+  +'<div class="pf-headline">'+(p.headline?esc(p.headline):own?'<span class="muted">Add a headline — e.g. '+(creator?'“Skincare UGC creator, Natural-light routines”':'“Brand partnerships at your company, Hiring UGC creators”')+'</span>':'')+'</div>'
 
   +'<div class="pf-meta">'+(p.loc?esc(p.loc)+', ':'')+'<span>Contact details unlock after a signed Digital Handshake</span></div>'
 
@@ -675,7 +680,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
     never invented numbers. Phase 1 shows the locked card as coming later. */
  if(own&&creator)h+=pfInsightsCard(p);
 
- h+=pfTrustCard(p,false);
+ h+=pfTrustCard(p,false,own,creator?'creator':'business');
 
  if(!(window.CH_AUTH&&CH_AUTH.user&&!CH_AUTH.demo))h+=pfPeople(p.id,own?'Creators to follow':'More creators');
 
@@ -720,7 +725,7 @@ function companyHTML(b){
 
  if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html" class="staff-only">Admin</a></nav></section>'}
 
- h+='</div><aside class="pf-rail">'+pfTrustCard(b,true);
+ h+='</div><aside class="pf-rail">'+pfTrustCard(b,true,own,'business');
 
  if(fit.length)h+='<section class="pf-card pf-sec"><h2>Creators in their niches</h2>'+fit.slice(0,3).map(c=>'<div class="pf-person"><span class="avatar" style="width:44px;height:44px;background:'+pfBg(c)+';font-size:15px">'+pfInitials(c.name)+'</span><div style="min-width:0"><a class="n" href="#/in/'+c.id+'">'+esc(c.full)+'</a><div class="h">'+esc((CREATOR_EXTRA[c.id]||{}).headline||c.bio)+'</div></div></div>').join('')+'</section>';
 

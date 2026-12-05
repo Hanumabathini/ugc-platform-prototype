@@ -83,6 +83,16 @@
     return n + " " + plural(n, one, many);
   }
 
+  /* Muse fixes: the deliverables line for a brief. Many briefs already start their deliverables text
+     with the count ("2 videos, 30s"), so prefixing countLabel gave "2 videos, 2 videos, 30s". */
+  function deliverablesText(count, text) {
+    var label = countLabel(count, "video"), t = String(text == null ? "" : text).trim();
+    if (!t) return label;
+    var m = /^(\d+)\s+(?:[a-z0-9&-]+\s+){0,3}videos?\b/i.exec(t);
+    if (m && Number(m[1]) === Number(count)) return t;
+    return label + ", " + t;
+  }
+
   /* Real relative date computed from a created timestamp, never a hardcoded
      "40d": "Today", "Yesterday", "3 days ago", or the calendar date. */
   function relativeDate(iso) {
@@ -320,7 +330,14 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
 
   function notify() { syncLegacy(); listeners.forEach(function (fn) { try { fn(); } catch (e) { if (root.console) console.error(e); } }); }
 
-  function creatorName() { return (root.CH_AUTH && root.CH_AUTH.name && root.CH_AUTH.role === "creator") ? root.CH_AUTH.name : S.state.people.creator; }
+  /* Muse fixes: the signed-in person is the applicant whichever layout they preview, so their own name is
+     used (it was blank for an account whose signup role is not creator, giving "proposed by ." and
+     "Private to Wayfarer Rail and ."). Falls back to the stored name, then the plain role word. */
+  function creatorName() {
+    var A = root.CH_AUTH, n = A && !A.demo && A.name ? String(A.name).trim() : "";
+    if (n && A.user && n === A.user.email) n = ""; // never put an email address on a deal record
+    return n || String(S.state.people.creator || "").trim() || (S.partyName ? S.partyName("creator") : "Creator");
+  }
 
   /* The business name is the signed-in user's real brand, never the "Demo Brand"
      placeholder. Order: profiles.js (window.pfBusinessName, when that module
@@ -685,7 +702,7 @@ onTime: 98, resp: "~2 hrs", bio: "Co-op nights with friends and cosy setups. Gam
   function termsFromBrief(b, askCents, extra) {
 
     var t = Object.assign(root.CCDeals ? root.CCDeals.emptyTerms() : {}, {
-      deliverables: countLabel(b.count, "video") + (b.deliverables ? ", " + b.deliverables : ""),
+      deliverables: deliverablesText(b.count, b.deliverables),
       feeCents: askCents * b.count, deadline: b.deadline, usagePaid: !!b.usagePaid, usageOrganic: true,
       usageMonths: b.usagePaid ? b.usageMonths : 0, channels: b.channels || "",
       /* Structured pay term: 0 = paid on approval. No regex over free text. */
@@ -983,7 +1000,7 @@ b.ccId || "", origin: "application" });
 
     return { id: b.id, brand: b.brand, verified: b.verified, title: b.title, niche: b.niche, budget: budgetLabel(b).replace(" per video", "/video"),
       usage: b.usagePaid ? (b.usageMonths === 1 ? "30 days" : b.usageMonths === 3 ? "90 days" : b.usageMonths + " months") : "Organic only",
-      apps: applicantCount(b), deliverables: countLabel(b.count, "video") + ", " + b.deliverables, creatorId: "", mine: !!b.businessLocal,
+      apps: applicantCount(b), deliverables: deliverablesText(b.count, b.deliverables), creatorId: "", mine: !!b.businessLocal,
 ccId: b.ccId || "", sample: !!b.sample };
 
   }
@@ -1028,7 +1045,7 @@ Array.prototype.push.apply(legacyApps, a); }
   root.Market = {
 
     NICHES: NICHES, BANDS: BANDS, PAY_TERMS: PAY_TERMS, payTermsFor: payTermsFor, payDueDaysFor: payDueDaysFor,
-    plural: plural, countLabel: countLabel, relativeDate: relativeDate,
+    plural: plural, countLabel: countLabel, deliverablesText: deliverablesText, relativeDate: relativeDate,
     briefsCreatedCount: briefsCreatedCount, nextBriefPricing: nextBriefPricing,
     state: m, save: save, onChange: onChange, notify: notify,
     briefs: briefs, brief: brief, filter: filter, postBrief: postBrief, bandOf: bandOf,

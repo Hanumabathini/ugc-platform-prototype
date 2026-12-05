@@ -222,6 +222,10 @@ a.pf-tile:hover{box-shadow:var(--shadow-lg);text-decoration:none}
 
 .pf-trust.ok .ti{background:var(--tint-1)}.pf-trust.ok .ti svg{fill:var(--accent)}
 
+/* Muse fixes: next step under a "not verified" or zero item on your own profile */
+.pf-trust .pf-next-step{display:inline-block;margin-top:4px;font-weight:600}
+.pf-trust .pf-next-note{display:block;color:var(--muted-ink);font-size:13px}
+
 .pf-trust b{display:block;font-size:14px}
 
 .pf-trust span{color:var(--muted-ink)}

@@ -712,8 +712,8 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
   .empty { background-position: center 16px; background-size: 112px auto; padding: 96px 16px 20px; text-align: center; }
 }
 
-.ch-img { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--tint-1); }
-.ch-cover { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--tint-1); }
+.ch-img { display: block; width: 100%; height: auto; border-radius: 12px; background: var(--img-ph); }
+.ch-cover { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--img-ph); }
 .ch-figure { margin: 0; }
 .ch-figure figcaption { font-size: 13px; color: var(--muted-ink); margin-top: 6px; }
 
@@ -750,7 +750,7 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .steps-row img { width: 100%; height: auto; background: var(--card); border: 1px solid var(--line-1); border-radius: 12px; margin-bottom: 4px; }
 @media (max-width: 640px) { .steps-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .fd-thumb { float: right; width: 112px; margin: 0 0 8px 12px; }
-.fd-thumb-img { display: block; width: 112px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--tint-1); }
+.fd-thumb-img { display: block; width: 112px; height: 84px; object-fit: cover; border-radius: 10px; background: var(--img-ph); }
 .fd-brief-cover { margin: 0 0 12px; }
 .fd-brief-cover img { border-radius: 12px; aspect-ratio: 16 / 7; }
 @media (max-width: 420px) { .fd-thumb, .fd-thumb-img { width: 88px; } .fd-thumb-img { height: 66px; } }
@@ -758,7 +758,7 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .avatar { position: relative; overflow: hidden; isolation: isolate; }
 .avatar::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url(../img/illus/avatar-pattern.svg) center / cover no-repeat; }
 .cc-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: -8px -8px 12px; }
-.cc-strip-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--tint-1); }
+.cc-strip-img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: var(--img-ph); }
 .empty[data-search] { background-image: url(../img/illus/empty.svg); }
 
 /* Inline UI icons (same CSS-mask icons as the nav): <span class="ch-ico i-calendar" aria-hidden="true"></span> */
@@ -779,7 +779,7 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .ch-sec-art > div { flex: 1 1 auto; min-width: 0; }
 .ch-sec-art > div > p { margin: 4px 0; }
 .ch-sec-art > img { flex: 0 0 auto; width: 96px; height: 64px; }
-.ch-sec-art > img.ch-sec-cover { object-fit: cover; border-radius: 10px; background: var(--tint-1); }
+.ch-sec-art > img.ch-sec-cover { object-fit: cover; border-radius: 10px; background: var(--img-ph); }
 @media (max-width: 560px) { .ch-sec-art > img { display: none; } }
 
 /* HC-03.06 workspaces (Settings list and desk switcher) */

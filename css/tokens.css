@@ -18,6 +18,8 @@
   /* Derived tints — color-mix blends of the tokens above, not new palette colours. */
   --tint-1: color-mix(in srgb, var(--aqua-splash) 14%, var(--cloud-white));
   --tint-2: color-mix(in srgb, var(--aqua-splash) 28%, var(--cloud-white));
+  /* Muse fixes: neutral, light placeholder behind images while they load (no blue box). */
+  --img-ph: color-mix(in srgb, var(--graphite) 4%, var(--cloud-white));
   --line-1: color-mix(in srgb, var(--graphite) 13%, var(--cloud-white));
   --line-2: color-mix(in srgb, var(--graphite) 30%, var(--cloud-white));
   --muted-ink: color-mix(in srgb, var(--graphite) 80%, var(--cloud-white));
