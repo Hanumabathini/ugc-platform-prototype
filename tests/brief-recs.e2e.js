@@ -28,6 +28,7 @@ const REC = [
 async function open(b, role, o = {}) {
   const ctx = await b.newContext({ viewport: { width: o.w || 1280, height: 900 } });
   await signedIn(ctx, { role: role === 'creator' ? 'creator' : 'business', name: 'Fixture User' });
+  if (o.off) await ctx.route('**/js/auth-config.js', r => r.fulfill({ contentType: 'text/javascript', body: `window.CH_AUTH_CONFIG={url:'${STUB}',publishableKey:'sb_publishable_test'};window.CH_FEATURES={${o.off}:false};` }));
   const calls = [], bodies = [], state = { armed: false }; let failFor = o.failFirst ? 1 : 0;
   await ctx.route(STUB + '/**', async r => {
     const u = new URL(r.request().url());
@@ -105,6 +106,9 @@ async function openIt(s) { s.state.armed = true; await s.p.locator(D + ' > summa
     ok(/Sign in to see recommendations/.test(await s.p.locator('[data-rec-load-error]').innerText()), 'a failed load shows the reason');
     await s.p.locator(D + ' > summary').click(); await s.p.locator(D + ' > summary').click(); await s.p.waitForSelector(D + '[data-rec-done="1"]', { timeout: 5000 }).catch(() => {});
     ok(await s.p.locator('[data-rec]').count() === 2, 'opening again retries after a failure');
+    await s.ctx.close();
+    s = await open(b, 'owner', { off: 'brief_recs' });
+    ok(await s.p.locator('[data-live-ready="desk"]').count() === 1 && await s.p.locator('details[data-recs-b]').count() === 0 && !s.calls.includes('brief_recommendations'), 'feature switch off: no Recommended creators, nothing fetched');
     await s.ctx.close();
   } catch (e) { ok(false, 'run', e.stack); }
   ok(errs.length === 0, 'no page errors', errs.join(' | '));

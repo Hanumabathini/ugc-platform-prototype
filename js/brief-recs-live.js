@@ -7,6 +7,8 @@
  * Server: 20261203117000_brief_recommendations.sql (brief_recommendations). js/deal-live.js only renders the hook. */
 (function (root) {
   "use strict";
+  // Feature switch (js/auth-config.js CH_FEATURES): false turns this feature off everywhere.
+  if (root.CH_FEATURES && root.CH_FEATURES.brief_recs === false) return;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function client() { return root.CH_AUTH && root.CH_AUTH.client; }
   function rpc(name, args) {
