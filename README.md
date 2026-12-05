@@ -131,7 +131,7 @@ access, roles and state, so an unrelated account gets no rows and cannot write.
 The schema that is actually in use is recorded in the private `ugc-platform` repository,
 on open pull request #13 — not on backend `main` (that branch is still the older 7-migration
 tree at `4d149aa`). A reviewed snapshot of migration counts and Edge Functions is in
-[docs/BACKEND-REVIEW.md](docs/BACKEND-REVIEW.md). A full table-and-RPC list is the job of HC-02.01.
+[docs/BACKEND-REVIEW.md](docs/BACKEND-REVIEW.md). The table, policy and function listing is in [docs/SCHEMA.md](docs/SCHEMA.md) (HC-02.01).
 When the visitor is signed out or the database is unreachable, the page says so and the
 fictional demo keeps working.
 

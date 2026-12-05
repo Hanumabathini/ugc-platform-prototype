@@ -27,7 +27,7 @@ The Deal Room UI still uses the `command-center/` store and helpers (`cc-store.j
 
 ## Backend
 
-`ugc-platform` `main` is behind the work that is actually applied. Open pull request #13 (`db/deal-room-connect`) is the branch that records the migration files. That pull request, #14 (backup workflow) and superseded draft #10 must not be merged from this documentation work. A reviewed snapshot of counts and Edge Functions is in [BACKEND-REVIEW.md](BACKEND-REVIEW.md). A full table-and-RPC list is the job of HC-02.01.
+`ugc-platform` `main` is behind the work that is actually applied. Open pull request #13 (`db/deal-room-connect`) is the branch that records the migration files. That pull request, #14 (backup workflow) and superseded draft #10 must not be merged from this documentation work. A reviewed snapshot of counts and Edge Functions is in [BACKEND-REVIEW.md](BACKEND-REVIEW.md). The table, policy and function listing is in [SCHEMA.md](SCHEMA.md) (HC-02.01).
 
 Edge Functions in use at the last review were `deal-media`, `feed-media` and `portfolio-media`.
 
