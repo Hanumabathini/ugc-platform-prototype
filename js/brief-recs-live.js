@@ -18,13 +18,19 @@
   function errText(e) { return root.CH_errText ? root.CH_errText(e) : (e && e.message) || "That did not work."; }
   function dealHref(b, c) { return "#/deal-room/live/" + encodeURIComponent(b) + "/" + encodeURIComponent(c); }
   var FIT = { fits: ["Fits your budget", "completed"], close: ["Close to budget", "review"], above: ["Above budget", ""], not_compared: ["Rate in USD", ""], no_rate: ["No rate listed", ""] };
+  // Research idea E3 (CH_FEATURES.match_reasons): "Available now" joins the reasons when the creator is marked available.
+  function why(r) {
+    var w = (r.reasons || []).slice();
+    if (!(root.CH_FEATURES && root.CH_FEATURES.match_reasons === false) && r.availability === "available") w.push("Available now");
+    return w;
+  }
   function card(r, brief) {
     var f = FIT[r.rate_fit] || ["", ""];
     var av = root.CH_IMG ? root.CH_IMG.avatar(r.name) : "";
     return '<li class="rc-card" data-rec="' + esc(r.creator_id) + '"><div class="rc-head">' + av + '<div><b><a href="#/in/' + esc(r.creator_id) + '">' + esc(r.name) + "</a></b>" +
       (r.headline ? '<br><span class="ccx-muted">' + esc(r.headline) + "</span>" : "") + "</div>" +
       '<span class="rc-score" title="Match score out of 100" data-rec-score>' + esc(r.score) + "</span></div>" +
-      '<ul class="rc-why" aria-label="Why this creator">' + (r.reasons || []).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
+      '<ul class="rc-why" aria-label="Why this creator">' + why(r).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" +
       '<p class="rc-foot">' + (f[0] ? '<span class="ccx-pill ' + f[1] + '" data-rec-fit="' + esc(r.rate_fit) + '">' + esc(f[0]) + "</span> " : "") +
       '<span class="ccx-muted">' + esc(r.portfolio_count) + " portfolio piece" + (Number(r.portfolio_count) === 1 ? "" : "s") + "</span> " +
       '<button type="button" class="ccx-btn small" data-rec-invite="' + esc(r.creator_id) + '" data-brief="' + esc(brief) + '">Invite to deal</button></p></li>';
