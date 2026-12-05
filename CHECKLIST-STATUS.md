@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 1:40 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 1:53 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 146, In review 13, In progress 41, Pending 45 (of 245).
+**Totals:** Deployed 147, In review 13, In progress 41, Pending 44 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -303,7 +303,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-18.11 | Test two independent authenticated accounts | In review | Two real accounts + unrelated third account in live-deal, live-desk, live-desk-actions, live-media, live-feed (all green against Pages) |
 | HC-18.12 | Test unrelated third-account access denial | In review | Two real accounts + unrelated third account in live-deal, live-desk, live-desk-actions, live-media, live-feed (all green against Pages) |
 | HC-18.13 | Test across multiple devices and sessions | In progress | Fresh sign-in/second context checks in live-deal; 390px checks |
-| HC-18.14 | Test database failures and network interruptions | Pending |  |
+| HC-18.14 | Test database failures and network interruptions | Deployed | Against the real project with failures simulated in the browser: a database statement timeout (500, 57014) or a 503 gateway page on the desk shows "Creator Hub is busy right now" (raw database text is never shown) with Try again, which recovers; a dropped or timed-out Save shows a plain error, re-enables the button and leaves the saved state unchanged on the server, and the retry works; while a slow request is pending the button is disabled and only one request is sent; with the Realtime socket refused the unread badge still updates through the focus/poll fallback. Prototype PR #100 → 629107a (no CI on these paths; CI suites run locally: responsive 171, deal-studio 80, dashboard 134, deal-room 108, a11y 38, auth pass); live files match HEAD (cmp 2/2); live-failures e2e 20/0, live-notify 38/0, live-opportunities 23/0 against Pages |
 | HC-18.15 | Test concurrent edits and duplicate requests | Pending |  |
 | HC-18.16 | Test file upload and authorization failures | In review | live-media (GIF, renamed text, overwrite, third/anon denial) and live-feed (GIF, renamed image) green |
 | HC-18.17 | Run security and dependency scans | Pending |  |
