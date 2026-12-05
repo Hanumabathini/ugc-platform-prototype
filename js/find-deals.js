@@ -136,7 +136,7 @@
       '<div class="fd-card-top"><span class="fd-logo" aria-hidden="true">' + initial(b.brand) + "</span>" +
       '<span class="fd-brand">' + h(b.brand) + "</span>" +
       '<span class="fd-niche">' + h(b.niche) + "</span></div>" +
-      '<h3 class="fd-title"><a href="#/campaigns/' + h(b.id) + '" data-open="' + h(b.id) + '">' + h(b.title) + "</a></h3>" +
+      '<h2 class="fd-title"><a href="#/campaigns/' + h(b.id) + '" data-open="' + h(b.id) + '">' + h(b.title) + "</a></h2>" +
       terms(b, false) +
       '<div class="fd-card-foot"><span>' + pc(n, "applicant") + (isMine(b) ? ", your brief" : b.sample ? ", sample brief" : "") + "</span>" +
       (mine ? '<span class="fd-applied">Applied</span>' : "") + "</div></article>";
