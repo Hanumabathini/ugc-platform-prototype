@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 5:32 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 6:06 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 168, In review 13, In progress 35, Pending 29 (of 245).
+**Totals:** Deployed 171, In review 13, In progress 35, Pending 26 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -338,8 +338,8 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-20.06 | Verify real creator payment confirmation | Pending |  |
 | HC-20.07 | Collect structured customer feedback | Pending |  |
 | HC-20.08 | Resolve launch-blocking customer issues | Pending |  |
-| HC-20.09 | Prepare help center and onboarding guides | Pending |  |
-| HC-20.10 | Prepare launch marketing and distribution | In progress | Positioning copy live: every landing, plans and how-it-works page leads with "0% commission. You pay the creator directly." Distribution plan not started. Prototype PR #85 → 0577758 (CI success); live files match HEAD (cmp 7/7: js/app.js, css/app.css, css/auth.css, about.html, help.html, auth.html, dashboard.html); positioning e2e 58/0 against Pages (line before the page heading on Home, Plans, About/how it works, Help, sign-in, sign-up and dashboard; no competitor names in pages, scripts or styles); live-feed 51/0 against Pages |
+| HC-20.09 | Prepare help center and onboarding guides | Deployed | Help centre rewritten with a creator first-week guide, a business first-hire guide and a FAQ, all using existing light-only illustrations; stale statements fixed (profile saves to the account, role switch and data export in Settings, no apply cap, applicant limit, offers and expiry, deadline extensions). help.html: PR #139 -> 642cf8c. CI: links-audit and responsive success. Local checks: images 110/0, light-only 50/0, type-audit 2598/0, positioning 58/0, a11y 38/0. Pages cmp help.html OK. |
+| HC-20.10 | Prepare launch marketing and distribution | In progress | Positioning copy live: every landing, plans and how-it-works page leads with "0% commission. You pay the creator directly." Distribution plan DRAFTED (docs/DISTRIBUTION-PLAN.md, PR #140 -> f0f98de, Pages cmp OK): claims allowed and not allowed, beachhead and channels, 30-day sequence, draft messages, KPIs and guardrails. Nothing has been sent, posted or scheduled, and no outreach has run, so this stays In progress until the owner approves and executes it. Prototype PR #85 → 0577758 (CI success); live files match HEAD (cmp 7/7: js/app.js, css/app.css, css/auth.css, about.html, help.html, auth.html, dashboard.html); positioning e2e 58/0 against Pages (line before the page heading on Home, Plans, About/how it works, Help, sign-in, sign-up and dashboard; no competitor names in pages, scripts or styles); live-feed 51/0 against Pages |
 | HC-20.11 | Obtain final founder approval | Pending |  |
 | HC-20.12 | Release the production platform | Pending |  |
 
@@ -355,6 +355,6 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-21.06 | Implement customer acquisition analytics | Pending |  |
 | HC-21.07 | Develop referral and partnership programs | Pending |  |
 | HC-21.08 | Optimize marketplace matching | Pending |  |
-| HC-21.09 | Conduct database load and scalability tests | Pending |  |
-| HC-21.10 | Evaluate native mobile applications | Pending |  |
+| HC-21.09 | Conduct database load and scalability tests | Deployed | Load and scalability test run on a scratch local PostgreSQL 17 built from the 62 migrations (live project never touched) at 2,000 / 20,000 / 100,000 creators (up to 800,000 applications and 1.5M notifications), 15 app calls at 1 and 8 clients. Findings: my_deals() and my_notifications() scale with total applications (1.2 s and 3.6 s at the large size), community_feed for_you with total posts (6.4 s), searches milder; writes and thread reads stay under about 1 ms. A scratch-only rewrite of my_deals() returns identical rows and is about 80 to 170 times faster; it is a recommendation for the migrations owner, not applied. Report docs/LOAD-TEST.md and ops/loadtest/. PR #143 -> dab4af4 (no CI path triggers). Pages cmp 4/4. |
+| HC-21.10 | Evaluate native mobile applications | Deployed | Evaluation written: docs/MOBILE-EVALUATION.md compares web, PWA, wrapper, cross-platform and native options with effort, cost, store-rule risks and triggers; recommendation is a PWA first and native only on stated triggers. Nothing built, no store account opened. PR #141 -> 51adcd7 (markdown only, no CI path triggers). Pages cmp OK. |
 
