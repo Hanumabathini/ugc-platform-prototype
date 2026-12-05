@@ -191,11 +191,14 @@
     if (!el) return Promise.resolve();
     state.el = el;
     var seq = state.seq = (state.seq || 0) + 1;
+    // Muse fixes: a slow first load says so and offers a retry (a retry bumps seq, so the slow answer is ignored).
+    var stopSlow = !el.querySelector('[data-nl-list]') && window.CH_slowNote ? window.CH_slowNote(el, function () { mount(el); }) : function () {};
     return Promise.all([
       rpc('my_notifications', { page_size: 50 }),
       rpc('my_notification_settings').catch(function () { return {}; }),
       rpc('my_usage_rights').catch(function () { return []; })
     ]).then(function (res) {
+      stopSlow();
       if (seq !== state.seq) return;
       var list = Array.isArray(res[0]) ? res[0] : [], settings = res[1] || {}, rights = res[2];
       var unread = list.filter(function (n) { return !n.read_at; }).length;
@@ -212,8 +215,9 @@
         '. The unread count refreshes every minute.</p></div></div>' + usageSection(rights);
       bind(el);
     }, function (e) {
+      stopSlow();
       if (seq !== state.seq) return;
-      el.innerHTML = '<div class="empty" data-nl-error role="alert"><b>Notifications did not load.</b> ' + esc(window.CH_errText ? window.CH_errText(e) : e && e.message) +
+      el.innerHTML = '<div class="empty" data-nl-error role="alert"><b>Notifications didn\u2019t load.</b> ' + esc(window.CH_errText ? window.CH_errText(e, 'read') : e && e.message) +
         ' <button type="button" class="btn small" data-nl-retry>Try again</button></div>';
       var rb = el.querySelector('[data-nl-retry]');
       if (rb) rb.addEventListener('click', function () { rb.disabled = true; rb.textContent = 'Trying again\u2026'; mount(el); });
