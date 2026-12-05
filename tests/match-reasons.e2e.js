@@ -41,7 +41,7 @@ async function open(b, role, hash, o = {}) {
     const body = (() => { try { return JSON.parse(r.request().postData() || '{}'); } catch (e) { return {}; } })();
     if (fn) { calls.push(fn); bodies.push([fn, body]); }
     if (fn === 'brief_matches') {
-      if (o.fail) return j({ message: 'Sign in to see matching briefs.' }, 400);
+      if (o.fail) return j({ message: 'Only creator accounts get matching briefs.' }, 400);
       if (!body.target_briefs) return j(o.empty ? [] : RECS);
       return j(FITS.filter(x => body.target_briefs.includes(x.brief_id)));
     }
@@ -117,7 +117,7 @@ const txt = async (s, sel) => (await s.p.locator(sel).count()) ? s.p.locator(sel
 
     s = await open(b, 'creator', '#/deal-room/live', { fail: true });
     await s.p.waitForSelector('[data-mr-error]', { timeout: 5000 }).catch(() => {});
-    ok(/Sign in to see matching briefs/.test(await txt(s, '[data-mr-error]')) && await s.p.locator('[data-mr-fit]').count() === 0, 'a failed load shows the reason; no lines');
+    ok(/Only creator accounts get matching briefs/.test(await txt(s, '[data-mr-error]')) && await s.p.locator('[data-mr-fit]').count() === 0, 'a failed load shows the reason; no lines');
     await s.ctx.close();
 
     s = await open(b, 'owner', '#/deal-room/live');

@@ -19,7 +19,7 @@
     var c = client(); if (!c) return Promise.reject(new Error("Sign in to see matching briefs."));
     return c.rpc(name, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; });
   }
-  function errText(e) { return root.CH_errText ? root.CH_errText(e) : (e && e.message) || "That did not work."; }
+  function errText(e, mode) { return root.CH_errText ? root.CH_errText(e, mode) : (e && e.message) || "That did not work."; }
   function money(minor, cur) {
     var n = Math.round(Number(minor || 0) / 100);
     return (cur === "USD" ? "$" : (cur || "") + " ") + n.toLocaleString("en-US");
@@ -53,7 +53,7 @@
       l.outerHTML = rows.length ? '<ul class="mr-list" data-mr-list>' + rows.map(function (r) { return card(r, where); }).join("") + "</ul>"
         : '<p class="ccx-muted" data-mr-empty>No open brief matches your profile yet. Adding niches, formats, a rate and your usual turnaround to your profile helps.</p>';
     }, function (e) {
-      var l = box.querySelector("[data-mr-loading]"); if (l) l.outerHTML = '<p class="dr-err" data-mr-error>' + esc(errText(e)) + "</p>";
+      var l = box.querySelector("[data-mr-loading]"); if (l) l.outerHTML = '<p class="dr-err" data-mr-error>' + esc(errText(e, "read")) + "</p>";
     });
   }
 
