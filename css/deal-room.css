@@ -475,3 +475,22 @@
 .pp-row [aria-pressed="true"] { background: var(--x-ink, #12343b); color: #fff; }
 .pp [data-pp-preview] { font-size: 14px; overflow-wrap: anywhere; }
 .pp-fee { margin-top: 10px; }
+
+/* Creator home: greeting, summary row and monthly checklist (research idea R1, js/creator-home-live.js) */
+.chh { margin-bottom: 16px; }
+.chh-head h2 { margin: 0; }
+.chh-head p { margin: 4px 0 12px; }
+.chh-row { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.chh-tile { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--x-line, #dfe6e6); border-radius: 12px; background: #fff; color: inherit; text-decoration: none; min-width: 0; }
+.chh-tile:hover, .chh-tile:focus-visible { border-color: #2f7d83; }
+.chh-label { font-size: 13px; color: #4f5b5c; }
+.chh-value { font-size: 22px; color: #123B40; overflow-wrap: anywhere; }
+.chh-note { font-size: 13px; color: #4f5b5c; }
+.chh-check h3 { margin: 16px 0 6px; font-size: 16px; }
+.chh-check ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.chh-check li { display: flex; gap: 8px; align-items: center; min-height: 32px; }
+.chh-mark { width: 20px; height: 20px; flex: none; border: 2px solid #9aa7a8; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.chh-mark.done { border-color: #2f7d83; background: #DCEFF0; color: #123B40; }
+.chh-check input[type=checkbox] { width: 20px; height: 20px; margin: 0; flex: none; }
+.chh-count { margin-left: 6px; font-size: 13px; color: #8a4b00; }
+.chh-fine { font-size: 13px; margin: 8px 0 0; }
