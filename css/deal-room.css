@@ -466,3 +466,12 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Verified business badge (js/verified-business-live.js, research idea A3). Light only. */
+.vb-badge { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: #ECFDF3; color: #05603A; border: 1px solid #A6E9C5; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.vb-badge .ch-ico { width: 14px; height: 14px; background: currentColor; -webkit-mask-size: 14px; mask-size: 14px; }
+.vb-badge .vb-dom { font-weight: 400; color: #344054; }
+.vb-note { margin: .3rem 0; padding: .35rem .55rem; border-left: 3px solid #d0d5dd; background: #fcfcfd; color: #475467; border-radius: 4px; }
+.vb-form { display: grid; gap: .4rem; }
+.vb-form label { display: grid; gap: .2rem; }
+.vb-form textarea { width: 100%; box-sizing: border-box; font: inherit; }
