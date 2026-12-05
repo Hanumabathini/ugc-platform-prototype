@@ -65,7 +65,7 @@
     var meta = [c.location, money(c.rate_usd), turn(c.turnaround_days), AVAIL[c.availability] || "", c.portfolio_count ? c.portfolio_count + " portfolio piece" + (c.portfolio_count === 1 ? "" : "s") : "No portfolio yet"].filter(Boolean);
     var list = currentList(), inList = list && arr(list.entries).some(function (e) { return e.creator_id === c.creator_id; });
     return '<article class="card cl-card" data-cl-card="' + esc(c.creator_id) + '">' +
-      '<h3 class="cl-name"><a href="#/in/' + esc(c.creator_id) + '">' + esc(c.name) + "</a></h3>" +
+      '<div class="cl-head">' + (root.CH_IMG ? root.CH_IMG.avatar(c.name) : "") + '<h3 class="cl-name"><a href="#/in/' + esc(c.creator_id) + '">' + esc(c.name) + "</a></h3></div>" +
       (c.headline ? "<p>" + esc(c.headline) + "</p>" : "") +
       '<p class="small muted">' + esc(meta.join(" · ")) + (c.open_to_deals === false ? " · Not open to new deals" : "") + "</p>" +
       chips(c.niches) +
@@ -78,7 +78,7 @@
   function resultsHtml() {
     if (S.err) return '<div class="empty" data-cl-error><b>Search did not load.</b>' + esc(S.err) + ' <button class="linkbtn" type="button" data-cl-retry>Try again</button></div>';
     if (S.loading && !S.rows.length) return '<p class="small muted">Searching…</p>';
-    if (!S.rows.length) return '<div class="empty" data-cl-empty><b>No creators match.</b>Only creators who list their profile appear here. Try fewer filters.</div>';
+    if (!S.rows.length) return '<div class="empty" data-search data-cl-empty><b>No creators match.</b>Only creators who list their profile appear here. Try fewer filters.</div>';
     var from = S.page * PAGE + 1, to = S.page * PAGE + S.rows.length;
     return '<p class="small muted" data-cl-count>' + S.total + " creator" + (S.total === 1 ? "" : "s") + " · showing " + from + "–" + to + "</p>" +
       '<div class="creator-grid" data-cl-results>' + S.rows.map(cardHtml).join("") + "</div>" +

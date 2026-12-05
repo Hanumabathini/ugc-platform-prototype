@@ -235,6 +235,7 @@
   }
   function head(title, purpose, fig, figLabel) {
     return '<header class="dr-title"><div><h1>' + esc(title) + "</h1><p>" + esc(purpose) + "</p></div>" +
+      (/desk$/.test(title) ? '<img class="dr-title-art" src="img/illus/desk.svg" width="240" height="120" alt="">' : "") +
       (figLabel ? '<div class="dr-title-fig"><b>' + esc(fig) + "</b><span>" + esc(figLabel) + "</span></div>" : "") + "</header>";
   }
   function stagePill(d) { var k = d.stage.key; return pill(d.stage.label, k === "paid" || k === "completed" ? "completed" : k === "submitted" ? "review" : k === "revision" ? "revisions" : ""); }

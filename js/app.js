@@ -916,7 +916,11 @@
     }
     if (!list.length) html += '<div class="empty"><b>No creators match that search.</b>' + (band ? 'Try a wider rate band.' : 'Clear the search to see everyone.') + '</div>';
     html += '<div class="creator-grid">' + list.map(function (c) {
-      return '<article class="card creator-card"><div class="top"><span class="avatar" aria-hidden="true">' + esc(initialsOf(c.full || c.name)) + '</span>' +
+      /* Sample work strip: category still lifes for the fictional sample creators (js/images.js). */
+      var stripN = (c.niches || []).slice(0, 2), alt2 = ['home', 'food', 'travel', 'fashion', 'tech'];
+      if (stripN.length < 2) stripN.push(alt2[(String(c.id || c.name).length + (stripN[0] || '').length) % alt2.length]);
+      var strip = window.CH_IMG ? '<div class="cc-strip" aria-hidden="true">' + stripN.map(function (n) { return window.CH_IMG.cover(n, { cls: 'cc-strip-img', sizes: '140px' }); }).join('') + '</div>' : '';
+      return '<article class="card creator-card">' + strip + '<div class="top"><span class="avatar" aria-hidden="true">' + esc(initialsOf(c.full || c.name)) + '</span>' +
         '<span><b>' + esc(c.full || c.name) + '</b><span>' + esc((c.niches || []).join(', ')) + ', ' + esc(c.views || '') + ' median views (self-reported)</span></span></div>' +
         '<p class="small" style="margin:0">' + esc(c.bio || '') + '</p>' +
         '<div class="kv"><span>Rate</span><b>' + money(c.rate) + ' / video</b></div>' +
@@ -1127,7 +1131,10 @@
   /* Plans: Phase 1 current plans, Phase 2 described as coming later.
      Nothing is for sale — no upgrade, preview, or checkout buttons. */
   function planCard(plan, current, cta) {
-    return '<article class="card plan"><h3>' + esc(plan.name) + '</h3><p class="price">' + esc(plan.price) + '</p><p>' + esc(plan.blurb) + '</p>' +
+    /* Decorative illustration per plan (img/illus, IMAGE-CREDITS.md): live plans show the handshake,
+       coming-later plans the publish shield. */
+    var art = '<img class="plan-art" src="img/illus/' + (current ? 'step-handshake' : 'onboard-publish') + '.svg" width="240" height="160" loading="lazy" alt="">';
+    return '<article class="card plan">' + art + '<h3>' + esc(plan.name) + '</h3><p class="price">' + esc(plan.price) + '</p><p>' + esc(plan.blurb) + '</p>' +
       '<ul>' + plan.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
       (current ? '<p><span class="tag">Current plan</span></p>' : '<p><span class="tag">Coming later</span></p>') + (cta || '') + '</article>';
   }
@@ -1139,10 +1146,13 @@
         '<p class="lede">Plans could not be loaded in this browser. Your work is unaffected — <a href="#/feed">back to Home</a>.</p></div>';
     }
     var isBiz = p.role === 'business';
-    var head = '<div class="view-head"><h1>Plans &amp; billing</h1>' +
+    var heroImg = isBiz
+      ? '<img class="ch-img" src="img/photo/section-dealroom-800.svg" srcset="img/photo/section-dealroom-480.svg 480w, img/photo/section-dealroom-800.svg 800w" sizes="(min-width: 760px) 40vw, 100vw" width="800" height="600" alt="A laptop, storyboard prints and a camera on a desk: a brand running its first hires">'
+      : '<img class="ch-img" src="img/photo/hero-studio-1024.svg" srcset="img/photo/hero-studio-640.svg 640w, img/photo/hero-studio-1024.svg 1024w" sizes="(min-width: 760px) 40vw, 100vw" width="1024" height="576" alt="A phone on a small tripod filming a skincare bottle, a creator\u2019s tabletop setup">';
+    var head = '<div class="view-head plans-hero"><div><h1>Plans &amp; billing</h1>' +
       '<p class="lede">' + (isBiz
         ? 'Phase 1 is the Founding Cohort: your first ' + (p.foundingHireCap || 5) + ' hires are free. A Business &amp; Agency workspace subscription is coming later (month 4+) and is not for sale yet.'
-        : 'Creators are 100% free in Phase 1 — create a profile, apply to briefs and complete Digital Handshakes. Creator Premium is coming later (month 4+) and is not for sale yet.') + '</p></div>';
+        : 'Creators are 100% free in Phase 1 — create a profile, apply to briefs and complete Digital Handshakes. Creator Premium is coming later (month 4+) and is not for sale yet.') + '</p></div>' + heroImg + '</div>';
     if (!isBiz) {
       return head +
         '<section aria-labelledby="creatorPlans"><div class="section-head"><h2 id="creatorPlans">Creator plans</h2><p>Phase 1 is free. Phase 2 is listed so you can see what is coming — nothing is for sale.</p></div><div class="plan-grid">' +
