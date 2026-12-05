@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 2:18 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 2:27 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 148, In review 13, In progress 41, Pending 43 (of 245).
+**Totals:** Deployed 149, In review 13, In progress 41, Pending 42 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -306,7 +306,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-18.14 | Test database failures and network interruptions | Deployed | Against the real project with failures simulated in the browser: a database statement timeout (500, 57014) or a 503 gateway page on the desk shows "Creator Hub is busy right now" (raw database text is never shown) with Try again, which recovers; a dropped or timed-out Save shows a plain error, re-enables the button and leaves the saved state unchanged on the server, and the retry works; while a slow request is pending the button is disabled and only one request is sent; with the Realtime socket refused the unread badge still updates through the focus/poll fallback. Prototype PR #100 → 629107a (no CI on these paths; CI suites run locally: responsive 171, deal-studio 80, dashboard 134, deal-room 108, a11y 38, auth pass); live files match HEAD (cmp 2/2); live-failures e2e 20/0, live-notify 38/0, live-opportunities 23/0 against Pages |
 | HC-18.15 | Test concurrent edits and duplicate requests | Deployed | Real parallel requests against the live project: 5 applies, 3 identical proposals, 3 identical messages, 3 identical payment reports and 5+5 acceptances each leave one record, and every caller gets the same id back (no raw "duplicate key"); 4 parallel deliveries make one round and the rest are refused in plain words. Concurrent edit: accepting a version the other side has already replaced is refused ("A newer version of this agreement exists") and nothing is signed. In the deal room each form sends one request per submit: with a slow server, three clicks on Apply or Send send one request. Prototype PR #102 → 2b2fdf0 (no CI on these paths; CI suites run locally pass); live files match HEAD (cmp 2/2); migration 098000 duplicate_requests live as 20261205075820 (function fingerprints live = scratch); duplicate-requests dbtest 3/3 (DB 148/148); live-concurrency e2e 22/0, live-deal 85/0, live-closure 35/0, live-offer 22/0 against Pages |
 | HC-18.16 | Test file upload and authorization failures | In review | live-media (GIF, renamed text, overwrite, third/anon denial) and live-feed (GIF, renamed image) green |
-| HC-18.17 | Run security and dependency scans | Pending |  |
+| HC-18.17 | Run security and dependency scans | Deployed | Dependency scan (OSV + npm audit): no advisories for supabase-js 2.119.0 and its bundled packages, playwright 1.56.1, axe-core 4.14.1, pg 8.23.1, openid-client 6.9.1. supabase-js is now self-hosted on every page (byte-identical to the npm tarball, hash pinned), so no page loads a script from another site. Secret scan of both repos and the prototype history found only the public anon key. Supabase security advisors: the 2 mutable search_path functions fixed; the anon/authenticated SECURITY DEFINER and RLS-without-policy findings reviewed as intentional and pinned by a DB test. tests/security-scan.test.js runs in CI. Open owner action: leaked-password protection (Supabase Auth, Pro plan). Prototype PR #104 → 568fa18 (CI 47498525294 success, incl. security-scan 6/6); live files match HEAD (cmp 5/5); migration 099000 scan_hardening live as 20261205081526 (fingerprints live = scratch); scan-hardening dbtest 3/3 (DB 151/151); live-admin 46/0, live-notify 38/0, live-failures 20/0, live-states 26/0 against Pages; report in SECURITY-SCAN.md |
 | HC-18.18 | Integrate all required tests into release CI | Pending |  |
 
 ## 19. Production deployment (P0)
