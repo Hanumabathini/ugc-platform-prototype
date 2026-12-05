@@ -94,9 +94,9 @@
   // HC-17 / B14: the brand desk fetches applicants only for the briefs on screen (10 at a time).
   var PAGE_BRIEFS = 10, PAGE_LIST = 20;
   function briefItem(b, a) {
-    return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + compPill(b) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(compText(b)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
+    return '<li data-brief-row="' + esc(b.id) + '"><div><b>' + esc(b.title) + "</b> " + pill(b.status) + compPill(b) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(compText(b)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
           (a.length ? "<ul>" + a.map(function (x) {
-            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + '<br><span class="tr-slot" data-track-c="' + esc(x.creator_id) + '"></span> <span class="tr-slot" data-review-c="' + esc(x.creator_id) + '"></span> ' +
+            return '<li data-applicant="' + esc(x.application_id) + '">' + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + '<br><span class="tr-slot" data-track-c="' + esc(x.creator_id) + '"></span> <span class="tr-slot" data-review-c="' + esc(x.creator_id) + '"></span> ' +
               (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
           }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + capControl(b, a.filter(function (x) { return x.status !== "withdrawn"; }).length) + "</li>";
   }
