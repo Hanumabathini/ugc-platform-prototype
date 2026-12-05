@@ -744,7 +744,7 @@
               return Promise.all(first.map(function (b) { return api.applicants(b.id); })).then(function (lists) {
                 var apps = {}; first.forEach(function (b, i) { apps[b.id] = lists[i]; });
                 el._briefs = briefs;
-                el.innerHTML = banner(m) + head("Connected deals", "Post a brief, invite an applicant, agree exact terms, then deliver and record payment, on the shared record.", "business") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskBusiness(m, orgs, briefs, r[1], apps) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
+                el.innerHTML = banner(m) + head("Connected deals", "Post a brief, invite an applicant, agree exact terms, then deliver and record payment, on the shared record.", "business") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskBusiness(m, orgs, briefs, r[1], apps) + '<section class="dr-card" data-payment-board-card><details data-payment-board><summary><b>Payments board</b> <span class="ccx-muted">overdue, partly paid and awaiting receipt, payment by payment</span></summary><div data-pb-body><p class="ccx-muted">Loading…</p></div></details></section>' + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
                 el.setAttribute("data-live-ready", "desk");
                 mountAnalytics(el);
                 if (orgs[0]) mountBriefHints(el, orgs[0]);
@@ -754,7 +754,7 @@
         }
         var f = oppFilters();
         return Promise.all([api.searchBriefs(f), api.deals()]).then(function (r) {
-          el.innerHTML = banner(m) + head("Connected deals", "Apply to briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1], f) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
+          el.innerHTML = banner(m) + head("Connected deals", "Apply to briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1], f) + '<section class="dr-card" data-payment-board-card><details data-payment-board><summary><b>Payments board</b> <span class="ccx-muted">overdue, partly paid and awaiting receipt, payment by payment</span></summary><div data-pb-body><p class="ccx-muted">Loading…</p></div></details></section>' + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
           el.setAttribute("data-live-ready", "desk");
           mountMyTrack(el);
           mountAnalytics(el);
