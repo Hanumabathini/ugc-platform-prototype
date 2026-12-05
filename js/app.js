@@ -639,10 +639,12 @@
     return '';
   }
   /* Signed-in accounts read and write the shared feed (js/feed-live.js); no sample posts. */
+  /* Positioning line that leads Home, Plans and the how-it-works pages (static pages carry the same markup). */
+  var POSITIONING = '<p class="ch-positioning" data-positioning><span class="ch-pos-ico" aria-hidden="true"></span><span><b>0% commission.</b> You pay the creator directly.</span></p>';
   function renderLiveFeed() {
     var idn = getIdentity();
     var mode = state.liveSort || 'for_you';
-    return '<div class="view-head"><h1>Work worth talking about.</h1>' +
+    return '<div class="view-head">' + POSITIONING + '<h1>Work worth talking about.</h1>' +
       '<p class="lede">Share work, lessons and ideas with creators and businesses.</p></div>' +
       '<div class="feed-layout"><div class="feed-main">' +
       '<section aria-labelledby="feedTitle" data-feed-shared><div class="section-head"><h2 id="feedTitle">Community feed</h2></div>' +
@@ -677,7 +679,7 @@
     var composerName = idn.signedIn ? esc(idn.name) : 'You';
     var composerInit = idn.signedIn ? esc(idn.initials) : '?';
     var html =
-      '<div class="view-head"><h1>Work worth talking about.</h1>' +
+      '<div class="view-head">' + POSITIONING + '<h1>Work worth talking about.</h1>' +
       '<p class="lede">Share work, lessons and ideas with creators and businesses.</p></div>' +
       '<div class="feed-layout"><div class="feed-main">' +
       '<section aria-labelledby="feedTitle"><div class="section-head"><h2 id="feedTitle">Community feed</h2></div>' +
@@ -1149,7 +1151,7 @@
     var heroImg = isBiz
       ? '<img class="ch-img" src="img/photo/section-dealroom-800.svg" srcset="img/photo/section-dealroom-480.svg 480w, img/photo/section-dealroom-800.svg 800w" sizes="(min-width: 760px) 40vw, 100vw" width="800" height="600" alt="A laptop, storyboard prints and a camera on a desk: a brand running its first hires">'
       : '<img class="ch-img" src="img/photo/hero-studio-1024.svg" srcset="img/photo/hero-studio-640.svg 640w, img/photo/hero-studio-1024.svg 1024w" sizes="(min-width: 760px) 40vw, 100vw" width="1024" height="576" alt="A phone on a small tripod filming a skincare bottle, a creator\u2019s tabletop setup">';
-    var head = '<div class="view-head plans-hero"><div><h1>Plans &amp; billing</h1>' +
+    var head = '<div class="view-head plans-hero"><div>' + POSITIONING + '<h1>Plans &amp; billing</h1>' +
       '<p class="lede">' + (isBiz
         ? 'Phase 1 is the Founding Cohort: your first ' + (p.foundingHireCap || 5) + ' hires are free. A Business &amp; Agency workspace subscription is coming later (month 4+) and is not for sale yet.'
         : 'Creators are 100% free in Phase 1 — create a profile, apply to briefs and complete Digital Handshakes. Creator Premium is coming later (month 4+) and is not for sale yet.') + '</p></div>' + heroImg + '</div>';
