@@ -849,3 +849,12 @@ html:not(.ch-staff) .staff-only { display: none !important; }
 .ro-note { overflow-wrap: anywhere; }
 .ro-edit, .ro-hire { margin: 8px 0; }
 .ro-edit input[name="note"] { width: min(100%, 360px); }
+
+/* Install bar and "App and push" card (platform upgrade 7, js/pwa.js) */
+.pwa-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; width: min(560px, calc(100vw - 24px)); box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; background: #FFFFFF; border: 1px solid var(--line-1, #dfe6e6);
+  border-radius: 14px; box-shadow: 0 8px 24px rgba(18, 59, 64, 0.14); }
+.pwa-bar-t { display: grid; flex: 1 1 200px; min-width: 0; }
+.pwa-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line-1, #dfe6e6); }
+.pwa-row > b { min-width: 3.5em; }
+[data-pwa-card] .dr-err:empty { display: none; }
