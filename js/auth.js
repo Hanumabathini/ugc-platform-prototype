@@ -12,6 +12,8 @@
 
   var hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
 
+  if (params.get('deleted') === '1') { var del = $('accountDeleted'); if (del) del.hidden = false; } // HC-03.12
+
   var VIEWS = ['login', 'signup', 'verify', 'forgot', 'reset', 'link', 'welcome'];
 
   var TITLES = { login: 'Log in', signup: 'Join', verify: 'Check your email', forgot: 'Reset password', reset: 'Choose a new password', link: 'Link not valid', welcome: 'Welcome' };
