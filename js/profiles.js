@@ -556,7 +556,7 @@ function creatorProfileHTML(p){
   +'<div class="pf-terms">'+(pfTurn(p.turn)?'<span>Turnaround <b>'+pfTurn(p.turn).replace('-day',' days')+'</b></span>':'')+(pfAvailText(p)?'<span>Availability <b>'+esc(pfAvailText(p))+'</b></span>':'')+(p.availability&&p.availability.note?'<span>Note <b>'+esc(p.availability.note)+'</b></span>':'')+'<span>Payment <b>direct from brand</b></span><span>Revisions <b>1 included</b></span><span>Agreement <b>Digital Handshake</b></span></div>'
   :'<div class="pf-empty"><b>Set a starting rate.</b> Profiles with clear pricing get fewer “what do you charge?” messages and faster offers.</div>',{sub:'Rates set by the creator',edit:own?3:0});
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html" class="staff-only">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">';
  if(own){h+='<section class="pf-card pf-sec"><h2>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h2><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', next: '+st.next.toLowerCase():'')+'</div>'
@@ -663,7 +663,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
  // Recommendations
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html" class="staff-only">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">';
 
@@ -718,7 +718,7 @@ function companyHTML(b){
 
  const fit=CREATORS.filter(c=>c.niches.some(n=>(b.hires||[]).includes(n)));
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html" class="staff-only">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">'+pfTrustCard(b,true);
 
