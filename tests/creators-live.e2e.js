@@ -27,6 +27,10 @@ async function open(b, { role = 'business', viewer = false, notBusiness = false 
     if (fn === 'creator_search_facets') return j({ niches: [{ value: 'Beauty', count: 40 }, { value: 'Food', count: 5 }], formats: [{ value: 'Short video', count: 45 }], languages: [{ value: 'English', count: 45 }] });
     if (fn === 'search_creators') { const off = body.page_offset || 0; return j(Array.from({ length: off >= 40 ? 5 : 20 }, (_, i) => creator(off + i + 1 > 89 ? 1 : (off + i) % 80 + 1))); }
     if (fn === 'compare_creators') return j(body.target_creators.map(x => ({ creator_id: x, name: 'Fixture ' + Number(x.slice(-2) - 10), headline: '', rate: 100, turn: 3, availability: 'limited', open_to_deals: true, niches: ['Beauty'], formats: [], languages: [], skills: [], usage: ['Organic'], portfolio_count: 2, public_cards: 1, deals_with_us: 0 })));
+    if (fn === 'creator_delivery_records') return j(body.target_creators.map(x => x === id(1)
+      ? { creator_id: x, counted: 0, delivered: 0, on_time: 0, on_time_pct: null, median_days_early: null, extended: 0, missed: 0 }
+      : { creator_id: x, counted: 4, delivered: 4, on_time: 3, on_time_pct: 75, median_days_early: 1.5, extended: 1, missed: 0 }));
+    if (fn === 'my_workspaces') return j([{ org_id: ORG, role: viewer ? 'viewer' : 'owner', name: 'Fixture Brand', kind: 'brand', is_active: true }]);
     if (fn === 'org_shortlists') return j(lists.map(l => Object.assign({}, l, { can_edit: !viewer })));
     if (fn === 'create_shortlist') { const l = { id: 'list-' + (lists.length + 1), name: body.list_name, entries: [] }; lists.unshift(l); return j(l.id); }
     if (fn === 'shortlist_creator') { const l = lists.find(x => x.id === body.target_list); l.entries = l.entries.filter(e => e.creator_id !== body.target_creator); l.entries.unshift({ creator_id: body.target_creator, visible: true, name: 'Fixture 1', headline: 'Head 1', rate: 100, turn: 1, note: body.entry_note }); return j(null); }
@@ -63,6 +67,11 @@ const ready = p => p.waitForSelector('[data-creators-live][data-cl-ready="1"]', 
     ok(s.calls.filter(c => c.fn === 'search_creators').pop().body.page_offset === 20 && /Page 2 of 3/.test(await p.locator('.cl-pager').innerText()), 'Next asks for the second page');
     await p.locator('[data-cl-prev]').click(); await ready(p);
     ok(s.calls.filter(c => c.fn === 'search_creators').pop().body.page_offset === 0, 'Previous goes back');
+    // track record (competitor item 4): filled from creator_delivery_records in one batched call
+    await p.waitForSelector(`[data-cl-card="${id(2)}"] [data-track-c][data-track-done="1"]`, { timeout: 5000 }).catch(() => {});
+    ok(/New creator, no deliveries yet/.test(await p.locator(`[data-cl-card="${id(1)}"] [data-track-c]`).innerText()) && !/0%/.test(await p.locator(`[data-cl-card="${id(1)}"]`).innerText()), 'track record: new creator shows no percentage');
+    ok(/On time: 3 of 4 deals \(75%\) · typically 1\.5 days early/.test(await p.locator(`[data-cl-card="${id(2)}"] [data-track-c]`).innerText()), 'track record: on-time share and median on the card');
+    ok(s.calls.filter(c => c.fn === 'creator_delivery_records').length <= 2, 'track record: batched, not one call per card', s.calls.filter(c => c.fn === 'creator_delivery_records').length);
     // compare
     await p.locator(`[data-cl-cmp="${id(1)}"]`).first().check();
     ok(await p.locator('[data-cl-docompare]').isDisabled(), 'one picked: compare disabled (pick at least two)');
@@ -71,6 +80,8 @@ const ready = p => p.waitForSelector('[data-creators-live][data-cl-ready="1"]', 
     await p.locator('[data-cl-docompare]').click(); await p.waitForSelector('[data-cl-compare-table]');
     ok(await p.locator('[data-cl-compare-table] thead th').count() === 5, 'compare table: four creator columns');
     ok(/Signed deals with you/.test(await p.locator('[data-cl-compare-table]').innerText()), 'compare shows deals with your organizations');
+    await p.waitForFunction(() => [...document.querySelectorAll('[data-cl-compare-table] [data-track-c]')].every(n => n.getAttribute('data-track-done') === '1'), null, { timeout: 5000 }).catch(() => {});
+    ok(/On-time delivery/.test(await p.locator('[data-cl-compare-table]').innerText()) && /extension/.test(await p.locator('[data-cl-compare-table]').innerText()), 'compare: on-time delivery row with the full record');
     await p.locator(`[data-cl-uncmp="${id(4)}"]`).click();
     ok(await p.locator('[data-cl-compare-table]').count() === 0 && /Compare 3 creators/.test(await p.locator('[data-cl-docompare]').innerText()), 'removing one clears the stale table');
     // shortlists

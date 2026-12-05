@@ -68,6 +68,7 @@
       '<div class="cl-head">' + (root.CH_IMG ? root.CH_IMG.avatar(c.name) : "") + '<h3 class="cl-name"><a href="#/in/' + esc(c.creator_id) + '">' + esc(c.name) + "</a></h3></div>" +
       (c.headline ? "<p>" + esc(c.headline) + "</p>" : "") +
       '<p class="small muted">' + esc(meta.join(" · ")) + (c.open_to_deals === false ? " · Not open to new deals" : "") + "</p>" +
+      '<p class="small tr-slot" data-track-c="' + esc(c.creator_id) + '"></p>' +
       chips(c.niches) +
       '<div class="cl-actions"><label class="cl-check"><input type="checkbox" data-cl-cmp="' + esc(c.creator_id) + '" data-cl-cmp-name="' + esc(c.name) + '"' + (on ? " checked" : "") + (!on && S.compare.length >= 4 ? " disabled" : "") + "> Compare</label>" +
       (list && list.can_edit ? (inList ? '<span class="small muted" data-cl-in-list>On ' + esc(list.name) + "</span>"
@@ -104,6 +105,7 @@
         line("Open to deals", function (r) { return r.open_to_deals ? "Yes" : "No"; }) +
         line("Niches", list("niches")) + line("Formats", list("formats")) + line("Languages", list("languages")) +
         line("Skills", list("skills")) + line("Usage offered", list("usage")) +
+        line("On-time delivery", function (r) { return '<span data-track-c="' + esc(r.creator_id) + '" data-track-full></span>'; }) +
         line("Portfolio pieces", function (r) { return esc(r.portfolio_count); }) +
         line("Public work cards", function (r) { return esc(r.public_cards); }) +
         line("Signed deals with you", function (r) { return esc(r.deals_with_us); }) +
@@ -126,7 +128,7 @@
       '<button class="btn small" type="button" data-cl-dellist>Delete shortlist</button></form>';
     var ents = arr(l.entries);
     h += ents.length ? '<ul class="list" data-cl-entries>' + ents.map(function (e) {
-      var head = e.visible ? '<a href="#/in/' + esc(e.creator_id) + '">' + esc(e.name) + "</a> <span class=\"small muted\">" + esc([e.headline, money(e.rate), turn(e.turn)].filter(Boolean).join(" · ")) + "</span>"
+      var head = e.visible ? '<a href="#/in/' + esc(e.creator_id) + '">' + esc(e.name) + "</a> <span class=\"small muted\">" + esc([e.headline, money(e.rate), turn(e.turn)].filter(Boolean).join(" · ")) + '</span><br><span class="small tr-slot" data-track-c="' + esc(e.creator_id) + '"></span>'
         : '<span class="muted">No longer listed</span>';
       return '<li data-cl-entry="' + esc(e.creator_id) + '"><span style="flex:1">' + head +
         (l.can_edit ? '<br><label class="small">Note <input data-cl-note="' + esc(e.creator_id) + '" maxlength="280" value="' + esc(e.note) + '"></label> <button class="linkbtn" type="button" data-cl-savenote="' + esc(e.creator_id) + '">Save note</button>'
