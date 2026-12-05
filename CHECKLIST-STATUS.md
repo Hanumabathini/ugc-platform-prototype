@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 5:08 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 5:10 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 158, In review 13, In progress 39, Pending 35 (of 245).
+**Totals:** Deployed 159, In review 13, In progress 39, Pending 34 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -16,7 +16,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-01.02 | Audit all existing branches and commits | Deployed | Branch and commit audit in docs/BRANCH-AUDIT.md (109 remote branches at main f2e00f2). Open PR heads #3/#8/#9/#11 kept; leftover squash-merged branches listed for the owner to delete later. No branches deleted. Prototype PR #116 → f2e00f2; Pages cmp 2/2 (docs/BRANCH-AUDIT.md, docs/REPOSITORIES.md). Responsive design QA did not run (markdown only). |
 | HC-01.03 | Review PR #3 — responsive navigation | Deployed | Review of prototype PR #3 in docs/PR-3-REVIEW.md: do not merge; the menu problem is already solved on main by the tab bar, mobile menu and HC-17.03 (PR #109). PR #3 was left open for the owner (HC-01.08). Prototype PR #118 → d77985f; Pages cmp 1/1 (docs/PR-3-REVIEW.md). Responsive design QA did not run (markdown only). |
 | HC-01.04 | Review PR #8 — community feed | Deployed | Review of prototype PR #8 in docs/PR-8-REVIEW.md: do not merge; the live community feed is already on main (HC-06, PR #35, js/feed-live.js). Merging #8 would overwrite a rewritten index.html and bring back a right rail later work removed. PR #8 was left open for the owner (HC-01.08). Prototype PR #120 → ff56b88; Pages cmp 1/1 (docs/PR-8-REVIEW.md). Responsive design QA did not run (markdown only). |
-| HC-01.05 | Review PR #9 — connected workroom | Pending |  |
+| HC-01.05 | Review PR #9 — connected workroom | Deployed | Review of prototype PR #9 in docs/PR-9-REVIEW.md: do not merge; the live Deal Room is already on main (HC-07 / HC-08, PRs #29/#30/#31 and follow-on). Merging #9 would patch an old Command Center with a superseded opt-in adapter (cc-connected.js, workroomEnabled). PR #9 was left open for the owner (HC-01.08); it is still a draft. PR #11 is based on that branch. Prototype PR #123 → b8a39b4; Pages cmp 1/1 (docs/PR-9-REVIEW.md). Responsive design QA did not run (markdown only). |
 | HC-01.06 | Review PR #11 — authenticated agreements | Pending |  |
 | HC-01.07 | Review private backend dependencies and migrations | In progress | All live migrations mirrored on ugc-platform PR #13 branch db/deal-room-connect (not merged) |
 | HC-01.08 | Reconcile the three open Creator Hub PRs | Pending |  |
