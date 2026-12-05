@@ -53,6 +53,7 @@ jobs:
           node tests/feature-switches.test.js
           node tests/payment-paths.test.js
           node tests/responsive-design.e2e.js
+          node tests/rate-packages.e2e.js
           node tests/report-desk.test.js
           node tests/session-reads.e2e.js
           node tests/creators-live.e2e.js

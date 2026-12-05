@@ -36,3 +36,20 @@
 .mk-work li { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line-1, #dfe6e6); overflow-wrap: anywhere; }
 .mk-work li:last-child { border-bottom: 0; }
 .mk-foot { max-width: 760px; margin: 8px auto 32px; padding: 0 24px; }
+/* Packages (js/rate-packages-live.js, research idea E2) */
+.pk-row { border: 1px solid #E3E7E5; border-radius: 10px; padding: 8px 12px 10px; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 8px 14px; min-width: 0; }
+.pk-row legend { font-weight: 600; padding: 0 4px; }
+.pk-row label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; flex: 1 1 140px; min-width: 0; }
+.pk-row label.pk-name, .pk-row label.pk-note { flex-basis: 100%; }
+.pk-row input, .pk-row select { min-height: 40px; min-width: 0; }
+.pk-lines { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; }
+.pk-line { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.pk-list { list-style: none; margin: 0; padding: 0; }
+.pk-item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #E3E7E5; }
+.pk-item:first-child { border-top: 0; }
+.pk-price { color: #12343B; }
+.pk-save { color: #1D6B3A; font-size: 14px; }
+.pk-unpriced { color: #8A4B00; font-size: 14px; }
+.pk-pick { margin: 0 0 10px; }
+.pk-pick label { display: flex; flex-direction: column; gap: 4px; max-width: 420px; }
+.pk-pick select { min-height: 40px; }
