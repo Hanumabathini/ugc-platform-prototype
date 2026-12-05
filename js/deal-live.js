@@ -98,7 +98,17 @@
           (a.length ? "<ul>" + a.map(function (x) {
             return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + " " +
               (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
-          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + "</li>";
+          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + capControl(b, a.filter(function (x) { return x.status !== "withdrawn"; }).length) + "</li>";
+  }
+  /* Competitor-study item 3: the business limits applications per brief (off by default). */
+  function capControl(b, applied) {
+    if (b.status !== "open") return "";
+    var on = b.applicant_cap != null, full = on && applied >= Number(b.applicant_cap);
+    return '<form data-live-form="cap" data-brief="' + esc(b.id) + '" class="dr-row lv-cap" novalidate' + (full ? ' data-cap-full' : "") + '>' +
+      '<label class="lv-cap-on"><input type="checkbox" name="on"' + (on ? " checked" : "") + '> Limit applicants</label>' +
+      '<label>Up to <input name="cap" type="number" min="1" max="10000" value="' + esc(on ? b.applicant_cap : Math.max(10, applied + 5)) + '"></label>' +
+      '<button class="ccx-btn small ghost" type="submit">Save limit</button>' +
+      '<span class="ccx-muted" data-cap-state>' + (on ? (full ? "Closed to new applications: " + applied + " of " + esc(b.applicant_cap) + ". Raise the limit or turn it off to reopen." : applied + " of " + esc(b.applicant_cap) + " places taken.") : "No limit: anyone can apply.") + "</span></form>";
   }
   function moreBriefs(shown, total) {
     if (total <= shown) return "";
@@ -184,12 +194,12 @@
   function deskCreator(m, open, deals, f) {
     f = f || {};
     var h = dealsList(deals, "creator");
-    h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is free and is not agreement to terms. Saved briefs are private to you; a brief leaves your saved list when the brand closes it.</p></header>' +
+    h += '<section class="dr-card" aria-labelledby="lvOpen"><header class="dr-sec"><h2 id="lvOpen">Open briefs</h2><p>Budget, deliverables, deadline and usage are shown before you apply. Applying is always free and is not agreement to terms. You need at least one portfolio piece on your profile to apply. Saved briefs are private to you; a brief leaves your saved list when the brand closes it.</p></header>' +
       oppForm(f, open.length ? Number(open[0].total_count || open.length) : 0, open.length) +
       (open.length ? '<ul class="ccx-list" data-live-open>' + open.map(function (b, i) {
         return "<li" + (i >= PAGE_LIST ? " hidden" : "") + (b.compensation && b.compensation !== "paid" ? ' data-free-brief="' + esc(b.compensation) + '"' : "") + "><div><b>" + esc(b.title) + "</b> " + compPill(b) + "<span class=\"ccx-muted\">" + esc(b.org_name) + "</span><br>" + esc(compText(b)) + " · " + esc(b.deliverable_count) + " deliverable" + (b.deliverable_count === 1 ? "" : "s") + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + " · " + esc(b.revision_allowance) + " revision" + (b.revision_allowance === 1 ? "" : "s") + (b.platforms ? " · " + esc(b.platforms) : "") +
           (b.description ? '<br><span class="ccx-muted">' + esc(b.description) + "</span>" : "") + "</div>" +
-          saveBtn(b) + (b.i_applied ? pill("Applied") : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
+          saveBtn(b) + (b.applicant_cap != null ? ' <span class="ccx-muted" data-cap-places>' + esc(b.applicant_count) + " of " + esc(b.applicant_cap) + " places</span>" : "") + (b.i_applied ? pill("Applied") : b.accepting === false ? '<span class="ccx-pill warn" data-cap-closed>Applications closed (limit reached)</span>' : '<form data-live-form="apply" data-brief="' + esc(b.brief_id) + '" data-version="' + esc(b.version) + '" class="dr-row"><label class="ccx-muted">Note to the brand <input name="note" maxlength="1000" placeholder="Relevant work, availability"></label><button class="ccx-btn small" type="submit">Apply</button></form>') + "</li>";
       }).join("") + "</ul>" + moreRows(open.length, "open briefs") : '<p class="ccx-muted" data-opp-empty>' + (oppActive(f) ? "No open briefs match these filters." : "No open briefs right now.") + "</p>") + "</section>";
     return h;
   }
@@ -874,6 +884,11 @@
         }
         if (k === "org") return api.createOrg(g("name"));
         if (k === "website") return api.setOrgWebsite(ds.org, g("website"));
+        if (k === "cap") {
+          if (!(f.elements.on && f.elements.on.checked)) return api.setApplicantCap(ds.brief, null);
+          var cn = parseInt(g("cap"), 10); if (!(cn >= 1 && cn <= 10000)) throw new Error("Set a limit from 1 to 10000, or untick Limit applicants.");
+          return api.setApplicantCap(ds.brief, cn);
+        }
         if (k === "brief") {
           var comp = g("compensation") || "paid", bud = Math.round(parseFloat(g("budget") || "0") * 100);
           if (comp === "paid" && !(bud >= 1)) throw new Error("Add a budget above zero, or choose Product only or Unpaid.");

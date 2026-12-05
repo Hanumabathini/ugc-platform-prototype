@@ -934,6 +934,8 @@
   }
   /* Competitor-study item 2: soft hints only (never block publishing). */
   function briefHints(orgId) { return rpc("brief_hints", { target_org: orgId }).then(function (r) { return (r && r[0]) || {}; }); }
+  /* Competitor-study item 3: per-brief applicant cap (null = off), enforced in apply_to_brief. */
+  function setApplicantCap(briefId, cap) { return rpc("set_applicant_cap", { target_brief: briefId, new_cap: cap == null ? null : cap }); }
   function setOrgWebsite(orgId, url) { return rpc("set_org_website", { target_org: orgId, new_website: url || null }); }
   function saveBrief(briefId, keep) { return rpc("set_brief_saved", { target_brief: briefId, keep: !!keep }); }
   /* HC-08.08 / HC-08.11: deadline and review-window extensions (server rules in deal_dates and friends). */
@@ -954,8 +956,8 @@
   function withdrawClosure(id) { return rpc("withdraw_deal_closure", { target_closure: id }); }
   function extendReview(briefId, creatorId) { return rpc("extend_review_window", { target_brief: briefId, target_creator: creatorId }); }
   function orgBriefs(orgId) {
-    return rows(from("briefs").select("id, status, current_version, created_at, brief_versions(version, title, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, description, compensation, product_details)").eq("org_id", orgId).order("created_at", { ascending: false }))
-      .then(function (r) { return r.map(function (b) { var v = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {}; return Object.assign({ id: b.id, status: b.status, version: b.current_version, created_at: b.created_at }, v); }); });
+    return rows(from("briefs").select("id, status, current_version, created_at, applicant_cap, brief_versions(version, title, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, description, compensation, product_details)").eq("org_id", orgId).order("created_at", { ascending: false }))
+      .then(function (r) { return r.map(function (b) { var v = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {}; return Object.assign({ id: b.id, status: b.status, version: b.current_version, created_at: b.created_at, applicant_cap: b.applicant_cap }, v); }); });
   }
   function briefVersion(briefId) {
     return rows(from("briefs").select("id, status, current_version, brief_versions(version, title, description, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, compensation, product_details)").eq("id", briefId)).then(function (r) {
@@ -1263,7 +1265,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, switchWorkspace: switchWorkspace, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, briefHints: briefHints, setOrgWebsite: setOrgWebsite, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, briefHints: briefHints, setOrgWebsite: setOrgWebsite, setApplicantCap: setApplicantCap, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
