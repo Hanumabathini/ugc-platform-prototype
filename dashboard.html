@@ -97,6 +97,12 @@
   .skip-link { position: fixed; left: 16px; top: 8px; z-index: 100; background: var(--strong); color: var(--on-strong); padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; transform: translateY(-200%); transition: transform 150ms var(--ease-out); }
   .skip-link:focus { transform: translateY(0); }
   @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
+ 
+/* Positioning line: leads Home, Plans, About and Help */
+.ch-positioning { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 6px 14px; border-radius: 999px; background: #E3F3F3; color: #123B40; font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
+.ch-positioning b { font-weight: 800; }
+.ch-pos-ico { flex: 0 0 auto; width: 18px; height: 18px; background: #397D80; -webkit-mask: url(img/icon/payments.svg) center / contain no-repeat; mask: url(img/icon/payments.svg) center / contain no-repeat; }
+.ch-positioning-dash { margin: 0 0 8px; }
 </style>
 </head>
 <body>
@@ -104,6 +110,7 @@
 
 <header class="site">
   <div class="wrap">
+    <p class="ch-positioning ch-positioning-dash" data-positioning><span class="ch-pos-ico" aria-hidden="true"></span><span><b>0% commission.</b> You pay the creator directly.</span></p>
     <h1>Creator Hub</h1>
     <p>Creator &amp; business workspaces — interactive local demo, no server or live payments</p>
   </div>
@@ -150,6 +157,7 @@
   <section aria-labelledby="pricing">
     <div class="wrap">
       <h2 id="pricing">Pricing</h2>
+      <p class="price"><b>0% commission. You pay the creator directly.</b> Creator Hub never holds money and never takes a cut.</p>
       <p class="price">Founding Cohort: your first 5 hires are free. A Business &amp; Agency workspace subscription is coming later (month 4+) and is not for sale yet.</p>
       <p>Creators join, build a profile, apply to briefs and complete Digital Handshakes — 100% free in Phase 1. Creator Premium (profile analytics, priority applications, pitch credits and usage-rights alerts) is coming later (month 4+) and is not for sale yet.</p>
       <p>Direct pay only. Creator Hub never holds money, never processes payouts and takes no transaction commission. Businesses pay creators directly, on the terms both sides accepted in the Digital Handshake. There is no escrow.</p>

@@ -792,3 +792,8 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 /* HC-10.04 resumable upload progress */
 .lv-upload { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
 .lv-upload progress { width: min(260px, 100%); height: 8px; accent-color: #397D80; }
+ 
+/* Positioning line: leads Home, Plans, About and Help */
+.ch-positioning { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 6px 14px; border-radius: 999px; background: #E3F3F3; color: #123B40; font-weight: 600; font-size: 0.95rem; line-height: 1.35; }
+.ch-positioning b { font-weight: 800; }
+.ch-pos-ico { flex: 0 0 auto; width: 18px; height: 18px; background: #397D80; -webkit-mask: url(../img/icon/payments.svg) center / contain no-repeat; mask: url(../img/icon/payments.svg) center / contain no-repeat; }
