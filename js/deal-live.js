@@ -98,7 +98,8 @@
           (a.length ? "<ul>" + a.map(function (x) {
             return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + '<br><span class="tr-slot" data-track-c="' + esc(x.creator_id) + '"></span> <span class="tr-slot" data-review-c="' + esc(x.creator_id) + '"></span> ' +
               (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
-          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + capControl(b, a.filter(function (x) { return x.status !== "withdrawn"; }).length) + "</li>";
+          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + capControl(b, a.filter(function (x) { return x.status !== "withdrawn"; }).length) +
+          (b.status === "open" && !(root.CH_FEATURES && root.CH_FEATURES.brief_recs === false) ? '<details class="rc-box" data-recs-b="' + esc(b.id) + '"><summary><span class="ch-ico i-star" aria-hidden="true"></span>Recommended creators <span class="ccx-muted">ranked for this brief, with the reasons</span></summary><div data-rec-body><p class="ccx-muted">Loading…</p></div></details>' : "") + "</li>";
   }
   /* Competitor-study item 4: the creator's own deals with the signed date next to the agreed date. */
   function mountMyTrack(el) {
