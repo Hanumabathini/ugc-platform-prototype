@@ -407,7 +407,7 @@ function pfAbout(text){if(!text)return '';const long=text.length>320;return '<di
    badge — and no "Verified" pill is rendered anywhere in this file (P0-6). */
 function pfTrustCard(p,isBrand){const done=isBrand?pfBrandCompleted(p.name).length:(p.completed||[]).length;
 
- return '<section class="pf-card pf-sec"><h3>Trust &amp; verification</h3>'
+ return '<section class="pf-card pf-sec"><h2>Trust &amp; verification</h2>'
 
  +'<div class="pf-trust"><span class="ti">'+PF_IC.shield+'</span><div><b>'+(isBrand?'Business':'Identity')+' not verified</b><span>Verification isn’t live in this prototype, so no profile shows a verified badge.</span></div></div>'
 
@@ -421,7 +421,7 @@ function pfTrustCard(p,isBrand){const done=isBrand?pfBrandCompleted(p.name).leng
 
 function pfPeople(excludeId,title){const list=CREATORS.filter(c=>c.id!==excludeId).slice(0,4);
 
- return '<section class="pf-card pf-sec"><h3>'+(title||'More creators')+'</h3>'+list.map(c=>{const x=CREATOR_EXTRA[c.id]||{};return '<div class="pf-person"><span class="avatar" style="width:44px;height:44px;background:'+pfBg(c)+';font-size:15px">'+pfInitials(c.name)+'</span><div style="min-width:0"><a class="n" href="#/in/'+c.id+'">'+esc(c.full||c.name)+'</a><div class="h">'+esc(x.headline||c.bio)+'</div><button class="pf-btn quiet sm" onclick="pfFollow(\''+c.id+'\',this)">'+(PF_FOLLOW[c.id]?'✓ Following':'+ Follow')+'</button></div></div>'}).join('')+'</section>'}
+ return '<section class="pf-card pf-sec"><h2>'+(title||'More creators')+'</h2>'+list.map(c=>{const x=CREATOR_EXTRA[c.id]||{};return '<div class="pf-person"><span class="avatar" style="width:44px;height:44px;background:'+pfBg(c)+';font-size:15px">'+pfInitials(c.name)+'</span><div style="min-width:0"><a class="n" href="#/in/'+c.id+'">'+esc(c.full||c.name)+'</a><div class="h">'+esc(x.headline||c.bio)+'</div><button class="pf-btn quiet sm" onclick="pfFollow(\''+c.id+'\',this)">'+(PF_FOLLOW[c.id]?'✓ Following':'+ Follow')+'</button></div></div>'}).join('')+'</section>'}
 
 function pfNet(){try{return JSON.parse(localStorage.getItem(pfNetKey())||'{}')||{}}catch(e){return {}}}
 
@@ -442,7 +442,7 @@ function pfConnect(id,btn){if(PF_CONN[id])delete PF_CONN[id];else PF_CONN[id]=1;
 
 function pfFollow(id,btn){if(PF_FOLLOW[id])delete PF_FOLLOW[id];else PF_FOLLOW[id]=1;var ok=pfNetSave();if(btn)btn.textContent=PF_FOLLOW[id]?'✓ Following':'+ Follow';if(btn)pfInline(btn,ok?(PF_FOLLOW[id]?'Following':'Unfollowed'):'Couldn’t save: this browser is blocking local storage')}
 
-function pfInsightsCard(p){var h='';var gp=null,canIns=false;try{gp=window.Plans&&typeof window.Plans.getPlan==='function'?window.Plans.getPlan():null;canIns=window.Plans&&typeof window.Plans.canInsights==='function'?window.Plans.canInsights():!!(gp&&gp.tier==='pro')}catch(e){}var appsN=0,shortN=0,doneN=0;try{var my=window.Market&&typeof window.Market.myApplications==='function'?window.Market.myApplications():[];appsN=my.length;shortN=my.filter(function(a){return a.shortlisted}).length}catch(e){}try{doneN=pfCompleted(p.name).length}catch(e){}if(canIns){h+='<section class="pf-card pf-sec"><h3>Profile insights</h3><div class="pf-stats"><div class="pf-stat"><strong>'+appsN+'</strong><span>applications sent</span></div><div class="pf-stat"><strong>'+shortN+'</strong><span>shortlisted</span></div><div class="pf-stat"><strong>'+doneN+'</strong><span>completed handshakes</span></div></div><p class="small muted" style="margin:12px 0 0">Counted only from your own applications and signed Digital Handshakes.</p></section>'}else{h+='<section class="pf-card pf-sec"><h3>Profile insights</h3><p>Applications, shortlists and completed handshakes, counted from your own work.</p><p><a class="pf-btn" href="#/plans">See Plans</a></p><p class="small muted">Profile analytics are part of Creator Premium, coming later (month 4+). Nothing is for sale in Phase 1.</p></section>'}return h}
+function pfInsightsCard(p){var h='';var gp=null,canIns=false;try{gp=window.Plans&&typeof window.Plans.getPlan==='function'?window.Plans.getPlan():null;canIns=window.Plans&&typeof window.Plans.canInsights==='function'?window.Plans.canInsights():!!(gp&&gp.tier==='pro')}catch(e){}var appsN=0,shortN=0,doneN=0;try{var my=window.Market&&typeof window.Market.myApplications==='function'?window.Market.myApplications():[];appsN=my.length;shortN=my.filter(function(a){return a.shortlisted}).length}catch(e){}try{doneN=pfCompleted(p.name).length}catch(e){}if(canIns){h+='<section class="pf-card pf-sec"><h2>Profile insights</h2><div class="pf-stats"><div class="pf-stat"><strong>'+appsN+'</strong><span>applications sent</span></div><div class="pf-stat"><strong>'+shortN+'</strong><span>shortlisted</span></div><div class="pf-stat"><strong>'+doneN+'</strong><span>completed handshakes</span></div></div><p class="small muted" style="margin:12px 0 0">Counted only from your own applications and signed Digital Handshakes.</p></section>'}else{h+='<section class="pf-card pf-sec"><h2>Profile insights</h2><p>Applications, shortlists and completed handshakes, counted from your own work.</p><p><a class="pf-btn" href="#/plans">See Plans</a></p><p class="small muted">Profile analytics are part of Creator Premium, coming later (month 4+). Nothing is for sale in Phase 1.</p></section>'}return h}
 
 /* ---------- Creator profile: a press kit a brand can scan in ten seconds ----------
    Order follows what a brand decides on: who + price at a glance, the work, who they
@@ -556,10 +556,10 @@ function creatorProfileHTML(p){
   +'<div class="pf-terms">'+(pfTurn(p.turn)?'<span>Turnaround <b>'+pfTurn(p.turn).replace('-day',' days')+'</b></span>':'')+(pfAvailText(p)?'<span>Availability <b>'+esc(pfAvailText(p))+'</b></span>':'')+(p.availability&&p.availability.note?'<span>Note <b>'+esc(p.availability.note)+'</b></span>':'')+'<span>Payment <b>direct from brand</b></span><span>Revisions <b>1 included</b></span><span>Agreement <b>Digital Handshake</b></span></div>'
   :'<div class="pf-empty"><b>Set a starting rate.</b> Profiles with clear pricing get fewer “what do you charge?” messages and faster offers.</div>',{sub:'Rates set by the creator',edit:own?3:0});
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">';
- if(own){h+='<section class="pf-card pf-sec"><h3>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h3><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', next: '+st.next.toLowerCase():'')+'</div>'
+ if(own){h+='<section class="pf-card pf-sec"><h2>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h2><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', next: '+st.next.toLowerCase():'')+'</div>'
   +st.items.map(it=>'<div class="pf-next'+(it[1]?' done':'')+'"><span class="ck">'+(it[1]?PF_IC.check:'')+'</span><span>'+it[0]+'</span>'+(it[1]?'':'<a href="#/join" onclick="return editProfile('+(it[3]||1)+')">Add</a>')+'</div>').join('')+'</section>';
   h+=pfInsightsCard(p)}
  h+=pfTrustCard(p,false);
@@ -599,7 +599,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
  h+='<section class="pf-card">'+cover+'<div class="pf-ava" style="background:'+p.bg+'">'+esc(p.initials)+'</div><div class="pf-head"><div style="min-width:0">'
 
-  +'<div class="pf-name">'+esc(p.name||'Your name')+(p.pron?' <span class="pf-pron">('+esc(p.pron)+')</span>':'')+'</div>'
+  +'<h1 class="pf-name">'+esc(p.name||'Your name')+(p.pron?' <span class="pf-pron">('+esc(p.pron)+')</span>':'')+'</h1>'
 
   +'<div class="pf-headline">'+(p.headline?esc(p.headline):own?'<span class="muted">Add a headline — e.g. “Skincare UGC creator, Natural-light routines”</span>':'')+'</div>'
 
@@ -663,11 +663,11 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
  // Recommendations
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">';
 
- if(own){h+='<section class="pf-card pf-sec"><h3>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h3><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', Next: '+st.next.toLowerCase():'')+'</div>'
+ if(own){h+='<section class="pf-card pf-sec"><h2>Profile strength <span class="muted" style="margin-left:auto;font-size:13px;font-weight:600">'+st.pct+'%</span></h2><div class="pf-meter"><i style="width:'+st.pct+'%"></i></div><div class="small muted" style="margin-bottom:8px">'+st.label+(st.next?', Next: '+st.next.toLowerCase():'')+'</div>'
 
   +st.items.map(it=>'<div class="pf-next'+(it[1]?' done':'')+'"><span class="ck">'+(it[1]?PF_IC.check:'')+'</span><span>'+it[0]+'</span>'+(it[1]?'':'<a href="#/join" onclick="return editProfile('+(it[3]||1)+')">Add</a>')+'</div>').join('')+'</section>'}
 
@@ -696,7 +696,7 @@ function companyHTML(b){
 
  let h='<div class="pf"><div class="pf-main"><section class="pf-card"><div class="pf-cover" style="background:var(--deep-ocean)"></div><div class="pf-ava sq" style="background:'+b.bg+'">'+esc(b.name.charAt(0))+'</div><div class="pf-head"><div style="min-width:0">'
 
-  +'<div class="pf-name">'+esc(b.name)+'</div><div class="pf-headline">'+esc(b.tagline||'')+'</div>'
+  +'<h1 class="pf-name">'+esc(b.name)+'</h1><div class="pf-headline">'+esc(b.tagline||'')+'</div>'
 
   +'<div class="pf-meta">'+esc([b.industry,b.loc,b.size].filter(Boolean).join(', '))+'</div>'
 
@@ -718,11 +718,11 @@ function companyHTML(b){
 
  const fit=CREATORS.filter(c=>c.niches.some(n=>(b.hires||[]).includes(n)));
 
- if(own){h+='<section class="pf-card pf-sec mobile-menu"><h3>Menu</h3><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
+ if(own){h+='<section class="pf-card pf-sec mobile-menu"><h2>Menu</h2><nav class="mobile-menu-nav" aria-label="More destinations"><a href="#/brief">Post a Deal</a><a href="#/creators">Find Creators</a><a href="#/notifications">Notifications</a><a href="#/plans">Plans</a><a href="#/settings">Settings</a><a href="admin.html">Admin</a></nav></section>'}
 
  h+='</div><aside class="pf-rail">'+pfTrustCard(b,true);
 
- if(fit.length)h+='<section class="pf-card pf-sec"><h3>Creators in their niches</h3>'+fit.slice(0,3).map(c=>'<div class="pf-person"><span class="avatar" style="width:44px;height:44px;background:'+pfBg(c)+';font-size:15px">'+pfInitials(c.name)+'</span><div style="min-width:0"><a class="n" href="#/in/'+c.id+'">'+esc(c.full)+'</a><div class="h">'+esc((CREATOR_EXTRA[c.id]||{}).headline||c.bio)+'</div></div></div>').join('')+'</section>';
+ if(fit.length)h+='<section class="pf-card pf-sec"><h2>Creators in their niches</h2>'+fit.slice(0,3).map(c=>'<div class="pf-person"><span class="avatar" style="width:44px;height:44px;background:'+pfBg(c)+';font-size:15px">'+pfInitials(c.name)+'</span><div style="min-width:0"><a class="n" href="#/in/'+c.id+'">'+esc(c.full)+'</a><div class="h">'+esc((CREATOR_EXTRA[c.id]||{}).headline||c.bio)+'</div></div></div>').join('')+'</section>';
 
  h+='</aside></div>';
 
@@ -909,7 +909,7 @@ function obStepHTML(){const k=ob.kind,s=ob.step,d=ob.d;
    +'<div class="ob-field"><label>Paid usage windows you offer</label>'+obChips('usage',OB_USAGE)+'<span class="hint">Usage is licensed per window, never “perpetual”. You price each window when you agree an offer.</span></div>'
 
    +'<div class="ob-field"><label>Services you offer</label>'+obChips('offers',OB_SERVICES,8)+'</div>'
-   +'<h3 class="ob-h3">Availability</h3><div class="ob-row"><div class="ob-field"><label for="ob-availability.status">Taking new work?</label><select id="ob-availability.status" data-f="availability.status" onchange="obIn(this)">'+[['available','Available for new work'],['limited','Limited availability'],['unavailable','Not taking new work']].map(o=>'<option value="'+o[0]+'"'+(((d.availability||{}).status||'available')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
+   +'<h2 class="ob-h3">Availability</h2><div class="ob-row"><div class="ob-field"><label for="ob-availability.status">Taking new work?</label><select id="ob-availability.status" data-f="availability.status" onchange="obIn(this)">'+[['available','Available for new work'],['limited','Limited availability'],['unavailable','Not taking new work']].map(o=>'<option value="'+o[0]+'"'+(((d.availability||{}).status||'available')===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'
    +'<div class="ob-field"><label for="ob-availability.from">From <small>(optional)</small></label><input id="ob-availability.from" type="date" data-f="availability.from" oninput="obIn(this)" value="'+obQ((d.availability||{}).from)+'"></div></div>'
    +'<div class="ob-row">'+obF('Videos a week, at most','availability.capacity',{type:'number',opt:1,ph:'e.g. 3'})+obF('Availability note','availability.note',{opt:1,ph:'e.g. Two slots left in January',max:200})+'</div>'
    +'<label class="ob-toggle"><input type="checkbox" data-f="openTo" onchange="obIn(this)"'+(d.openTo?' checked':'')+'> Show “Open to brand deals” on my profile</label>'
@@ -923,9 +923,9 @@ function obStepHTML(){const k=ob.kind,s=ob.step,d=ob.d;
 
   if(s===5)return '<h2>Experience &amp; partnerships</h2><p class="sub">Where you have worked and which brands you have made content for before Creator Hub. Both show as self-reported. Deals you finish here are added for you.</p>'
 
-   +'<h3 class="ob-h3">Brand partnerships</h3>'+obItems('partners','Partnership',(x,i)=>'<div class="ob-row">'+obIn2('partners',i,'brand','Brand','e.g. Tidewell Skin',60)+obIn2('partners',i,'year','Year','e.g. 2025',12,1)+'</div>'+obIn2('partners',i,'what','What you made','e.g. 30-day serum diary, 3 hook variants',120,1)+obIn2('partners',i,'result','How it went','e.g. Rebooked for a second product',120,1),'Add a partnership')
+   +'<h2 class="ob-h3">Brand partnerships</h2>'+obItems('partners','Partnership',(x,i)=>'<div class="ob-row">'+obIn2('partners',i,'brand','Brand','e.g. Tidewell Skin',60)+obIn2('partners',i,'year','Year','e.g. 2025',12,1)+'</div>'+obIn2('partners',i,'what','What you made','e.g. 30-day serum diary, 3 hook variants',120,1)+obIn2('partners',i,'result','How it went','e.g. Rebooked for a second product',120,1),'Add a partnership')
 
-   +'<h3 class="ob-h3">Experience</h3>'+obItems('exp','Role',(x,i)=>'<div class="ob-row">'+obIn2('exp',i,'role','Role','e.g. Independent UGC creator',80)+obIn2('exp',i,'org','Where','e.g. Self-employed',80)+'</div>'+obIn2('exp',i,'dates','Dates','e.g. 2022 – present',40,1)+obIn2('exp',i,'detail','What you did','One line on the work',200,1),'Add a role');
+   +'<h2 class="ob-h3">Experience</h2>'+obItems('exp','Role',(x,i)=>'<div class="ob-row">'+obIn2('exp',i,'role','Role','e.g. Independent UGC creator',80)+obIn2('exp',i,'org','Where','e.g. Self-employed',80)+'</div>'+obIn2('exp',i,'dates','Dates','e.g. 2022 – present',40,1)+obIn2('exp',i,'detail','What you did','One line on the work',200,1),'Add a role');
 
  }else{
 
@@ -1023,9 +1023,9 @@ function renderJoin(){const root=document.getElementById('joinRoot');if(!root)re
 
   root.innerHTML='<div class="ob"><div class="ob-hero"><img class="ob-hero-img" src="img/photo/hero-studio-1024.svg" srcset="img/photo/hero-studio-640.svg 640w, img/photo/hero-studio-1024.svg 1024w" sizes="(min-width: 900px) 760px, 100vw" width="1024" height="576" alt="A phone on a small tripod filming a skincare bottle on linen, a creator\u2019s tabletop setup"><h1>Put your best work where brands are already looking.</h1><p class="lead">Creator Hub is where UGC creators show the work that sells — and where brands find the people behind it. One profile, terms both sides can see, and every deal closed with a Digital Handshake.</p><div class="ob-pillars"><span>Profiles that pitch for you</span><span>Deals with clear usage</span><span>Digital Handshake sign-off</span><span>Direct pay — no commission</span></div></div>'
 
-  +'<div class="ob-roles"><button class="ob-role" onclick="obStart(\'creator\',1);renderJoin()"><span class="ic">'+PF_IC.cam+'</span><h3>I’m a creator</h3><p>Build a profile that does the pitching for you.</p><ul><li>Headline, niches and rates in one place</li><li>Feature your best videos</li><li>Get found by brands hiring in your niche</li></ul><span class="go">Create creator profile</span></button>'
+  +'<div class="ob-roles"><button class="ob-role" onclick="obStart(\'creator\',1);renderJoin()"><span class="ic">'+PF_IC.cam+'</span><h2>I’m a creator</h2><p>Build a profile that does the pitching for you.</p><ul><li>Headline, niches and rates in one place</li><li>Feature your best videos</li><li>Get found by brands hiring in your niche</li></ul><span class="go">Create creator profile</span></button>'
 
-  +'<button class="ob-role" onclick="obStart(\'business\',1);renderJoin()"><span class="ic">'+PF_IC.brief+'</span><h3>I hire creators</h3><p>Set up your company page and start posting deals.</p><ul><li>A company page creators trust</li><li>Post deals with clear usage windows</li><li>Pay creators directly — no middleman</li></ul><span class="go">Create business profile</span></button></div>'
+  +'<button class="ob-role" onclick="obStart(\'business\',1);renderJoin()"><span class="ic">'+PF_IC.brief+'</span><h2>I hire creators</h2><p>Set up your company page and start posting deals.</p><ul><li>A company page creators trust</li><li>Post deals with clear usage windows</li><li>Pay creators directly — no middleman</li></ul><span class="go">Create business profile</span></button></div>'
 
   +'<div class="ob-show"><h2>Profiles on Creator Hub</h2><div class="ob-showgrid">'+show+'</div><p class="ob-fine">The three profiles below are samples — every person, brand and rate shown is fictional demo data. Your profile is saved only in this browser.</p></div></div>';return}
 
