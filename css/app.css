@@ -829,6 +829,13 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .rv-pick label { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
 .rv-more summary, .rv-report summary { cursor: pointer; color: #2F5D50; font-size: 13px; min-height: 28px; }
 .rv-msg:empty { display: none; }
+/* Review scores by dimension (js/review-dimensions-live.js) */
+.rd-dims { border: 1px solid #E3E7E5; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.rd-dim { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 4px 0; }
+.rd-dim > span { min-width: 9.5em; font-weight: 600; color: #26302D; }
+.rd-dim label { display: inline-flex; align-items: center; gap: 3px; min-height: 32px; }
+.rd-sum, .rd-scores { color: #3F4A47; }
+.rd-err { color: #9F1D1D; }
 .lv-changed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; position: sticky; top: 60px; z-index: 5; background: #EEF7F6; border: 1px solid #BFDCD8; padding: 10px 14px; border-radius: 12px; box-shadow: 0 2px 8px rgba(15, 40, 38, .12); }
 .tr-mine li { align-items: center; gap: 8px; }
 .tr-more summary { cursor: pointer; color: #1F4E50; font-weight: 600; margin-top: 6px; }
