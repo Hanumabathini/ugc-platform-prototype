@@ -475,3 +475,14 @@
 .pp-row [aria-pressed="true"] { background: var(--x-ink, #12343b); color: #fff; }
 .pp [data-pp-preview] { font-size: 14px; overflow-wrap: anywhere; }
 .pp-fee { margin-top: 10px; }
+/* Disclosure requirement and delivery check (research idea B4, js/disclosure-live.js). */
+.ds { border: 1px solid var(--x-line, #d9dee3); border-radius: 12px; padding: 8px 12px; margin: 8px 0; min-width: 0; }
+.ds summary { cursor: pointer; font-size: 14px; }
+.ds legend { font-weight: 600; padding: 0 4px; }
+.ds-places { border: 0; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ds-places legend { font-weight: 500; font-size: 14px; padding: 0; }
+.ds-round { margin: 6px 0; overflow-wrap: anywhere; }
+.ds-round label { white-space: nowrap; margin-right: 8px; }
+.ds-ok { color: #1d6b3a; font-weight: 600; }
+.ds-miss { color: #8a4b00; }
+.ds-err { color: #a3261b; }
