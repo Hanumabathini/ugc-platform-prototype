@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 4, 2026 5:58 PM CST from the HC master checklist (245 items).
+Generated Dec 4, 2026 7:13 PM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 139, In review 13, In progress 40, Pending 53 (of 245).
+**Totals:** Deployed 140, In review 13, In progress 40, Pending 52 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -204,7 +204,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-12.03 | Track advertising authorization periods | Deployed | Paid-ad authorization period tracked on the server: my_usage_rights() (starts at delivery approval, paid_usage_days of the current executed agreement) shown on Notifications; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
 | HC-12.04 | Implement licence expiry calculations | Deployed | Expiry computed server-side (usage_rights_for): perpetual / not started / active / expiring / expired, days left; same rule as the desk; migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
 | HC-12.05 | Connect 30/60/90-day reminders | Deployed | Reminders at 90/60/30/7 days and at expiry, each only if the licence is longer than the threshold, once per user and agreement, both sides; created when the user opens the app (no email/scheduler on Free, see ops/README.md); migrations 071000 + 071100 live (20261204045954, 20261204050655); notifications dbtest 4/4 (DB 77/77); live-notify e2e 38/0; Prototype PR #41 → 13c3c69 (Pages run 47272830676); live-notify e2e 38/0 against Pages |
-| HC-12.06 | Implement renewal requests | Pending |  |
+| HC-12.06 | Implement renewal requests | Deployed | Usage-rights renewal requests on the deal page and the Notifications usage table (request, accept, decline, withdraw; accepted days extend the licence). Prototype PR #75 → 92214cb (CI run 47459135358 success); live files match HEAD (cmp js/deal-live.js, js/deal-data.js, js/notify-live.js, css/app.css, img/illus/usage-renewal.svg); migration 088000 usage_renewals live as 20261205004710 (function MD5 11f25648 matches the scratch build), on ugc-platform PR #13 (not merged); usage-renewals dbtest 3/3 (DB 121/121); live-renewals e2e 30/0 against Pages (business requests extra days + fee, creator accepts/declines, withdraw, one pending per deal, outsider refused, licence end moves by the accepted days, reminders re-armed); after the migration live-feed 51/0, live-media 67/0, live-deal 85/0 against Pages |
 | HC-12.07 | Detect exclusivity conflicts | Pending |  |
 | HC-12.08 | Implement bilateral work-history consent | Deployed | Bilateral work-card approval (live-deal 63/0) |
 | HC-12.09 | Allow withdrawal of public portfolio consent | Deployed | Either side can withdraw its approval of a public work card at any time and the card leaves the creator’s public portfolio at once; the deal page shows whether the card is public or private, offers Approve only when not yet approved and Withdraw only when approved, and asks for confirmation when the card is public. The brand can also withdraw permission for a paid portfolio piece linked to the deal (hidden at once; the creator can ask again). Prototype PR #70 → bde37bf (Pages run 47447012531; no CI workflow covers these paths, so local suites ran first: live-deal 85/0, deal-room 108/0, light-only 50/0, responsive 171/171); live files match HEAD; no migration (server already enforced: approve_work_card withdraw and public_work_cards, migration 050000; portfolio-piece revoke, migration 076000); live-deal 85/0 against Pages incl. 7 HC-12.09 checks (both approve: card on the public portfolio; creator withdraws: gone at once, buttons flip, brand sees it) and the HC-04.06 brand withdrawal checks |
