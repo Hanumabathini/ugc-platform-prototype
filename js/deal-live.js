@@ -780,7 +780,7 @@
     return Promise.resolve().then(p).then(function (next) {
       el.removeAttribute("aria-busy");
       if (next && next.go) { location.hash = next.go; return; }
-      render(el, parts);
+      return render(el, parts);
     }, function (e) {
       // Some failures change the record too (a rejected upload is listed as Rejected): reload, then explain.
       if (e && e.reload) return render(el, parts).then(function () { show(e); });
@@ -898,6 +898,11 @@
       ev.preventDefault();
       var k = f.getAttribute("data-live-form"), ds = f.dataset, g = function (n) { return f.elements[n] ? String(f.elements[n].value || "").trim() : ""; };
       var submitter = ev.submitter;
+      // HC-18.15: one request per submit; a second click or Enter while it is pending is ignored.
+      if (f.hasAttribute("data-live-pending")) return;
+      var subs = [].slice.call(f.querySelectorAll('button[type="submit"], button:not([type])'));
+      f.setAttribute("data-live-pending", ""); subs.forEach(function (b) { b.disabled = true; });
+      var done = function () { f.removeAttribute("data-live-pending"); subs.forEach(function (b) { b.disabled = false; }); };
       act(el, parts, function () {
         if (k === "workspace") return api.switchWorkspace(g("org")).then(function () { if (root.CH_WORKSPACE) root.CH_WORKSPACE.changed(); });
         if (k === "ext-request") return api.requestExtension(parts[0], parts[1], g("date"), g("reason"));
@@ -965,7 +970,7 @@
         if (k === "card") return api.saveCard(ds.entry, g("headline"), g("summary"));
         if (k === "msg") return api.sendMessage(parts[0], parts[1], g("body"));
         if (k === "rehire") return api.rehire(parts[0], parts[1], g("deadline")).then(function (id) { return { go: dealHref(id, parts[1]) }; });
-      });
+      }).then(done, done);
     });
   }
 
