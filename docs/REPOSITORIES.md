@@ -28,7 +28,7 @@ Authorization lives in the database (row-level security and `SECURITY DEFINER` f
 
 ## What is not canonical
 
-- Feature, audit, checklist and `claude/project-thread-*` branches on this repository are historical working branches. After a pull request is merged, `main` is the source of truth. A full branch audit is tracked as HC-01.02.
+- Feature, audit, checklist and `claude/project-thread-*` branches on this repository are historical working branches. After a pull request is merged, `main` is the source of truth. The branch and commit audit is in [BRANCH-AUDIT.md](BRANCH-AUDIT.md) (HC-01.02).
 - Open prototype pull requests #3, #8, #9 and #11 predate the Deal Room work now on `main`. They are reviewed under HC-01.03–01.06 and 01.08. They must not be merged or closed without the owner's decision.
 - Other Supabase projects used for unrelated products are out of scope and must not be changed.
 - This public repository must not hold database passwords, test logins, or other secrets.
@@ -38,5 +38,6 @@ Authorization lives in the database (row-level security and `SECURITY DEFINER` f
 - [ops/RUNBOOK.md](../ops/RUNBOOK.md) — deploy, verify and roll back
 - [ops/STAGING.md](../ops/STAGING.md) — environments, and what blocks a staging project
 - [ops/BACKUP-RESTORE.md](../ops/BACKUP-RESTORE.md) — backups and restore
+- [BRANCH-AUDIT.md](BRANCH-AUDIT.md) — branch and commit audit (HC-01.02)
 - [CHECKLIST-STATUS.md](../CHECKLIST-STATUS.md) — execution tracker for the HC Master Execution Checklist
 - [SECURITY-SCAN.md](../SECURITY-SCAN.md) — dependency and secret-scan notes
