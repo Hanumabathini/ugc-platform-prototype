@@ -52,8 +52,9 @@ These were drawn for Creator Hub as hand-written SVG and are owned by the projec
   - the desk header (`desk`);
   - usage-rights renewals on the deal page (`usage-renewal`);
   - Your data in Settings (`account-data`);
+  - Workspaces in Settings (`workspaces`);
   - the avatar texture (`avatar-pattern`).
-- **Icons:** navigation and UI icons, applied as CSS masks in the current text colour (`alert` marks exclusivity warnings and deletion blockers; `download` and `trash` are for Your data in Settings).
+- **Icons:** navigation and UI icons, applied as CSS masks in the current text colour (`alert` marks exclusivity warnings and deletion blockers; `download` and `trash` are for Your data in Settings; `switch` is for switching workspaces).
 
 ## Avatars
 

@@ -893,12 +893,24 @@
     });
   }
 
-  /* Brands the signed-in business account belongs to (owner/admin/member/viewer). */
+  /* Brands the signed-in business account belongs to (owner/admin/member/viewer).
+     HC-03.06: the active workspace comes first (my_workspaces(), chosen on the server), so every
+     view that acts for orgs[0] acts for the active workspace. */
   function orgs() {
     return me().then(function (m) {
-      return rows(from("org_memberships").select("role, org_id, organizations(id, name, kind)").eq("user_id", m.id)).then(function (r) {
-        return r.map(function (x) { return { id: x.org_id, role: x.role, name: x.organizations && x.organizations.name, kind: x.organizations && x.organizations.kind }; });
+      return rpc("my_workspaces").then(function (r) {
+        return (r || []).map(function (x) { return { id: x.org_id, role: x.role, name: x.name, kind: x.kind, active: !!x.is_active }; });
+      }, function () {
+        return rows(from("org_memberships").select("role, org_id, organizations(id, name, kind)").eq("user_id", m.id)).then(function (r) {
+          return r.map(function (x, i) { return { id: x.org_id, role: x.role, name: x.organizations && x.organizations.name, kind: x.organizations && x.organizations.kind, active: i === 0 }; });
+        });
       });
+    });
+  }
+  /* HC-03.06: the server refuses a workspace this account is not a member of. */
+  function switchWorkspace(orgId) {
+    return rpc("switch_workspace", { target_org: orgId }).then(function (r) {
+      return (r || []).map(function (x) { return { id: x.org_id, role: x.role, name: x.name, kind: x.kind, active: !!x.is_active }; });
     });
   }
   function createOrg(name) { return rpc("create_organization", { org_name: name, org_kind: "brand" }); }
@@ -1223,7 +1235,7 @@
   function reset() { cache.ok = null; cache.me = null; }
 
   D.live = {
-    available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
+    available: available, me: me, orgs: orgs, switchWorkspace: switchWorkspace, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
     postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,

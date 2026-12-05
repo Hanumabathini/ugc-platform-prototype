@@ -769,7 +769,7 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .ch-ico.i-bell { --ico: url(../img/icon/bell.svg); } .ch-ico.i-creators { --ico: url(../img/icon/creators.svg); }
 .ch-ico.i-dealroom { --ico: url(../img/icon/dealroom.svg); } .ch-ico.i-settings { --ico: url(../img/icon/settings.svg); }
 .ch-ico.i-network { --ico: url(../img/icon/network.svg); } .ch-ico.i-messages { --ico: url(../img/icon/messages.svg); }
-.ch-ico.i-alert { --ico: url(../img/icon/alert.svg); } .ch-ico.i-download { --ico: url(../img/icon/download.svg); } .ch-ico.i-trash { --ico: url(../img/icon/trash.svg); }
+.ch-ico.i-alert { --ico: url(../img/icon/alert.svg); } .ch-ico.i-download { --ico: url(../img/icon/download.svg); } .ch-ico.i-trash { --ico: url(../img/icon/trash.svg); } .ch-ico.i-switch { --ico: url(../img/icon/switch.svg); }
 .btn .ch-ico { background: currentColor; }
 [data-acct-delete] > summary { cursor: pointer; font-weight: 600; }
 .btn.danger { background: #20282C; border-color: #20282C; color: #F5F8F7; } .btn.danger:disabled { opacity: .45; cursor: not-allowed; }
@@ -780,3 +780,11 @@ textarea:focus-visible { outline: 2px solid var(--strong); outline-offset: 2px; 
 .ch-sec-art > img { flex: 0 0 auto; width: 96px; height: 64px; }
 .ch-sec-art > img.ch-sec-cover { object-fit: cover; border-radius: 10px; background: var(--tint-1); }
 @media (max-width: 560px) { .ch-sec-art > img { display: none; } }
+
+/* HC-03.06 workspaces (Settings list and desk switcher) */
+.ws-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ws-list > li { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line, #dfe3e0); border-radius: 10px; }
+.ws-list > li[data-ws-active] { border-color: #397D80; background: var(--tint-1, #eef6f5); }
+.ws-list .pill .ch-ico { margin-right: 4px; }
+.ws-switch { padding: 0 16px 14px; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ws-switch select { max-width: 100%; min-width: 0; }
