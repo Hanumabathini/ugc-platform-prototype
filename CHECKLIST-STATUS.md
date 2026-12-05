@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 5:28 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 5:32 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 165, In review 13, In progress 37, Pending 30 (of 245).
+**Totals:** Deployed 168, In review 13, In progress 35, Pending 29 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -260,13 +260,13 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | ID | Item | Status | Evidence |
 |---|---|---|---|
 | HC-16.01 | Preserve free creator registration and applications | Deployed | Creator registration and applying are free: there are no plan, subscription or boost tables on the server. Applied time is set by the server and can never change (trigger applications_fixed_order; brief, creator and version fixed too), brands see applicants first come, first seen (applied time, then id), and free_applying_audit() checks on the live schema that no function touching applications mentions plans, tiers, premium, priority or boosts; staff see the 5 checks on admin.html. Plans, dashboard pricing and the open-briefs desk say applying is always free; Creator Premium has no priority placement or pitch credits (Prototype PR #92 → cdee561 (CI success); live files match HEAD (cmp 4/4); plans e2e 60/0 and positioning 58/0 against Pages). Prototype PR #96 → fba544c (CI success); live files match HEAD (cmp 5/5); migration 096000 free_applying live as 20261205060126 (function fingerprint d07b8422 = scratch; anon cannot run the audit); free-applying dbtest 2/2 (DB 143/143); live-free-applying e2e 14/0, live-admin 46/0, live-opportunities 23/0, live-applicant-cap 24/0, live-deal 85/0 against Pages |
-| HC-16.02 | Preserve free Digital Handshakes | In progress | Creator registration and Handshakes are free in code (plans.js); not yet a server-side rule |
+| HC-16.02 | Preserve free Digital Handshakes | Deployed | Creator registration and Digital Handshakes are free, and that now holds on the server too: there is no plan, entitlement, billing or fee object in the database to gate them (free-forever dbtest), a creator with no plan completes apply, invitation, Handshake, delivery and is owed the full agreed amount, and the payment-paths scan keeps checkout out of the pages. Prototype PR #133 → 091ca88 (CI success: tests/payment-paths.test.js 9/9 runs in the responsive job, mutation-tested); backend ugc-platform PR #13 branch commit 97d3107: free-forever.dbtest 2/2 (no subscription, billing, card, checkout or fee objects in the public schema; a creator with no plan applies, signs, delivers and is owed the full agreed amount); DB suite 166/166 on PG17 |
 | HC-16.03 | Enforce first five free business hires server-side | Deployed | Append-only org_hires ledger written by trigger; BEFORE INSERT trigger on agreement_acceptances refuses the acceptance that would execute a 6th new hire (whichever side accepts last); default 5, per-org allowance only by platform admins (audited); Plans page reads the server count; Prototype PR #39 → c59d234 (Pages run 47268856532); migration 070000 live (20261204043316); founding-hires dbtest 3/3 (DB 73/73); live-hires e2e 21/0 against Pages |
 | HC-16.04 | Prevent duplicate or manipulated hire counts | Deployed | Hire = first executed agreement per (deal, creator); amendments and repeat acceptances never count; ledger and allowances have no browser grants and are immutable; org row locked against concurrent last-hire races; Prototype PR #39 → c59d234 (Pages run 47268856532); migration 070000 live (20261204043316); founding-hires dbtest 3/3 (DB 73/73); live-hires e2e 21/0 against Pages |
-| HC-16.05 | Keep Phase 2 subscriptions clearly unavailable | In progress | Plans page shows Phase 2 tiers as unavailable (plans e2e) |
+| HC-16.05 | Keep Phase 2 subscriptions clearly unavailable | Deployed | The plans page lists Phase 2 tiers as unavailable (plans e2e) and draws no enabled button; tests/payment-paths.test.js fails if any control that sells, upgrades or subscribes appears. Prototype PR #133 → 091ca88 (CI success: tests/payment-paths.test.js 9/9 runs in the responsive job, mutation-tested); backend ugc-platform PR #13 branch commit 97d3107: free-forever.dbtest 2/2 (no subscription, billing, card, checkout or fee objects in the public schema; a creator with no plan applies, signs, delivers and is owed the full agreed amount); DB suite 166/166 on PG17 |
 | HC-16.06 | Document founding-cohort eligibility | Pending |  |
 | HC-16.07 | Finalize commercial terms and privacy policies | Pending |  |
-| HC-16.08 | Verify no unintended payment or checkout paths | Pending |  |
+| HC-16.08 | Verify no unintended payment or checkout paths | Deployed | Verified by tests that run on every change: no link, script or request goes to a payment processor or checkout host, no card, CVC or bank-account field, no button or link that sells anything, every outgoing request targets the Supabase project (or the public health-check status), no form posts to another site, and the database has no billing, subscription, card or checkout objects. The deal room only records what the two parties did between themselves. Prototype PR #133 → 091ca88 (CI success: tests/payment-paths.test.js 9/9 runs in the responsive job, mutation-tested); backend ugc-platform PR #13 branch commit 97d3107: free-forever.dbtest 2/2 (no subscription, billing, card, checkout or fee objects in the public schema; a creator with no plan applies, signs, delivers and is owed the full agreed amount); DB suite 166/166 on PG17 |
 
 ## 17. UI/UX and accessibility (P1)
 
