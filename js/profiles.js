@@ -463,6 +463,15 @@ function pfGlance(p,own){
   +cell('On Creator Hub',done+'<small> completed '+(done===1?'deal':'deals')+'</small>',0)
   +'</div>'}
 
+/* Placeholder for a portfolio piece with no uploaded media (B27, IMAGE-CREDITS.md). Fictional sample
+   profiles in the signed-out demo get a category still life; real accounts get a neutral illustration,
+   never a stock photo that could pass for their own work. Decorative: the title is written over it. */
+function pfWorkPh(it,p){
+ const demo=!(window.ProfileLive&&ProfileLive.enabled())&&!(p&&p.own);
+ const k=demo&&window.CH_IMG?CH_IMG.coverKey((it.format||'')+' '+((p&&p.niches)||[]).join(' ')):'';
+ return k?'<img class="pf-wk-ph" src="img/photo/cat-'+k+'-320.svg" srcset="img/photo/cat-'+k+'-320.svg 320w, img/photo/cat-'+k+'-640.svg 640w" sizes="(min-width: 760px) 240px, 50vw" width="640" height="480" loading="lazy" alt="">'
+  :'<img class="pf-wk-ph illus" src="img/illus/onboard-work.svg" width="240" height="160" loading="lazy" alt="">';
+}
 function pfWorkTile(it,p){
  const mu=it.mediaPath&&window.ProfileLive?ProfileLive.url(it.mediaPath):'';
  if(mu&&/^image\//.test(it.mediaMime||''))it=Object.assign({},it,{img:mu});
@@ -471,7 +480,7 @@ function pfWorkTile(it,p){
  const t=PF_TYPE[it.type]||'';
  const who=it.type==='paid'?(it.brand?'Made for '+esc(it.brand):'Paid brand work'):it.type==='spec'?'Spec sample':'';
  return '<article class="pf-wk">'
-  +'<div class="pf-wk-m'+(it.img||vid?'':' noimg')+'"'+(it.mediaPath?' data-pf-media="'+esc(it.mediaMime||'')+'"':'')+'>'+(vid?'<video src="'+esc(vid)+'" controls preload="metadata" playsinline muted aria-label="'+esc(it.title)+'"></video>':it.img?'<img src="'+esc(it.img)+'" alt="'+esc(it.title)+'">':'<span class="pf-wk-t">'+esc(it.title)+'</span>')
+  +'<div class="pf-wk-m'+(it.img||vid?'':' noimg')+'"'+(it.mediaPath?' data-pf-media="'+esc(it.mediaMime||'')+'"':'')+'>'+(vid?'<video src="'+esc(vid)+'" controls preload="metadata" playsinline muted aria-label="'+esc(it.title)+'"></video>':it.img?'<img src="'+esc(it.img)+'" alt="'+esc(it.title)+'" loading="lazy">':pfWorkPh(it,p)+'<span class="pf-wk-t">'+esc(it.title)+'</span>')
   +(t?'<span class="pf-badge '+esc(it.type)+'">'+t+'</span>':'')+'</div>'
   +'<div class="pf-wk-c">'+(it.img||vid?'<b>'+esc(it.title)+'</b>':'')
   +(who||it.format?'<div class="pf-wk-meta">'+[who,esc(it.format||'')].filter(Boolean).join(' · ')+'</div>':'')
@@ -1005,11 +1014,14 @@ var PF_NOTICE='';
 
 function obReset(){const all=pfStore();delete all[role==='brand'?'business':'creator'];pfSave(all);PF_NOTICE='Profile cleared. Your signed-in details will prefill it again.';renderCurrentProfile();renderHomeProfile()}
 
+/* Step illustration for the profile wizard (B27, img/illus, decorative). */
+function obArt(){const m={creator:['onboard-profile','step-apply','onboard-rates','onboard-work','step-handshake'],business:['onboard-profile','step-brief','step-apply','onboard-publish']};
+ const f=(m[ob.kind]||[])[ob.step-1];return f?'<img class="ob-art" src="img/illus/'+f+'.svg" width="240" height="160" alt="">':''}
 function renderJoin(){const root=document.getElementById('joinRoot');if(!root)return;document.title='Join Creator Hub';
 
- if(!ob){const show=['jules','tara','dev'].map(id=>{const c=CREATORS.find(x=>x.id===id),x=CREATOR_EXTRA[id];return '<a class="ob-mini" href="#/in/'+id+'"><div class="cv">'+(CF_IMGS[id]?'<img src="'+CF_IMGS[id]+'" alt="">':'')+'</div><div class="av" style="background:'+pfBg(c)+'">'+pfInitials(c.name)+'</div><div class="bd"><div class="nm">'+esc(c.full)+'</div><div class="hl">'+esc(x.headline)+'</div><div class="rt">From <b>$'+c.rate+'</b> / video, '+esc(x.loc)+'</div></div></a>'}).join('');
+ if(!ob){const show=['jules','tara','dev'].map(id=>{const c=CREATORS.find(x=>x.id===id),x=CREATOR_EXTRA[id];return '<a class="ob-mini" href="#/in/'+id+'"><div class="cv">'+(CF_IMGS[id]?'<img src="'+CF_IMGS[id]+'" alt="">':(window.CH_IMG?CH_IMG.cover((c.niches||[])[0],{cls:'',sizes:'240px'}):''))+'</div><div class="av" style="background:'+pfBg(c)+'">'+pfInitials(c.name)+'</div><div class="bd"><div class="nm">'+esc(c.full)+'</div><div class="hl">'+esc(x.headline)+'</div><div class="rt">From <b>$'+c.rate+'</b> / video, '+esc(x.loc)+'</div></div></a>'}).join('');
 
-  root.innerHTML='<div class="ob"><div class="ob-hero"><h1>Put your best work where brands are already looking.</h1><p class="lead">Creator Hub is where UGC creators show the work that sells — and where brands find the people behind it. One profile, terms both sides can see, and every deal closed with a Digital Handshake.</p><div class="ob-pillars"><span>Profiles that pitch for you</span><span>Deals with clear usage</span><span>Digital Handshake sign-off</span><span>Direct pay — no commission</span></div></div>'
+  root.innerHTML='<div class="ob"><div class="ob-hero"><img class="ob-hero-img" src="img/photo/hero-studio-1024.svg" srcset="img/photo/hero-studio-640.svg 640w, img/photo/hero-studio-1024.svg 1024w" sizes="(min-width: 900px) 760px, 100vw" width="1024" height="576" alt="A phone on a small tripod filming a skincare bottle on linen, a creator\u2019s tabletop setup"><h1>Put your best work where brands are already looking.</h1><p class="lead">Creator Hub is where UGC creators show the work that sells — and where brands find the people behind it. One profile, terms both sides can see, and every deal closed with a Digital Handshake.</p><div class="ob-pillars"><span>Profiles that pitch for you</span><span>Deals with clear usage</span><span>Digital Handshake sign-off</span><span>Direct pay — no commission</span></div></div>'
 
   +'<div class="ob-roles"><button class="ob-role" onclick="obStart(\'creator\',1);renderJoin()"><span class="ic">'+PF_IC.cam+'</span><h3>I’m a creator</h3><p>Build a profile that does the pitching for you.</p><ul><li>Headline, niches and rates in one place</li><li>Feature your best videos</li><li>Get found by brands hiring in your niche</li></ul><span class="go">Create creator profile</span></button>'
 
@@ -1021,7 +1033,7 @@ function renderJoin(){const root=document.getElementById('joinRoot');if(!root)re
 
  root.innerHTML='<div class="ob"><div class="ob-steps">'+steps.map((t,i)=>'<div class="ob-step'+(i+1===ob.step?' on':i+1<ob.step?' done':'')+'"><i></i>'+(i+1)+'. '+t+'</div>').join('')+'</div>'
 
-  +'<div class="ob-wiz"><div class="pf-card ob-form">'+obStepHTML()
+  +'<div class="ob-wiz"><div class="pf-card ob-form">'+obArt()+obStepHTML()
 
   +'<div class="ob-nav"><button class="pf-btn quiet" onclick="obGo(-1)">'+(ob.step===1?(ob.editing?'Cancel':'Back'):'Back')+'</button><span class="sp"></span>'+(ob.step<steps.length&&ob.step>1?'<button class="pf-more" style="margin:0 8px 0 0" onclick="ob.step='+steps.length+';renderJoin()">Skip for now</button>':'')+'<button class="pf-btn primary" onclick="obGo(1)">'+(ob.step===steps.length?(ob.editing?'Save changes':'Publish profile'):'Continue')+'</button></div>'
 
