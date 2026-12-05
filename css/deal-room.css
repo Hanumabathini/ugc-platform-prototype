@@ -466,3 +466,17 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Revision scope tags + add-on offers (js/revision-scope-live.js, research idea C2). Light only. */
+.rs-rounds { margin: .25rem 0 .6rem; }
+.rs-scope { border: 1px solid #e4e7ec; border-radius: 8px; padding: .4rem .6rem; margin: .4rem 0; display: grid; gap: .2rem; }
+.rs-scope legend { font-weight: 600; font-size: .9rem; padding: 0 .25rem; }
+.rs-opt { display: flex; gap: .4rem; align-items: baseline; font-size: .92rem; }
+.rs-tag { margin-left: .25rem; background: #f2f4f7; color: #344054; }
+.rs-addons { margin-top: 1rem; padding-top: .6rem; border-top: 1px solid #eaecf0; }
+.rs-addons h3 { margin: 0 0 .4rem; }
+.rs-form { margin-top: .5rem; padding: .6rem .75rem; border: 1px solid #e4e7ec; border-radius: 10px; background: #fcfcfd; display: grid; gap: .5rem; }
+.rs-form h4 { margin: 0; }
+.rs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .5rem; }
+.rs-grid label, .rs-wide { display: grid; gap: .2rem; }
+.rs-grid input, .rs-wide textarea { width: 100%; box-sizing: border-box; }
