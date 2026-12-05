@@ -754,7 +754,7 @@
         }
         var f = oppFilters();
         return Promise.all([api.searchBriefs(f), api.deals()]).then(function (r) {
-          el.innerHTML = banner(m) + head("Connected deals", "Apply to briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1], f) + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
+          el.innerHTML = banner(m) + head("Connected deals", "Apply to briefs, answer invitations, accept exact terms, deliver and confirm payment, on the shared record.", "creator") + errBox() + '<p class="an-jump"><button type="button" class="btn small ghost" data-an-jump>Jump to your numbers</button></p>' + deskCreator(m, r[0], r[1], f) + '<section class="dr-card"><details data-work-history><summary><b>Your work history</b> <span class="ccx-muted">approved collaborations with licence and payment state, private to you</span></summary><div data-wh-body><p class="ccx-muted">Loading…</p></div></details></section>' + '<section class="dr-card an-live" data-analytics-live aria-labelledby="anTitle"></section>';
           el.setAttribute("data-live-ready", "desk");
           mountMyTrack(el);
           mountAnalytics(el);
