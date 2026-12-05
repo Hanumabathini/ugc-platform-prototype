@@ -849,3 +849,9 @@ html:not(.ch-staff) .staff-only { display: none !important; }
 .ro-note { overflow-wrap: anywhere; }
 .ro-edit, .ro-hire { margin: 8px 0; }
 .ro-edit input[name="note"] { width: min(100%, 360px); }
+/* HC-05.05 brief editing */
+.lv-edit { margin-top: 8px; border-top: 1px dashed var(--line, #dfe3e0); padding-top: 8px; }
+.lv-edit > summary { cursor: pointer; font-weight: 600; color: #1F5F62; min-height: 44px; display: flex; align-items: center; }
+.lv-edit form { margin-top: 8px; }
+.lv-history { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 8px; }
+.lv-history ul { margin: 2px 0 0; padding-left: 18px; }

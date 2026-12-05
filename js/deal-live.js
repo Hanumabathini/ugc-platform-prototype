@@ -93,12 +93,56 @@
 
   // HC-17 / B14: the brand desk fetches applicants only for the briefs on screen (10 at a time).
   var PAGE_BRIEFS = 10, PAGE_LIST = 20;
+  /* HC-05.05: edit a draft or open brief. An edit is a new version; earlier versions and signed deals keep their terms. */
+  var CHANGE_LABELS = { title: "Title", description: "Description", compensation: "Compensation", product_details: "Product", budget_minor: "Budget", currency: "Currency", deadline: "Deadline", deadline_time_zone: "Deadline time zone", usage: "Usage", paid_usage_days: "Paid usage days", deliverable_count: "Deliverables", revision_allowance: "Revisions included", platforms: "Platforms" };
+  function changeValue(k, v, cur) {
+    if (v == null || v === "") return "none";
+    if (k === "budget_minor") return Number(v) ? money(Number(v), cur) : "no cash";
+    if (k === "deadline") return day(v);
+    if (k === "usage") return usageText(v, null);
+    if (k === "description") return "(text)";
+    return String(v).length > 60 ? String(v).slice(0, 57) + "…" : String(v);
+  }
+  function historyHtml(rows) {
+    if (!rows.length) return '<p class="ccx-muted">This brief has not been edited.</p>';
+    return '<ol class="lv-history">' + rows.map(function (r) {
+      var cur = (r.changes && r.changes.currency && r.changes.currency.to) || null;
+      var items = Object.keys(r.changes || {}).map(function (k) {
+        var c = r.changes[k];
+        return "<li><b>" + esc(CHANGE_LABELS[k] || k) + "</b>: " + (k === "description" ? "edited" : esc(changeValue(k, c.from, cur || "USD")) + " → " + esc(changeValue(k, c.to, cur || "USD"))) + "</li>";
+      }).join("");
+      return "<li><b>Version " + esc(r.version) + "</b> <span class=\"ccx-muted\">" + esc(String(r.changed_at || "").slice(0, 10)) + "</span><ul>" + items + "</ul></li>";
+    }).join("") + "</ol>";
+  }
+  function editForm(b, a) {
+    if (b.status === "closed") return "";
+    var waiting = a.filter(function (x) { return x.status !== "withdrawn" && !x.invitation_status; }).length;
+    var comp = b.compensation || "paid";
+    return '<details class="lv-edit" data-brief-edit="' + esc(b.id) + '"><summary>Edit brief</summary>' +
+      '<form data-live-form="brief-edit" data-brief="' + esc(b.id) + '"><div class="dr-fields">' +
+      field("Title", '<input name="title" required maxlength="160" value="' + esc(b.title) + '">') +
+      field("Compensation", '<select name="compensation">' + opts([["paid", "Paid (cash fee)"], ["product", "Product only (no cash)"], ["unpaid", "Unpaid / free"]], comp) + "</select>") +
+      field("Budget", '<input name="budget" type="number" min="0" step="0.01" value="' + (comp === "paid" ? esc((Number(b.budget_minor) / 100).toFixed(2)) : "") + '">') +
+      field("Product the creator gets", '<input name="product" maxlength="240" value="' + esc(b.product_details || "") + '">') +
+      field("Currency", '<select name="currency">' + opts(CUR, b.currency) + "</select>") +
+      field("Deliverables (videos)", '<input name="count" type="number" min="1" max="100" required value="' + esc(b.deliverable_count) + '">') +
+      field("Deadline", '<input name="deadline" type="date" required value="' + esc(String(b.deadline).slice(0, 10)) + '">') +
+      field("Deadline time zone", '<input name="tz" required maxlength="100" value="' + esc(b.deadline_time_zone) + '">') +
+      field("Usage", '<select name="usage">' + opts(USAGE, b.usage) + "</select>") +
+      field("Paid usage days (paid only)", '<input name="paidDays" type="number" min="1" max="3650" value="' + esc(b.paid_usage_days || "") + '">') +
+      field("Revisions included", '<input name="revisions" type="number" min="0" max="20" value="' + esc(b.revision_allowance) + '">') +
+      field("Platforms", '<input name="platforms" maxlength="240" value="' + esc(b.platforms || "") + '">') +
+      "</div>" + field("What you need", '<textarea name="description" rows="3" maxlength="5000">' + esc(b.description || "") + "</textarea>") +
+      '<p class="lv-hint" data-edit-note>' + (b.status === "open" ? (waiting ? "Saving makes version " + (Number(b.version) + 1) + ". Up to " + waiting + " creator" + (waiting === 1 ? "" : "s") + " who applied (and are not in a deal yet) will be told which terms changed. " : "Saving makes version " + (Number(b.version) + 1) + ". ") : "This brief is still a draft, so nobody is told. ") + "Deals already signed keep the terms they were signed on.</p>" +
+      '<div class="dr-row"><button class="ccx-btn small" type="submit">Save changes</button></div></form></details>' +
+      (Number(b.version) > 1 ? '<details class="lv-edit" data-brief-history="' + esc(b.id) + '"><summary data-live="brief-history" data-brief="' + esc(b.id) + '">Edit history (' + (Number(b.version) - 1) + ')</summary><div data-history-slot><p class="ccx-muted">Open to load.</p></div></details>' : "");
+  }
   function briefItem(b, a) {
     return "<li><div><b>" + esc(b.title) + "</b> " + pill(b.status) + compPill(b) + ' <span class="ccx-muted">v' + esc(b.version) + " · " + esc(compText(b)) + " · due " + esc(day(b.deadline)) + " " + esc(b.deadline_time_zone) + " · " + esc(usageText(b.usage, b.paid_usage_days)) + "</span></div>" +
           (a.length ? "<ul>" + a.map(function (x) {
-            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + '<br><span class="tr-slot" data-track-c="' + esc(x.creator_id) + '"></span> <span class="tr-slot" data-review-c="' + esc(x.creator_id) + '"></span> ' +
+            return "<li>" + esc(x.creator_name) + (x.headline ? ' <span class="ccx-muted">' + esc(x.headline) + "</span>" : "") + (Number(x.brief_version) < Number(b.version) && x.status !== "withdrawn" && !x.invitation_status ? " " + '<span class="ccx-pill warn" data-stale-app>Applied on v' + esc(x.brief_version) + "; terms changed</span>" : "") + (x.note ? "<br><span class=\"ccx-muted\">“" + esc(x.note) + "”</span>" : "") + '<br><span class="tr-slot" data-track-c="' + esc(x.creator_id) + '"></span> <span class="tr-slot" data-review-c="' + esc(x.creator_id) + '"></span> ' +
               (x.invitation_status ? pill("Invitation " + x.invitation_status) + ' <a href="' + dealHref(b.id, x.creator_id) + '">Open deal</a>' : '<button type="button" class="ccx-btn small" data-live="invite" data-brief="' + esc(b.id) + '" data-creator="' + esc(x.creator_id) + '">Invite to deal</button>') + "</li>";
-          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + capControl(b, a.filter(function (x) { return x.status !== "withdrawn"; }).length) + "</li>";
+          }).join("") + "</ul>" : '<p class="ccx-muted">No applicants yet.</p>') + editForm(b, a) + capControl(b, a.filter(function (x) { return x.status !== "withdrawn"; }).length) + "</li>";
   }
   /* Competitor-study item 4: the creator's own deals with the signed date next to the agreed date. */
   function mountMyTrack(el) {
@@ -784,6 +828,17 @@
       '<p>The rest of the Deal Room keeps working as a browser-only demo on this device. <a href="#/deal-room">Open the Deal Room</a> · <a href="auth.html">Sign in</a></p></div>';
   }
 
+  /* One reader for the post form and the edit form, so both apply the same rules. */
+  function readBriefTerms(g) {
+    var comp = g("compensation") || "paid", bud = Math.round(parseFloat(g("budget") || "0") * 100);
+    if (comp === "paid" && !(bud >= 1)) throw new Error("Add a budget above zero, or choose Product only or Unpaid.");
+    if (comp === "product" && !g("product")) throw new Error("Say which product the creator gets.");
+    var usage = g("usage"), t = { title: g("title"), description: g("description"), compensation: comp, product_details: g("product"), budget_minor: comp === "paid" ? bud : 0, currency: g("currency"), deadline: g("deadline"), deadline_time_zone: g("tz"), usage: usage, deliverable_count: parseInt(g("count"), 10), revision_allowance: parseInt(g("revisions"), 10), platforms: g("platforms") };
+    if (usage !== "organic") { var pd = parseInt(g("paidDays"), 10); if (!(pd > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = pd; }
+    if (!t.deadline_time_zone) throw new Error("Add the deadline time zone.");
+    return t;
+  }
+
   function act(el, parts, p) {
     var errEl = el.querySelector("[data-live-err]");
     if (errEl) errEl.textContent = "";
@@ -877,6 +932,12 @@
       if (k === "more-briefs") { moreBriefsClick(el, t); return; }
       if (k === "opp-clear") { keepOppFilters({}); render(el, parts); return; }
       if (k === "save-brief") { saveBriefClick(el, t); return; }
+      if (k === "brief-history") {
+        var hs = t.parentNode.querySelector("[data-history-slot]"), hapi = L();
+        if (!hs || !hapi || hs.getAttribute("data-loaded")) return;
+        hapi.briefChanges(ds.brief).then(function (rows) { hs.innerHTML = historyHtml(rows); hs.setAttribute("data-loaded", "1"); }, function (e) { hs.innerHTML = '<p class="ccx-muted">The history did not load: ' + esc(errText(e)) + "</p>"; });
+        return;
+      }
       if (k === "show-counter") { var c = el.querySelector("[data-live-counter]"); if (c) { c.hidden = false; c.querySelector("input").focus(); } return; }
       t.disabled = true;
       act(el, parts, function () {
@@ -943,15 +1004,8 @@
           var cn = parseInt(g("cap"), 10); if (!(cn >= 1 && cn <= 10000)) throw new Error("Set a limit from 1 to 10000, or untick Limit applicants.");
           return api.setApplicantCap(ds.brief, cn);
         }
-        if (k === "brief") {
-          var comp = g("compensation") || "paid", bud = Math.round(parseFloat(g("budget") || "0") * 100);
-          if (comp === "paid" && !(bud >= 1)) throw new Error("Add a budget above zero, or choose Product only or Unpaid.");
-          if (comp === "product" && !g("product")) throw new Error("Say which product the creator gets.");
-          var usage = g("usage"), t = { title: g("title"), description: g("description"), compensation: comp, product_details: g("product"), budget_minor: comp === "paid" ? bud : 0, currency: g("currency"), deadline: g("deadline"), deadline_time_zone: g("tz"), usage: usage, deliverable_count: parseInt(g("count"), 10), revision_allowance: parseInt(g("revisions"), 10), platforms: g("platforms") };
-          if (usage !== "organic") { var pd = parseInt(g("paidDays"), 10); if (!(pd > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = pd; }
-          if (!t.deadline_time_zone) throw new Error("Add the deadline time zone.");
-          return api.postBrief(ds.org, t);
-        }
+        if (k === "brief") return api.postBrief(ds.org, readBriefTerms(g));
+        if (k === "brief-edit") return api.reviseBrief(ds.brief, readBriefTerms(g));
         if (k === "apply") return api.apply(ds.brief, parseInt(ds.version, 10), g("note"));
         if (k === "propose") return api.propose(parts[0], parts[1], readTerms(f));
         if (k === "counter") return api.counter(ds.agreement, ds.hash, readTerms(f));

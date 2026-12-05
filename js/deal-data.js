@@ -921,6 +921,9 @@
       return rpc("set_brief_status", { target_brief: id, next_status: "open" }).then(function () { return id; });
     });
   }
+  /* HC-05.05: an edit is a new version; applicants without an agreement are told which terms changed. */
+  function reviseBrief(briefId, terms) { return rpc("revise_brief", { target_brief: briefId, terms: terms }); }
+  function briefChanges(briefId) { return rpc("brief_changes", { target_brief: briefId }).then(function (r) { return r || []; }); }
   function openBriefs() { return rpc("open_briefs"); }
   /* HC-04.08: server-side filters, sorting and paging over open briefs, with this creator's saved flag. */
   function searchBriefs(f) {
@@ -1265,7 +1268,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, switchWorkspace: switchWorkspace, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, briefHints: briefHints, setOrgWebsite: setOrgWebsite, setApplicantCap: setApplicantCap, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, reviseBrief: reviseBrief, briefChanges: briefChanges, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, briefHints: briefHints, setOrgWebsite: setOrgWebsite, setApplicantCap: setApplicantCap, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
