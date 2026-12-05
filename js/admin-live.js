@@ -368,6 +368,7 @@
       var jobs = [loadOverview(), loadQueue(), loadSupport()];
       if (state.role === 'admin') jobs.push(loadAccounts(), loadOrgs(), loadAudit(false));
       if (state.role === 'admin' && window.CH_MONITOR) jobs.push(window.CH_MONITOR.mount(wrap, client())); // HC-15.10
+      if (window.CH_BRIEF_MOD) jobs.push(window.CH_BRIEF_MOD.mount(wrap, client(), state.role)); // competitor-study item 2
       return Promise.all(jobs).then(function () { wrap.setAttribute('data-live-ready', state.role); });
     }).catch(function (e) {
       denied(wrap, 'Could not confirm your platform role: ' + (e.message || 'request failed') + '. Nothing is shown until the server confirms it.');

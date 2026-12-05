@@ -932,6 +932,9 @@
       due_within_days: f.due ? parseInt(f.due, 10) : null, saved_only: !!f.saved, not_applied: !!f.notApplied,
       sort_by: f.sort || "newest", page_size: f.size || 100, page_offset: 0 }).then(function (r) { return r || []; });
   }
+  /* Competitor-study item 2: soft hints only (never block publishing). */
+  function briefHints(orgId) { return rpc("brief_hints", { target_org: orgId }).then(function (r) { return (r && r[0]) || {}; }); }
+  function setOrgWebsite(orgId, url) { return rpc("set_org_website", { target_org: orgId, new_website: url || null }); }
   function saveBrief(briefId, keep) { return rpc("set_brief_saved", { target_brief: briefId, keep: !!keep }); }
   /* HC-08.08 / HC-08.11: deadline and review-window extensions (server rules in deal_dates and friends). */
   function dealDates(briefId, creatorId) { return rpc("deal_dates", { target_brief: briefId, target_creator: creatorId }); }
@@ -951,11 +954,11 @@
   function withdrawClosure(id) { return rpc("withdraw_deal_closure", { target_closure: id }); }
   function extendReview(briefId, creatorId) { return rpc("extend_review_window", { target_brief: briefId, target_creator: creatorId }); }
   function orgBriefs(orgId) {
-    return rows(from("briefs").select("id, status, current_version, created_at, brief_versions(version, title, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, description)").eq("org_id", orgId).order("created_at", { ascending: false }))
+    return rows(from("briefs").select("id, status, current_version, created_at, brief_versions(version, title, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, description, compensation, product_details)").eq("org_id", orgId).order("created_at", { ascending: false }))
       .then(function (r) { return r.map(function (b) { var v = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {}; return Object.assign({ id: b.id, status: b.status, version: b.current_version, created_at: b.created_at }, v); }); });
   }
   function briefVersion(briefId) {
-    return rows(from("briefs").select("id, status, current_version, brief_versions(version, title, description, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms)").eq("id", briefId)).then(function (r) {
+    return rows(from("briefs").select("id, status, current_version, brief_versions(version, title, description, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, compensation, product_details)").eq("id", briefId)).then(function (r) {
       var b = r[0]; if (!b) return null;
       var v = (b.brief_versions || []).filter(function (x) { return x.version === b.current_version; })[0] || {};
       return Object.assign({ id: b.id, status: b.status, version: b.current_version }, v);
@@ -1088,7 +1091,7 @@
     var briefsP = (function () {
       var parts = []; for (var i = 0; i < briefIds.length; i += CH) parts.push(briefIds.slice(i, i + CH));
       return Promise.all(parts.map(function (part) {
-        return rows(from("briefs").select("id, status, current_version, brief_versions(version, title, description, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms)").in("id", part));
+        return rows(from("briefs").select("id, status, current_version, brief_versions(version, title, description, budget_minor, currency, deadline, deadline_time_zone, usage, paid_usage_days, deliverable_count, revision_allowance, platforms, compensation, product_details)").in("id", part));
       })).then(function (r) { return [].concat.apply([], r); });
     })();
     return Promise.all([briefsP, inAll("agreement_versions", "brief_id", briefIds, "version"), inAll("delivery_submissions", "brief_id", briefIds),
@@ -1260,7 +1263,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, switchWorkspace: switchWorkspace, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, briefHints: briefHints, setOrgWebsite: setOrgWebsite, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, dealExclusivity: dealExclusivity, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
