@@ -237,6 +237,52 @@
       (v.declines.length ? '<p class="ccx-muted">Declined: ' + esc(v.declines[0].reason || "") + "</p>" : "") + actions + "</article>";
   }
 
+  /* HC-12.06: paid usage rights can be renewed by agreement. Either side proposes extra days and
+     an optional fee (paid by the business directly to the creator); the other side accepts or
+     declines. On the business side only owners and admins (the Handshake signers) can act. */
+  var REN_STATUS = { accepted: ["Accepted", "completed"], declined: ["Declined", "warn"], withdrawn: ["Withdrawn", ""], expired: ["Expired, unanswered", ""], pending: ["Waiting for an answer", "review"] };
+  var USE_STATE = { active: ["Active", "completed"], expiring: ["Ending soon", "warn"], expired: ["Ended", "warn"], not_started: ["Not started", ""], perpetual: ["No expiry", "completed"] };
+  function feeText(minor, cur) { return Number(minor) > 0 ? money(minor, cur) + ", paid directly by the business" : "No fee"; }
+  function usageSection(x, side) {
+    var u = x.usage;
+    if (!u || !u.signed) return "";
+    var other = side === "business" ? "creator" : "brand";
+    var st = USE_STATE[u.state] || [u.state || "", ""];
+    var h = '<section class="dr-card" aria-labelledby="lvUsage" data-usage-live><header class="dr-sec"><h2 id="lvUsage"><span class="ch-ico i-calendar" aria-hidden="true"></span>Usage rights</h2>' +
+      "<p>Paid usage runs from delivery approval for the signed number of days. To keep using the content after that, one side proposes a renewal (extra days and an optional fee) and the other accepts. Creator Hub never holds the fee; the business pays the creator directly. Unanswered requests expire after 14 days.</p></header>";
+    h += '<div class="ch-sec-art"><img src="img/illus/usage-renewal.svg" width="96" height="64" loading="lazy" decoding="async" alt=""><div>';
+    h += '<p data-usage-state="' + esc(u.state) + '">' + esc(usageText(u.usage, u.paid_usage_days)) + " " + pill(st[0], st[1]);
+    if (u.ends_on) h += ' · paid usage <b data-usage-end>' + esc(day(u.starts_on)) + " to " + esc(day(u.ends_on)) + "</b>" + (u.days_left >= 0 ? " (" + esc(u.days_left) + " day" + (u.days_left === 1 ? "" : "s") + " left)" : " (ended " + esc(-u.days_left) + " day" + (u.days_left === -1 ? "" : "s") + " ago)");
+    if (u.renewed_days) h += ' <span class="ccx-muted" data-usage-renewed>includes ' + esc(u.renewed_days) + " renewed day" + (u.renewed_days === 1 ? "" : "s") + "</span>";
+    h += "</p>";
+    if (u.state === "perpetual") return h + '<p class="ccx-muted">Organic use does not expire, so there is nothing to renew. Paid ads need a new Handshake version.</p></div></div></section>';
+    if (u.state === "not_started") return h + '<p class="ccx-muted" data-usage-wait>The clock starts when the brand approves the delivery. Renewals open after that.</p></div></div></section>';
+    h += "</div></div>";
+    var list = u.renewals || [], pending = list.filter(function (r) { return r.status === "pending"; })[0];
+    if (pending) {
+      var who = pending.mine ? "You" : pending.requested_side === "business" ? "The brand" : "The creator";
+      var verb = pending.requested_side === "business" ? " asked for " : " offered ";
+      h += '<div class="dr-callout" data-renewal-pending="' + esc(pending.id) + '"><p><b>' + esc(who) + esc(verb) + esc(pending.extra_days) + " more day" + (pending.extra_days === 1 ? "" : "s") + " of paid usage</b>. Fee: " + esc(feeText(pending.fee_minor, pending.currency)) + "." +
+        (pending.note ? " Note: " + esc(pending.note) : "") + ' <span class="ccx-muted">Expires ' + esc(day(pending.expires_on)) + " if unanswered.</span></p>" +
+        (pending.mine ? '<div class="dr-row"><button type="button" class="ccx-btn small ghost" data-live="ren-withdraw" data-ren="' + esc(pending.id) + '">Withdraw request</button></div>' :
+          u.can_answer ? '<div class="dr-row"><button type="button" class="ccx-btn small" data-live="ren-accept" data-ren="' + esc(pending.id) + '" data-days="' + esc(pending.extra_days) + '">Accept renewal</button> <button type="button" class="ccx-btn small ghost" data-live="ren-decline" data-ren="' + esc(pending.id) + '">Decline</button></div>' :
+          '<p class="ccx-muted" data-renewal-signers>An owner or admin of the brand answers renewal requests.</p>') + "</div>";
+    } else if (u.can_answer) {
+      h += '<form data-live-form="ren-request" class="dr-filters" aria-label="' + (side === "business" ? "Ask for a usage renewal" : "Offer a usage renewal") + '">' +
+        field("Extra days", '<input name="days" type="number" required min="1" max="3650" step="1" inputmode="numeric" placeholder="30">') +
+        field("Fee (" + u.currency + "), 0 for none", '<input name="fee" type="number" min="0" step="0.01" inputmode="decimal" value="0">') +
+        field("Note for the " + other + " (optional)", '<input name="note" type="text" maxlength="500" placeholder="Where the ads will run">') +
+        '<button class="ccx-btn small" type="submit">' + (side === "business" ? "Ask for a renewal" : "Offer a renewal") + "</button></form>";
+    } else h += '<p class="ccx-muted" data-renewal-signers>Owners and admins of the brand can ask for a renewal.</p>';
+    var past = list.filter(function (r) { return r.status !== "pending"; });
+    if (past.length) h += '<h3>Renewal history</h3><ul class="ccx-list" data-renewal-history>' + past.map(function (r) {
+      var s2 = REN_STATUS[r.status] || [r.status, ""];
+      return '<li data-renewal="' + esc(r.status) + '"><b>+' + esc(r.extra_days) + " day" + (r.extra_days === 1 ? "" : "s") + "</b> · " + esc(feeText(r.fee_minor, r.currency)) + " · " + (r.requested_side === "business" ? "asked by the brand" : "offered by the creator") + " " + esc(day(r.created_at)) + " " + pill(s2[0], s2[1]) +
+        (r.decision_note ? ' <span class="ccx-muted">' + esc(r.decision_note) + "</span>" : "") + (r.current ? "" : ' <span class="ccx-muted">(earlier signed version)</span>') + "</li>";
+    }).join("") + "</ul>";
+    return h + "</section>";
+  }
+
   /* HC-08.08 / HC-08.11: the delivery deadline moves only by a mutual request; the review
      window comes from the signed terms and the brand can extend it once by 7 days. */
   var EXT_STATUS = { approved: ["Approved", "completed"], declined: ["Declined", "warn"], withdrawn: ["Withdrawn", ""], expired: ["Expired, date stands", ""], pending: ["Waiting for an answer", "review"] };
@@ -352,6 +398,7 @@
     }
 
     h += datesSection(x, side, (side === "creator" || canManage) && !closed);
+    h += usageSection(x, side);
     h += closureSection(x, side, side === "creator" || canManage);
 
     // Brief and invitation
@@ -532,8 +579,9 @@
         if (parts[0] && parts[1]) {
           // deal_dates first: it applies an automatic approval (HC-08.13) before the deal is read.
           var datesP = api.dealDates ? api.dealDates(parts[0], parts[1]).catch(function () { return null; }) : Promise.resolve(null);
-          return datesP.then(function (dates) { return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([]), dates]); }).then(function (r) {
-            if (r[0]) r[0].dates = r[2];
+          return datesP.then(function (dates) { return Promise.all([api.deal(parts[0], parts[1]), m.side === "business" ? api.orgs() : Promise.resolve([]), dates,
+            api.dealUsage ? api.dealUsage(parts[0], parts[1]).catch(function () { return null; }) : null]); }).then(function (r) {
+            if (r[0]) { r[0].dates = r[2]; r[0].usage = r[3]; }
             var x = r[0];
             if (!x) { el.innerHTML = '<div data-live-denied>' + head("Deal not available", "It does not exist, or this account is not a party to it. Deals are visible only to the invited creator and the brand's team.", m.side) + '<p><a href="#/deal-room/live">All connected deals</a></p></div>'; return; }
             var org = r[1].filter(function (o) { return o.id === x.row.org_id; })[0];
@@ -685,6 +733,9 @@
         if (k === "ext-approve") return api.answerExtension(ds.ext, true, "");
         if (k === "ext-decline") { var dn = root.prompt("Why not? (optional, shared with the other side)", ""); if (dn === null) return; return api.answerExtension(ds.ext, false, dn); }
         if (k === "ext-withdraw") return api.withdrawExtension(ds.ext);
+        if (k === "ren-accept") { if (!root.confirm("Accept this renewal? Paid usage is extended by " + ds.days + " days for both sides.")) return; return api.answerRenewal(ds.ren, true, ""); }
+        if (k === "ren-decline") { var rn = root.prompt("Why not? (optional, shared with the other side)", ""); if (rn === null) return; return api.answerRenewal(ds.ren, false, rn); }
+        if (k === "ren-withdraw") return api.withdrawRenewal(ds.ren);
         if (k === "closure-accept") { if (!root.confirm(ds.kind === "completed" ? "Mark this deal completed? No more rounds or terms can be added; payments carry on as signed." : "Cancel this deal? No more work can be added, and the rest of the unpaid fee is waived.")) return; return api.answerClosure(ds.closureId, true, "").then(function (r) { if (r === "expired") { var ce = new Error("This request expired because the deal changed since it was made (signed terms, a payment or the delivery). Ask again if it is still needed."); ce.reload = true; throw ce; } }); }
         if (k === "closure-decline") { var cn = root.prompt("Why not? (optional, shared with the other side)", ""); if (cn === null) return; return api.answerClosure(ds.closureId, false, cn); }
         if (k === "closure-withdraw") return api.withdrawClosure(ds.closureId);
@@ -699,6 +750,11 @@
       var submitter = ev.submitter;
       act(el, parts, function () {
         if (k === "ext-request") return api.requestExtension(parts[0], parts[1], g("date"), g("reason"));
+        if (k === "ren-request") {
+          var rd = parseInt(g("days"), 10); if (!(rd >= 1 && rd <= 3650)) throw new Error("Renew for 1 to 3650 days.");
+          var rf = Math.round(parseFloat(g("fee") || "0") * 100); if (!(rf >= 0)) throw new Error("The fee must be zero or more.");
+          return api.requestRenewal(parts[0], parts[1], rd, rf, g("note"));
+        }
         if (k === "closure-request") {
           if (ds.kind === "cancelled") { var ow = Math.round(parseFloat(g("owed")) * 100); if (!(ow >= 0)) throw new Error("Enter what the business still pays (0 or more)."); return api.requestClosure(parts[0], parts[1], "cancelled", g("reason"), ow); }
           return api.requestClosure(parts[0], parts[1], "completed", g("reason"), null);

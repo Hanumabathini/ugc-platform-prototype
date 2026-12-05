@@ -168,7 +168,7 @@
       ms.push({ date: iso(ex.production_deadline), label: "Delivery deadline" + (cancelled && !approved ? " (deal cancelled, nothing to deliver)" : ""), done: !!approved || !!cancelled, source: "agreement_versions.production_deadline" });
       obs.forEach(function (p) { ms.push({ date: iso(p.o.due_date), label: (p.o.kind === "deposit" ? "Deposit" : "Fee") + " due, " + money(p.pay.owed, p.o.currency) + (p.pay.waived ? " (" + money(p.pay.waived, p.o.currency) + " waived by cancellation)" : ""), done: p.pay.key === "confirmed" || p.pay.key === "waived", source: "payment_obligations.due_date" }); });
     } else if (d.brief.deadline) ms.push({ date: iso(d.brief.deadline), label: "Brief deadline", done: false, source: "brief_versions.deadline" });
-    d.rights = rightsOf(ex, d.approvedAt, now);
+    d.rights = rightsOf(ex, d.approvedAt, now, x.renewals);
     if (d.rights && d.rights.end) ms.push({ date: d.rights.end, label: "Paid usage ends", done: false, source: "agreement_versions.paid_usage_days" });
     ms.forEach(function (m) { m.overdue = !m.done && m.date < now; });
     d.milestones = ms.filter(function (m) { return m.date; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
@@ -218,13 +218,15 @@
     return { key: "open", label: "Unpaid", tone: "" };
   }
 
-  function rightsOf(ex, approvedAt, now) {
+  /* HC-12.06: accepted renewals of the current signed version add days to the end (usage_rights_for). */
+  function rightsOf(ex, approvedAt, now, renewals) {
     if (!ex) return null;
+    var extra = (renewals || []).filter(function (r) { return r.agreement_id === ex.id && r.status === "accepted"; }).reduce(function (t, r) { return t + Number(r.extra_days); }, 0);
     var label = ex.usage === "organic" ? "Organic only" : ex.usage === "paid" ? "Paid ads" : "Organic and paid ads";
     if (ex.usage === "organic") return { scope: label, perpetual: true, start: approvedAt ? iso(approvedAt) : "", text: "Organic use, no expiry" };
     if (!approvedAt) return { scope: label + ", " + ex.paid_usage_days + " days", start: "", end: "", text: "Clock starts when the brand approves the delivery" };
-    var start = iso(approvedAt), end = addDays(start, Number(ex.paid_usage_days));
-    return { scope: label + ", " + ex.paid_usage_days + " days", start: start, end: end, daysLeft: daysBetween(now, end), text: "" };
+    var start = iso(approvedAt), end = addDays(start, Number(ex.paid_usage_days) + extra);
+    return { scope: label + ", " + ex.paid_usage_days + " days" + (extra ? " + " + extra + " renewed" : ""), start: start, end: end, daysLeft: daysBetween(now, end), renewed: extra, text: "" };
   }
 
   /* ---------------- shared bits ---------------- */

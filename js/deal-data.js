@@ -926,6 +926,11 @@
   function requestExtension(briefId, creatorId, newDate, reason) { return rpc("request_deadline_extension", { target_brief: briefId, target_creator: creatorId, new_date: newDate, reason: reason }); }
   function answerExtension(id, approve, note) { return rpc("answer_deadline_extension", { target_extension: id, approve: !!approve, note: note || "" }); }
   function withdrawExtension(id) { return rpc("withdraw_deadline_extension", { target_extension: id }); }
+  /* HC-12.06: usage-rights renewals (server rules in deal_usage and friends). */
+  function dealUsage(briefId, creatorId) { return rpc("deal_usage", { target_brief: briefId, target_creator: creatorId }); }
+  function requestRenewal(briefId, creatorId, days, feeMinor, note) { return rpc("request_usage_renewal", { target_brief: briefId, target_creator: creatorId, extra_days: days, fee_minor: feeMinor || 0, note: note || "" }); }
+  function answerRenewal(id, accept, note) { return rpc("answer_usage_renewal", { target_renewal: id, accept: !!accept, note: note || "" }); }
+  function withdrawRenewal(id) { return rpc("withdraw_usage_renewal", { target_renewal: id }); }
   /* HC-08.14: closing a signed deal (completed after approval, cancelled before it). The other side decides. */
   function requestClosure(briefId, creatorId, kind, reason, stillOwedMinor) { return rpc("request_deal_closure", { target_brief: briefId, target_creator: creatorId, closure_kind: kind, reason: reason || "", still_owed_minor: kind === "cancelled" ? stillOwedMinor : null }); }
   function answerClosure(id, accept, note) { return rpc("answer_deal_closure", { target_closure: id, accept: !!accept, note: note || "" }); }
@@ -970,7 +975,8 @@
         pair("messages"),
         pair("work_history_entries"),
         rows(from("deal_media").select("*").eq("brief_id", briefId).eq("creator_id", creatorId).order("created_at", { ascending: true })).catch(function () { return []; }),
-        pair("deal_closures").catch(function () { return []; })
+        pair("deal_closures").catch(function () { return []; }),
+        pair("usage_renewals").catch(function () { return []; })
       ]).then(function (r) {
         var versions = r[1], ids = versions.map(function (v) { return v.id; });
         var subIds = r[2].map(function (s) { return s.id; });
@@ -1010,7 +1016,7 @@
                 obligations: s[3], consents: s[4], contacts: s[5] || [],
                 summary: Array.isArray(s[6]) ? s[6][0] : s[6],
                 invoices: s[8] || [],
-                media: r[5] || []
+                media: r[5] || [], renewals: r[7] || []
               };
             });
           });
@@ -1073,7 +1079,8 @@
     })();
     return Promise.all([briefsP, inAll("agreement_versions", "brief_id", briefIds, "version"), inAll("delivery_submissions", "brief_id", briefIds),
       inAll("messages", "brief_id", briefIds), inAll("work_history_entries", "brief_id", briefIds),
-      inAll("deal_closures", "brief_id", briefIds).catch(function () { return []; })]).then(function (r) {
+      inAll("deal_closures", "brief_id", briefIds).catch(function () { return []; }),
+      inAll("usage_renewals", "brief_id", briefIds).catch(function () { return []; })]).then(function (r) {
       var versions = mine(r[1]), subs = mine(r[2]), msgs = mine(r[3]), works = mine(r[4]);
       var aIds = versions.map(function (v) { return v.id; });
       return Promise.all([
@@ -1108,7 +1115,7 @@
                 messages: pairOf(msgs).sort(function (a, c) { return a.created_at < c.created_at ? -1 : 1; }),
                 work: work, card: work ? (s[5].filter(function (x) { return x.entry_id === work.id; })[0] || null) : null,
                 obligations: inIds(s[3]), consents: inIds(s[4]), contacts: [],
-                summary: Array.isArray(sum) ? sum[0] : sum, invoices: inIds(s[6]), media: [], closures: pairOf(mine(r[5]))
+                summary: Array.isArray(sum) ? sum[0] : sum, invoices: inIds(s[6]), media: [], closures: pairOf(mine(r[5])), renewals: pairOf(mine(r[6]))
               };
             });
           });
@@ -1216,7 +1223,7 @@
   D.live = {
     available: available, me: me, orgs: orgs, createOrg: createOrg, reset: reset,
     unavailableReason: function () { return cache.reason || null; }, unavailableError: function () { return cache.error || null; },
-    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
+    postBrief: postBrief, openBriefs: openBriefs, searchBriefs: searchBriefs, saveBrief: saveBrief, dealDates: dealDates, requestExtension: requestExtension, answerExtension: answerExtension, withdrawExtension: withdrawExtension, dealUsage: dealUsage, requestRenewal: requestRenewal, answerRenewal: answerRenewal, withdrawRenewal: withdrawRenewal, extendReview: extendReview, requestClosure: requestClosure, answerClosure: answerClosure, withdrawClosure: withdrawClosure, withdrawOffer: withdrawOffer, orgBriefs: orgBriefs, briefVersion: briefVersion,
     apply: apply, applicants: applicants, invite: invite, answerInvite: answerInvite,
     deals: deals, deal: deal, detail: detail, team: team, propose: propose, accept: accept, counter: counter, decline: decline,
     myContact: myContact, saveContact: saveContact, consent: consent,
