@@ -761,7 +761,9 @@
         });
       });
     }).catch(function (e) {
-      el.innerHTML = unavailable(e && e.message);
+      // Muse fixes: a failed read for a signed-in account is "couldn't load, try again", never "Sign in".
+      var A = root.CH_AUTH, signedIn = !!(A && A.user && !A.demo);
+      el.innerHTML = signedIn && !(e && e.code === "no-role") ? unreachable(e) : unavailable(e && e.message);
     });
   }
 
@@ -775,6 +777,7 @@
 
   function errText(e) { return root.CH_errText ? root.CH_errText(e) : (e && e.message) || "That did not work."; }
   function unreachable(e) {
+    e = e && root.CH_errText ? { message: root.CH_errText(e, "read") } : e;
     return '<div data-live-unavailable data-live-unreachable role="alert">' + head("Connected deals can\u2019t be loaded", errText(e), "") +
       '<p>Your deals are safe on the shared record; nothing was changed. <button type="button" class="ccx-btn small" data-live="retry">Try again</button></p></div>';
   }
