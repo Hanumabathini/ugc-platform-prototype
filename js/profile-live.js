@@ -197,7 +197,9 @@
         var first = el.firstElementChild; if (first) first.setAttribute("data-pl-public", "ready");
         /* Competitor-study item 4: on-time delivery record, computed on the server. */
         if (first) first.insertAdjacentHTML("afterend", '<div class="pf-card pf-sec tr-sec" data-track-profile><h2>Track record</h2><p data-track-c="' + esc(p.id || j.id) + '" data-track-full></p>' +
-          '<p class="small muted">On time means the first submission arrived by the agreed date, including deadline extensions both sides approved. Deals cancelled before the date are left out.</p></div>');
+          '<p class="small muted">On time means the first submission arrived by the agreed date, including deadline extensions both sides approved. Deals cancelled before the date are left out.</p></div>' +
+          '<div class="pf-card pf-sec rv-sec" data-review-profile><h2>Reviews</h2><p data-review-c="' + esc(p.id || j.id) + '"></p><div data-review-list-c="' + esc(p.id || j.id) + '"></div>' +
+          '<p class="small muted">Left by brands after a closed or completed deal. A review is published once both sides have reviewed, or 14 days after it was left.</p></div>');
         document.title = (p.name ? p.name + ", " : "") + "Creator Hub";
       });
     }).catch(function (e) {
