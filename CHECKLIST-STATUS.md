@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 5:19 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 5:21 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 162, In review 13, In progress 38, Pending 32 (of 245).
+**Totals:** Deployed 163, In review 13, In progress 38, Pending 31 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -20,7 +20,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | HC-01.06 | Review PR #11 — authenticated agreements | Deployed | Review of prototype PR #11 in docs/PR-11-REVIEW.md: do not merge; #11 is based on PR #9 (not main), and bilateral Handshake is already live on main (HC-07, PRs #29/#30 and later expiry/withdrawal work). PR #11 was left open for the owner (HC-01.08); it is still a draft. Prototype PR #125 → e6975c4; Pages cmp 1/1 (docs/PR-11-REVIEW.md). Responsive design QA did not run (markdown only). |
 | HC-01.07 | Review private backend dependencies and migrations | Deployed | Read-only review in docs/BACKEND-REVIEW.md: backend main still has 7 migrations; ugc-platform PR #13 (db/deal-room-connect at ed90ff6) has 60 files through 20261203102000_analytics_speed.sql. Two later milestone files were in a local working copy but not yet on the GitHub branch. PR #14 still waits on SUPABASE_DB_URL. PR #10 is a superseded draft. Recommendation: do not merge #13, #14 or #10. None of those PRs were merged or closed; live DB was not changed. Prototype PR #127 → 8265233; Pages cmp 2/2 (docs/BACKEND-REVIEW.md, docs/REPOSITORIES.md). Responsive design QA did not run (markdown only). |
 | HC-01.08 | Reconcile the three open Creator Hub PRs | Deployed | Recommendation-only reconciliation in docs/PR-RECONCILE.md: there are four early PRs (#3, #8, #9, #11), not three. Do not merge any of them; the owner may close them without merging when ready. Related backend draft ugc-platform #10 should also stay unmerged. Leftover branches are listed. None of those PRs were merged or closed. Prototype PR #122 was left alone. Prototype PR #129 → 71e1786; Pages cmp 2/2 (docs/PR-RECONCILE.md, docs/REPOSITORIES.md). Responsive design QA did not run (markdown only). |
-| HC-01.09 | Remove obsolete implementations after dependency checks | Pending |  |
+| HC-01.09 | Remove obsolete implementations after dependency checks | Deployed | Dependency check in docs/OBSOLETE.md: nothing was removed. command-center/ is live Deal Room code and was left in place. command-center/cc-app.js is not loaded by the current shell and is noted as a later candidate for the owner. Early PRs #3/#8/#9/#11 and leftover squash-merged branches were not closed or deleted; no untracked folders were touched. Prototype PR #131 → 0b31101; Pages cmp 2/2 (docs/OBSOLETE.md, docs/REPOSITORIES.md). Responsive design QA did not run (markdown only). |
 | HC-01.10 | Update README, AGENTS.md and architecture documentation | Pending |  |
 
 ## 2. Database infrastructure (P0)
