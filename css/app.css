@@ -849,3 +849,9 @@ html:not(.ch-staff) .staff-only { display: none !important; }
 .ro-note { overflow-wrap: anywhere; }
 .ro-edit, .ro-hire { margin: 8px 0; }
 .ro-edit input[name="note"] { width: min(100%, 360px); }
+/* HC-12.01 licence territories in the offer form */
+.lv-regions { border: 1px solid #D9E2E3; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 12px; }
+.lv-regions legend { font-weight: 600; padding: 0 6px; }
+.lv-regions > label:last-child { grid-column: 1 / -1; }
+.lv-region { display: flex; align-items: center; gap: 6px; font-weight: 400; }
+.lv-terr-hint { margin: 0 0 8px; }

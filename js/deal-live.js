@@ -33,6 +33,36 @@
   function opts(list, v) { return list.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join(""); }
   function field(label, html) { return "<label>" + esc(label) + " " + html + "</label>"; }
   function usageText(u, days) { var t = (USAGE.filter(function (x) { return x[0] === u; })[0] || [u, u])[1]; return u === "organic" ? t : t + (days ? ", " + days + " days" : ""); }
+  /* HC-12.01 licence territories: null = not specified, ["worldwide"], or two-letter region codes. */
+  var REGIONS = [["US", "United States"], ["CA", "Canada"], ["GB", "United Kingdom"], ["IE", "Ireland"], ["AU", "Australia"], ["NZ", "New Zealand"], ["DE", "Germany"], ["FR", "France"], ["ES", "Spain"], ["IT", "Italy"], ["NL", "Netherlands"], ["SE", "Sweden"], ["MX", "Mexico"], ["BR", "Brazil"], ["IN", "India"], ["JP", "Japan"], ["KR", "South Korea"], ["SG", "Singapore"], ["AE", "United Arab Emirates"], ["ZA", "South Africa"]];
+  function regionName(c) { var r = REGIONS.filter(function (x) { return x[0] === c; })[0]; return r ? r[1] : c; }
+  function territoryText(t) {
+    if (!t || !t.length) return "Not specified";
+    if (t.length === 1 && t[0] === "worldwide") return "Worldwide";
+    return t.map(regionName).join(", ");
+  }
+  function territoryFields(s) {
+    var t = s.territories || null, mode = !t ? "" : t[0] === "worldwide" ? "worldwide" : "regions";
+    var picked = mode === "regions" ? t : [];
+    var other = picked.filter(function (c) { return !REGIONS.some(function (r) { return r[0] === c; }); });
+    return field("Where the content may be used", '<select name="territoryMode" data-terms-territory-mode>' + opts([["", "Not specified"], ["worldwide", "Worldwide"], ["regions", "Only the regions ticked below"]], mode) + "</select>") +
+      '<p class="ccx-muted lv-terr-hint" data-terr-hint>Naming where the content may run (especially for paid ads) avoids a dispute later. Leave it as Not specified only if the offer says nothing about places.</p>' +
+      '<fieldset class="lv-regions" data-terms-regions><legend>Regions (used only with "Only the regions ticked below")</legend>' +
+      REGIONS.map(function (r) { return '<label class="lv-region"><input type="checkbox" name="region" value="' + esc(r[0]) + '"' + (picked.indexOf(r[0]) >= 0 ? " checked" : "") + "> " + esc(r[1]) + "</label>"; }).join("") +
+      field("Other region codes (two letters, separated by commas)", '<input name="regionOther" maxlength="120" placeholder="e.g. PL, ZA" value="' + esc(other.join(", ")) + '">') + "</fieldset>";
+  }
+  function readTerritories(f) {
+    var mode = f.elements.territoryMode ? f.elements.territoryMode.value : "";
+    if (!mode) return null;
+    if (mode === "worldwide") return ["worldwide"];
+    var picked = [].slice.call(f.querySelectorAll('input[name="region"]:checked')).map(function (c) { return c.value; });
+    var other = String((f.elements.regionOther && f.elements.regionOther.value) || "").split(/[,\s]+/).map(function (x) { return x.trim().toUpperCase(); }).filter(Boolean);
+    for (var i = 0; i < other.length; i++) if (!/^[A-Z]{2}$/.test(other[i])) throw new Error("Region codes are two letters, such as PL or ZA.");
+    var all = picked.concat(other).filter(function (c, k, a) { return a.indexOf(c) === k; });
+    if (!all.length) throw new Error("Tick at least one region, or choose Worldwide.");
+    if (all.length > 60) throw new Error("Name at most 60 regions, or choose Worldwide.");
+    return all;
+  }
   /* Competitor-study item 2: free and product-only briefs are allowed and clearly labelled. */
   function compPill(b) {
     var c = b && b.compensation;
@@ -250,7 +280,7 @@
   function termsTable(v) {
     var r = [["Fee", money(v.amount_minor, v.currency)], ["Deposit", v.deposit_minor ? money(v.deposit_minor, v.currency) + " due " + day(v.deposit_due_date) : "None"],
       ["Payment due", v.payment_due_days + " days after delivery deadline or approval"], ["Deliverables", v.deliverables], ["Production deadline", day(v.production_deadline)],
-      ["Revisions included", v.revision_allowance], ["Review window", v.review_days ? v.review_days + " days from each submission; the brand can extend it once by 7 days. With no decision by then, the content is approved automatically (payment is not moved)" : "None"], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
+      ["Revisions included", v.revision_allowance], ["Review window", v.review_days ? v.review_days + " days from each submission; the brand can extend it once by 7 days. With no decision by then, the content is approved automatically (payment is not moved)" : "None"], ["Usage", usageText(v.usage, v.paid_usage_days)], ["Territories", territoryText(v.territories)], ["Whitelisting", v.whitelisting === "permitted" ? "Permitted" : "Not permitted"],
       ["AI and likeness", v.ai_and_likeness === "permitted" ? "Permitted" : "Not permitted"], ["Exclusivity", v.exclusivity || "None"], ["Product category", v.category ? catLabel(v.category) : "Not set"],
       ["Category exclusivity", v.exclusivity_days ? v.exclusivity_days + " days from signing: no other " + catLabel(v.category) + " brand in that time" : "None"], ["Cancellation", v.cancellation_terms], ["Disputes", v.dispute_procedure]];
     return '<table class="ccx-table"><tbody>' + r.map(function (x) { return '<tr><th scope="row">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
@@ -270,6 +300,7 @@
       field("Offer open for (days)", '<input name="offerDays" type="number" min="1" max="60" required value="14" data-offer-days>') +
       field("Usage", '<select name="usage">' + opts(USAGE, s.usage || b.usage || "organic") + "</select>") +
       field("Paid usage days", '<input name="paidDays" type="number" min="1" max="3650" value="' + esc(s.paid_usage_days || b.paid_usage_days || "") + '">') +
+      "</div>" + territoryFields(s) + '<div class="dr-fields">' +
       field("Whitelisting", '<select name="whitelisting">' + opts([["not_permitted", "Not permitted"], ["permitted", "Permitted"]], s.whitelisting || "not_permitted") + "</select>") +
       field("AI and likeness", '<select name="ai">' + opts([["not_permitted", "Not permitted"], ["permitted", "Permitted"]], s.ai_and_likeness || "not_permitted") + "</select>") +
       "</div>" +
@@ -291,6 +322,7 @@
       deliverables: g("deliverables"), production_deadline: g("deadline"), revision_allowance: parseInt(g("revisions"), 10), usage: usage,
       whitelisting: g("whitelisting"), ai_and_likeness: g("ai"), exclusivity: g("exclusivity"), cancellation_terms: g("cancellation"), dispute_procedure: g("disputes") };
     if (usage !== "organic") { var p = parseInt(g("paidDays"), 10); if (!(p > 0)) throw new Error("Paid usage needs a number of days."); t.paid_usage_days = p; }
+    var terr = readTerritories(f); if (terr) t.territories = terr;
     if (g("reviewDays")) { var rd = parseInt(g("reviewDays"), 10); if (!(rd >= 1 && rd <= 30)) throw new Error("Review window: 1 to 30 days, or leave it empty."); t.review_days = rd; }
     if (g("category")) t.category = g("category");
     if (g("exclDays")) {
@@ -373,6 +405,7 @@
     h += '<div class="ch-sec-art"><img src="img/illus/usage-renewal.svg" width="96" height="64" loading="lazy" decoding="async" alt=""><div>';
     h += '<p data-usage-state="' + esc(u.state) + '">' + esc(usageText(u.usage, u.paid_usage_days)) + " " + pill(st[0], st[1]);
     if (u.ends_on) h += ' · paid usage <b data-usage-end>' + esc(day(u.starts_on)) + " to " + esc(day(u.ends_on)) + "</b>" + (u.days_left >= 0 ? " (" + esc(u.days_left) + " day" + (u.days_left === 1 ? "" : "s") + " left)" : " (ended " + esc(-u.days_left) + " day" + (u.days_left === -1 ? "" : "s") + " ago)");
+    h += ' · <span data-usage-territories>Territories: ' + esc(territoryText(u.territories)) + "</span>";
     if (u.renewed_days) h += ' <span class="ccx-muted" data-usage-renewed>includes ' + esc(u.renewed_days) + " renewed day" + (u.renewed_days === 1 ? "" : "s") + "</span>";
     h += "</p>";
     if (u.state === "perpetual") return h + '<p class="ccx-muted">Organic use does not expire, so there is nothing to renew. Paid ads need a new Handshake version.</p></div></div></section>';
