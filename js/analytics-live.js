@@ -37,10 +37,48 @@
     return rows.map(function (r) { return r.map(function (v) { v = String(v == null ? "" : v); return /[",\n]/.test(v) || /^[=+\-@]/.test(v) ? '"' + v.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"' : v; }).join(","); }).join("\n");
   }
 
-  function html(a) {
+
+  /* HC-14.10 chart filters: currency, months, delivery and payment state. They narrow the money tiles, the monthly chart,
+     the per-deal table and the CSV (what you see is what you download); funnel, completion and upcoming stay whole. */
+  var PAY = { owing: "Still to pay", paid: "Paid in full", closed: "Closed early" };
+  function owes(creator) { return creator ? "Still to be paid" : "Still to pay"; }
+  function applyFilters(a, st) {
+    var cur = st.cur || "";
+    var b = Object.assign({}, a, { _period: st.period === 3 ? 3 : 6, _dealsTotal: (a.deals || []).length });
+    b.money = (a.money || []).filter(function (m) { return !cur || m.currency === cur; });
+    b.months = (a.months || []).filter(function (m) { return !cur || m.currency === cur; });
+    b.deals = (a.deals || []).filter(function (d) {
+      if (cur && d.currency !== cur) return false;
+      if (st.delivery && d.delivery !== st.delivery) return false;
+      if (st.pay === "owing" && !(+d.outstanding > 0)) return false;
+      if (st.pay === "paid" && !(+d.outstanding === 0 && +d.agreed > 0 && !d.closed)) return false;
+      if (st.pay === "closed" && !d.closed) return false;
+      return true;
+    });
+    return b;
+  }
+  function sel(name, label, options, cur) {
+    return '<label class="an-f">' + esc(label) + ' <select name="' + name + '" data-an-f="' + name + '">' + options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>";
+  }
+  function filterBar(a, st) {
+    var cs = {}; (a.money || []).forEach(function (m) { cs[m.currency] = 1; }); cs = Object.keys(cs).sort();
+    if (!(a.deals || []).length && !(a.money || []).length) return "";
+    var creator = a.side === "creator";
+    var PAYL = { owing: owes(creator), paid: PAY.paid, closed: PAY.closed };
+    return '<div class="an-filters" data-an-filters role="group" aria-label="Filter your numbers">' +
+      (cs.length > 1 ? sel("cur", "Currency", [["", "All currencies"]].concat(cs.map(function (c) { return [c, c]; })), st.cur || "") : "") +
+      sel("period", "Months", [["6", "Last 6 months"], ["3", "Last 3 months"]], st.period === 3 ? "3" : "6") +
+      sel("delivery", "Delivery", [["", "Any"]].concat(Object.keys(DELIVERY).map(function (k) { return [k, DELIVERY[k]]; })), st.delivery || "") +
+      sel("pay", "Payment", [["", "Any"]].concat(Object.keys(PAYL).map(function (k) { return [k, PAYL[k]]; })), st.pay || "") +
+      ' <button type="button" class="btn small ghost" data-an-reset' + (st.cur || st.delivery || st.pay || st.period === 3 ? "" : " hidden") + '>Clear filters</button>' +
+      '<span class="ccx-muted an-fine">Filters change the money tiles, the monthly chart, the per-deal table and the CSV.</span></div>';
+  }
+
+  function html(a, bar) {
     var creator = a.side === "creator";
     var h = '<header class="dr-sec"><h2 id="anTitle">' + (creator ? "Your earnings and deals" : "Your spend and hiring") + "</h2>" +
       "<p>From the deals, payments and approvals recorded in Creator Hub for this account. No sample data. Payments are what both sides recorded; the business pays the creator directly.</p></header>";
+    h += bar || "";
     // money
     var L = creator ? ["Agreed", "Confirmed received", "Reported, waiting for your confirmation", "Disputed", "Still to be paid"]
       : ["Committed", "Confirmed paid", "Reported, waiting for the creator", "Disputed", "Still to pay"];
@@ -53,7 +91,7 @@
         }).join("") + (+m.waived > 0 ? '<div class="an-tile" data-an="waived"><span class="k">Waived by cancellation</span><span class="v">' + esc(money(m.waived, m.currency)) + "</span></div>" : "") + "</div>";
     });
     // months
-    var months = last6(), byM = {}, cur = ((a.money || [])[0] || {}).currency;
+    var months = last6().slice(-(a._period === 3 ? 3 : 6)), byM = {}, cur = ((a.money || [])[0] || {}).currency;
     (a.months || []).forEach(function (x) { if (x.currency === cur) byM[x.month] = +x.confirmed; });
     if (cur) {
       var max = Math.max.apply(null, months.map(function (m) { return byM[m] || 0; }).concat([1]));
@@ -84,7 +122,7 @@
           return '<tr><th scope="row"><a href="' + dealHref(d.brief_id, d.creator_id) + '">' + esc(d.title) + "</a></th><td>" + esc(d.counterparty) + "</td><td>" + esc(money(d.agreed, d.currency)) +
             "</td><td>" + esc(money(d.confirmed, d.currency)) + "</td><td>" + esc(money(d.outstanding, d.currency)) + "</td>" + (anyWaived ? "<td>" + esc(money(d.waived || 0, d.currency)) + "</td>" : "") + "<td>" + esc(DELIVERY[d.delivery] || d.delivery) + (d.closed ? " · " + esc(CLOSED[d.closed] || d.closed) : "") + "</td></tr>";
         }).join("") + '</tbody></table></div><p><button type="button" class="btn small ghost" data-an-csv>Download per-deal CSV</button></p>';
-    }
+    } else if (a._dealsTotal) h += '<h3 class="an-h3">Per deal</h3><p class="ccx-muted" data-an-empty="deals">No deals match these filters.</p>';
     h += '<p class="ccx-muted an-fine">Updated ' + esc(new Date(a.generated_at || Date.now()).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })) + ". Performance results (views, sales) are not tracked here.</p>";
     return h;
   }
@@ -98,14 +136,28 @@
     return c.rpc("my_analytics").then(function (r) {
       el.removeAttribute("aria-busy");
       if (r.error || !r.data || !r.data.side) { el.innerHTML = '<p class="dr-err" data-an-error>Your numbers could not be loaded: ' + esc(r.error ? (root.CH_errText ? root.CH_errText(r.error) : r.error.message) : "no data") + "</p>"; return; }
-      el.innerHTML = html(r.data);
-      el.setAttribute("data-an-ready", r.data.side);
-      var b = el.querySelector("[data-an-csv]");
-      if (b) b.addEventListener("click", function () {
-        var blob = new Blob([csv(r.data)], { type: "text/csv" }), a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = "creator-hub-deals-" + new Date().toISOString().slice(0, 10) + ".csv";
-        document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
-      });
+      var A = el._an = { data: r.data, st: { cur: "", period: 6, delivery: "", pay: "" }, shown: r.data };
+      A.draw = function (focusName) {
+        A.shown = applyFilters(A.data, A.st);
+        el.innerHTML = html(A.shown, filterBar(A.data, A.st));
+        el.setAttribute("data-an-ready", A.data.side);
+        if (focusName) { var f = el.querySelector('[data-an-f="' + focusName + '"]'); if (f) f.focus(); }
+      };
+      A.draw();
+      if (!el._anBound) {
+        el._anBound = true;
+        el.addEventListener("change", function (ev) {
+          var f = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-an-f"); if (!f || !el._an) return;
+          el._an.st[f] = f === "period" ? parseInt(ev.target.value, 10) : ev.target.value; el._an.draw(f);
+        });
+        el.addEventListener("click", function (ev) {
+          var t = ev.target.closest && ev.target.closest("[data-an-reset],[data-an-csv]"); if (!t || !el._an) return;
+          if (t.hasAttribute("data-an-reset")) { el._an.st = { cur: "", period: 6, delivery: "", pay: "" }; el._an.draw("period"); return; }
+          var blob = new Blob([csv(el._an.shown)], { type: "text/csv" }), a = document.createElement("a");
+          a.href = URL.createObjectURL(blob); a.download = "creator-hub-deals-" + new Date().toISOString().slice(0, 10) + ".csv";
+          document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+        });
+      }
     }, function (e) { el.removeAttribute("aria-busy"); el.innerHTML = '<p class="dr-err" data-an-error>Your numbers could not be loaded: ' + esc(root.CH_errText ? root.CH_errText(e) : e && e.message) + "</p>"; });
   }
   if (typeof document !== "undefined") document.addEventListener("click", function (ev) {
@@ -113,5 +165,5 @@
     var t = document.querySelector("[data-analytics-live]"); if (!t) return;
     t.scrollIntoView({ block: "start" }); var h = t.querySelector("h2"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
   });
-  root.AnalyticsLive = { mount: mount, _csv: csv, _html: html };
+  root.AnalyticsLive = { mount: mount, _csv: csv, _html: html, _apply: applyFilters, _bar: filterBar };
 })(typeof window !== "undefined" ? window : this);
