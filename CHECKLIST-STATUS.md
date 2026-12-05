@@ -1,10 +1,10 @@
 # Creator Hub checklist status
 
-Generated Dec 5, 2026 3:33 AM CST from the HC master checklist (245 items).
+Generated Dec 5, 2026 3:54 AM CST from the HC master checklist (245 items).
 
 Statuses: **Pending** (not started), **In progress** (partly built), **In review** (built and tested, waiting for review or merge), **Deployed** (merged, live on GitHub Pages / creator-hub-beta, verified by the tests named). Nothing is marked Closed: closing an item needs an independent review.
 
-**Totals:** Deployed 150, In review 13, In progress 41, Pending 41 (of 245).
+**Totals:** Deployed 151, In review 13, In progress 41, Pending 40 (of 245).
 
 creator-hub-beta is a beta Supabase project, not production (see HC-19).
 
@@ -273,7 +273,7 @@ creator-hub-beta is a beta Supabase project, not production (see HC-19).
 | ID | Item | Status | Evidence |
 |---|---|---|---|
 | HC-17.01 | Preserve the approved Aqua Splash design system | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone; PR #33 → adb143a (Pages run 47248557257); light-only e2e 48/0 against Pages |
-| HC-17.02 | Audit typography and spacing consistency | Pending |  |
+| HC-17.02 | Audit typography and spacing consistency | Deployed | Type scale and headings audited on every route (both roles, 390 and 1280 px) and every static page: all text sizes are whole pixels from one documented scale (12 13 14 15 16 17 18 20 22 23 26 28 30 34 40 46 54 72; 25 rem/em/half-pixel sizes snapped), one h1 per page, no skipped heading levels (profile and company names are the h1, section headings h2, Find Deals titles h2), line-height bounds, card padding on the 4px scale. tests/type-audit.e2e.js runs in CI. Prototype PR #108 → b6e53e7 (CI 47505314847 success, links-audit job incl. type-audit 2520/0); live files match HEAD (cmp 9/9 on Pages); live-profile 55/0, live-deal 85/0, live-feed 51/0 against Pages |
 | HC-17.03 | Audit creator and business navigation | Pending |  |
 | HC-17.04 | Verify desktop sidebar behavior | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
 | HC-17.05 | Verify tablet and mobile navigation | Deployed | PR #23/#25 (single column, no right rail); layout e2e, responsive-design 171/171, theme 232/0 each milestone |
