@@ -466,3 +466,26 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Timestamped video notes (platform upgrade 3, js/video-notes-live.js) */
+.vn { margin: 4px 0 14px; padding: 10px 12px; border: 1px solid var(--x-line, #dfe6e6); border-radius: 10px; background: #fff; max-width: 640px; }
+.vn-title { margin: 0 0 6px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.vn-title .ch-ico { width: 16px; height: 16px; }
+.vn form { display: grid; gap: 6px; margin: 0 0 8px; }
+.vn textarea { width: 100%; font: inherit; }
+.vn-hint { margin: 0; font-size: 13px; }
+.vn-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vn-note { padding: 8px 0 0; border-top: 1px solid var(--x-line, #dfe6e6); }
+.vn-resolved .vn-body { color: var(--x-muted, #5b6b6c); }
+.vn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.vn-time { display: inline-flex; align-items: center; gap: 3px; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid #A9D8C2; background: #E6F4EE; color: #145C3E; cursor: pointer; }
+.vn-time .ch-ico { width: 13px; height: 13px; background: currentColor; -webkit-mask-size: 13px; mask-size: 13px; }
+.vn-tag { font-size: 12px; padding: 0 6px; border-radius: 999px; background: #F1F1EF; color: #3B4245; border: 1px solid #CFD3D0; }
+.vn-body { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.vn-replies { list-style: none; margin: 4px 0 4px 10px; padding: 0 0 0 10px; border-left: 3px solid var(--x-line, #dfe6e6); font-size: 14px; }
+.vn-acts { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; font-size: 14px; }
+.vn-link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent-ink, #145C5C); text-decoration: underline; cursor: pointer; }
+.vn-reply summary { cursor: pointer; text-decoration: underline; }
+.vn-include { display: flex; gap: 6px; align-items: center; margin: 6px 0; font-size: 14px; }
+.vn .dr-err:empty { display: none; }
