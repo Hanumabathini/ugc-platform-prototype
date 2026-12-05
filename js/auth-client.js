@@ -3,6 +3,9 @@
 window.CH_errText = function (e) {
   var m = (e && (e.message || e.error_description)) || (typeof e === "string" ? e : "");
   if (!m) return "Something went wrong. Try again.";
+  // HC-18.14: an overloaded or restarting database/API (statement timeout, 5xx gateway pages) is never shown raw.
+  if (/statement timeout|canceling statement|57014|upstream (connect|request|timeout)|bad gateway|service unavailable|gateway time-?out|<html|\b50[234]\b|too many connections|connection refused|could not connect|PGRST00[0-3]/i.test(m))
+    return "Creator Hub is busy right now. Wait a moment, then try again.";
   if (/failed to fetch|networkerror|load failed|network request failed|err_internet|internetdisconnected|timed? ?out|fetch failed/i.test(m))
     return "Creator Hub can\u2019t be reached right now. Check your connection, then try again.";
   // HC-17.07: database/API wording is never shown raw.
