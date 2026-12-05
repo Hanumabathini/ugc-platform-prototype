@@ -466,3 +466,23 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Brief builder presets, clarity meter and fixed/flexible split (js/brief-builder-live.js, research idea A1). Light only. */
+.bb-presets, .bb-spec { border: 1px solid #e4e7ec; border-radius: 10px; padding: .55rem .75rem; margin: .5rem 0; background: #fcfcfd; }
+.bb-presets legend, .bb-spec legend { font-weight: 600; padding: 0 .3rem; }
+.bb-presets [aria-pressed="true"] { background: #EEF4FF; border-color: #A4BCFD; color: #1D2939; }
+.bb-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .4rem .8rem; margin-top: .4rem; }
+.bb-split > p { grid-column: 1 / -1; margin: 0; }
+.bb-split label, .bb-spec .dr-fields label { display: grid; gap: .2rem; }
+.bb-spec textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.bb-meter { margin: .5rem 0; }
+.bb-bar { height: 8px; border-radius: 999px; background: #F2F4F7; overflow: hidden; max-width: 360px; }
+.bb-bar span { display: block; height: 100%; background: #12B76A; }
+.bb-level { margin-left: .4rem; padding: 1px 8px; border-radius: 999px; font-size: 13px; border: 1px solid #d0d5dd; background: #fff; }
+.bb-clear { color: #05603A; border-color: #A6E9C5; background: #ECFDF3; }
+.bb-fair { color: #6B4A12; border-color: #E8C98F; background: #FFF4E0; }
+.bb-thin { color: #912018; border-color: #FDA29B; background: #FEF3F2; }
+.bb-view { margin: .35rem 0; }
+.bb-view summary { cursor: pointer; }
+.bb-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .6rem; }
+.bb-view ul { margin: .2rem 0 .4rem 1.1rem; padding: 0; }
