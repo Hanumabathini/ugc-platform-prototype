@@ -27,6 +27,8 @@ on:
       - 'tests/payment-paths.test.js'
       - 'tests/links-audit.e2e.js'
       - 'js/**'
+      - 'sw.js'
+      - 'manifest.webmanifest'
       - 'js/vendor/**'
       - 'js/auth-config.js'
   workflow_dispatch:
@@ -53,6 +55,8 @@ jobs:
           node tests/responsive-design.e2e.js
           node tests/report-desk.test.js
           node tests/creators-live.e2e.js
+          node tests/pwa-sw.test.js
+          node tests/pwa.e2e.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
