@@ -466,3 +466,13 @@
 .dp-esc summary, .dp-new summary { cursor: pointer; font-size: 14px; }
 .dp-new { margin-top: 10px; }
 .dp-new textarea { width: 100%; font: inherit; }
+
+/* Hire again (platform upgrade 5, js/hire-again-live.js) */
+.ha-box { margin-top: 10px; }
+.ha-form { margin-top: 8px; padding: 12px; border: 1px solid var(--x-line, #dfe6e6); border-radius: 10px; background: #FAFBFA; }
+.ha-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.ha-f { display: grid; gap: 2px; font-size: 13px; }
+.ha-f input, .ha-f select, .ha-f textarea { font: inherit; width: 100%; box-sizing: border-box; }
+.ha-wide { margin-top: 8px; }
+.ha-note { padding: 8px 10px; border-radius: 8px; background: #E6F4EE; color: #145C3E; font-size: 14px; }
+.ha-box .dr-err:empty { display: none; }
