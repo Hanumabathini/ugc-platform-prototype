@@ -121,7 +121,7 @@ function creds() {
     await p.fill('#ob-portfolio-' + K + '-title', 'Serum diary ' + stamp);
     await p.selectOption('#ob-portfolio-' + K + '-type', 'paid');
     await p.fill('#ob-portfolio-' + K + '-brand', 'Tidewell');
-    ok(await p.locator('#ob-portfolio-' + K + '-deal').count() === 1 && await p.locator('#ob-portfolio-' + K + '-deal').inputValue() === '', 'HC-04.06 creator: paid piece asks where it was made (Off Creator Hub by default)');
+    ok(await p.locator('#ob-portfolio-' + K + '-deal').count() === 1 && await p.locator('#ob-portfolio-' + K + '-deal').inputValue() === '', 'HC-04.06 creator: paid piece asks where it was made (Off CreatorsHire by default)');
     await p.check('#ob-portfolio-' + K + '-attested');
     await p.fill('#ob-portfolio-' + K + '-link', 'www.tiktok.com/@creator/video/1');
     await p.setInputFiles('#ob-portfolio-' + K + '-file', { name: 'still-' + stamp + '.png', mimeType: 'image/png', buffer: PNG });
