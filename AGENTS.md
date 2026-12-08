@@ -1,6 +1,6 @@
 # Agent and contributor notes
 
-This file is for anyone — human or agent — working on Creator Hub. The live demo is this repository, branch `main`, at https://hanumabathini.github.io/ugc-platform-prototype/. Schema and Edge Functions live in the private `ugc-platform` repository and are applied to Supabase project `creator-hub-beta`. More context: [docs/REPOSITORIES.md](docs/REPOSITORIES.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+This file is for anyone — human or agent — working on CreatorsHire. The live demo is this repository, branch `main`, at https://hanumabathini.github.io/ugc-platform-prototype/. Schema and Edge Functions live in the private `ugc-platform` repository and are applied to Supabase project `creator-hub-beta`. More context: [docs/REPOSITORIES.md](docs/REPOSITORIES.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Do
 
