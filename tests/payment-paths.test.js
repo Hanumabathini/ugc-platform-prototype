@@ -1,4 +1,4 @@
-/* HC-16.08 no unintended payment or checkout paths (no network, no browser). Creator Hub takes 0% commission and processes
+/* HC-16.08 no unintended payment or checkout paths (no network, no browser). CreatorsHire takes 0% commission and processes
  * no money: businesses pay creators directly, and the deal room only records that. Phase 2 subscriptions are not for sale.
  * Fails when a tracked page, script or style:
  * - links to, posts to or loads anything from a payment processor or checkout host;
