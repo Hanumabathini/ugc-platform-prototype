@@ -178,7 +178,7 @@
     if (!b) return '<div class="fd-empty-brief"><p>Pick a brief to read it here.</p></div>';
     var sec = function (t, body) { return body ? '<section class="fd-sec"><h3>' + t + "</h3><p>" + body + "</p></section>" : ""; };
     /* Payment states the structured term (due days after approval, or on
-       approval). The business pays the creator directly; Creator Hub never
+       approval). The business pays the creator directly; CreatorsHire never
        holds or moves the money. No verified badge: verification is not live. */
     var payDue = (b.payDueDays != null ? (b.payDueDays === 0 ? "Paid on approval" : "Paid " + b.payDueDays + " days after approval") : b.payTerms);
     return '<article class="fd-brief-in" aria-labelledby="fdBriefTitle">' +
@@ -190,7 +190,7 @@
       terms(b, true) +
       sec("What to make", h(b.deliverables) + (b.format ? ". " + h(b.format) : "") + (b.shots ? ". Shots: " + h(b.shots) : "")) +
       sec("Product", h(b.shipping)) +
-      sec("Payment", h(payDue) + ". " + h(b.brand) + " pays you directly. Creator Hub never holds or moves the money; it records when the business reports a payment and when you confirm you received it.") +
+      sec("Payment", h(payDue) + ". " + h(b.brand) + " pays you directly. CreatorsHire never holds or moves the money; it records when the business reports a payment and when you confirm you received it.") +
       sec("Avoid", h(b.banned)) +
       (b.sample ? '<p class="fd-fine">Sample brief for the prototype. The brand and budget are fictional.</p>' : "") +
       applyBox(b) +

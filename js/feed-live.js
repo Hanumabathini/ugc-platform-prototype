@@ -231,7 +231,7 @@
       var old = host.querySelector(':scope > [data-feed-form="report"]'); if (old) { old.remove(); return; }
       var id = "rp-" + (comment || post);
       host.insertAdjacentHTML("beforeend", '<form class="feed-report-form" data-feed-form="report" data-post="' + esc(post) + '" data-comment="' + esc(comment || "") + '">' +
-        '<p class="fineprint">Report this ' + (comment ? "comment" : "post") + ' to the Creator Hub team. Serious reports hide it right away until a moderator reviews it.</p>' +
+        '<p class="fineprint">Report this ' + (comment ? "comment" : "post") + ' to the CreatorsHire team. Serious reports hide it right away until a moderator reviews it.</p>' +
         '<label for="' + id + '-c">What kind of problem?</label> <select id="' + id + '-c" name="category" required>' +
         REPORT_CATS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === "other" ? " selected" : "") + '>' + c[1] + '</option>'; }).join("") + '</select>' +
         '<label for="' + id + '-b">What is wrong?</label><textarea id="' + id + '-b" name="body" rows="2" maxlength="500" required></textarea>' +

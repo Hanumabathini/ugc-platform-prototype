@@ -50,7 +50,7 @@
 
   function rel(iso) { return M.relativeDate ? M.relativeDate(iso) : (iso || ""); }
 
-  /* What the business sees about money on a deal. Creator Hub never moves the money. */
+  /* What the business sees about money on a deal. CreatorsHire never moves the money. */
   function payLine(d) {
     if (!d) return "";
     var a = S.agreed(d), st = S.status(d), mm = S.money(d);
@@ -110,7 +110,7 @@
       '<label for="hdMonths">Paid usage</label><select id="hdMonths">' + [0, 1, 3, 6, 12].map(function (n) { return '<option value="' + n + '"' + (n === (b.usagePaid ? b.usageMonths : 0) ? " selected" : "") + ">" + (n ? pc(n, "month") + " of paid ads" : "Organic only") + "</option>"; }).join("") + "</select>" +
       "</div><p class=\"hd-msg\" id=\"hdOfferMsg\" role=\"alert\">" + h(ui.msg) + "</p>" +
       '<div class="hd-actions"><button class="btn" type="submit">Send offer (version 1)</button><button type="button" class="btn ghost" data-offer-cancel="1">Cancel</button></div>' +
-      '<p class="hd-fine">Sending records your acceptance of these terms. ' + h(c.full || c.name) + " must accept the same version before anything is agreed. You pay them directly; Creator Hub never holds or moves money.</p></form>";
+      '<p class="hd-fine">Sending records your acceptance of these terms. ' + h(c.full || c.name) + " must accept the same version before anything is agreed. You pay them directly; CreatorsHire never holds or moves money.</p></form>";
   }
 
   function compareView(b) {
