@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room: results report parser (ported from the Deal Room Studio
+/* CreatorsHire Deal Room: results report parser (ported from the Deal Room Studio
    prototype's report-model.js). A business imports an aggregate ad report as CSV;
    nothing connects to an ad account and no figures are invented. Counts are whole
    numbers, spend is held in integer cents, and the funnel can never grow between

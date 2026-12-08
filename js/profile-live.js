@@ -13,7 +13,7 @@
  *     link to that editor step, and the list is re-read after every save;
  *   - paid work (HC-04.06, 20261203076000_portfolio_consent.sql): a paid piece is linked to one of the
  *     creator's signed deals (the brand is asked and decides on that deal page, js/consent-live.js) or,
- *     when it was made off Creator Hub, the creator confirms the brand agreed. Until then the server
+ *     when it was made off CreatorsHire, the creator confirms the brand agreed. Until then the server
  *     hides it from everyone else; the creator sees it labelled;
  *   - #/in/<uuid> renders a real creator's profile through creator_profile(), which the server only
  *     returns to the creator, to signed-in accounts when the creator is listed, and to businesses
@@ -200,7 +200,7 @@
           '<p class="small muted">On time means the first submission arrived by the agreed date, including deadline extensions both sides approved. Deals cancelled before the date are left out.</p></div>' +
           '<div class="pf-card pf-sec rv-sec" data-review-profile><h2>Reviews</h2><p data-review-c="' + esc(p.id || j.id) + '"></p><div data-review-list-c="' + esc(p.id || j.id) + '"></div>' +
           '<p class="small muted">Left by brands after a closed or completed deal. A review is published once both sides have reviewed, or 14 days after it was left.</p></div>');
-        document.title = (p.name ? p.name + ", " : "") + "Creator Hub";
+        document.title = (p.name ? p.name + ", " : "") + "CreatorsHire";
       });
     }).catch(function (e) {
       el.innerHTML = '<div class="pf-card pf-sec" data-pl-public="error"><h2>Profile not found</h2><p>' + esc(e.message) +

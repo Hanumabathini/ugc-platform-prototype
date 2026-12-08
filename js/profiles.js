@@ -4,7 +4,7 @@
 
    Routes: #/profile (you), #/in/<creator>, #/company/<brand>, #/join (create / edit your profile)
 
-   Trust rule: nothing here claims verification. "On Creator Hub" collaboration records come only
+   Trust rule: nothing here claims verification. "On CreatorsHire" collaboration records come only
    from completed Digital Handshakes in this session (DONE). Everything else is labelled self-reported.
 
    Identity rule (P0-8): the signed-in user's real name, brand/company and location come from
@@ -247,8 +247,8 @@ const CREATOR_EXTRA={
 
 /* Sample work and earlier partnerships for the fictional demo creators. Paid = made for a
    brand; Spec = made on the creator's own time to show a style. Results are the creator's
-   own words, never numbers Creator Hub measured. Brands here are fictional and are not
-   Creator Hub accounts, so they never count as completed collaborations. */
+   own words, never numbers CreatorsHire measured. Brands here are fictional and are not
+   CreatorsHire accounts, so they never count as completed collaborations. */
 const CREATOR_WORK={
  jules:{work:[{type:'paid',brand:'Tidewell Skin',format:'Vertical 9:16',result:'Brand ran the day-7 hook as a paid ad'},{type:'spec',format:'Vertical 9:16',result:'Made to show the 30-second shelf format'}],
   partners:[{brand:'Tidewell Skin',what:'Day 1 / 7 / 30 serum diary, 3 hook variants',year:'2025',result:'Rebooked for a second product'},{brand:'Basin & Bloom',what:'Cleanser routine, voiceover and captions',year:'2024',result:'Used on the product page'}]},
@@ -287,7 +287,7 @@ const BRAND_EXTRA={
 
  'northpeak':{bg:'var(--strong)',tagline:'Travel gear that survives the trip',industry:'Consumer electronics',loc:'Denver, Colorado',size:'11–50 employees',site:'northpeak.test',about:'NorthPeak designs compact travel electronics. We look for reviewers who test for a week, not a minute.',hires:['tech','gadgets']},
 
- 'formfit':{bg:'var(--strong)',tagline:'Home workout gear that lasts',industry:'Fitness & wellness',loc:'Phoenix, Arizona',size:'2–10 employees',site:'formfit.test',about:'FormFit makes resistance bands and recovery tools. New on Creator Hub — our first campaigns are live.',hires:['fitness','lifestyle']},
+ 'formfit':{bg:'var(--strong)',tagline:'Home workout gear that lasts',industry:'Fitness & wellness',loc:'Phoenix, Arizona',size:'2–10 employees',site:'formfit.test',about:'FormFit makes resistance bands and recovery tools. New on CreatorsHire — our first campaigns are live.',hires:['fitness','lifestyle']},
 
  'saffron-and-co':{bg:'var(--strong)',tagline:'Spices for fast weeknight cooking',industry:'Food & drink',loc:'Chicago, Illinois',size:'11–50 employees',site:'saffronandco.test',about:'Saffron & Co blends spices for 15-minute meals. We hire food creators who cook fast and film overhead.',hires:['food']},
 
@@ -416,11 +416,11 @@ function pfTrustCard(p,isBrand,own,kind){const done=isBrand?pfBrandCompleted(p.n
 
  +'<div class="pf-trust"><span class="ti">'+PF_IC.shield+'</span><div><b>'+(isBrand?'Business':'Identity')+' not verified</b><span>Verification isn’t live in this prototype, so no profile shows a verified badge.'+nextVerify+'</span></div></div>'
 
- +'<div class="pf-trust'+(done?' ok':'')+'"><span class="ti">'+PF_IC.hand+'</span><div><b>'+done+' completed Digital Handshake'+(done===1?'':'s')+'</b><span>Counted only from agreements both sides signed and finished on Creator Hub.'+nextDeal+'</span></div></div>'
+ +'<div class="pf-trust'+(done?' ok':'')+'"><span class="ti">'+PF_IC.hand+'</span><div><b>'+done+' completed Digital Handshake'+(done===1?'':'s')+'</b><span>Counted only from agreements both sides signed and finished on CreatorsHire.'+nextDeal+'</span></div></div>'
 
  +'<div class="pf-trust"><span class="ti">'+PF_IC.lock+'</span><div><b>Contact details protected</b><span>Email and phone unlock for both sides once a Handshake is signed.</span></div></div>'
 
- +(isBrand?'<div class="pf-trust"><span class="ti">'+PF_IC.bank+'</span><div><b>Pays creators directly</b><span>Creator Hub tracks payment status. It doesn’t hold funds.</span></div></div>':'')
+ +(isBrand?'<div class="pf-trust"><span class="ti">'+PF_IC.bank+'</span><div><b>Pays creators directly</b><span>CreatorsHire tracks payment status. It doesn’t hold funds.</span></div></div>':'')
 
  +'</section>'}
 
@@ -465,7 +465,7 @@ function pfGlance(p,own){
   +cell('Starting rate',svc&&svc.price!=null?'$'+esc(svc.price)+'<small> / video</small>':'',3)
   +cell('Turnaround',turn?esc(turn.replace('-day',''))+'<small> '+(parseInt(turn,10)===1?'day':'days')+'</small>':'',3)
   +cell('Usage windows',usage.length?esc(usage.map(u=>u.replace(/ days?$/,'d').replace(/ months?$/,'mo')).join(' · '))+'<small> paid usage</small>':'',3)
-  +(own&&!done?'<div class="pf-gl"><span class="k">On Creator Hub</span><a class="v add" data-pf-next="first-deal" href="#/campaigns">Find your first deal</a></div>':cell('On Creator Hub',done+'<small> completed '+(done===1?'deal':'deals')+'</small>',0))
+  +(own&&!done?'<div class="pf-gl"><span class="k">On CreatorsHire</span><a class="v add" data-pf-next="first-deal" href="#/campaigns">Find your first deal</a></div>':cell('On CreatorsHire',done+'<small> completed '+(done===1?'deal':'deals')+'</small>',0))
   +'</div>'}
 
 /* Placeholder for a portfolio piece with no uploaded media (B27, IMAGE-CREDITS.md). Fictional sample
@@ -507,7 +507,7 @@ function creatorProfileHTML(p){
  const name=pfCleanName(p.name);
 
  let actions='';
- if(p.real&&!own)actions='<span class="pf-note">'+(role==='brand'?'Invite this creator from one of your deals in the Hiring desk.':'Creator profile on Creator Hub.')+'</span>';
+ if(p.real&&!own)actions='<span class="pf-note">'+(role==='brand'?'Invite this creator from one of your deals in the Hiring desk.':'Creator profile on CreatorsHire.')+'</span>';
  else if(own)actions='<a class="pf-btn primary" href="#/join" onclick="return editProfile(1)">'+PF_IC.edit+' Edit profile</a><button class="pf-btn" onclick="editProfile(4)">'+PF_IC.plus+' Add work</button><a class="pf-btn quiet" href="#/campaigns">Find deals</a>';
  else if(role==='brand')actions='<button class="pf-btn primary" onclick="messageCreator(\''+p.id+'\')">Message</button><button class="pf-btn" onclick="offerCreator(\''+p.id+'\',this)">Invite to a deal</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
  else actions='<button class="pf-btn primary" onclick="pfConnect(\''+p.id+'\',this)">'+(PF_CONN[p.id]?'Pending':'+ Connect')+'</button><button class="pf-btn quiet" onclick="pfFollow(\''+p.id+'\',this)">'+(PF_FOLLOW[p.id]?'✓ Following':'+ Follow')+'</button>';
@@ -527,7 +527,7 @@ function creatorProfileHTML(p){
   +((p.niches||[]).length?'<div class="pf-chips">'+p.niches.map(n=>'<span class="pf-chip">'+esc(n)+'</span>').join('')+'</div>':'')
   +'<div class="pf-actions">'+actions+'</div></div>'
   +pfGlance(p,own)
-  +(p.views&&!own?'<p class="pf-fine">Median views '+esc(p.views)+', self-reported, not checked by Creator Hub.</p>':'')
+  +(p.views&&!own?'<p class="pf-fine">Median views '+esc(p.views)+', self-reported, not checked by CreatorsHire.</p>':'')
   +'</section>';
 
  // Selected work
@@ -538,11 +538,11 @@ function creatorProfileHTML(p){
  // Brand partnerships: platform record first, then the creator's own history
  const comp=p.completed||[],ext=p.partners||[];
  h+=pfSec('Brand partnerships',
-  '<div class="pf-subh">Completed on Creator Hub <span class="pf-flag ok">✓ From signed Digital Handshakes</span></div>'
+  '<div class="pf-subh">Completed on CreatorsHire <span class="pf-flag ok">✓ From signed Digital Handshakes</span></div>'
   +(comp.length?comp.map(c=>{const b=c.brand?(B[pfSlug(c.brand)]||{name:c.brand,bg:'var(--deep-ocean)'}):null;return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg pf-logo-ext">'+PF_IC.hand+'</span>')+'<div><div class="t">'+esc(c.title)+'</div><div class="o">'+(b&&B[pfSlug(c.brand)]?'<a href="'+brandHref(c.brand)+'">'+esc(c.brand)+'</a>':esc(c.brand||'Brand not recorded on this agreement'))+'</div><div class="d">'+esc(c.when||'')+', signed by both sides</div></div></div>'}).join('')
    :'<p class="pf-none">None yet. They appear here automatically when both sides finish a Digital Handshake.</p>')
   +'<div class="pf-subh">Earlier partnerships <span class="pf-flag">Self-reported</span></div>'
-  +(ext.length?ext.map(x=>pfPartnerRow(x,B)).join(''):'<p class="pf-none">'+(own?'Worked with brands before Creator Hub? <a href="#/join" onclick="return editProfile(5)">Add them</a> with what you made and how it went.':'None listed.')+'</p>'),
+  +(ext.length?ext.map(x=>pfPartnerRow(x,B)).join(''):'<p class="pf-none">'+(own?'Worked with brands before CreatorsHire? <a href="#/join" onclick="return editProfile(5)">Add them</a> with what you made and how it went.':'None listed.')+'</p>'),
   {edit:own?5:0});
 
  // About
@@ -618,7 +618,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
  +'</div>'
 
-  +(creator&&p.openTo&&(p.services||[]).length?'<div class="pf-open"><div><b>Open to brand deals</b><p>From <b style="display:inline">$'+p.services[0].price+'</b> per video'+(p.turn?', '+p.turn+'-day turnaround':'')+(p.usage&&p.usage.length?', Usage windows: '+p.usage.join(', '):'')+'</p>'+(p.views?'<p class="small muted">Median views '+esc(p.views)+', self-reported, not checked by Creator Hub</p>':'')+'</div></div>':'')
+  +(creator&&p.openTo&&(p.services||[]).length?'<div class="pf-open"><div><b>Open to brand deals</b><p>From <b style="display:inline">$'+p.services[0].price+'</b> per video'+(p.turn?', '+p.turn+'-day turnaround':'')+(p.usage&&p.usage.length?', Usage windows: '+p.usage.join(', '):'')+'</p>'+(p.views?'<p class="small muted">Median views '+esc(p.views)+', self-reported, not checked by CreatorsHire</p>':'')+'</div></div>':'')
 
   +(!creator&&p.company&&(p.company.hires||[]).length?'<div class="pf-open"><div><b>Hiring creators</b><p>'+esc(p.company.hires.join(', '))+(p.company.budget?', '+esc(p.company.budget):'')+'</p></div></div>':'')
 
@@ -648,7 +648,7 @@ function profileHTML(p){if(p.kind==='creator')return creatorProfileHTML(p);
 
   const comp=p.completed||[];
 
-  if(comp.length||!own)h+=pfSec('Collaborations',(comp.length?comp.map(c=>{const b=c.brand?(B[pfSlug(c.brand)]||{name:c.brand,bg:'var(--strong)'}):null;return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg" style="background:var(--tint-2)"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--muted-ink)"><path d="M12.5 3.5l-2.6 2.6 4.6 4.6 1.4-1.4-1.6-1.6 1.2-1.2 3.3 3.3a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0l-5.7-5.7a2 2 0 0 1 0-2.8L8.9 5.1a2.8 2.8 0 0 1 3.6-1.6z"/></svg></span>')+'<div><div class="t">'+esc(c.title)+'<span class="pf-flag ok">✓ Completed on Creator Hub</span></div><div class="o">'+(b&&B[pfSlug(c.brand)]?'<a href="'+brandHref(c.brand)+'">'+esc(c.brand)+'</a>':esc(c.brand||'Brand not recorded on this agreement'))+'</div><div class="d">'+esc(c.when||'')+', Digital Handshake signed by both sides</div></div></div>'}).join(''):'<div class="pf-empty">No completed collaborations on Creator Hub yet. They appear here automatically when both sides finish a Digital Handshake.</div>'),{sub:'From signed Digital Handshakes only'});
+  if(comp.length||!own)h+=pfSec('Collaborations',(comp.length?comp.map(c=>{const b=c.brand?(B[pfSlug(c.brand)]||{name:c.brand,bg:'var(--strong)'}):null;return '<div class="pf-exp">'+(b?pfLogo(b,'lg'):'<span class="pf-logo lg" style="background:var(--tint-2)"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--muted-ink)"><path d="M12.5 3.5l-2.6 2.6 4.6 4.6 1.4-1.4-1.6-1.6 1.2-1.2 3.3 3.3a2 2 0 0 1 0 2.8l-5.7 5.7a2 2 0 0 1-2.8 0l-5.7-5.7a2 2 0 0 1 0-2.8L8.9 5.1a2.8 2.8 0 0 1 3.6-1.6z"/></svg></span>')+'<div><div class="t">'+esc(c.title)+'<span class="pf-flag ok">✓ Completed on CreatorsHire</span></div><div class="o">'+(b&&B[pfSlug(c.brand)]?'<a href="'+brandHref(c.brand)+'">'+esc(c.brand)+'</a>':esc(c.brand||'Brand not recorded on this agreement'))+'</div><div class="d">'+esc(c.when||'')+', Digital Handshake signed by both sides</div></div></div>'}).join(''):'<div class="pf-empty">No completed collaborations on CreatorsHire yet. They appear here automatically when both sides finish a Digital Handshake.</div>'),{sub:'From signed Digital Handshakes only'});
 
  }else if(p.company){
 
@@ -715,11 +715,11 @@ function companyHTML(b){
 
   +'</section>';
 
- h+=pfSec('About',b.about?pfAbout(b.about)+'<div class="pf-stats" style="margin-top:16px"><div class="pf-stat"><strong>'+deals.length+'</strong><span>open deals</span></div><div class="pf-stat"><strong>'+done.length+'</strong><span>completed on Creator Hub</span></div><div class="pf-stat"><strong>'+deals.reduce((s,c)=>s+(c.apps||0),0)+'</strong><span>applications</span></div></div>':'<div class="pf-empty">Tell creators what you make and how you like to work.</div>',{edit:own?2:0});
+ h+=pfSec('About',b.about?pfAbout(b.about)+'<div class="pf-stats" style="margin-top:16px"><div class="pf-stat"><strong>'+deals.length+'</strong><span>open deals</span></div><div class="pf-stat"><strong>'+done.length+'</strong><span>completed on CreatorsHire</span></div><div class="pf-stat"><strong>'+deals.reduce((s,c)=>s+(c.apps||0),0)+'</strong><span>applications</span></div></div>':'<div class="pf-empty">Tell creators what you make and how you like to work.</div>',{edit:own?2:0});
 
  h+=pfSec('Open deals',deals.length?deals.map(c=>'<div class="pf-deal"><div><b>'+esc(c.title)+'</b><div class="d">'+esc(c.deliverables)+', '+esc(c.budget)+', Usage '+esc(c.usage)+', '+c.apps+' applicants</div></div><div class="acts"><a class="pf-btn sm quiet" href="#/campaigns/'+encodeURIComponent(c.id)+'">View deal</a><a class="pf-btn sm primary" href="#/campaigns/'+encodeURIComponent(c.id)+'">Apply</a></div></div>').join(''):'<div class="pf-empty">No open deals right now. Follow to hear when they post.</div>',{id:'pfDeals'});
 
- h+=pfSec('Creators they’ve worked with',done.length?done.map(d=>{const c=creatorByName(d.creator);return '<div class="pf-exp"><span class="avatar" style="width:52px;height:52px;background:'+(c?pfBg(c):pfApplicantBg(d.creator))+';font-size:18px">'+pfInitials(d.creator)+'</span><div><div class="t">'+(c?'<a href="#/in/'+c.id+'">'+esc(c.full)+'</a>':esc(d.creator))+'<span class="pf-flag ok">✓ Completed on Creator Hub</span></div><div class="o">'+esc(d.title)+'</div><div class="d">'+esc(d.when)+'</div></div></div>'}).join(''):'<div class="pf-empty">No completed collaborations on Creator Hub yet. They appear here when both sides finish a Digital Handshake.</div>',{sub:'From signed Digital Handshakes only'});
+ h+=pfSec('Creators they’ve worked with',done.length?done.map(d=>{const c=creatorByName(d.creator);return '<div class="pf-exp"><span class="avatar" style="width:52px;height:52px;background:'+(c?pfBg(c):pfApplicantBg(d.creator))+';font-size:18px">'+pfInitials(d.creator)+'</span><div><div class="t">'+(c?'<a href="#/in/'+c.id+'">'+esc(c.full)+'</a>':esc(d.creator))+'<span class="pf-flag ok">✓ Completed on CreatorsHire</span></div><div class="o">'+esc(d.title)+'</div><div class="d">'+esc(d.when)+'</div></div></div>'}).join(''):'<div class="pf-empty">No completed collaborations on CreatorsHire yet. They appear here when both sides finish a Digital Handshake.</div>',{sub:'From signed Digital Handshakes only'});
 
  const fit=CREATORS.filter(c=>c.niches.some(n=>(b.hires||[]).includes(n)));
 
@@ -740,11 +740,11 @@ function renderCurrentProfile(){const root=document.getElementById('pfRoot');if(
  const raw=(location.hash||'').replace(/^#\/?/,'');
 
  if(raw.indexOf('in/')===0&&window.ProfileLive&&ProfileLive.isRealId(raw.slice(3))){ProfileLive.renderPublic(root,raw.slice(3));return}
- if(raw.indexOf('in/')===0){const c=CREATORS.find(x=>x.id===raw.slice(3));root.innerHTML=c?profileHTML(profileFromCreator(c)):'<div class="pf-card pf-sec"><h2>Profile not found</h2><p><a href="#/creators">Browse creators</a></p></div>';document.title=(c?c.full+', ':'')+'Creator Hub';return}
+ if(raw.indexOf('in/')===0){const c=CREATORS.find(x=>x.id===raw.slice(3));root.innerHTML=c?profileHTML(profileFromCreator(c)):'<div class="pf-card pf-sec"><h2>Profile not found</h2><p><a href="#/creators">Browse creators</a></p></div>';document.title=(c?c.full+', ':'')+'CreatorsHire';return}
 
- if(raw.indexOf('company/')===0){const b=pfBrands()[raw.slice(8)];root.innerHTML=b?companyHTML(b):'<div class="pf-card pf-sec"><h2>Page not found</h2><p><a href="#/network">Browse brands</a></p></div>';document.title=(b?b.name+', ':'')+'Creator Hub';return}
+ if(raw.indexOf('company/')===0){const b=pfBrands()[raw.slice(8)];root.innerHTML=b?companyHTML(b):'<div class="pf-card pf-sec"><h2>Page not found</h2><p><a href="#/network">Browse brands</a></p></div>';document.title=(b?b.name+', ':'')+'CreatorsHire';return}
 
- root.innerHTML=profileHTML(ownProfile());document.title='Your profile, Creator Hub'}
+ root.innerHTML=profileHTML(ownProfile());document.title='Your profile, CreatorsHire'}
 
 /* Sidebar footer, workspace headers and composer author (P0-8). The signed-in user's
    real name / brand and derived initials go in every slot; when nobody is signed in
@@ -858,11 +858,11 @@ function obList(list,i,k,el){(ob.d[list]=ob.d[list]||[])[i][k]=el.value;if(list=
 function obAttest(i,el){const x=(ob.d.portfolio||[])[i];if(x){x.attested=!!el.checked;obPreview()}}
 function obPaidHTML(x,i){if(!(window.ProfileLive&&ProfileLive.enabled())||x.type!=='paid')return '';const deals=ProfileLive.deals(),id='ob-portfolio-'+i+'-deal';
  const cur=deals.find(d=>d.id===x.deal);const st=x.consent==='granted'?'Shown: the brand approved.':x.consent==='declined'?'Hidden: the brand declined. You can ask again on the deal page.':x.consent==='revoked'?'Hidden: the brand withdrew permission.':x.consent==='pending'?'Hidden until the brand approves on the deal page.':'';
- return '<div class="ob-field" data-ob-paid="'+i+'"><label for="'+id+'">Where was it made?</label><select id="'+id+'" onchange="obList(\'portfolio\','+i+',\'deal\',this)"><option value="">Off Creator Hub</option>'
+ return '<div class="ob-field" data-ob-paid="'+i+'"><label for="'+id+'">Where was it made?</label><select id="'+id+'" onchange="obList(\'portfolio\','+i+',\'deal\',this)"><option value="">Off CreatorsHire</option>'
   +deals.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===x.deal?' selected':'')+'>'+esc(d.title)+(d.org?' · '+esc(d.org):'')+'</option>').join('')
   +(x.deal&&!cur?'<option value="'+esc(x.deal)+'" selected>'+esc(x.dealTitle||'Linked deal')+'</option>':'')+'</select>'
   +(x.deal?'<p class="pf-note" data-ob-consent="'+esc(x.consent||'new')+'">'+esc(cur&&cur.org?cur.org:'The brand')+' is asked before this piece shows to anyone but you. '+esc(st||'They are asked when you save.')+'</p>'
-   :'<label class="ob-toggle"><input type="checkbox" id="ob-portfolio-'+i+'-attested" onchange="obAttest('+i+',this)"'+(x.attested?' checked':'')+'> The brand agreed I can show this work publicly</label><p class="pf-note">Without this, paid work is shown only to you. Made on Creator Hub? Choose the deal so the brand can approve it there.</p>')+'</div>'}
+   :'<label class="ob-toggle"><input type="checkbox" id="ob-portfolio-'+i+'-attested" onchange="obAttest('+i+',this)"'+(x.attested?' checked':'')+'> The brand agreed I can show this work publicly</label><p class="pf-note">Without this, paid work is shown only to you. Made on CreatorsHire? Choose the deal so the brand can approve it there.</p>')+'</div>'}
 function obAdd(list){const a=ob.d[list]=ob.d[list]||[];if(a.length>=OB_LIST_MAX[list])return;a.push(Object.assign({},OB_BLANK[list]));renderJoin();const f=document.querySelectorAll('.ob-item[data-list="'+list+'"]');const last=f[f.length-1];if(last){const inp=last.querySelector('input,select');if(inp)inp.focus()}}
 function obDel(list,i){(ob.d[list]||[]).splice(i,1);renderJoin()}
 const obQ=v=>esc(v||'').replace(/"/g,'&quot;');
@@ -907,7 +907,7 @@ function obStepHTML(){const k=ob.kind,s=ob.step,d=ob.d;
 
    +obF('About','about',{area:1,ph:'Your style, who you work with, and the results brands get. Two or three sentences is plenty.',hint:'Write it like you’d introduce yourself on a call.'});
 
-  if(s===3)return '<h2>Services &amp; rates</h2><p class="sub">You set your own prices. Brands pay you directly — Creator Hub takes no commission.</p>'
+  if(s===3)return '<h2>Services &amp; rates</h2><p class="sub">You set your own prices. Brands pay you directly — CreatorsHire takes no commission.</p>'
 
    +'<div class="ob-row">'+obF('Starting rate per video (USD)','rate',{type:'number',ph:'e.g. 200',hint:'Your base price for one vertical video.'})+obF('Typical turnaround (days)','turn',{type:'number',ph:'e.g. 5'})+'</div>'
 
@@ -926,7 +926,7 @@ function obStepHTML(){const k=ob.kind,s=ob.step,d=ob.d;
 
    +(window.ProfileLive&&ProfileLive.enabled()?'<p class="pf-note">Files are saved to your account when you publish. Titles, links and files show as work cards on your profile.</p>':'<p class="pf-note">Uploading video files isn’t part of the prototype. Titles and links show as work cards on your profile.</p>');
 
-  if(s===5)return '<h2>Experience &amp; partnerships</h2><p class="sub">Where you have worked and which brands you have made content for before Creator Hub. Both show as self-reported. Deals you finish here are added for you.</p>'
+  if(s===5)return '<h2>Experience &amp; partnerships</h2><p class="sub">Where you have worked and which brands you have made content for before CreatorsHire. Both show as self-reported. Deals you finish here are added for you.</p>'
 
    +'<h2 class="ob-h3">Brand partnerships</h2>'+obItems('partners','Partnership',(x,i)=>'<div class="ob-row">'+obIn2('partners',i,'brand','Brand','e.g. Tidewell Skin',60)+obIn2('partners',i,'year','Year','e.g. 2025',12,1)+'</div>'+obIn2('partners',i,'what','What you made','e.g. 30-day serum diary, 3 hook variants',120,1)+obIn2('partners',i,'result','How it went','e.g. Rebooked for a second product',120,1),'Add a partnership')
 
@@ -960,7 +960,7 @@ function obStepHTML(){const k=ob.kind,s=ob.step,d=ob.d;
 
    +'<div class="ob-field"><label>Usage windows you usually license</label>'+obChips('company.usage',OB_USAGE)+'</div>'
 
-   +'<div class="pf-toplist">'+PF_IC.bank+'<div><b>Payments go directly to creators.</b><br><span class="muted">Creator Hub tracks what’s owed and when — it doesn’t hold funds.</span></div></div>';
+   +'<div class="pf-toplist">'+PF_IC.bank+'<div><b>Payments go directly to creators.</b><br><span class="muted">CreatorsHire tracks what’s owed and when — it doesn’t hold funds.</span></div></div>';
 
   if(s===4){const p=Object.assign({},d,{kind:'business',own:true});const st=pfStrength(p);return '<h2>Looking good</h2><p class="sub">Here’s what creators will see. You can edit any of this later from your profile.</p>'
 
@@ -1012,7 +1012,7 @@ function obPublish(){const all=pfStore();const d=JSON.parse(JSON.stringify(ob.d)
  /* No role flip here: role switching lives in Settings only. If the new
     profile is for the other side, say so and point at Settings. */
  var mismatch=(kind==='business')!==(role==='brand');
- PF_NOTICE=(was?'Profile updated':'Your profile is live — welcome to Creator Hub')+(mismatch?(kind==='business'?'. You are viewing as a creator — switch roles in Settings to see your business profile.':'. You are viewing as a business — switch roles in Settings to see your creator profile.') : '');
+ PF_NOTICE=(was?'Profile updated':'Your profile is live — welcome to CreatorsHire')+(mismatch?(kind==='business'?'. You are viewing as a creator — switch roles in Settings to see your business profile.':'. You are viewing as a business — switch roles in Settings to see your creator profile.') : '');
  location.hash='#/profile'}
 
 var PF_NOTICE='';
@@ -1022,17 +1022,17 @@ function obReset(){const all=pfStore();delete all[role==='brand'?'business':'cre
 /* Step illustration for the profile wizard (B27, img/illus, decorative). */
 function obArt(){const m={creator:['onboard-profile','step-apply','onboard-rates','onboard-work','step-handshake'],business:['onboard-profile','step-brief','step-apply','onboard-publish']};
  const f=(m[ob.kind]||[])[ob.step-1];return f?'<img class="ob-art" src="img/illus/'+f+'.svg" width="240" height="160" alt="">':''}
-function renderJoin(){const root=document.getElementById('joinRoot');if(!root)return;document.title='Join Creator Hub';
+function renderJoin(){const root=document.getElementById('joinRoot');if(!root)return;document.title='Join CreatorsHire';
 
  if(!ob){const show=['jules','tara','dev'].map(id=>{const c=CREATORS.find(x=>x.id===id),x=CREATOR_EXTRA[id];return '<a class="ob-mini" href="#/in/'+id+'"><div class="cv">'+(CF_IMGS[id]?'<img src="'+CF_IMGS[id]+'" alt="">':(window.CH_IMG?CH_IMG.cover((c.niches||[])[0],{cls:'',sizes:'240px'}):''))+'</div><div class="av" style="background:'+pfBg(c)+'">'+pfInitials(c.name)+'</div><div class="bd"><div class="nm">'+esc(c.full)+'</div><div class="hl">'+esc(x.headline)+'</div><div class="rt">From <b>$'+c.rate+'</b> / video, '+esc(x.loc)+'</div></div></a>'}).join('');
 
-  root.innerHTML='<div class="ob"><div class="ob-hero"><img class="ob-hero-img" src="img/photo/hero-studio-1024.svg" srcset="img/photo/hero-studio-640.svg 640w, img/photo/hero-studio-1024.svg 1024w" sizes="(min-width: 900px) 760px, 100vw" width="1024" height="576" alt="A phone on a small tripod filming a skincare bottle on linen, a creator\u2019s tabletop setup"><h1>Put your best work where brands are already looking.</h1><p class="lead">Creator Hub is where UGC creators show the work that sells — and where brands find the people behind it. One profile, terms both sides can see, and every deal closed with a Digital Handshake.</p><div class="ob-pillars"><span>Profiles that pitch for you</span><span>Deals with clear usage</span><span>Digital Handshake sign-off</span><span>Direct pay — no commission</span></div></div>'
+  root.innerHTML='<div class="ob"><div class="ob-hero"><img class="ob-hero-img" src="img/photo/hero-studio-1024.svg" srcset="img/photo/hero-studio-640.svg 640w, img/photo/hero-studio-1024.svg 1024w" sizes="(min-width: 900px) 760px, 100vw" width="1024" height="576" alt="A phone on a small tripod filming a skincare bottle on linen, a creator\u2019s tabletop setup"><h1>Put your best work where brands are already looking.</h1><p class="lead">CreatorsHire is where UGC creators show the work that sells — and where brands find the people behind it. One profile, terms both sides can see, and every deal closed with a Digital Handshake.</p><div class="ob-pillars"><span>Profiles that pitch for you</span><span>Deals with clear usage</span><span>Digital Handshake sign-off</span><span>Direct pay — no commission</span></div></div>'
 
   +'<div class="ob-roles"><button class="ob-role" onclick="obStart(\'creator\',1);renderJoin()"><span class="ic">'+PF_IC.cam+'</span><h2>I’m a creator</h2><p>Build a profile that does the pitching for you.</p><ul><li>Headline, niches and rates in one place</li><li>Feature your best videos</li><li>Get found by brands hiring in your niche</li></ul><span class="go">Create creator profile</span></button>'
 
   +'<button class="ob-role" onclick="obStart(\'business\',1);renderJoin()"><span class="ic">'+PF_IC.brief+'</span><h2>I hire creators</h2><p>Set up your company page and start posting deals.</p><ul><li>A company page creators trust</li><li>Post deals with clear usage windows</li><li>Pay creators directly — no middleman</li></ul><span class="go">Create business profile</span></button></div>'
 
-  +'<div class="ob-show"><h2>Profiles on Creator Hub</h2><div class="ob-showgrid">'+show+'</div><p class="ob-fine">The three profiles below are samples — every person, brand and rate shown is fictional demo data. Your profile is saved only in this browser.</p></div></div>';return}
+  +'<div class="ob-show"><h2>Profiles on CreatorsHire</h2><div class="ob-showgrid">'+show+'</div><p class="ob-fine">The three profiles below are samples — every person, brand and rate shown is fictional demo data. Your profile is saved only in this browser.</p></div></div>';return}
 
  const steps=OB_STEPS[ob.kind];
 
