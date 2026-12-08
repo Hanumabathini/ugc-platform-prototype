@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room v2: the multi-page Deal Room for both desks.
+/* CreatorsHire Deal Room v2: the multi-page Deal Room for both desks.
 
    Routes (all under #/deal-room, each with its own URL so Back works):
      (none)            overview: the Campaign desk (business) or Production desk (creator)
@@ -317,7 +317,7 @@
 
   function paymentsTab(d, role) {
     var t = D.terms(d), dep = t.depositCents ? '<p>Deposit of <b>' + esc(D.money(t.depositCents, D.cur(d))) + "</b> invoiced before production, balance after approval.</p>" : "";
-    return '<p class="dr-direct"><b>' + esc(d.business.name) + " pays " + esc(d.creator.name) + " directly</b> via " + esc((D.RAILS.filter(function (r) { return r[0] === t.paymentRail; })[0] || [0, "the agreed rail"])[1]) + ". Creator Hub records invoices, payment marks and receipts. It never holds or moves money.</p>" + dep +
+    return '<p class="dr-direct"><b>' + esc(d.business.name) + " pays " + esc(d.creator.name) + " directly</b> via " + esc((D.RAILS.filter(function (r) { return r[0] === t.paymentRail; })[0] || [0, "the agreed rail"])[1]) + ". CreatorsHire records invoices, payment marks and receipts. It never holds or moves money.</p>" + dep +
       C().secFinance(d, role) + '<p class="dr-fine">Status runs Invoice sent, Marked paid by ' + esc(d.business.name) + ", Received (confirmed by " + esc(d.creator.name) + "). Unpaid invoices past their due date show as Overdue and raise reminders.</p>";
   }
 
@@ -339,7 +339,7 @@
     else if (tab === "studio") body = root.DealStudio ? root.DealStudio.render(d, role) : "";
     else if (tab === "payments") body = paymentsTab(d, role);
     else if (tab === "history") body = C().secHistory(d, role);
-    else if (tab === "results") body = '<p class="dr-fine">Results are shared by ' + esc(d.business.name) + " with " + esc(d.creator.name) + ". They are what the brand imported, not verified by Creator Hub.</p>" + C().secResults(d, role);
+    else if (tab === "results") body = '<p class="dr-fine">Results are shared by ' + esc(d.business.name) + " with " + esc(d.creator.name) + ". They are what the brand imported, not verified by CreatorsHire.</p>" + C().secResults(d, role);
     return '<div class="ccx ds dr-deal ' + esc(role) + '">' + subnav(role, "deal") + header(d, role) +
       (seal ? '<div class="dr-seal" role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"></circle><path d="M14 25l7 7 13-15"></path></svg><b>' + esc(seal) + "</b></div>" : "") +
       '<p class="inline-status" id="ccxStatus" role="status">' + esc(notice || "") + "</p>" +
@@ -394,7 +394,7 @@
         U.pill(x.state.label, x.state.tone) + (i.reportedOn ? '<div class="ccx-muted">Marked paid ' + esc(U.date(i.reportedOn)) + (i.rail ? " via " + esc((D.RAILS.filter(function (r) { return r[0] === i.rail; })[0] || [0, i.rail])[1]) : "") + (i.reportedRef ? ", ref " + esc(i.reportedRef) : "") + "</div>" : "") + (i.confirmedOn ? '<div class="ccx-muted">Received ' + esc(U.date(i.confirmedOn)) + "</div>" : ""), acts.join(" ")];
     });
     return titleCard("Payments", role === "business" ? "Invoices from your creators. You pay each creator directly, then mark it paid here; the creator confirms receipt." : "Your invoices and what each brand has marked paid. Confirm receipt once the money is in your account.", figM(outstanding, cur), "unpaid, in " + cur) + sampleBar(role) +
-      '<p class="dr-direct"><b>Brands pay creators directly.</b> Creator Hub records invoices, payment marks and receipts. It never holds, moves or takes a cut of any payment, and offers no escrow.</p>' +
+      '<p class="dr-direct"><b>Brands pay creators directly.</b> CreatorsHire records invoices, payment marks and receipts. It never holds, moves or takes a cut of any payment, and offers no escrow.</p>' +
       '<div id="drChartPay" class="dr-chart-slot" data-chart="pay"><div class="dr-skel" aria-hidden="true"></div></div>' +
       '<form class="dr-filters" data-dr-filter="payments"><label>Status <select name="status"><option value="">Any</option>' + [["sent", "Invoice sent"], ["overdue", "Overdue"], ["paid", "Marked paid"], ["received", "Received"]].map(function (s) { return '<option value="' + s[0] + '"' + (f.status === s[0] ? " selected" : "") + ">" + s[1] + "</option>"; }).join("") + "</select></label></form>" +
       '<section class="dr-card">' + U.table([{ label: "Invoice" }, { label: "Amount", num: true }, { label: "Due" }, { label: "Status" }, { label: "" }], tr, real.length ? "No invoices match this filter." : role === "business" ? "No invoices yet. Creators invoice from the deal once content is approved, or a deposit before production." : "No invoices yet. Create one from a deal's Payments tab once the Handshake is signed.") + "</section>";
@@ -417,7 +417,7 @@
       (ren.length ? '<section class="dr-card"><header class="dr-sec"><h2>Renewal reminders</h2></header><ul class="dr-dates">' + ren.map(function (r) { return '<li class="' + (r.expired ? "late" : "") + '"><span class="dr-date">' + esc(D.shortDate(r.end)) + '</span><span><b><a href="' + esc(H(role, r.deal.id, "agreement")) + '">' + esc(r.deal.title) + "</a></b><small>" + esc(r.expired ? "Ended " + plural(-r.daysLeft, "day") + " ago" : r.daysLeft + " days left, " + r.window + "-day reminder") + "</small></span></li>"; }).join("") + "</ul></section>" : "") +
       '<div id="drChartExpiry" class="dr-chart-slot" data-chart="expiry"><div class="dr-skel" aria-hidden="true"></div></div>' +
       '<section class="dr-card">' + U.table([{ label: "Content" }, { label: role === "business" ? "Creator" : "Brand" }, { label: "Usage" }, { label: "Starts" }, { label: "Ends" }, { label: "" }], rows, "No licences yet. Rights are defined once both sides sign the Handshake.") +
-      '<p class="dr-fine">Creator Hub tracks the agreed licence. It does not detect or stop use outside these terms. Perpetual organic rights skip expiry reminders.</p></section>';
+      '<p class="dr-fine">CreatorsHire tracks the agreed licence. It does not detect or stop use outside these terms. Perpetual organic rights skip expiry reminders.</p></section>';
   }
 
   /* ---------- analytics ---------- */
@@ -711,7 +711,7 @@
       else if (a === "report-brief") {
         U.form("Report this brief", "Our trust team reviews every report.", [{ key: "reason", label: "Reason", type: "select", options: ["Pay-to-apply or starter-kit fee", "Budget or scope missing or misleading", "Asks to move off-platform before the Handshake", "Impersonation or fake brand", "Harassment or unsafe request", "Other"] }, { key: "detail", label: "What happened (optional)", type: "textarea" }], "Send report", function (v) { var r = D.report("brief", id, v.reason, v.detail); if (!r.ok) return r.msg; toast("Report sent. Thank you."); rerender(); });
       }
-      else if (a === "export-records") { U.download("creator-hub-project-records.json", JSON.stringify({ exportedOn: S.today(), deals: D.all({ includeSample: false }), settings: D.settings() }, null, 2), "application/json"); toast("Project records downloaded."); }
+      else if (a === "export-records") { U.download("creatorshire-project-records.json", JSON.stringify({ exportedOn: S.today(), deals: D.all({ includeSample: false }), settings: D.settings() }, null, 2), "application/json"); toast("Project records downloaded."); }
       else if (a === "ics") { U.download("creator-hub-deadlines.ics", ics(role), "text/calendar"); toast("Calendar file downloaded."); }
       else if (a === "calc-send") { var cd = root.CH_dealShell && root.CH_dealShell.calcDraft(); if (cd && root.CH_dealShell.sendCalcDraft) root.CH_dealShell.sendCalcDraft(); }
       else if (a === "calc-discard") { if (root.CH_dealShell && root.CH_dealShell.discardCalcDraft) root.CH_dealShell.discardCalcDraft(); toast("Draft offer discarded."); rerender(); }
@@ -727,7 +727,7 @@
   }
 
   function ics(role) {
-    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Creator Hub//Deal Room//EN"];
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CreatorsHire//Deal Room//EN"];
     dealList(role).forEach(function (d) { D.milestones(d).forEach(function (m) {
       if (m.done) return; var day = m.date.replace(/-/g, "");
       lines.push("BEGIN:VEVENT", "UID:" + d.id + "-" + m.key + "@creatorhub", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "DTSTART;VALUE=DATE:" + day,

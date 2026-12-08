@@ -1,4 +1,4 @@
-/* Creator Hub: Connected deals (the real, shared record).
+/* CreatorsHire: Connected deals (the real, shared record).
 
    Routes:
      #/deal-room/live                         your connected desk: brand or creator
@@ -53,7 +53,7 @@
     return '<header class="dr-title"><div><h1>' + esc(title) + "</h1><p>" + esc(purpose) + '</p></div><div class="dr-title-fig"><b>' + esc(side === "business" ? "Brand" : side === "creator" ? "Creator" : "") + "</b><span>" + esc(side ? "account, connected" : "") + "</span></div></header>";
   }
   function banner(m) {
-    return '<div class="dr-sample" role="note" data-live-banner><p><b>Connected record.</b> Signed in as ' + esc(m.profile.display_name) + " (" + esc(m.side) + "). Everything on this page is saved to the shared Creator Hub database and is visible only to the people on each deal. Overview, Deals, Chat, History, Calendar, Payments, Invoices, Usage rights, Analytics and Team read the same shared record; Briefs, Applicants and Deal Room Settings are still browser-only on this device.</p></div>";
+    return '<div class="dr-sample" role="note" data-live-banner><p><b>Connected record.</b> Signed in as ' + esc(m.profile.display_name) + " (" + esc(m.side) + "). Everything on this page is saved to the shared CreatorsHire database and is visible only to the people on each deal. Overview, Deals, Chat, History, Calendar, Payments, Invoices, Usage rights, Analytics and Team read the same shared record; Briefs, Applicants and Deal Room Settings are still browser-only on this device.</p></div>";
   }
   function mbs(n) { return (Math.round((n || 0) / 104857.6) / 10) + " MB"; }
   function errBox() { return '<p class="dr-err" role="alert" data-live-err></p>'; }
@@ -344,7 +344,7 @@
     var list = e.conflicts || [];
     var img = root.CH_IMG && e.category && e.category !== "other" ? root.CH_IMG.cover(e.category, { cls: "ch-sec-cover" }) : '<img src="img/illus/step-handshake.svg" width="96" height="64" loading="lazy" decoding="async" alt="">';
     var h = '<section class="dr-card" aria-labelledby="lvExcl" data-exclusivity-live><header class="dr-sec"><h2 id="lvExcl"><span class="ch-ico i-alert" aria-hidden="true"></span>Category exclusivity</h2>' +
-      "<p>Creator Hub compares this deal with the creator's other signed deals in the same product category. A conflict is a warning, not a block: exclusivity wording can have exceptions only the two of you know, so talk it through before you accept.</p></header>";
+      "<p>CreatorsHire compares this deal with the creator's other signed deals in the same product category. A conflict is a warning, not a block: exclusivity wording can have exceptions only the two of you know, so talk it through before you accept.</p></header>";
     h += '<div class="ch-sec-art">' + img + "<div>";
     h += '<p data-excl-terms>Version ' + esc(e.version) + (e.signed ? " (signed)" : " (on the table)") + ": " + (e.category ? "<b>" + esc(catLabel(e.category)) + "</b>" : "no product category") +
       (e.exclusivity_days ? ", exclusive for " + esc(e.exclusivity_days) + " day" + (e.exclusivity_days === 1 ? "" : "s") + (e.from ? " (" + (e.signed ? esc(day(e.from)) + " to " + esc(day(e.until)) : esc(day(localIn(0))) + " to " + esc(day(localIn(e.exclusivity_days))) + ", if signed today") + ")" : "") : ", no category exclusivity") + ".</p>";
@@ -369,7 +369,7 @@
     var other = side === "business" ? "creator" : "brand";
     var st = USE_STATE[u.state] || [u.state || "", ""];
     var h = '<section class="dr-card" aria-labelledby="lvUsage" data-usage-live><header class="dr-sec"><h2 id="lvUsage"><span class="ch-ico i-calendar" aria-hidden="true"></span>Usage rights</h2>' +
-      "<p>Paid usage runs from delivery approval for the signed number of days. To keep using the content after that, one side proposes a renewal (extra days and an optional fee) and the other accepts. Creator Hub never holds the fee; the business pays the creator directly. Unanswered requests expire after 14 days.</p></header>";
+      "<p>Paid usage runs from delivery approval for the signed number of days. To keep using the content after that, one side proposes a renewal (extra days and an optional fee) and the other accepts. CreatorsHire never holds the fee; the business pays the creator directly. Unanswered requests expire after 14 days.</p></header>";
     h += '<div class="ch-sec-art"><img src="img/illus/usage-renewal.svg" width="96" height="64" loading="lazy" decoding="async" alt=""><div>';
     h += '<p data-usage-state="' + esc(u.state) + '">' + esc(usageText(u.usage, u.paid_usage_days)) + " " + pill(st[0], st[1]);
     if (u.ends_on) h += ' · paid usage <b data-usage-end>' + esc(day(u.starts_on)) + " to " + esc(day(u.ends_on)) + "</b>" + (u.days_left >= 0 ? " (" + esc(u.days_left) + " day" + (u.days_left === 1 ? "" : "s") + " left)" : " (ended " + esc(-u.days_left) + " day" + (u.days_left === -1 ? "" : "s") + " ago)");
@@ -454,7 +454,7 @@
     var cl = d.closures || [], cur = d.currency || "USD", left = d.money_left || { remaining: 0, waivable: 0 };
     var pending = cl.filter(function (c) { return c.status === "pending"; })[0], done = cl.filter(function (c) { return c.status === "accepted"; })[0];
     var what = function (c) { return c.kind === "completed" ? "mark the deal completed" : "cancel the deal"; };
-    var h = '<section class="dr-card" aria-labelledby="lvClose" data-closure><header class="dr-sec"><h2 id="lvClose">Close the deal</h2><p>A signed deal ends only when both sides agree. Mark it completed once the delivery is approved, or cancel it before then and say what the business still pays. Creator Hub never moves money: the business pays the creator directly.</p></header>';
+    var h = '<section class="dr-card" aria-labelledby="lvClose" data-closure><header class="dr-sec"><h2 id="lvClose">Close the deal</h2><p>A signed deal ends only when both sides agree. Mark it completed once the delivery is approved, or cancel it before then and say what the business still pays. CreatorsHire never moves money: the business pays the creator directly.</p></header>';
     if (done) {
       h += '<p data-closed="' + esc(done.kind) + '">' + pill(done.kind === "completed" ? "Completed" : "Cancelled", done.kind === "completed" ? "completed" : "warn") + " on " + esc(day(String(done.decided_at).slice(0, 10))) + ". " +
         (done.kind === "cancelled" ? "The business still pays <b>" + esc(money(done.still_owed_minor, done.currency || cur)) + "</b> directly to the creator; the rest of the unpaid fee is waived. " : "Payments carry on as signed. ") +
@@ -589,7 +589,7 @@
     h += "</section>";
 
     // Payments
-    h += '<section class="dr-card" aria-labelledby="lvPay"><header class="dr-sec"><h2 id="lvPay">Payments</h2><p>The brand pays the creator directly. Creator Hub never holds money. A reported payment is not counted as received until the creator confirms it.</p></header>';
+    h += '<section class="dr-card" aria-labelledby="lvPay"><header class="dr-sec"><h2 id="lvPay">Payments</h2><p>The brand pays the creator directly. CreatorsHire never holds money. A reported payment is not counted as received until the creator confirms it.</p></header>';
     if (!executed) h += '<p class="ccx-muted">Payment terms start with the signed version.</p>';
     else {
       var sm = x.summary || {};

@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room: the desk pages on the REAL shared record.
+/* CreatorsHire Deal Room: the desk pages on the REAL shared record.
 
    For a signed-in account whose shared record answers (Supabase, the reviewed
    ugc-platform schema), these Deal Room pages read real records only:
@@ -313,7 +313,7 @@
     data.deals.forEach(function (d) { var s = d.summary; if (!s || !s.currency) return; var t = tot[s.currency] = tot[s.currency] || { owed: 0, reported: 0, confirmed: 0, outstanding: 0 }; t.owed += Number(s.owed_minor || 0); t.reported += Number(s.reported_unconfirmed_minor || 0); t.confirmed += Number(s.confirmed_minor || 0); t.outstanding += Number(s.outstanding_minor || 0); });
     var strip = Object.keys(tot).map(function (c) { var t = tot[c]; return '<p data-real-pay="' + esc(c) + '">' + esc(c) + ": owed <b>" + esc(money(t.owed, c)) + "</b> · reported by brand, not yet confirmed <b>" + esc(money(t.reported, c)) + "</b> · confirmed received <b>" + esc(money(t.confirmed, c)) + "</b> · outstanding <b>" + esc(money(t.outstanding, c)) + "</b></p>"; }).join("");
     var opts = [["", "Any state"], ["due", "Due"], ["overdue", "Overdue"], ["reported", "Reported, awaiting creator"], ["confirmed", "Confirmed received"], ["disputed", "Disputed"]];
-    return head("Payments", "The brand pays the creator directly. Creator Hub never holds or moves money; a reported payment counts as received only after the creator confirms it.", String(all.filter(function (x) { return x.pay.key !== "confirmed"; }).length), "open items") +
+    return head("Payments", "The brand pays the creator directly. CreatorsHire never holds or moves money; a reported payment counts as received only after the creator confirms it.", String(all.filter(function (x) { return x.pay.key !== "confirmed"; }).length), "open items") +
       source("payment_obligations, payment_reports, payment_receipts, payment_summary(), invoices", data, "amounts per currency, never converted") +
       (strip ? '<section class="dr-card dr-money-real">' + strip + "</section>" : "") +
       '<form class="dr-filters" data-real-filter="payments"><label>State <select name="status">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + ((f.status || "") === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label></form>" +
@@ -377,7 +377,7 @@
   function allInvoices(data) { var out = []; data.deals.forEach(function (d) { (d.invoices || []).forEach(function (i) { out.push({ d: d, inv: i.inv, state: i.state }); }); }); return out.sort(function (a, b) { return a.inv.issued_at < b.inv.issued_at ? 1 : -1; }); }
   function usageText(s) { return String(s || "").replace(/\borganic_and_paid\b/g, "Organic and paid ads").replace(/^organic\b/, "Organic only").replace(/^paid\b/, "Paid ads"); }
   function invoiceHref(inv) { return "#/deal-room/invoices/" + encodeURIComponent(inv.id); }
-  var NOT_FUNDS = "Payable directly to the creator. Creator Hub does not collect, hold or transfer funds.";
+  var NOT_FUNDS = "Payable directly to the creator. CreatorsHire does not collect, hold or transfer funds.";
   var NOT_PAYMENT = "An invoice is not a payment: it reads as paid only after the brand reports paying and the creator confirms receipt in the deal record.";
 
   function invoicesSection(data) {
@@ -533,9 +533,9 @@
     on("[data-inv-print]", "click", function () { root.print(); });
     on("[data-inv-pdf]", "click", function (b) { if (!invoicePdf(data, b.getAttribute("data-inv-pdf"))) say("The PDF could not be built in this browser.", true); });
     on("[data-csv]", "click", function (b) {
-      if (b.getAttribute("data-csv") === "invoices") csvDownload("creator-hub-invoices.csv", ["Number", "Brief", "Creator", "Brand", "Item", "Amount", "Currency", "Issued", "Due", "State"],
+      if (b.getAttribute("data-csv") === "invoices") csvDownload("creatorshire-invoices.csv", ["Number", "Brief", "Creator", "Brand", "Item", "Amount", "Currency", "Issued", "Due", "State"],
         allInvoices(data).map(function (x) { var v = x.inv; return [v.number, v.brief_title, v.creator_name, v.org_name, kindText(v.kind), (Number(v.amount_minor) / 100).toFixed(2), v.currency, iso(v.issued_at), iso(v.due_date), x.state.label]; }));
-      else csvDownload("creator-hub-history.csv", ["When (UTC)", "Deal", "Counterparty", "Decision", "Record"], historyRows(data, q(query)).map(function (x) { return [new Date(x.e.at).toISOString(), x.d.title, x.d.them, x.e.text, x.e.source]; }));
+      else csvDownload("creatorshire-history.csv", ["When (UTC)", "Deal", "Counterparty", "Decision", "Record"], historyRows(data, q(query)).map(function (x) { return [new Date(x.e.at).toISOString(), x.d.title, x.d.them, x.e.text, x.e.source]; }));
     });
     on("[data-chat-send]", "submit", function (fm) {
       var body = fm.elements.body.value.trim(); if (!body) return;
