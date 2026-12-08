@@ -50,7 +50,7 @@
     var nav = main.querySelector('.admin-sections');
     if (nav) nav.hidden = true;
     var lede = main.querySelector('.admin-lede');
-    if (lede) lede.textContent = 'This console runs the platform for real accounts on the shared database: accounts, organizations, suspensions, the moderation queue for feed reports, restricted support access, monitoring, and the audit log. Access is decided by the server for every action, and every admin action is recorded. Creator Hub never holds or moves money; businesses pay creators directly.';
+    if (lede) lede.textContent = 'This console runs the platform for real accounts on the shared database: accounts, organizations, suspensions, the moderation queue for feed reports, restricted support access, monitoring, and the audit log. Access is decided by the server for every action, and every admin action is recorded. CreatorsHire never holds or moves money; businesses pay creators directly.';
     var wrap = document.createElement('div');
     wrap.id = 'admin-live';
     wrap.setAttribute('aria-live', 'polite');
@@ -64,7 +64,7 @@
       '<section class="admin-denied" id="admin-live-denied" aria-labelledby="admin-live-denied-title">' +
       '<h2 id="admin-live-denied-title">This account is not a platform administrator</h2>' +
       '<p>' + esc(message || 'Platform roles are granted on the server. Nothing in this console is available to this account, and no sample data is shown to real accounts.') + '</p>' +
-      '<p><a class="admin-btn" href="index.html#/feed">Back to Creator Hub</a></p></section>';
+      '<p><a class="admin-btn" href="index.html#/feed">Back to CreatorsHire</a></p></section>';
   }
 
   function sections(role) {

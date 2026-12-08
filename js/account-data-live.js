@@ -20,7 +20,7 @@
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
   function draw(el, blockers, msg, bad) {
-    var h = '<div class="section-head"><h2 id="setData"><span class="ch-ico i-download" aria-hidden="true"></span>Your data</h2><p>Download everything Creator Hub holds about you, or delete your account.</p></div><div class="card">' +
+    var h = '<div class="section-head"><h2 id="setData"><span class="ch-ico i-download" aria-hidden="true"></span>Your data</h2><p>Download everything CreatorsHire holds about you, or delete your account.</p></div><div class="card">' +
       '<div class="ch-sec-art"><img src="img/illus/account-data.svg" width="96" height="64" loading="lazy" decoding="async" alt=""><div>' +
       '<p style="margin:0">Your download is one JSON file: profile, portfolio, posts, comments, follows, applications, team memberships, the deals you are the creator on, what you proposed, signed, reviewed or sent, notifications and your own activity log. Other people&rsquo;s messages are not included.</p></div></div>' +
       '<div><button class="btn" type="button" data-acct-export><span class="ch-ico i-download" aria-hidden="true"></span>Download my data</button></div>' +
@@ -55,7 +55,7 @@
     var blob = new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "creator-hub-data-" + today() + ".json";
+    a.download = "creatorshire-data-" + today() + ".json";
     document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
@@ -81,7 +81,7 @@
       var m = el.querySelector("[data-acct-msg]"); if (m) m.textContent = "Preparing your file…";
       rpc("export_my_data").then(function (doc) {
         download(doc);
-        if (m) { m.style.color = ""; m.textContent = "Downloaded creator-hub-data-" + today() + ".json."; m.setAttribute("data-acct-exported", "1"); }
+        if (m) { m.style.color = ""; m.textContent = "Downloaded creatorshire-data-" + today() + ".json."; m.setAttribute("data-acct-exported", "1"); }
       }, function (e) { if (m) { m.style.color = "#a1261b"; m.textContent = errText(e); } }).then(function () { b.disabled = false; });
     });
     el.addEventListener("input", function (ev) {
