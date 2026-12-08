@@ -3,7 +3,7 @@
    Muse fixes: CH_errText(e, "read") is for loading a screen. A read never says "check the form", and a
    signed-in visitor is never told to sign in: when the session could not be confirmed (the auth server
    was too slow to refresh it), the wording says so and asks for a retry. */
-window.CH_SESSION_TEXT = "Creator Hub couldn\u2019t confirm your sign-in just now because it is slow to answer. You are still signed in. Wait a minute, then try again.";
+window.CH_SESSION_TEXT = "CreatorsHire couldn\u2019t confirm your sign-in just now because it is slow to answer. You are still signed in. Wait a minute, then try again.";
 window.CH_errText = function (e, mode) {
   var m = (e && (e.message || e.error_description)) || (typeof e === "string" ? e : "");
   var code = String((e && e.code) || "");
@@ -14,9 +14,9 @@ window.CH_errText = function (e, mode) {
   if (code === "CH_SESSION" || /CH_SESSION/.test(m)) return window.CH_SESSION_TEXT;
   // HC-18.14: an overloaded or restarting database/API (statement timeout, 5xx gateway pages) is never shown raw.
   if (/statement timeout|canceling statement|57014|upstream (connect|request|timeout)|bad gateway|service unavailable|gateway time-?out|<html|\b50[234]\b|too many connections|connection refused|could not connect|PGRST00[0-3]|could not query the database for the schema cache/i.test(m + " " + code))
-    return "Creator Hub is busy right now. Wait a moment, then try again.";
+    return "CreatorsHire is busy right now. Wait a moment, then try again.";
   if (/failed to fetch|networkerror|load failed|network request failed|err_internet|internetdisconnected|timed? ?out|fetch failed|aborterror|signal is aborted/i.test(m))
-    return "Creator Hub can\u2019t be reached right now. Check your connection, then try again.";
+    return "CreatorsHire can\u2019t be reached right now. Check your connection, then try again.";
   // HC-17.07: database/API wording is never shown raw.
   if (/jwt expired|invalid jwt|refresh token|session (has )?expired|auth session missing|PGRST30[0-3]/i.test(m + " " + code))
     return signedIn ? window.CH_SESSION_TEXT : "Your session ended. Sign in again, then retry.";
@@ -25,7 +25,7 @@ window.CH_errText = function (e, mode) {
   if (signedIn && /^\s*sign in\b/i.test(m)) return window.CH_SESSION_TEXT;
   if (/permission denied|not allowed to|row-level security|42501/i.test(m + " " + code)) return read ? "This account can\u2019t see this. If you think it should, try again in a moment." : "This account isn\u2019t allowed to do that.";
   if (/violates (check|foreign key|unique|not-null) constraint|duplicate key|invalid input syntax|value too long|out of range|PGRST\d+|22P02|23\d{3}/i.test(m))
-    return read ? "Creator Hub couldn\u2019t read this right now. Try again in a moment." : "Some details weren\u2019t accepted. Check the form and try again.";
+    return read ? "CreatorsHire couldn\u2019t read this right now. Try again in a moment." : "Some details weren\u2019t accepted. Check the form and try again.";
   if (/rate limit|too many requests|429/i.test(m)) return "Too many tries in a short time. Wait a minute, then try again.";
   return m;
 };
@@ -38,7 +38,7 @@ window.CH_slowNote = function (el, onRetry, ms) {
     if (!el.isConnected || el.querySelector("[data-ch-slow]")) return;
     var p = document.createElement("p");
     p.className = "small muted ch-slow"; p.setAttribute("role", "status"); p.setAttribute("data-ch-slow", "");
-    p.textContent = "Still loading. Creator Hub is slow to answer right now. ";
+    p.textContent = "Still loading. CreatorsHire is slow to answer right now. ";
     if (onRetry) {
       var b = document.createElement("button"); b.type = "button"; b.className = "btn small ghost"; b.textContent = "Try again";
       b.setAttribute("data-ch-slow-retry", "");

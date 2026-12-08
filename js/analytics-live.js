@@ -3,7 +3,7 @@
  * window.AnalyticsLive.mount(el) renders "Your numbers" into el from my_analytics()
  * (20261203074000_basic_analytics.sql): money per currency, confirmed payments by month, per-deal
  * figures, the application / invitation funnel, delivery completion and the next 30 days.
- * Everything comes from records both sides keep in Creator Hub. No sample data is ever mixed in,
+ * Everything comes from records both sides keep in CreatorsHire. No sample data is ever mixed in,
  * and payments are what the parties recorded: the business pays the creator directly. */
 (function (root) {
   "use strict";
@@ -40,7 +40,7 @@
   function html(a) {
     var creator = a.side === "creator";
     var h = '<header class="dr-sec"><h2 id="anTitle">' + (creator ? "Your earnings and deals" : "Your spend and hiring") + "</h2>" +
-      "<p>From the deals, payments and approvals recorded in Creator Hub for this account. No sample data. Payments are what both sides recorded; the business pays the creator directly.</p></header>";
+      "<p>From the deals, payments and approvals recorded in CreatorsHire for this account. No sample data. Payments are what both sides recorded; the business pays the creator directly.</p></header>";
     // money
     var L = creator ? ["Agreed", "Confirmed received", "Reported, waiting for your confirmation", "Disputed", "Still to be paid"]
       : ["Committed", "Confirmed paid", "Reported, waiting for the creator", "Disputed", "Still to pay"];
@@ -103,7 +103,7 @@
       var b = el.querySelector("[data-an-csv]");
       if (b) b.addEventListener("click", function () {
         var blob = new Blob([csv(r.data)], { type: "text/csv" }), a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = "creator-hub-deals-" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.href = URL.createObjectURL(blob); a.download = "creatorshire-deals-" + new Date().toISOString().slice(0, 10) + ".csv";
         document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
       });
     }, function (e) { el.removeAttribute("aria-busy"); el.innerHTML = '<p class="dr-err" data-an-error>Your numbers could not be loaded: ' + esc(root.CH_errText ? root.CH_errText(e) : e && e.message) + "</p>"; });
