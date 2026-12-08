@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creator Hub database restore (HC-02.15 / HC-19.08). Restores a backup made by
+# CreatorsHire database restore (HC-02.15 / HC-19.08). Restores a backup made by
 # ops/backup.sh into a TARGET database that already has the schema:
 #   1. create the target (a new Supabase project, or a local Postgres with the test shim)
 #   2. apply every migration in ugc-platform supabase/migrations, in order

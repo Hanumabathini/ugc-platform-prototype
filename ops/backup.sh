@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creator Hub database backup (HC-02.15 / HC-19.07). Works on the Supabase Free plan, which
+# CreatorsHire database backup (HC-02.15 / HC-19.07). Works on the Supabase Free plan, which
 # has no downloadable scheduled backups: this takes a logical backup over a direct Postgres
 # connection with pg_dump.
 #
