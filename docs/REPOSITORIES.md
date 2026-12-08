@@ -1,6 +1,6 @@
 # Repositories and branches
 
-This is the record for **HC-01.01**: the canonical production repository and branch for Creator Hub.
+This is the record for **HC-01.01**: the canonical production repository and branch for CreatorsHire.
 
 ## Frontend (this repository)
 
@@ -9,7 +9,7 @@ This is the record for **HC-01.01**: the canonical production repository and bra
 | Repository | [Hanumabathini/ugc-platform-prototype](https://github.com/Hanumabathini/ugc-platform-prototype) |
 | Canonical branch | `main` |
 | What it is | The static single-page app (HTML, CSS and JavaScript) |
-| Live site | https://hanumabathini.github.io/ugc-platform-prototype/ |
+| Live site | https://hanumabathini.github.io/ugc-platform-prototype/ (brand domain https://creatorshire.com is bought but not live; see [DOMAIN.md](DOMAIN.md)) |
 | How it ships | GitHub Pages publishes from `main` on every merge. After a merge, every changed file served by Pages must be byte-identical to `main`. See [ops/RUNBOOK.md](../ops/RUNBOOK.md). |
 
 Do not force-push `main`. Roll back with a revert pull request.
