@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room: the Creator and Business modules.
+/* CreatorsHire Deal Room: the Creator and Business modules.
    (Route: #/deal-room. The app shell keeps the old route as a redirect alias.)
 
    One surface where both sides track active work and approvals. Business tabs: Overview,

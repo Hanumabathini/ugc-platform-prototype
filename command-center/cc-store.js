@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room: data store and business rules.
+/* CreatorsHire Deal Room: data store and business rules.
   
 
    One canonical collaboration record per deal, read by both the Creator and the Business

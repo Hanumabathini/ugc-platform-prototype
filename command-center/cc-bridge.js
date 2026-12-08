@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room bridge (command-center/cc-bridge.js) — REWRITTEN
+/* CreatorsHire Deal Room bridge (command-center/cc-bridge.js) — REWRITTEN
    for the premium-rebuild shell (Dec 3).
 
    The old bridge wrapped the ORIGINAL prototype shell's globals
@@ -82,7 +82,7 @@
     var other = S.other(s), msgs = d.messages || [], last = seen(d, s).msg || "";
     var lastMsg = msgs.length ? msgs[msgs.length - 1] : null;
     var lastAt = lastMsg ? lastMsg.at : (d.events.length ? d.events[d.events.length - 1].at : "");
-    var list = [{ from: "them", name: "Creator Hub", time: "", text: "Offer, " + offerLine(d, s) }].concat(msgs.map(function (m) {
+    var list = [{ from: "them", name: "CreatorsHire", time: "", text: "Offer, " + offerLine(d, s) }].concat(msgs.map(function (m) {
       return { from: m.by === s ? "me" : "them", name: m.by === s ? "You" : d[other].name, time: ago(m.at), text: m.text };
     }));
     return {
@@ -102,7 +102,7 @@
       id: "conv:" + c.id, name: c.withName,
       preview: msgs.length ? msgs[msgs.length - 1].text : "New conversation with " + c.withName + ".",
       time: msgs.length ? ago(lastAt) : "new", unread: false, locked: true,
-      messages: [{ from: "them", name: "Creator Hub", time: "", text: "New conversation with " + c.withName + ". Contact details stay private until you both accept the same terms and each of you chooses to share." }].concat(msgs.map(function (m) { return { from: "me", name: "You", time: ago(m.at), text: m.text }; }))
+      messages: [{ from: "them", name: "CreatorsHire", time: "", text: "New conversation with " + c.withName + ". Contact details stay private until you both accept the same terms and each of you chooses to share." }].concat(msgs.map(function (m) { return { from: "me", name: "You", time: ago(m.at), text: m.text }; }))
     };
   }
 

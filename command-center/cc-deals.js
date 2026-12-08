@@ -1,9 +1,9 @@
-/* Creator Hub Deal Room: the collaboration record (Digital Handshake versions, production,
+/* CreatorsHire Deal Room: the collaboration record (Digital Handshake versions, production,
    drafts, invoices, rights) as seen from either side. Both Deal Rooms render the same record.
   
 
    Direct pay only: invoices record what the business REPORTED paying and what the creator
-   confirmed receiving. Creator Hub does not hold, move or take a cut of any payment. */
+   confirmed receiving. CreatorsHire does not hold, move or take a cut of any payment. */
 
 (function (root) {
   "use strict";
@@ -83,7 +83,7 @@
       { type: "heading", label: "Cancellation and disputes" },
       { key: "cancellation", label: "Cancellation terms", type: "textarea", value: t.cancellation },
       { key: "disputes", label: "Dispute procedure", type: "textarea", value: t.disputes },
-      { type: "note", label: "Creator Hub records which version each side accepted. It does not create a signature or make any claim about legal enforceability." }
+      { type: "note", label: "CreatorsHire records which version each side accepted. It does not create a signature or make any claim about legal enforceability." }
     ];
   }
 
@@ -300,7 +300,7 @@ esc(pf.lateFee) + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usage
       notes: ["Payment: " + (pf.payment || "payment details not added yet") + ".",
         "Payment due " + (a ? a.terms.paymentDueDays + " days after invoice (" + U.date(i.dueOn) + ")" : U.date(i.dueOn)) + "." + (pf.lateFee ? " " + pf.lateFee
 + "." : "") + (a && a.terms.licenseAfterPayment && a.terms.usageMonths ? " The usage licence starts once this payment is received." : ""),
-        d.business.name + " pays " + d.creator.name + " directly. Creator Hub does not hold or move money."] };
+        d.business.name + " pays " + d.creator.name + " directly. CreatorsHire does not hold or move money."] };
   }
 
   function invoiceText(d, i) {
@@ -422,7 +422,7 @@ U.date(v.accepted.business) : "—") + "</li>";
     var h = '<section class="ccx-card"><header class="ccx-sec-head"><h2>Usage rights</h2>' + (r && r.start && st.key !== "cancelled" ? '<div class="ccx-actions">'
 + U.btn("Propose renewal", "deal-renew", { id: d.id }, "ghost") + "</div>" : "") + "</header>";
     h += r ? "<p><b>" + esc(r.label) + "</b>" + (r.start ? ", from " + U.date(r.start) + (r.end ? " to " + U.date(r.end) + " (" + U.rel(r.end) + ")" : "") : "")
-+ (r.exclusivityEnd ? ", exclusivity to " + U.date(r.exclusivityEnd) : "") + '</p><p class="ccx-muted">Creator Hub tracks the agreed licence. It does not detect or stop use outside these terms.</p>' : '<p class="ccx-empty">Rights are defined once both parties accept the same version.</p>';
++ (r.exclusivityEnd ? ", exclusivity to " + U.date(r.exclusivityEnd) : "") + '</p><p class="ccx-muted">CreatorsHire tracks the agreed licence. It does not detect or stop use outside these terms.</p>' : '<p class="ccx-empty">Rights are defined once both parties accept the same version.</p>';
     return h + "</section>";
   }
 
@@ -450,7 +450,7 @@ U.date(d.shipping.shipBy) : "")) + "</p>";
         x.status === "pending" ? U.pill("Waiting for review", "review") : x.status === "approved" ? U.pill("Approved " + U.date(x.decidedOn), "completed") :
 U.pill("Changes requested " + U.date(x.decidedOn), "revisions") + (x.feedback ? '<div class="ccx-muted">“' + esc(x.feedback) + "”" + (x.outOfScope ? ", out of scope" : "") + "</div>" : "")];
     })) : '<p class="ccx-empty">' + (a ? "No drafts submitted yet." : "Drafts open once both parties accept the same version.") + "</p>");
-    h += '<p class="ccx-muted">Creator Hub does not host media yet. Each draft records the file name or link, and feedback stays attached to the draft it refers to.</p>';
+    h += '<p class="ccx-muted">CreatorsHire does not host media yet. Each draft records the file name or link, and feedback stays attached to the draft it refers to.</p>';
     return h + "</section>";
   }
 
@@ -465,7 +465,7 @@ U.pill("Changes requested " + U.date(x.decidedOn), "revisions") + (x.feedback ? 
     ]);
     h += '<section class="ccx-card"><header class="ccx-sec-head"><h2>Invoices and payments</h2><div class="ccx-actions">' + (canInvoice ? U.btn(role ===
 "creator" ? "Create invoice" : "Record invoice", "deal-invoice", { id: d.id }, "ghost") : "") + "</div></header>" +
-      '<p class="ccx-muted">Payments go directly from the business to the creator. Creator Hub records reports and confirmations; it does not move or hold money.</p>';
+      '<p class="ccx-muted">Payments go directly from the business to the creator. CreatorsHire records reports and confirmations; it does not move or hold money.</p>';
     h += U.table([{ label: "Invoice" }, { label: "Amount", num: true }, { label: "Due" }, { label: "Status" }, { label: "" }], d.invoices.map(function (i) {
       var s = i.confirmedOn ? U.pill("Received " + U.date(i.confirmedOn), "completed") : i.reportedOn ? U.pill("Reported paid " + U.date(i.reportedOn),
 "review") : S.daysUntil(i.dueOn) < 0 ? U.pill("Overdue " + U.rel(i.dueOn).replace(" ago", ""), "warn") : U.pill("Due " + U.rel(i.dueOn));
@@ -537,7 +537,7 @@ d[e.by].name : who(e.by)) + "</b> " + esc(e.text) + (e.recorded ? ' <i class="cc
     var ch = resultsChannel[d.id] || "", cs = R.channels(res.rows);
     if (cs.indexOf(ch) < 0) ch = "";
     var sm = R.summary(res.rows, ch), t = sm.t;
-    h += '<dl class="ds-meta"><div><dt>Source</dt><dd>' + esc(res.label) + '</dd></div><div><dt>Reliability</dt><dd>Reported by ' + esc(d.business.name) + ", not verified by Creator Hub</dd></div><div><dt>Imported</dt><dd>" + esc(U.date(res.importedOn)) +
+    h += '<dl class="ds-meta"><div><dt>Source</dt><dd>' + esc(res.label) + '</dd></div><div><dt>Reliability</dt><dd>Reported by ' + esc(d.business.name) + ", not verified by CreatorsHire</dd></div><div><dt>Imported</dt><dd>" + esc(U.date(res.importedOn)) +
       '</dd></div><div><dt>Period</dt><dd>' + esc(U.date(sm.min)) + " to " + esc(U.date(sm.max)) + '</dd></div><div><dt>Rows</dt><dd>' + sm.count + "</dd></div></dl>";
     h += '<div class="ds-row"><label class="ds-select">Channel <select data-results-channel="' + esc(d.id) + '"><option value="">All channels</option>' + cs.map(function (c) {
       return '<option value="' + esc(c) + '"' + (c === ch ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>" +
@@ -875,7 +875,7 @@ persist("Shipment recorded.");
 
       var L = S.latestDraft(d); if (L && L.status === "pending") return U.status("Draft " + L.n + " is still waiting for review.");
 
-      return U.form("Submit draft " + (d.drafts.length + 1), "Submitting starts the business's " + ((S.agreed(d).terms.reviewDays) || 3) + "-day review window. Creator Hub does not host media yet: add the file name or the link where the business can view it.", [
+      return U.form("Submit draft " + (d.drafts.length + 1), "Submitting starts the business's " + ((S.agreed(d).terms.reviewDays) || 3) + "-day review window. CreatorsHire does not host media yet: add the file name or the link where the business can view it.", [
         { key: "ref", label: "File name or link", type: "text", required: true }, { key: "date", label: "Submitted on", type: "date", value: today, required:
 true }, { key: "note", label: "Note to the business", type: "textarea" }], "Submit draft", function (v) {
         if (v.date > S.today()) return "The submission date cannot be in the future.";
@@ -1003,7 +1003,7 @@ d.invoices.filter(function (i) { return !i.confirmedOn; })[0];
     if (name === "inv-report" && inv) {
       if (deny("record-payment")) return;
       var agR = S.agreed(d);
-      return U.form("Mark " + inv.number + " as paid", "Record that the business paid " + M(inv.amountCents) + " directly. The creator confirms receipt separately. Creator Hub does not move money.", [
+      return U.form("Mark " + inv.number + " as paid", "Record that the business paid " + M(inv.amountCents) + " directly. The creator confirms receipt separately. CreatorsHire does not move money.", [
         { key: "date", label: "Paid on", type: "date", value: today, required: true },
         { key: "rail", label: "Paid via", type: "select", options: (DD() ? DD().RAILS : [["other", "Other"]]), value: (agR && agR.terms.paymentRail) || "wise", half: true },
         { key: "ref", label: "Payment reference or receipt number", type: "text", half: true, help: "Bank reference or transfer ID, so the creator can match it." }], "Mark as paid", function (v) {
@@ -1026,7 +1026,7 @@ persist("Receipt confirmed.");
 
       var text = chaseText(d, inv, step);
 
-      return U.form("Payment reminder, day " + step.day, step.why + " Copy it into Messages or email. Creator Hub does not send it for you.", [{ key: "t",
+      return U.form("Payment reminder, day " + step.day, step.why + " Copy it into Messages or email. CreatorsHire does not send it for you.", [{ key: "t",
 label: "Reminder text", type: "textarea", value: text }], "Copy and mark as sent", function (v) {
         U.copy(v.t);
 
