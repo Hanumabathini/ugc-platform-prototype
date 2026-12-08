@@ -94,7 +94,7 @@
       box.id = 'ch-auth-slow'; box.setAttribute('role', 'alert');
       box.style.cssText = 'visibility:visible;position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:24px;background:#FBFAF6;font:500 16px/1.5 Inter,system-ui,sans-serif;color:#20282C';
       box.innerHTML = '<div style="max-width:440px;background:#fff;border:1px solid #DCE3E2;border-radius:12px;padding:24px">' +
-        '<h1 style="font-size:20px;margin:0 0 8px">Creator Hub is slow to answer</h1>' +
+        '<h1 style="font-size:20px;margin:0 0 8px">CreatorsHire is slow to answer</h1>' +
         '<p style="margin:0 0 16px">We couldn\u2019t confirm your sign-in just now. You are still signed in. Wait a moment, then reload.</p>' +
         '<button type="button" data-auth-slow-reload style="font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #123B40;background:#123B40;color:#fff;cursor:pointer">Reload</button></div>';
       document.body.appendChild(box);
@@ -166,7 +166,7 @@
         bar.id = 'ch-suspended';
         bar.setAttribute('role', 'alert');
         bar.style.cssText = 'position:sticky;top:0;z-index:1000;background:#FFF4E5;color:#5A3200;border-bottom:2px solid #B45309;padding:12px 16px;font:500 15px/1.4 Inter,system-ui,sans-serif';
-        bar.textContent = 'This account is suspended, so Creator Hub cannot load or change anything for it. Reason: ' + (s.reason || 'not given') + '. If you think this is a mistake, contact Creator Hub support.';
+        bar.textContent = 'This account is suspended, so CreatorsHire cannot load or change anything for it. Reason: ' + (s.reason || 'not given') + '. If you think this is a mistake, contact CreatorsHire support.';
         document.body.insertBefore(bar, document.body.firstChild);
       }, function () {});
     }
