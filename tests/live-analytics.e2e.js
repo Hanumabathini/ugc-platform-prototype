@@ -131,7 +131,7 @@ const sum = (a, k) => a.reduce((t, x) => t + Number(x[k] || 0), 0);
       if (a.deals.length) {
         const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('[data-an-csv]')]);
         const file = await dl.path(), text = fs.readFileSync(file, 'utf8').trim().split('\n');
-        ok(/^creator-hub-deals-\d{4}-\d\d-\d\d\.csv$/.test(dl.suggestedFilename()) && text.length === a.deals.length + 1 && /^Deal,/.test(text[0]), who + ': per-deal CSV has a header and one row per deal', text.length);
+        ok(/^creatorshire-deals-\d{4}-\d\d-\d\d\.csv$/.test(dl.suggestedFilename()) && text.length === a.deals.length + 1 && /^Deal,/.test(text[0]), who + ': per-deal CSV has a header and one row per deal', text.length);
       }
       if (OUT) await p.screenshot({ path: path.join(OUT, who + '-analytics.png'), fullPage: true });
     }

@@ -78,7 +78,7 @@ function creds() {
     const ico = await creator.p.evaluate(() => [...document.querySelectorAll('[data-account-data-live] .ch-ico')].map(i => getComputedStyle(i).maskImage || getComputedStyle(i).webkitMaskImage).join(' '));
     ok(/download\.svg/.test(ico) && /trash\.svg/.test(ico), 'creator: download and trash icons', ico.slice(0, 200));
     const [dl] = await Promise.all([creator.p.waitForEvent('download', { timeout: 30000 }), creator.p.click('[data-acct-export]')]);
-    ok(/^creator-hub-data-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), 'creator: file name has the date', dl.suggestedFilename());
+    ok(/^creatorshire-data-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), 'creator: file name has the date', dl.suggestedFilename());
     const doc = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
     ok(doc.format === 'creator-hub-export/1' && doc.account && doc.account.id === creator.me && doc.account.email === C.creator.email, 'creator: export is this account');
     ok(doc.profile && doc.profile.id === creator.me && doc.deals_as_creator.agreement_versions.count > 0, 'creator: profile and own deals included', doc.deals_as_creator.agreement_versions.count);
