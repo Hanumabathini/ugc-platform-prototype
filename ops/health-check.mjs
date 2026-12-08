@@ -1,5 +1,5 @@
-// Creator Hub health check (HC-19.06 / HC-19.10). Node 18+; no dependencies, no secrets.
-// Uses only public values: the Pages URL and the publishable key in js/auth-config.js.
+// CreatorsHire health check (HC-19.06 / HC-19.10). Node 18+; no dependencies, no secrets.
+// Uses only public values: the Pages URL (set SITE_URL=https://creatorshire.com after go-live) and the publishable key in js/auth-config.js.
 //   node ops/health-check.mjs [site-url]
 // Exits 1 if any check fails, so a scheduled GitHub Actions run fails and GitHub emails
 // the repository owner (default notification settings).
@@ -30,7 +30,7 @@ async function get(url, init = {}) {
 
 await check('site: home page', async () => {
   const r = await get(SITE + '/index.html');
-  if (r.status !== 200 || !/Creator Hub/.test(r.text)) throw new Error('HTTP ' + r.status);
+  if (r.status !== 200 || !/CreatorsHire/.test(r.text)) throw new Error('HTTP ' + r.status);
   return 'HTTP 200';
 });
 await check('site: sign-in page', async () => {

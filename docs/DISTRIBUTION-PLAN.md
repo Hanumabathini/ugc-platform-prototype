@@ -5,7 +5,7 @@ Everything below is a proposal. Each message is sent, and each post is published
 
 ## 1. What we are selling, in one paragraph
 
-Creator Hub is a hiring network for UGC. A business posts a brief with budget, deliverables, deadline and usage up front; creators apply; both sides sign the same exact terms (the Digital Handshake); the business pays the creator directly. **0% commission.** Creators join, apply and sign for free. Businesses get their first 5 hires free in the Founding Cohort; a paid Business subscription comes later and is not for sale yet. Creator Hub does not hold or move money; it records what was agreed and what each side reports paid.
+CreatorsHire is a hiring network for UGC. A business posts a brief with budget, deliverables, deadline and usage up front; creators apply; both sides sign the same exact terms (the Digital Handshake); the business pays the creator directly. **0% commission.** Creators join, apply and sign for free. Businesses get their first 5 hires free in the Founding Cohort; a paid Business subscription comes later and is not for sale yet. CreatorsHire does not hold or move money; it records what was agreed and what each side reports paid.
 
 ### Claims we may make today (each is true in the live product)
 - 0% commission; you pay the creator directly.
@@ -73,7 +73,7 @@ Replace the bracketed fields. Each draft is one person writing to one person.
 >
 > Hi [Name],
 >
-> I saw your [specific piece of work] and liked [one specific thing]. I'm building Creator Hub, a place where businesses post UGC briefs with the budget, deliverables and deadline written out, and creators apply for free.
+> I saw your [specific piece of work] and liked [one specific thing]. I'm building CreatorsHire, a place where businesses post UGC briefs with the budget, deliverables and deadline written out, and creators apply for free.
 >
 > Both sides sign the same terms, and the business pays you directly. There is 0% commission, now or later on your earnings.
 >
@@ -87,7 +87,7 @@ Replace the bracketed fields. Each draft is one person writing to one person.
 >
 > Hi [Name],
 >
-> I noticed [Company] is working with creators on [platform / product]. I'm opening a small founding group for Creator Hub: you post a brief with budget, deliverables, deadline and usage up front, creators apply, and you both sign the same terms before work starts.
+> I noticed [Company] is working with creators on [platform / product]. I'm opening a small founding group for CreatorsHire: you post a brief with budget, deliverables, deadline and usage up front, creators apply, and you both sign the same terms before work starts.
 >
 > You pay the creator directly. There's 0% commission, and the first 5 hires are free for founding teams.
 >
@@ -102,7 +102,7 @@ Replace the bracketed fields. Each draft is one person writing to one person.
 ### 6.3 LinkedIn launch post (draft)
 > Hiring UGC creators usually means a thread of DMs, a vague budget and no written terms.
 >
-> I'm building Creator Hub to change that:
+> I'm building CreatorsHire to change that:
 > – every brief shows budget, deliverables, deadline and usage up front
 > – both sides sign the same terms (we call it the Digital Handshake)
 > – the business pays the creator directly: 0% commission
@@ -119,7 +119,7 @@ Replace the bracketed fields. Each draft is one person writing to one person.
 Use the live product with fictional demo data only.
 
 ### 6.5 Creator bio line
-> UGC creator · Hire me on Creator Hub (0% commission): [profile link]
+> UGC creator · Hire me on CreatorsHire (0% commission): [profile link]
 
 ## 7. Measurement
 
