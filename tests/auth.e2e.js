@@ -4,7 +4,9 @@
    Run: python3 -m http.server 8765 &   then   node tests/auth.e2e.js   (SHOTS=dir to save screenshots) */
 const { chromium } = require('playwright');
 const crypto = require('crypto');
-const BASE = process.env.BASE || 'http://localhost:8765/';
+// BASE_URL is what every other suite (and tests/run-offline-suite.sh) sets; BASE is kept for old commands.
+// Without this the suite ignored BASE_URL and opened whatever happened to answer on port 8765.
+const BASE = (process.env.BASE || process.env.BASE_URL || 'http://localhost:8765').replace(/\/?$/, '/');
 const STUB = 'https://stub-project.supabase.test';
 const SHOTS = process.env.SHOTS || '';
 
@@ -97,8 +99,8 @@ function check(name, ok, extra) { console.log((ok ? 'PASS ' : 'FAIL ') + name + 
   check('unconfigured: app redirects to login', /next=%23%2Fnetwork/.test(page.url()), page.url());
   check('unconfigured: notice shown', await visible(page, '#notConfigured'));
   check('unconfigured: log in button disabled', await page.locator('#loginSubmit').isDisabled());
-  await page.goto(BASE + 'dashboard.html'); await page.waitForURL(/auth\.html/);
-  check('unconfigured: dashboard.html locked too', /auth\.html/.test(page.url()));
+  await page.goto(BASE + 'admin.html'); await page.waitForURL(/auth\.html/);
+  check('unconfigured: admin.html locked too', /auth\.html/.test(page.url()));
   await page.context().close();
 
   /* 2. Connected (stubbed Auth API) */
