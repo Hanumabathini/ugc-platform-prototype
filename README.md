@@ -1,6 +1,8 @@
-# Creator Hub prototype (premium rebuild)
+# CreatorsHire prototype (premium rebuild)
 
 Live demo: https://hanumabathini.github.io/ugc-platform-prototype/
+
+Brand domain: https://creatorshire.com (not live yet; see [docs/DOMAIN.md](docs/DOMAIN.md) for the addresses and the go-live checklist).
 
 ## Repositories
 
@@ -13,7 +15,7 @@ and recorded on ugc-platform pull request #13 (open, not merged). Details:
 [AGENTS.md](AGENTS.md).
 
 
-Creator Hub is a **gated hiring marketplace for UGC creators and brands**. Businesses post a
+CreatorsHire is a **gated hiring marketplace for UGC creators and brands**. Businesses post a
 paid brief, creators apply, both sides accept the same terms, and the business pays the creator
 directly. All people, brands, rates, and contacts in the demo are fictional.
 
@@ -27,7 +29,7 @@ the **Digital Handshake** — the core trust mechanic — is signed by both side
   desks (a business Campaign desk, a creator Production desk); platform operation lives in a
   separate Admin console.
 - **No escrow, no payout processing, no transaction commission.** Businesses pay creators
-  directly, on the terms accepted in the Digital Handshake. Creator Hub records what was agreed
+  directly, on the terms accepted in the Digital Handshake. CreatorsHire records what was agreed
   and what was reported paid — it never holds money.
 - **Creators free in Phase 1.** Creators join, build a profile, apply to briefs, and complete
   Digital Handshakes 100% free. There is no daily apply cap and no paywall on applying or handshakes.
@@ -44,7 +46,7 @@ Phase 1 follows the strategy case study. Nothing is for sale in this prototype.
 | Creator Premium | Coming later (month 4+) — not for sale |
 | Business & Agency workspace | Coming later (month 4+) — not for sale |
 
-No payments are wired up in the prototype. Businesses pay creators directly; Creator Hub takes no commission.
+No payments are wired up in the prototype. Businesses pay creators directly; CreatorsHire takes no commission.
 
 ## Surfaces
 
@@ -104,7 +106,7 @@ Rules the code enforces:
   approves. Every action is checked against the acting seat.
 - **Work History is private** to both parties. A public card appears only after both approve the
   same text.
-- **Money.** The brand pays the creator directly. Creator Hub records invoices, the payment rail
+- **Money.** The brand pays the creator directly. CreatorsHire records invoices, the payment rail
   and confirmations; it never holds or moves money.
 - **Creator Studio** (per deal): hooks, beats, shot list, CTA, captions, on-screen text and
   notes, saved as private versions until the creator shares one for comments and concept

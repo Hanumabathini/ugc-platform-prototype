@@ -1,4 +1,4 @@
-/* Creator Hub — plans (js/plans.js)
+/* CreatorsHire — plans (js/plans.js)
    THE single plan source. Every surface that gates, prices or displays a
    plan reads it from here — never from a second copy of the tier map.
 

@@ -1,4 +1,4 @@
-# Creator Hub operations (HC-19)
+# CreatorsHire operations (HC-19)
 
 What runs where, what is checked, and what still needs a paid plan or an account only the
 owner can create. Every page here describes the **beta** setup (GitHub Pages + the Supabase
@@ -26,5 +26,5 @@ Plan facts were checked on 2026-12-03 against supabase.com/pricing and the Supab
 | Notifications (HC-13) | In-app notifications from database triggers (applications, invitations, messages, terms and signatures, deliveries, payments, moderation decisions, usage-rights reminders), read/unread, per-category preferences and per-deal mutes. The unread badge polls every 60 s. | — |
 | Invite / notification email | Not sent. The email preference is saved, and the page says plainly that email is not on yet. | Supabase's built-in email only sends Auth emails (sign-up, reset), only to the project's team members, at a low rate. Notification email needs a custom SMTP provider account (works on Free) plus a sender (an Edge Function or a scheduled job). |
 | Usage-rights reminders (HC-12) | Created at 90/60/30/7 days before paid usage ends, and at expiry, when either side opens the app. Each fires only if the licence is longer than the threshold. | Reminders for someone who never opens the app need email (above) or a scheduled job |
-| Custom domain + HTTPS | GitHub Pages HTTPS on `hanumabathini.github.io` | A domain the owner buys; Pages custom domains are free. A Supabase custom domain is a paid add-on. |
+| Custom domain + HTTPS | GitHub Pages HTTPS on `hanumabathini.github.io` | Domain bought: `creatorshire.com` (not pointed at Pages yet; steps in [docs/DOMAIN.md](../docs/DOMAIN.md)). Pages custom domains are free. A Supabase custom domain is a paid add-on. |
 | Production project | Not created. `creator-hub-beta` is beta. | Owner decision (a separate project, likely on Pro for backups and no pausing) |

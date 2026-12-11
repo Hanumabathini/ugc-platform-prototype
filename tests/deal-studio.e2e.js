@@ -66,7 +66,7 @@ ok((await p.locator('#dsResultsStatus').innerText()).includes('Row 2'),'bad csv 
 await p.setInputFiles('[data-results-import]',path.join(FIX,'results-sample.csv'));await p.waitForTimeout(400);
 const txt=await p.locator('.ds-panel').innerText();ok(txt.includes('24,500'),'impressions total');ok(txt.includes('$137.50'),'spend total');
 ok(txt.includes('Production cost')&&txt.includes('$450')&&txt.includes('Media spend'),'production cost beside media spend');
-ok(txt.includes('not verified by Creator Hub'),'brand-reported label');ok(txt.includes('Period')&&txt.includes('Nov 26, 2026'),'period shown');
+ok(txt.includes('not verified by CreatorsHire'),'brand-reported label');ok(txt.includes('Period')&&txt.includes('Nov 26, 2026'),'period shown');
 ok(txt.includes('Paid and organic')&&txt.includes('Organic'),'paid vs organic split');
 await p.selectOption('[data-results-channel]','TikTok');await p.waitForTimeout(300);ok((await p.locator('.ds-panel').innerText()).includes('6,200'),'channel filter');
 await p.screenshot({path:out+'/5-brand-results.png',fullPage:true});

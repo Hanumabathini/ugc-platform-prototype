@@ -6,7 +6,7 @@
  *     fingerprint. The deposit goes into the terms as deposit_minor and deposit_due_date (DealData.live.propose and
  *     .counter are wrapped), so the existing payment due dates and reminders use it.
  *   Cancelling a signed deal: the signed kill fee, whether work has started, what is already confirmed received and a
- *     suggested amount, with "Use this amount". Creator Hub records the terms; it never collects money.
+ *     suggested amount, with "Use this amount". CreatorsHire records the terms; it never collects money.
  */
 (function (root) {
   "use strict";
@@ -66,7 +66,7 @@
     parts.push(mode === "none" ? "No kill fee: a cancellation owes only what both sides agree when closing the deal." :
       mode === "custom" ? "Kill fee: written in your own words below, so no amount is suggested on cancellation." :
       "Kill fee: " + (pct >= 1 && pct <= 100 ? money(Math.round(a * pct / 100), cur) + " (" + pct + "%)" : "?") + (mode === "if_started" ? " if work has started (kick-off complete or a delivery submitted)." : " whenever the deal is cancelled."));
-    box.querySelector("[data-pp-preview]").textContent = parts.join(" ") + " Both sides see this in the signed record; Creator Hub never collects money.";
+    box.querySelector("[data-pp-preview]").textContent = parts.join(" ") + " Both sides see this in the signed record; CreatorsHire never collects money.";
   }
   function enhance(f) {
     if (f.querySelector("[data-pp]") || !f.elements.cancellation || !f.elements.dueDays) return;
@@ -95,7 +95,7 @@
         '<p data-pp-fee-due>Kill fee due: <b>' + esc(money(k.due_minor, k.currency)) + "</b>; already confirmed received: " + esc(money(k.confirmed_minor, k.currency)) +
         ". Suggested amount still to pay: <b data-pp-suggest=\"" + esc(k.suggested_owed_minor) + '">' + esc(money(k.suggested_owed_minor, k.currency)) + "</b>.</p>" +
         '<div class="dr-row"><button type="button" class="ccx-btn small ghost" data-pp-use>Use this amount</button></div>' +
-        '<p class="ccx-muted">A suggestion from the signed terms; both sides still agree the amount. Creator Hub never moves money.</p>';
+        '<p class="ccx-muted">A suggestion from the signed terms; both sides still agree the amount. CreatorsHire never moves money.</p>';
     };
     if (fees[key] && Date.now() - fees[key].at < 30000) { show(fees[key].k); return; }
     rpc("deal_kill_fee", { target_brief: m[1], target_creator: m[2] }).then(function (k) { fees[key] = { k: k, at: Date.now() }; show(k); },

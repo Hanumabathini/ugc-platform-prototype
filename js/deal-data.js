@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room v2: the ONE data module.
+/* CreatorsHire Deal Room v2: the ONE data module.
 
    Every Deal Room read and write goes through window.DealData. Today it sits
    on the per-account namespaced localStorage stores (CCStore for deals and

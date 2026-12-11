@@ -1,4 +1,4 @@
-/* Supabase connection for Creator Hub sign-in.
+/* Supabase connection for CreatorsHire sign-in.
 
    Both values come from the Supabase dashboard: Project Settings → API Keys / Data API.
 

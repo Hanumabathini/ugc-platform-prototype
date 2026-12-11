@@ -1,0 +1,11 @@
+{
+  "name": "CreatorsHire",
+  "short_name": "CreatorsHire",
+  "description": "A gated hiring marketplace for UGC creators and brands. Subscriptions only, 0% commission.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F8F7",
+  "theme_color": "#F5F8F7"
+}

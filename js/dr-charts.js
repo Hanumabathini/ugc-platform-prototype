@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room charts: small, dependency-free SVG charts.
+/* CreatorsHire Deal Room charts: small, dependency-free SVG charts.
 
    Every mark is focusable (Tab), announces its value (aria-label), shows a
    tooltip on hover or focus, and opens the deals behind it on click or Enter.

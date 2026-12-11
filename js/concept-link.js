@@ -51,7 +51,7 @@
   }
   function load() {
     if (!token) { fail('This link is incomplete. Copy the whole link the creator sent.'); return; }
-    if (!cfg.url || !cfg.publishableKey) { fail('Creator Hub is not configured on this site.'); return; }
+    if (!cfg.url || !cfg.publishableKey) { fail('CreatorsHire is not configured on this site.'); return; }
     rpc('concept_by_link', { token: token }).then(render, function (e) { fail(e.message); });
   }
   load();

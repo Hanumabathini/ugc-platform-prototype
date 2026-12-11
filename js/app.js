@@ -652,7 +652,7 @@
       '<textarea id="composerText" maxlength="3000" placeholder="Share something useful — a lesson, a result, a question for the community…" aria-label="Write a post"></textarea>' +
       '<button class="btn" type="button" id="composerPost">Post</button></div>' +
       '<p class="small muted" style="margin:8px 0 0"><label class="composer-image">Add an image <input id="composerImage" type="file" accept="image/jpeg,image/png,image/webp"></label> <span data-composer-file></span> · JPEG, PNG or WebP up to 5 MB. Use #tags in the text to add topics.</p>' +
-      '<p class="small muted" style="margin:6px 0 0">Posting as <span data-composer-author>' + esc(idn.name || 'You') + '</span> to every signed-in Creator Hub member. Keep it honest and specific — no claims you cannot stand behind.</p>' +
+      '<p class="small muted" style="margin:6px 0 0">Posting as <span data-composer-author>' + esc(idn.name || 'You') + '</span> to every signed-in CreatorsHire member. Keep it honest and specific — no claims you cannot stand behind.</p>' +
       '<p class="form-error" role="alert" data-feed-err></p></div>' +
       '<div class="toolbar"><label for="sortBy">Show:</label><select id="sortBy">' +
       [['for_you', 'For you'], ['following', 'Following'], ['latest', 'Latest']].map(function (o) { return '<option value="' + o[0] + '"' + (mode === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
@@ -1168,7 +1168,7 @@
         '<section class="section" aria-labelledby="creatorUsage"><div class="section-head"><h2 id="creatorUsage">Your usage</h2></div>' +
         '<div class="card"><div class="kv"><span>Applications today</span><b>' + p.applicationsToday + '</b></div>' +
         '<div class="kv"><span>Completed hires (Digital Handshakes)</span><b>' + p.hires + '</b></div>' +
-        '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — creators are paid directly by businesses</b></div>' +
+        '<div class="kv"><span>Amount owed to CreatorsHire</span><b>$0 — creators are paid directly by businesses</b></div>' +
         '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. Applying to briefs is always free, and no plan changes where your application appears; completing a Digital Handshake stays free in Phase 1.</p></div></section>';
     }
     var invoices = [];
@@ -1188,8 +1188,8 @@
       '<div class="kv"><span>Free hires remaining</span><b>' + left + '</b></div>' +
       '<div class="kv"><span>Briefs posted (this account)</span><b>' + p.briefsPosted + '</b></div>' +
       '<div class="kv"><span>Active briefs right now</span><b>' + p.activeBriefs + '</b></div>' +
-      '<div class="kv"><span>Amount owed to Creator Hub</span><b>$0 — you pay creators directly</b></div>' +
-      (p.hireSource === 'server' ? '<p class="small muted" style="margin:12px 0 0">Hires are counted by Creator Hub&rsquo;s server: a hire is the first time both sides accept an agreement for a deal and creator. Amendments never count again. When the free hires are used, completing a new agreement is refused until more are available.</p>' : '') +
+      '<div class="kv"><span>Amount owed to CreatorsHire</span><b>$0 — you pay creators directly</b></div>' +
+      (p.hireSource === 'server' ? '<p class="small muted" style="margin:12px 0 0">Hires are counted by CreatorsHire&rsquo;s server: a hire is the first time both sides accept an agreement for a deal and creator. Amendments never count again. When the free hires are used, completing a new agreement is refused until more are available.</p>' : '') +
       '<p class="small muted" style="margin:12px 0 0">No payments are wired up in the prototype. A Business &amp; Agency workspace subscription is coming later and is not for sale yet.</p>' +
       '</div></section>' +
       '<section class="section" aria-labelledby="invoices"><div class="section-head"><h2 id="invoices">Invoices</h2></div>' +
@@ -1479,7 +1479,7 @@
     } catch (e) {}
     if (!line) line = 'Founding Cohort — your first 5 hires are free.';
     return '<div class="view-head"><h1>Post a Deal</h1>' +
-      '<p class="lede">Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; Creator Hub records what was agreed and what was reported paid.</p></div>' +
+      '<p class="lede">Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; CreatorsHire records what was agreed and what was reported paid.</p></div>' +
       '<div class="card"><p><strong>' + esc(line) + '</strong> <span class="muted">No payments are wired up in the prototype — this saves the brief in this browser.</span></p>' +
       (block ? '<p><a class="btn ghost" href="#/plans">See Plans</a></p><p class="small">' + esc(block) + '</p>' : '') +
       '<form id="briefForm" novalidate><div class="field" style="display:flex;flex-direction:column;gap:4px;margin-bottom:16px"><label for="bfTitle" style="font-weight:600">Brief title</label><input type="text" id="bfTitle" required maxlength="120" placeholder="e.g. Shelf reset in a real entryway"></div>' +
@@ -1630,7 +1630,7 @@
       }
     } catch (e) {}
     return '<div class="view-head"><h1>Settings</h1>' +
-      '<p class="lede">Your account, and which side of Creator Hub you are looking at.</p></div>' +
+      '<p class="lede">Your account, and which side of CreatorsHire you are looking at.</p></div>' +
       '<div class="settings-layout">' +
       '<section aria-labelledby="setAccount"><div class="section-head"><h2 id="setAccount">Account</h2></div>' +
       '<div class="card"><div class="kv"><span>Signed in as</span><b>' + esc(idn.signedIn ? idn.name : 'Not signed in') + '</b></div>' +
@@ -1820,7 +1820,7 @@
         state.route = 'brief';
         if (window.HD && typeof window.HD.render === 'function') {
           html = '<div class="view-head"><h1>Post a Deal</h1>' +
-            '<p class="lede">Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; Creator Hub records what was agreed and what was reported paid.</p></div>' +
+            '<p class="lede">Post a brief, review who applied, compare two or three creators side by side and send an offer, without leaving this page. You pay creators directly; CreatorsHire records what was agreed and what was reported paid.</p></div>' +
             '<div id="hdRoot"></div>';
           /* Hiring-desk tab in the URL: #/brief/write is the write tab,
              #/brief is the briefs tab — back/forward restores the tab. */
@@ -1894,14 +1894,14 @@
       else if (parsed.route === 'admin') { state.route = 'admin'; html = renderAdmin(); }
       else { state.route = 'feed'; html = renderFeed(); binder = bindFeed; }
     } catch (e) {
-      html = '<div class="view-head"><h1>Something went wrong loading this page</h1><p class="lede">The rest of Creator Hub still works — <a href="#/feed">back to Home</a>.</p></div>';
+      html = '<div class="view-head"><h1>Something went wrong loading this page</h1><p class="lede">The rest of CreatorsHire still works — <a href="#/feed">back to Home</a>.</p></div>';
       profileMount = null;
     }
     view.innerHTML = html;
     /* Every route has its own title (WCAG 2.4.2). Profile pages set theirs once mounted. */
     var TITLES = { feed: 'Home', campaigns: 'Find Deals', campaignDetail: 'Brief', creators: 'Find Creators', 'deal-room': 'Deal Room',
       messaging: 'Messages', notifications: 'Notifications', plans: 'Plans', settings: 'Settings', network: 'Network', admin: 'Admin', brief: 'Post a Deal' };
-    if (TITLES[state.route]) document.title = TITLES[state.route] + ', Creator Hub';
+    if (TITLES[state.route]) document.title = TITLES[state.route] + ', CreatorsHire';
     try { if (binder) binder(view); } catch (e) { /* a binder failure must not blank the page */ }
     try { applySampleScope(view); } catch (e) {}
     if (profileMount) mountProfiles(profileMount.target, profileMount.mountId, profileMount.fallback, profileMount.binder);

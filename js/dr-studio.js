@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room v2: the creator's Studio for one deal.
+/* CreatorsHire Deal Room v2: the creator's Studio for one deal.
 
    A private creative workspace tied to the deal's agreed deliverables: hook
    variations with a character and spoken-seconds counter, script beats, shot

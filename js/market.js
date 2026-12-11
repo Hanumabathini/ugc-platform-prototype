@@ -1,4 +1,4 @@
-/* Creator Hub marketplace store: briefs (campaigns), applications and direct conversations.
+/* CreatorsHire marketplace store: briefs (campaigns), applications and direct conversations.
 
    It lives inside the Deal Room's shared record (CCStore.state.market), so Find Deals,
    Post a Deal, Find Creators, Messages, Notifications and Deal Room all read one store,

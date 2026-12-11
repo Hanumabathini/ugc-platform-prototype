@@ -148,7 +148,7 @@ const shot = async (p, name) => { if (OUT) await p.screenshot({ path: path.join(
     ok((n.data || []).some(x => x.kind === 'support.access_opened' && x.body.includes(why)), 'third: notified with the justification');
     await openSettings(third);
     const tx = await third.p.innerText('[data-support-live]');
-    ok(/Creator Hub support opened read-only access/.test(tx) && tx.includes(why) && await third.p.locator('[data-sup-end]').count() === 0, 'third: Settings shows it, without an end button for admin-opened access');
+    ok(/CreatorsHire support opened read-only access/.test(tx) && tx.includes(why) && await third.p.locator('[data-sup-end]').count() === 0, 'third: Settings shows it, without an end button for admin-opened access');
     await shot(third.p, 'support-03-third-settings');
     const thirdEnd = ag ? await rpc(third, 'revoke_support_access', { grant_id: ag.id }) : { error: 'none' };
     ok(/not yours/.test(thirdEnd.error || ''), 'third: cannot end admin-opened access', JSON.stringify(thirdEnd));

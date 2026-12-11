@@ -156,7 +156,7 @@ async function open(ctx, hash, w) {
   for (const w of [1280, 390]) {
     p = await open(biz, '#/deal-room/briefs/new', w);
     await p.waitForSelector('#hdForm', { timeout: 10000 });
-    check(w + ': payment wording never says Creator Hub moved money', !/Creator Hub (paid|sent|moved)/i.test(await p.textContent('#hdRoot')));
+    check(w + ': payment wording never says CreatorsHire moved money', !/CreatorsHire (paid|sent|moved)/i.test(await p.textContent('#hdRoot')));
     await p.fill('#hd-title', ''); await p.click('#hdForm button[type=submit]'); await p.waitForTimeout(100);
     const errsN = await p.locator('#hdForm [aria-invalid="true"]').count();
     const described = await p.$$eval('#hdForm [aria-invalid="true"]', els => els.every(e => (e.getAttribute('aria-describedby') || '').split(' ').some(id => document.getElementById(id) && document.getElementById(id).textContent.trim())));

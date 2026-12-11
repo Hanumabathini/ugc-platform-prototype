@@ -32,7 +32,7 @@ const TITLES = { '#/feed': 'Home', '#/creators': 'Find Creators', '#/notificatio
       ok(!s.banner, role + ' ' + h + ': no global prototype banner');
       if (SAMPLE.includes(h) && s.hash.split('?')[0] === h) ok(s.notes.length === 1 && /^Sample content/.test(s.notes[0]), role + ' ' + h + ': one scoped sample note', JSON.stringify(s.notes));
       if (REAL.includes(h)) ok(s.notes.length === 0, role + ' ' + h + ': no sample note on a real page', JSON.stringify(s.notes));
-      if (TITLES[h] && s.hash === h) ok(s.title === TITLES[h] + ', Creator Hub', role + ' ' + h + ': page title', s.title);
+      if (TITLES[h] && s.hash === h) ok(s.title === TITLES[h] + ', CreatorsHire', role + ' ' + h + ': page title', s.title);
       if (OUT && (h === '#/feed' || h === '#/deal-room' || h === '#/creators')) await p.screenshot({ path: `${OUT}/${role}-${h.replace(/[#/]+/g, '-')}-1440.png` });
     }
     await ctx.close();

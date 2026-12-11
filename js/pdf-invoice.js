@@ -13,7 +13,7 @@
 
    Invoice numbers: normalised to INV-#### (any DEM marker is stripped).
    Sample invoices are labelled "Sample" in the document body, never in the number.
-   Producer string is "Creator Hub". */
+   Producer string is "CreatorsHire". */
 (function (root) {
 
   "use strict";
@@ -199,7 +199,7 @@
     objs[catalog - 1] = "<< /Type /Catalog /Pages " + pagesId + " 0 R >>";
     objs[pagesId - 1] = "<< /Type /Pages /Kids [" + kids.map(function (k) { return k + " 0 R"; }).join(" ") + "] /Count " + kids.length + " >>";
 
-    var info = add("<< /Title (" + enc((doc.title || "Invoice") + " " + number) + ") /Producer (Creator Hub) >>");
+    var info = add("<< /Title (" + enc((doc.title || "Invoice") + " " + number) + ") /Producer (CreatorsHire) >>");
 
     var out = "%PDF-1.4\n", offs = [];
     objs.forEach(function (o, i) { offs.push(out.length); out += (i + 1) + " 0 obj\n" + o + "\nendobj\n"; });

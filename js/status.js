@@ -1,4 +1,4 @@
-/* Creator Hub status page (HC-19.06): public, read-only checks from the browser. */
+/* CreatorsHire status page (HC-19.06): public, read-only checks from the browser. */
 (function () {
   'use strict';
   var cfg = window.CH_AUTH_CONFIG || {};

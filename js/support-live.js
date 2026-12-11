@@ -1,7 +1,7 @@
 /* Support access on the shared database — js/support-live.js (HC-15.07)
  *
  * Mounted by js/app.js into Settings for signed-in real accounts (nothing in the signed-out demo).
- * The account holder can let Creator Hub support see a read-only summary of the account for 1-72
+ * The account holder can let CreatorsHire support see a read-only summary of the account for 1-72
  * hours, see every grant (including any an admin opened with a justification) and how often support
  * looked, and end their own grant early. The database enforces every rule and audits every grant,
  * view and revocation (20261203079000_support_access.sql). */
@@ -18,12 +18,12 @@
 
   function draw(el, list, msg, bad) {
     var active = list.filter(function (g) { return g.active; });
-    var h = '<div class="section-head"><h2 id="setSupport">Support access</h2><p>Let Creator Hub support see a read-only summary of your account while they help you.</p></div><div class="card">' +
+    var h = '<div class="section-head"><h2 id="setSupport">Support access</h2><p>Let CreatorsHire support see a read-only summary of your account while they help you.</p></div><div class="card">' +
       '<p class="small" style="margin:0 0 12px">Support sees your name, email, account status, organizations and activity counts. They cannot read your messages, files or payment details, and cannot change anything. Every look is logged and shown here.</p>' +
       (active.length ? active.map(function (g) {
-        return '<div class="support-grant" data-sup-active="' + esc(g.id) + '"><p style="margin:0"><b>' + (g.source === "user" ? "Support can see your account" : "Creator Hub support opened read-only access") + '</b> until ' + esc(when(g.expires_at)) + '.</p>' +
+        return '<div class="support-grant" data-sup-active="' + esc(g.id) + '"><p style="margin:0"><b>' + (g.source === "user" ? "Support can see your account" : "CreatorsHire support opened read-only access") + '</b> until ' + esc(when(g.expires_at)) + '.</p>' +
           '<p class="small muted" style="margin:4px 0">Reason: ' + esc(g.reason) + ' &middot; viewed ' + esc(g.views) + (g.views === 1 ? " time" : " times") + (g.last_viewed_at ? ", last " + esc(when(g.last_viewed_at)) : "") + '</p>' +
-          (g.source === "user" ? '<button class="btn small ghost" type="button" data-sup-end="' + esc(g.id) + '">End access now</button>' : '<p class="small muted" style="margin:0">Opened by a Creator Hub admin with the reason above. It ends on its own at the time shown.</p>') + '</div>';
+          (g.source === "user" ? '<button class="btn small ghost" type="button" data-sup-end="' + esc(g.id) + '">End access now</button>' : '<p class="small muted" style="margin:0">Opened by a CreatorsHire admin with the reason above. It ends on its own at the time shown.</p>') + '</div>';
       }).join("") : '<p class="small muted" data-sup-none style="margin:0 0 12px">Support cannot see your account right now.</p>') +
       '<form data-sup-form style="display:flex;flex-direction:column;gap:8px;margin-top:12px">' +
       '<label for="supReason" style="font-weight:600">What do you need help with?</label><textarea id="supReason" name="reason" rows="2" maxlength="500" required></textarea>' +

@@ -79,7 +79,7 @@ function creds() {
   try {
     /* ---------------- invoices ---------------- */
     let pay = await visit(Cr.p, 'payments');
-    ok(pay.ready && /Invoices/.test(pay.text) && /Creator Hub does not collect, hold or transfer funds/.test(pay.text), 'creator payments: invoices section with the no-funds statement');
+    ok(pay.ready && /Invoices/.test(pay.text) && /CreatorsHire does not collect, hold or transfer funds/.test(pay.text), 'creator payments: invoices section with the no-funds statement');
     const forms = await Cr.p.$$eval('[data-issue]', fs => fs.map(f => f.getAttribute('data-issue')));
     ok(forms.length > 0, 'creator payments: a signed payment item is ready to invoice', forms.length);
     await shot(Cr.p, 'creator-payments-invoices-1440');

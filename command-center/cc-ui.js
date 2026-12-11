@@ -1,4 +1,4 @@
-/* Creator Hub Deal Room: shared UI pieces (escaping, formatting, dialog forms, tables).
+/* CreatorsHire Deal Room: shared UI pieces (escaping, formatting, dialog forms, tables).
   
 
    Depends on cc-store.js. */

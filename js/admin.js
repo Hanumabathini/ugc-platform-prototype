@@ -132,8 +132,8 @@
     var existing = storeRead(SETTINGS_KEY);
     if (existing && typeof existing === 'object') return existing;
     var settings = {
-      platformName: 'Creator Hub',
-      supportEmail: 'support@creatorhub.example',
+      platformName: 'CreatorsHire',
+      supportEmail: 'support@creatorshire.com',
       defaultCurrency: 'USD',
       defaultRegion: 'US',
       freeFirstBrief: true
@@ -614,7 +614,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'creator-hub-audit-log.json';
+    a.download = 'creatorshire-audit-log.json';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

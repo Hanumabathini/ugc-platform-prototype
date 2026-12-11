@@ -1,6 +1,6 @@
 # Architecture
 
-This is the record for **HC-01.10**. It describes how the live Creator Hub demo is put together. The canonical frontend is this repository, branch `main`, published to [GitHub Pages](https://hanumabathini.github.io/ugc-platform-prototype/). Schema, Row Level Security, RPCs and Edge Functions live in the private `ugc-platform` repository and are applied to the Supabase project `creator-hub-beta`. See [REPOSITORIES.md](REPOSITORIES.md) and [BACKEND-REVIEW.md](BACKEND-REVIEW.md).
+This is the record for **HC-01.10**. It describes how the live CreatorsHire demo is put together. The canonical frontend is this repository, branch `main`, published to [GitHub Pages](https://hanumabathini.github.io/ugc-platform-prototype/). Schema, Row Level Security, RPCs and Edge Functions live in the private `ugc-platform` repository and are applied to the Supabase project `creator-hub-beta`. See [REPOSITORIES.md](REPOSITORIES.md) and [BACKEND-REVIEW.md](BACKEND-REVIEW.md).
 
 creator-hub-beta is a beta project, not production (HC-19).
 

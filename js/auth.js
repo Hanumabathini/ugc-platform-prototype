@@ -1,4 +1,4 @@
-/* Creator Hub sign-in pages, wired to Supabase Auth (no demo accounts, no fake logins). */
+/* CreatorsHire sign-in pages, wired to Supabase Auth (no demo accounts, no fake logins). */
 
 (function () {
 
@@ -28,7 +28,7 @@
 
     VIEWS.forEach(function (v) { $('view-' + v).hidden = v !== view; });
 
-    document.title = TITLES[view] + ', Creator Hub';
+    document.title = TITLES[view] + ', CreatorsHire';
 
     show.current = view;
 
@@ -90,11 +90,11 @@
 
     if (err.name === 'AuthRetryableFetchError' || status === 0 || /fetch|network/i.test(err.message || ''))
 
-      return "We couldn't reach Creator Hub. Check your connection and try again.";
+      return "We couldn't reach CreatorsHire. Check your connection and try again.";
 
     if (code === 'user_banned' || /banned/i.test(err.message || ''))
 
-      return 'This account is suspended. If you think this is a mistake, contact Creator Hub support.';
+      return 'This account is suspended. If you think this is a mistake, contact CreatorsHire support.';
 
     if (ctx === 'login' && (code === 'invalid_credentials' || status === 400))
 
