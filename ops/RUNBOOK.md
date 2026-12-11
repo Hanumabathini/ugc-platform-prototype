@@ -1,7 +1,7 @@
 # Runbook (HC-19.05, HC-19.08, HC-19.09)
 
 ## Moving parts
-- **Frontend**: static files in this repo, served by GitHub Pages from `main`. The "pages build
+- **Frontend**: static files in this repo, served by GitHub Pages from `main` at https://creatorshire.com (custom domain since go-live; https://hanumabathini.github.io/ugc-platform-prototype/ redirects there). The "pages build
   and deployment" workflow publishes on every merge.
 - **Database / Auth / Storage / Edge Functions**: Supabase project `creator-hub-beta`
   (ref `fzslnrmxewcthtjnqqhy`). Migrations live in the private repo `ugc-platform`
@@ -14,13 +14,13 @@
 1. Branch, open a PR, and get the tests green: local stub suites, the live e2e against the real project, and CI ("Responsive design QA" on the PR; after the merge, "Release checks" runs every offline test with `bash tests/run-offline-suite.sh`, which picks up new tests by itself, so a test never has to be added to a workflow list to count).
 2. If there is a database change, write a **new** migration (never edit an applied one). Run the DB suite: `TEST_DATABASE_URL=… node --test *.dbtest.cjs`. Apply it to the project. Then **immediately** run the live tests that use the Edge Functions and the pre-request hook:
    ```
-   BASE_URL=https://hanumabathini.github.io/ugc-platform-prototype LIVE_CREDS=… node tests/live-feed.e2e.js
+   BASE_URL=https://creatorshire.com LIVE_CREDS=… node tests/live-feed.e2e.js
    BASE_URL=… LIVE_CREDS=… node tests/live-media.e2e.js
    ```
    (On 2026-12-03 a new pre-request hook broke the Edge Functions for 19 minutes. These two runs caught it.)
 3. Merge. Wait for the Pages run, then **verify the deployed commit**: every changed file served by Pages must be byte-identical to `main`:
    ```
-   for f in <changed files>; do curl -s "https://hanumabathini.github.io/ugc-platform-prototype/$f?cb=$RANDOM" | cmp - "$f"; done
+   for f in <changed files>; do curl -s "https://creatorshire.com/$f?cb=$RANDOM" | cmp - "$f"; done
    ```
 4. Re-run the relevant live e2e against Pages, one suite at a time (see Testing below). Run `node ops/health-check.mjs`.
 

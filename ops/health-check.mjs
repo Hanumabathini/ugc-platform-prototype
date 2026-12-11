@@ -1,5 +1,5 @@
 // CreatorsHire health check (HC-19.06 / HC-19.10). Node 18+; no dependencies, no secrets.
-// Uses only public values: the Pages URL (set SITE_URL=https://creatorshire.com after go-live) and the publishable key in js/auth-config.js.
+// Uses only public values: the site URL (https://creatorshire.com since go-live; override with SITE_URL or an argument) and the publishable key in js/auth-config.js.
 //   node ops/health-check.mjs [site-url]
 // Exits 1 if any check fails, so a scheduled GitHub Actions run fails and GitHub emails
 // the repository owner (default notification settings).
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const SITE = (process.argv[2] || process.env.SITE_URL || 'https://hanumabathini.github.io/ugc-platform-prototype').replace(/\/$/, '');
+const SITE = (process.argv[2] || process.env.SITE_URL || 'https://creatorshire.com').replace(/\/$/, '');
 const cfg = fs.readFileSync(path.join(here, '..', 'js', 'auth-config.js'), 'utf8');
 const API = (cfg.match(/url:\s*'([^']+)'/) || [])[1];
 const KEY = (cfg.match(/publishableKey:\s*'([^']+)'/s) || cfg.match(/publishableKey:\s*\n?\s*'([^']+)'/) || [])[1];
