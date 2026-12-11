@@ -312,7 +312,38 @@
     if (r === 'creator') return 'creator';
     return null;
   }
+  /* Role switch gating: a signed-in account that is not platform staff always sees the layout of its real
+     account role (sign-up role, else the profile's account_type). A stored preview layout is ignored for it.
+     Staff (platform_role admin/moderator, same check as js/nav-staff.js) and the signed-out demo keep the preview. */
+  var realRole = null, staffState = 'pending'; // 'pending' | 'staff' | 'user'
+  function previewAllowed() {
+    var A = window.CH_AUTH;
+    if (A && A.demo) return true;
+    return staffState === 'staff';
+  }
+  function applyRealRole() {
+    if (previewAllowed() || !realRole) return;
+    if (window.role !== realRole) setRole(realRole, true); else { try { writeUser('role.v1', realRole); } catch (e) {} }
+    if (!document.getElementById('view')) return;
+    try { renderChrome(); route(true); } catch (e) {}
+  }
+  function checkStaffGate() {
+    var A = window.CH_AUTH;
+    if (!A || A.demo || !A.user || !A.client) return;
+    realRole = A.role === 'creator' || A.role === 'brand' ? A.role : null;
+    var prof = realRole ? Promise.resolve(null) : A.client.from('profiles').select('account_type').eq('id', A.user.id).limit(1)
+      .then(function (r) { var t = r && r.data && r.data[0] && r.data[0].account_type; return t === 'business' ? 'brand' : t === 'creator' ? 'creator' : null; }, function () { return null; });
+    var staff = A.client.rpc('platform_role').then(function (r) { return !r.error && (r.data === 'admin' || r.data === 'moderator'); }, function () { return false; });
+    Promise.all([prof, staff]).then(function (a) {
+      if (a[0]) realRole = a[0];
+      staffState = a[1] ? 'staff' : 'user';
+      if (!a[1]) applyRealRole();
+    });
+  }
+  document.addEventListener('ch-auth-ready', checkStaffGate);
+
   function getRole() {
+    if (!previewAllowed() && realRole) return realRole;
     if (window.role === 'creator' || window.role === 'brand') return window.role;
     var r = readUser('role.v1', null);
     if (r === 'creator' || r === 'brand') return r;
@@ -323,6 +354,7 @@
   function setRole(r, silent) {
     var norm = normalizeRole(r);
     if (!norm) return;
+    if (!previewAllowed() && realRole) norm = realRole;
     writeUser('role.v1', norm);
     window.role = norm;
     try { document.body.setAttribute('data-mode', norm); } catch (e) {}
@@ -1157,7 +1189,7 @@
       : '<img class="ch-img" src="img/photo/hero-studio-1024.svg" srcset="img/photo/hero-studio-640.svg 640w, img/photo/hero-studio-1024.svg 1024w" sizes="(min-width: 760px) 40vw, 100vw" width="1024" height="576" alt="A phone on a small tripod filming a skincare bottle, a creator\u2019s tabletop setup">';
     var head = '<div class="view-head plans-hero"><div>' + POSITIONING + '<h1>Plans &amp; billing</h1>' +
       '<p class="lede">' + (isBiz
-        ? 'Phase 1 is the Founding Cohort: your first ' + (p.foundingHireCap || 5) + ' hires are free. A Business &amp; Agency workspace subscription is coming later (month 4+) and is not for sale yet.'
+        ? 'Phase 1 is the Founding Cohort: your first ' + (p.foundingHireCap || 5) + ' hires are free. After that, business is $19 a month. Paid plans open soon — no card needed today. A Business &amp; Agency workspace subscription is coming later (month 4+).'
         : 'Creators are 100% free in Phase 1 — create a profile and complete Digital Handshakes. Applying to briefs is always free. Creator Premium is coming later (month 4+) and is not for sale yet.') + '</p></div>' + heroImg + '</div>';
     if (!isBiz) {
       return head +
@@ -1176,7 +1208,7 @@
     var cap = p.foundingHireCap || 5;
     var left = p.foundingHiresRemaining == null ? cap : p.foundingHiresRemaining;
     return head +
-      '<section aria-labelledby="bizPlans"><div class="section-head"><h2 id="bizPlans">Business plans</h2><p>The Founding Cohort is live. Phase 2 workspace features are listed so you can see what is coming — nothing is for sale.</p></div><div class="plan-grid">' +
+      '<section aria-labelledby="bizPlans"><div class="section-head"><h2 id="bizPlans">Business plans</h2><p>The Founding Cohort is live. After the first ' + cap + ' free hires, business is $19 a month. Paid plans open soon — no card needed today. Phase 2 workspace features are listed so you can see what is coming.</p></div><div class="plan-grid">' +
       planCard(window.Plans.PLANS.business.founding, true,
         p.canPostBrief ? '<p><a class="btn" href="#/deal-room/briefs/new">Post a brief</a></p>'
         : '<p class="small muted">' + esc(p.postBriefBlock || 'The Founding Cohort hire cap has been reached.') + '</p>') +
@@ -1637,7 +1669,7 @@
       (email ? '<div class="kv"><span>Email</span><b>' + esc(email) + '</b></div>' : '') +
       (idn.company ? '<div class="kv"><span>Company</span><b>' + esc(idn.company) + '</b></div>' : '') +
       '<p class="small muted" style="margin:12px 0 0">Your Deal Room, applications, messages and settings are private to this account. Another account on this device sees none of them.</p></div></section>' +
-      '<section class="section" aria-labelledby="setRole"><div class="section-head"><h2 id="setRole">Role</h2><p>Currently viewing as <b>' + (role === 'brand' ? 'Business' : 'Creator') + '</b>.</p></div>' +
+      '<section class="section staff-only" aria-labelledby="setRole"><div class="section-head"><h2 id="setRole">Role</h2><p>Currently viewing as <b>' + (role === 'brand' ? 'Business' : 'Creator') + '</b>.</p></div>' +
       '<div class="card"><div class="settings-role" role="group" aria-label="Switch role">' +
       '<button class="btn" type="button" data-set-role="creator" aria-pressed="' + (role === 'creator') + '">Creator</button>' +
       '<button class="btn" type="button" data-set-role="brand" aria-pressed="' + (role === 'brand') + '">Business</button></div>' +
