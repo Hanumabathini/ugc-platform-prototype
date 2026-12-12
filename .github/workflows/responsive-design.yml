@@ -62,6 +62,7 @@ jobs:
           node tests/dashboard.e2e.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
           node tests/a11y.e2e.js qa-responsive/a11y
+          node tests/intro-video.e2e.js
       - name: Collect screenshots and test results
         if: always()
         uses: actions/upload-artifact@v4
