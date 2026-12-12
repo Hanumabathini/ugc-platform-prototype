@@ -57,6 +57,38 @@
     }
   };
 
+  /* HUB-14 premium plans (js/premium-live.js, switch CH_FEATURES.premium, off unless set to true).
+     Owner decision: 0% commission; Creator Hub earns from optional plans only. The core loop (posting
+     briefs, applying, chat, Digital Handshakes, hiring) stays free on every plan.
+     PRICES ARE PLACEHOLDERS, not decided pricing: change them here and nowhere else. Paid sign-up is not
+     open: no card is taken and nothing is charged (the pricing page shows "coming soon"). */
+  var PREMIUM_PRICE_PLACEHOLDERS = { brand_pro: '$49', brand_team: '$149', creator_pro: '$9' };
+  var PREMIUM = {
+    free: {
+      id: 'free', audience: 'both', name: 'Free', price: '$0',
+      blurb: 'Everything you need to hire and get hired. 0% commission on every deal.',
+      features: ['Post briefs and review applicants', 'Apply to every open brief', 'Chat and private deal rooms', 'Digital Handshake and hiring', 'Direct pay between brand and creator, 0% commission']
+    },
+    brand_pro: {
+      id: 'brand_pro', audience: 'brand', name: 'Brand Pro', price: PREMIUM_PRICE_PLACEHOLDERS.brand_pro, per: 'per workspace / month',
+      blurb: 'For brands hiring every month. Belongs to the workspace, so every member gets it.',
+      features: ['Advanced search on Find Creators: reach, niche, verified socials and past results', 'Brand kit on your briefs (logo, colours, tone, do\u2019s and don\u2019ts)', 'Performance reports: per-creator and per-deal results'],
+      key: ['advanced_search', 'brand_kit', 'performance_reports']
+    },
+    brand_team: {
+      id: 'brand_team', audience: 'brand', name: 'Brand Team', price: PREMIUM_PRICE_PLACEHOLDERS.brand_team, per: 'per workspace / month',
+      blurb: 'Brand Pro for hiring teams and agencies.',
+      features: ['Everything in Brand Pro', 'For agencies and larger hiring teams', 'Extra team features are still being decided'],
+      key: ['advanced_search', 'brand_kit', 'performance_reports', 'team_roles']
+    },
+    creator_pro: {
+      id: 'creator_pro', audience: 'creator', name: 'Creator Pro', price: PREMIUM_PRICE_PLACEHOLDERS.creator_pro, per: 'per month',
+      blurb: 'Optional extras for your profile. Applying stays free and Pro never changes where your applications appear.',
+      features: ['Custom portfolio link', 'Profile stats: profile views and brand saves', 'A \u201cPro\u201d label on your profile. It marks a paid plan; it is not a quality or verification mark.'],
+      key: ['portfolio_link', 'profile_stats', 'pro_badge']
+    }
+  };
+
   /* ---------------- per-account storage ---------------- */
   function currentUserId() {
     try {
@@ -329,6 +361,8 @@
 
   root.Plans = {
     PLANS: PLANS,
+    PREMIUM: PREMIUM,
+    PREMIUM_PRICE_PLACEHOLDERS: PREMIUM_PRICE_PLACEHOLDERS,
     FOUNDING_COHORT_HIRE_CAP: FOUNDING_COHORT_HIRE_CAP,
     getPlan: getPlan,
     refreshServerAllowance: function () { server.loaded = false; loadServerAllowance(); },
