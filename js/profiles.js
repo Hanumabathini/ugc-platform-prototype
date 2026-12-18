@@ -742,9 +742,9 @@ function renderCurrentProfile(){const root=document.getElementById('pfRoot');if(
  const raw=(location.hash||'').replace(/^#\/?/,'');
 
  if(raw.indexOf('in/')===0&&window.ProfileLive&&ProfileLive.isRealId(raw.slice(3))){ProfileLive.renderPublic(root,raw.slice(3));return}
- if(raw.indexOf('in/')===0){const c=CREATORS.find(x=>x.id===raw.slice(3));root.innerHTML=c?profileHTML(profileFromCreator(c)):'<div class="pf-card pf-sec"><h2>Profile not found</h2><p><a href="#/creators">Browse creators</a></p></div>';document.title=(c?c.full+', ':'')+'CreatorsHire';return}
+ if(raw.indexOf('in/')===0){const signed=!!(window.CH_AUTH&&CH_AUTH.user&&!CH_AUTH.demo);const c=signed?null:CREATORS.find(x=>x.id===raw.slice(3));/* signed-in accounts: no fictional sample profiles */root.innerHTML=c?profileHTML(profileFromCreator(c)):'<div class="pf-card pf-sec"><h2>Profile not found</h2><p><a href="#/creators">Browse creators</a></p></div>';document.title=(c?c.full+', ':'')+'CreatorsHire';return}
 
- if(raw.indexOf('company/')===0){const b=pfBrands()[raw.slice(8)];root.innerHTML=b?companyHTML(b):'<div class="pf-card pf-sec"><h2>Page not found</h2><p><a href="#/network">Browse brands</a></p></div>';document.title=(b?b.name+', ':'')+'CreatorsHire';return}
+ if(raw.indexOf('company/')===0){const b=(window.CH_AUTH&&CH_AUTH.user&&!CH_AUTH.demo)?null:pfBrands()[raw.slice(8)];root.innerHTML=b?companyHTML(b):'<div class="pf-card pf-sec"><h2>Page not found</h2><p><a href="#/network">Browse brands</a></p></div>';document.title=(b?b.name+', ':'')+'CreatorsHire';return}
 
  root.innerHTML=profileHTML(ownProfile());document.title='Your profile, CreatorsHire'}
 

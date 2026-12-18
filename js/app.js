@@ -966,6 +966,13 @@
 
   /* ---------------- network (real panel — no dead stats) ---------------- */
   function renderNetwork() {
+    /* Signed-in accounts: real listed creators from the database plus real follows.
+       The fictional invitations and connections below are the signed-out demo only. */
+    if (signedInAccount()) {
+      return '<div class="view-head"><h1>Your network</h1>' +
+        '<p class="lede">Creators listed on CreatorsHire, and the people you follow or who follow you.</p></div>' +
+        '<div data-network-live aria-live="polite"><p class="small muted">Loading your network…</p></div>';
+    }
     var pending = (window.INVITATIONS || []).filter(function (i) { return networkState.ignored.indexOf(i.id) === -1 && networkState.accepted.indexOf(i.id) === -1; });
     var accepted = (window.INVITATIONS || []).filter(function (i) { return networkState.accepted.indexOf(i.id) !== -1; });
     var conns = (window.CONNECTIONS || []).slice();
@@ -996,7 +1003,68 @@
       }).join('') + '</ul></section></div>';
     return html;
   }
+  function netPerson(id, name, detail, avatar) {
+    var av = window.CH_IMG ? window.CH_IMG.avatar(name, avatar || '') : '<span class="avatar" aria-hidden="true">' + esc(initialsOf(name)) + '</span>';
+    return '<li>' + av + '<span style="flex:1;min-width:0"><a href="#/in/' + esc(id) + '"><b>' + esc(name) + '</b></a><br><span class="small muted">' + esc(detail || '') + '</span></span></li>';
+  }
+  function mountNetworkLive(box) {
+    if (!box) return;
+    var A = window.CH_AUTH, client = A && A.client, uid = A && A.user && A.user.id;
+    if (!client || !uid) { box.innerHTML = '<div class="empty"><b>Your network did not load.</b>Reload the page to try again.</div>'; return; }
+    var q = (state.search && state.route === 'network') ? state.search.toLowerCase() : '';
+    function match(name, extra) { return !q || (String(name || '') + ' ' + String(extra || '')).toLowerCase().indexOf(q) !== -1; }
+    Promise.all([
+      client.rpc('list_listed_creators'),
+      client.from('follows').select('follower_id,followee_id')
+    ]).then(function (res) {
+      if (res[0].error) throw new Error(res[0].error.message || 'Listed creators did not load.');
+      var listed = (Array.isArray(res[0].data) ? res[0].data : []).filter(function (c) { return c && c.id && c.id !== uid; });
+      var follows = (!res[1].error && Array.isArray(res[1].data)) ? res[1].data : [];
+      var following = follows.filter(function (f) { return f.follower_id === uid; }).map(function (f) { return f.followee_id; });
+      var followers = follows.filter(function (f) { return f.followee_id === uid && f.follower_id !== uid; }).map(function (f) { return f.follower_id; });
+      var ids = following.concat(followers).filter(function (id, i, a) { return id && a.indexOf(id) === i; });
+      var peopleP = ids.length ? client.from('profiles').select('id,display_name,headline,account_type,avatar_url').in('id', ids) : Promise.resolve({ data: [] });
+      return Promise.resolve(peopleP).then(function (pr) {
+        var people = {};
+        ((pr && Array.isArray(pr.data)) ? pr.data : []).forEach(function (p) { people[p.id] = p; });
+        function connList(list, emptyText) {
+          /* Only profiles this viewer may read; deleted or test accounts never appear. */
+          var rows = list.filter(function (id) { return people[id]; }).map(function (id) { return people[id]; })
+            .filter(function (p) { return !/^deleted account$/i.test(p.display_name || '') && !/^test\b/i.test(p.display_name || ''); })
+            .filter(function (p) { return match(p.display_name, p.headline); });
+          if (!rows.length) return '<div class="empty"><b>' + emptyText + '</b></div>';
+          return '<ul class="list">' + rows.map(function (p) { return netPerson(p.id, p.display_name, p.headline || (p.account_type === 'business' ? 'Business' : 'Creator'), p.avatar_url); }).join('') + '</ul>';
+        }
+        var shown = listed.filter(function (c) { return match(c.name, (c.headline || '') + ' ' + (c.niches || []).join(' ')); });
+        var html = '<div class="card"><div class="stat-row"><span>Listed creators</span><b>' + listed.length + '</b></div>' +
+          '<div class="stat-row"><span>Following</span><b>' + following.length + '</b></div>' +
+          '<div class="stat-row"><span>Followers</span><b>' + followers.length + '</b></div></div>' +
+          '<div class="network-layout">' +
+          '<section class="section" data-net-following><div class="section-head"><h2>Following (' + following.length + ')</h2></div>' +
+          connList(following, 'You are not following anyone yet.') + '</section>' +
+          '<section class="section" data-net-followers><div class="section-head"><h2>Followers (' + followers.length + ')</h2></div>' +
+          connList(followers, 'No followers yet.') + '</section></div>' +
+          '<section class="section" data-net-listed><div class="section-head"><h2>Listed creators</h2><p>' + shown.length + ' creator' + (shown.length === 1 ? '' : 's') + ' with a listed profile. <a href="#/creators">Open Find Creators</a></p></div>';
+        if (!shown.length) html += '<div class="empty" data-net-empty><b>No listed creators' + (q ? ' match that search' : ' yet') + '.</b>' + (q ? ' Clear the search to see everyone.' : '') + '</div>';
+        else html += '<div class="creator-grid">' + shown.map(function (c) {
+          var meta = [(c.niches || []).join(', '), c.loc].filter(Boolean).join(' · ');
+          return '<article class="card cl-card" data-net-creator="' + esc(c.id) + '"><div class="cl-head">' +
+            (window.CH_IMG ? window.CH_IMG.avatar(c.name, c.avatar_url) : '') +
+            '<h3 class="cl-name"><a href="#/in/' + esc(c.id) + '">' + esc(c.name) + '</a></h3></div>' +
+            (c.headline ? '<p>' + esc(c.headline) + '</p>' : '') +
+            (meta ? '<p class="small muted">' + esc(meta) + '</p>' : '') + '</article>';
+        }).join('') + '</div>';
+        html += '</section>';
+        if (!box.isConnected) return;
+        box.innerHTML = html;
+      });
+    }).catch(function (e) {
+      if (!box.isConnected) return;
+      box.innerHTML = '<div class="empty" data-net-error><b>Your network did not load.</b> ' + esc((e && e.message) || '') + '</div>';
+    });
+  }
   function bindNetwork(root) {
+    if (signedInAccount()) { mountNetworkLive($('[data-network-live]', root)); return; }
     $all('[data-net-msg]', root).forEach(function (b) { b.addEventListener('click', function () { messageByName(b.getAttribute('data-net-msg'), ''); }); });
     $all('[data-invite-accept]', root).forEach(function (b) { b.addEventListener('click', function () { networkState.accepted.push(b.getAttribute('data-invite-accept')); writeUser('network.v1', networkState); renderChrome(); route(true); }); });
     $all('[data-invite-ignore]', root).forEach(function (b) { b.addEventListener('click', function () { networkState.ignored.push(b.getAttribute('data-invite-ignore')); writeUser('network.v1', networkState); renderChrome(); route(true); }); });
@@ -1005,6 +1073,10 @@
   /* ---------------- messages shell ---------------- */
   function renderMessaging() {
     var threads = window.THREADS || [];
+    if (signedInAccount()) {
+      var seedIds = THREAD_SEED.map(function (x) { return x.id; });
+      threads = threads.filter(function (t) { return t && seedIds.indexOf(t.id) === -1; });
+    }
     var active = threads.find(function (t) { return t.id === state.threadId; }) || threads[0];
     var html = '<div class="view-head"><h1>Messages</h1>' +
       '<p class="lede">Conversations about real work. Contact details stay masked until the Digital Handshake is signed by both sides.</p></div>' +
@@ -1563,6 +1635,7 @@
   }
   function renderCreatorFallback(id) {
     var c = (window.CREATORS || []).find(function (x) { return x.id === id; });
+    if (signedInAccount()) c = null; /* signed-in accounts never see fictional sample profiles */
     if (!c) return '<div class="view-head"><h1>Creator not found</h1><p class="lede"><a href="#/creators">Back to all creators</a>.</p></div>';
     var extra = (typeof CREATOR_EXTRA !== 'undefined' && CREATOR_EXTRA[c.id]) ? CREATOR_EXTRA[c.id] : {};
     return '<div class="view-head"><h1>' + esc(c.full || c.name) + '</h1><p class="lede">' + esc(extra.headline || c.bio || '') + '</p></div>' +
@@ -1577,6 +1650,7 @@
   function renderCompanyFallback(slug) {
     var brands = (typeof pfBrands === 'function') ? pfBrands() : {};
     var b = brands[slug];
+    if (signedInAccount()) return '<div class="view-head"><h1>Brand not found</h1><p class="lede"><a href="#/campaigns">Back to live briefs</a>.</p></div>';
     if (!b) return '<div class="view-head"><h1>Brand not found</h1><p class="lede"><a href="#/campaigns">Back to live briefs</a>.</p></div>';
     return '<div class="view-head"><h1>' + esc(b.name) + '</h1><p class="lede">' + esc(b.tagline || b.about || '') + '</p></div>' +
       '<div class="card"><div class="kv"><span>Industry</span><b>' + esc(b.industry || '') + '</b></div>' +
@@ -1762,8 +1836,6 @@
      signed-out demo keeps the global banner. */
   var SAMPLE_NOTES = {
     /* creators: real listed creators for signed-in accounts since HC-05.06 (js/creators-live.js). */
-    network: 'The people and invitations listed here are fictional samples.',
-    messaging: 'These conversations are fictional samples. Messages with a real deal partner are in that deal\'s workroom and on the Deal Room Chat page.',
     /* notifications: real for signed-in accounts since HC-13 (js/notify-live.js). */
     campaigns: 'Briefs tagged Sample are fictional. Briefs without the tag were posted by real brands.',
     creator: 'This is a fictional sample profile. Its rates, work and partnerships are not real.',
@@ -1785,7 +1857,7 @@
     document.documentElement.classList.toggle('ch-real-account', real);
     if (!real || !view) return;
     var key = state.route, text = SAMPLE_NOTES[key] || '';
-    if ((key === 'creator' || key === 'company') && !isSampleProfile(key, state.param)) text = '';
+    if (key === 'creator' || key === 'company') text = ''; /* signed-in accounts get "not found" for sample ids, so no sample note */
     if (!text) return;
     var n = document.createElement('p');
     n.className = 'sample-note';
