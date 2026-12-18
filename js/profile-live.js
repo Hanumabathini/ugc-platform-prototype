@@ -44,14 +44,14 @@
   function fromServer(j) {
     var a = j.availability || {};
     return {
-      name: j.name || "", pron: j.pron || "", headline: j.headline || "", loc: j.loc || "", about: j.about || "", listed: !!j.listed,
+      name: j.name || "", pron: j.pron || "", headline: j.headline || "", loc: j.loc || "", about: j.about || "", listed: !!j.listed, avatar_url: j.avatar_url || "",
       niches: j.niches || [], skills: j.skills || [], formats: j.formats || [], offers: j.services || [], langs: j.langs || [],
       rate: j.rate == null ? "" : j.rate, turn: j.turn == null ? "" : j.turn, usage: j.usage || [], openTo: j.openTo !== false,
       availability: { status: a.status || "available", from: a.from || "", capacity: a.capacity == null ? "" : a.capacity, note: a.note || "" },
       portfolio: (j.portfolio || []).map(function (x) {
         var m = x.media || null;
         return { title: x.title, type: x.type || "", brand: x.brand || "", format: x.format || "", link: x.link || "", result: x.result || "",
-          media: m ? m.id : "", mediaPath: m ? m.path : "", mediaMime: m ? m.mime : "", mediaName: m ? m.name : "",
+          media: m ? m.id : "", mediaPath: m ? m.path : "", mediaMime: m ? m.mime : "", mediaName: m ? m.name : "", image_url: x.image_url || "",
           deal: x.deal || "", dealTitle: x.dealTitle || "", attested: !!x.attested, consent: x.consent || "", shown: x.shown !== false };
       }),
       exp: j.exp || [], partners: j.partners || [], server: { saved: !!j.saved, updated_at: j.updated_at }

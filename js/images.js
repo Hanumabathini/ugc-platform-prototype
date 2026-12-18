@@ -38,7 +38,7 @@
   function avatar(name, url, o) {
     o = o || {};
     var cls = "ch-avatar" + (o.lg ? " lg" : "");
-    if (url && /^(https:|img\/|blob:|data:image\/)/.test(String(url))) return '<span class="' + cls + '"><img src="' + esc(url) + '" width="72" height="72" loading="lazy" alt=""></span>';
+    if (url && /^(https:|img\/|assets\/|blob:|data:image\/)/.test(String(url))) return '<span class="' + cls + '"><img src="' + esc(url) + '" width="72" height="72" loading="lazy" alt=""></span>';
     var h = hash(name), c = BG[h % BG.length], rot = (h >> 3) % 360;
     return '<span class="' + cls + '" aria-hidden="true"><svg viewBox="0 0 48 48" width="48" height="48" focusable="false">' +
       '<rect width="48" height="48" fill="' + c[0] + '"/>' +

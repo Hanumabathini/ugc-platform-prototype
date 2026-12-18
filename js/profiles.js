@@ -480,12 +480,14 @@ function pfWorkPh(it,p){
 function pfWorkTile(it,p){
  const mu=it.mediaPath&&window.ProfileLive?ProfileLive.url(it.mediaPath):'';
  if(mu&&/^image\//.test(it.mediaMime||''))it=Object.assign({},it,{img:mu});
+ if(!it.img&&it.image_url&&/^(https:|img\/|assets\/|blob:|data:image\/)/.test(String(it.image_url)))it=Object.assign({},it,{img:it.image_url});
+ const wide=!!(it.img&&/day-in-life/i.test(String(it.img)));
  const vid=mu&&/^video\//.test(it.mediaMime||'')?mu:'';
  const url=/^https?:\/\/[^\s"'<>]+$/i.test(it.link||'')?it.link:'';
  const t=PF_TYPE[it.type]||'';
  const who=it.type==='paid'?(it.brand?'Made for '+esc(it.brand):'Paid brand work'):it.type==='spec'?'Spec sample':'';
  return '<article class="pf-wk">'
-  +'<div class="pf-wk-m'+(it.img||vid?'':' noimg')+'"'+(it.mediaPath?' data-pf-media="'+esc(it.mediaMime||'')+'"':'')+'>'+(vid?'<video src="'+esc(vid)+'" controls preload="metadata" playsinline muted aria-label="'+esc(it.title)+'"></video>':it.img?'<img src="'+esc(it.img)+'" alt="'+esc(it.title)+'" loading="lazy">':pfWorkPh(it,p)+'<span class="pf-wk-t">'+esc(it.title)+'</span>')
+  +'<div class="pf-wk-m'+(it.img||vid?(wide?' wide':''):' noimg')+'"'+(it.mediaPath?' data-pf-media="'+esc(it.mediaMime||'')+'"':'')+'>'+(vid?'<video src="'+esc(vid)+'" controls preload="metadata" playsinline muted aria-label="'+esc(it.title)+'"></video>':it.img?'<img src="'+esc(it.img)+'" alt="'+esc(it.title)+'" loading="lazy">':pfWorkPh(it,p)+'<span class="pf-wk-t">'+esc(it.title)+'</span>')
   +(t?'<span class="pf-badge '+esc(it.type)+'">'+t+'</span>':'')+'</div>'
   +'<div class="pf-wk-c">'+(it.img||vid?'<b>'+esc(it.title)+'</b>':'')
   +(who||it.format?'<div class="pf-wk-meta">'+[who,esc(it.format||'')].filter(Boolean).join(' · ')+'</div>':'')
@@ -519,7 +521,7 @@ function creatorProfileHTML(p){
 
  // Header: who, what, and the four facts a brand checks first
  h+='<section class="pf-card pf-hero">'+(p.cover?'<div class="pf-cover"><img src="'+p.cover+'" alt="'+esc(p.coverAlt||'Profile cover')+'"></div>':'<div class="pf-cover short"></div>')
-  +'<div class="pf-ava" style="background:'+p.bg+'">'+(name?esc(pfInitials(name)):'')+'</div><div class="pf-hero-b">'
+  +'<div class="pf-ava" style="background:'+p.bg+'">'+(p.avatar_url&&/^(https:|img\/|assets\/|blob:|data:image\/)/.test(String(p.avatar_url))?'<img src="'+esc(p.avatar_url)+'" alt="'+esc(name||'Creator portrait')+'" width="128" height="128" loading="eager">':(name?esc(pfInitials(name)):''))+'</div><div class="pf-hero-b">'
   +(p.openTo&&(p.services||[]).length?'<div class="pf-kicker">Open to brand deals</div>':'')
   +'<h1 class="pf-name">'+(name?esc(name):own?'<span class="muted">Add your name</span>':'Creator')+(p.pron?' <span class="pf-pron">('+esc(p.pron)+')</span>':'')+'</h1>'
   +'<p class="pf-headline">'+(p.headline?esc(p.headline):own?'<a href="#/join" onclick="return editProfile(1)">Add a headline</a> <span class="muted">e.g. “Skincare UGC creator, natural-light routines”</span>':'')+'</p>'

@@ -65,7 +65,7 @@
     var meta = [c.location, money(c.rate_usd), turn(c.turnaround_days), AVAIL[c.availability] || "", c.portfolio_count ? c.portfolio_count + " portfolio piece" + (c.portfolio_count === 1 ? "" : "s") : "No portfolio yet"].filter(Boolean);
     var list = currentList(), inList = list && arr(list.entries).some(function (e) { return e.creator_id === c.creator_id; });
     return '<article class="card cl-card" data-cl-card="' + esc(c.creator_id) + '">' +
-      '<div class="cl-head">' + (root.CH_IMG ? root.CH_IMG.avatar(c.name) : "") + '<h3 class="cl-name"><a href="#/in/' + esc(c.creator_id) + '">' + esc(c.name) + "</a></h3></div>" +
+      '<div class="cl-head">' + (root.CH_IMG ? root.CH_IMG.avatar(c.name, c.avatar_url) : "") + '<h3 class="cl-name"><a href="#/in/' + esc(c.creator_id) + '">' + esc(c.name) + "</a></h3></div>" +
       (c.headline ? "<p>" + esc(c.headline) + "</p>" : "") +
       '<p class="small muted">' + esc(meta.join(" · ")) + (c.open_to_deals === false ? " · Not open to new deals" : "") + "</p>" +
       '<p class="small tr-slot" data-track-c="' + esc(c.creator_id) + '"></p>' +
