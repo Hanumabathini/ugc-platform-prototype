@@ -61,6 +61,7 @@ jobs:
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
+          node tests/brief-recs.e2e.js
           node tests/a11y.e2e.js qa-responsive/a11y
       - name: Collect screenshots and test results
         if: always()
