@@ -372,6 +372,7 @@
       if (window.CH_REVIEWS) jobs.push(window.CH_REVIEWS.mountAdmin(wrap, client(), state.role)); // two-sided reviews: reported queue
       if (window.DisputesLive) jobs.push(window.DisputesLive.mountAdmin(wrap, client(), state.role)); // HC-08.15: escalated disputes
       if (window.CH_BRIEF_MOD) jobs.push(window.CH_BRIEF_MOD.mount(wrap, client(), state.role)); // competitor-study item 2
+      if (window.CH_SOCIAL_REVIEW) jobs.push(window.CH_SOCIAL_REVIEW.mount(wrap, client(), state.role)); // platform upgrade 6: verified socials
       return Promise.all(jobs).then(function () { wrap.setAttribute('data-live-ready', state.role); });
     }).catch(function (e) {
       denied(wrap, 'Could not confirm your platform role: ' + (e.message || 'request failed') + '. Nothing is shown until the server confirms it.');

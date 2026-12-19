@@ -52,6 +52,7 @@ jobs:
           node tests/security-scan.test.js
           node tests/feature-switches.test.js
           node tests/payment-paths.test.js
+          node tests/verified-socials.e2e.js
           node tests/responsive-design.e2e.js
           node tests/report-desk.test.js
           node tests/session-reads.e2e.js
