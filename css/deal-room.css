@@ -475,3 +475,19 @@
 .pp-row [aria-pressed="true"] { background: var(--x-ink, #12343b); color: #fff; }
 .pp [data-pp-preview] { font-size: 14px; overflow-wrap: anywhere; }
 .pp-fee { margin-top: 10px; }
+
+/* Deals pipeline board (research idea R2, js/pipeline-board-live.js) */
+.pb-cols { display: grid; gap: 10px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .pb-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pb-cols { grid-template-columns: minmax(0, 1fr); } }
+.pb-col { background: #f6f9f9; border: 1px solid var(--x-line, #dfe6e6); border-radius: 12px; padding: 10px; min-width: 0; }
+.pb-col h3 { margin: 0; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+.pb-count { background: #DCEFF0; color: #123B40; border-radius: 999px; padding: 0 8px; font-size: 13px; }
+.pb-help { font-size: 12px; margin: 4px 0 8px; }
+.pb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pb-card { background: #fff; border: 1px solid var(--x-line, #dfe6e6); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; overflow-wrap: anywhere; }
+.pb-title { font-weight: 600; }
+.pb-contract { font-size: 13px; }
+.pb-invoices { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.pb-card .ccx-pill { align-self: flex-start; }
+.pb-none { font-size: 13px; margin: 0; }
