@@ -28,6 +28,8 @@ on:
       - 'tests/feature-switches.test.js'
       - 'tests/links-audit.e2e.js'
       - 'js/**'
+      - 'tests/feature-switch-list.test.js'
+      - 'docs/FEATURE-SWITCHES.md'
       - 'js/vendor/**'
       - 'js/auth-config.js'
   workflow_dispatch:
@@ -60,6 +62,7 @@ jobs:
           node tests/muse-copy.e2e.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
           node tests/dashboard.e2e.js
+          node tests/feature-switch-list.test.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
           node tests/a11y.e2e.js qa-responsive/a11y
       - name: Collect screenshots and test results
