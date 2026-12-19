@@ -16,7 +16,7 @@ const VENDOR = path.join(__dirname, '..', 'js', 'vendor', 'supabase-js-2.119.0.m
 let pass = 0, fail = 0;
 function ok(c, name, info) { if (c) { pass++; console.log('ok  ', name); } else { fail++; console.log('FAIL', name, info === undefined ? '' : ':: ' + info); } }
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const STATIC = ['about.html', 'help.html', 'privacy.html', 'status.html', 'auth.html', 'concept.html', 'dashboard.html', 'admin.html'];
+const STATIC = ['about.html', 'help.html', 'privacy.html', 'status.html', 'auth.html', 'concept.html', 'dashboard.html', 'admin.html', 'kit.html'];
 const DEMO = ['feed', 'brief', 'creators', 'notifications', 'deal-room', 'deal-room/deals', 'deal-room/briefs', 'deal-room/agreements', 'deal-room/invoice',
   'plans', 'settings', 'profile', 'join', 'campaigns', 'messaging', 'network', 'in/jules', 'company', 'workhub'];
 const LIVE = ['feed', 'deal-room/live', 'deal-room', 'profile', 'notifications', 'settings', 'campaigns', 'creators', 'messaging', 'plans'];

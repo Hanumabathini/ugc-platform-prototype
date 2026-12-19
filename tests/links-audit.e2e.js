@@ -13,7 +13,7 @@ const path = require('node:path');
 const base = new URL(process.env.BASE_URL || 'http://127.0.0.1:8765');
 assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'This audit must only run locally');
 const REPORT = process.argv[2] || '';
-const PAGES = ['index.html', 'about.html', 'help.html', 'privacy.html', 'status.html', 'auth.html', 'concept.html', 'dashboard.html', 'admin.html'];
+const PAGES = ['index.html', 'about.html', 'help.html', 'privacy.html', 'status.html', 'auth.html', 'concept.html', 'dashboard.html', 'admin.html', 'kit.html'];
 const ROUTES = ['feed', 'campaigns', 'profile', 'in/jules', 'company/glowlab', 'join', 'network', 'messaging', 'notifications', 'creators', 'plans', 'settings',
   'brief', 'deal-room', 'deal-room/live', 'deal-room/deals', 'deal-room/briefs', 'deal-room/briefs/new', 'deal-room/team', 'deal-room/payments',
   'deal-room/notifications', 'deal-room/job-posts', 'deal-room/calendar', 'deal-room/applicants', 'deal-room/shortlist', 'deal-room/library', 'deal-room/history'];

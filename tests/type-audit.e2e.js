@@ -15,7 +15,7 @@ assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(base.hostname), 'This aud
 const REPORT = process.argv[2] || '';
 const SCALE = [12, 13, 14, 15, 16, 17, 18, 20, 22, 23, 26, 28, 30, 34, 40, 46, 54, 72];
 const MAX_SIZES = SCALE.length;
-const PAGES = ['about.html', 'help.html', 'privacy.html', 'status.html', 'auth.html', 'concept.html'];
+const PAGES = ['about.html', 'help.html', 'privacy.html', 'status.html', 'auth.html', 'concept.html', 'kit.html'];
 const ROUTES = ['feed', 'campaigns', 'profile', 'in/jules', 'company/glowlab', 'join', 'network', 'messaging', 'notifications', 'creators', 'plans', 'settings',
   'deal-room', 'deal-room/live', 'deal-room/deals', 'deal-room/briefs', 'deal-room/briefs/new', 'deal-room/team', 'deal-room/payments',
   'deal-room/notifications', 'deal-room/job-posts', 'deal-room/calendar', 'deal-room/applicants', 'deal-room/shortlist', 'deal-room/library', 'deal-room/history'];

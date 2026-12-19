@@ -59,6 +59,7 @@ jobs:
           node tests/payment-presets.e2e.js
           node tests/muse-copy.e2e.js
           node tests/deal-studio.e2e.js qa-responsive/deal-studio
+          node tests/rate-card.e2e.js
           node tests/dashboard.e2e.js
           node tests/deal-room.e2e.js qa-responsive/deal-room
           node tests/a11y.e2e.js qa-responsive/a11y
